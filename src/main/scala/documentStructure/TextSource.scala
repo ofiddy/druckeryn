@@ -1,0 +1,3 @@
+package druckeryn
+
+object TextSource {}
