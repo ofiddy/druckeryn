@@ -8,6 +8,8 @@ sealed case class CodexStructure(pages: List[Page])
     extends Paginated
     with TextualContent
     with Hyperlinks
-    with ImageContent
+    with ImageContent:
+  override def getOrderedPlainText: String = ""
 
-sealed case class Page() extends TextualContent
+sealed case class Page() extends TextualContent:
+  override def getOrderedPlainText: String = ""

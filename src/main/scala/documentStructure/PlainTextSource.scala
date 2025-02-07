@@ -2,6 +2,7 @@ package druckeryn
 
 import druckeryn.ContentElements.TextElement
 import druckeryn.ContentElements.BreakElement
+import druckeryn.CharacterStream.CharacterStream
 import scala.collection.mutable.ArrayBuffer
 
 object PlainTextSource:
@@ -18,3 +19,13 @@ object PlainTextSource:
 
   def P(using pts: PlainTextSource) =
     pts.add(BreakElement())
+
+  def line(str: String)(using pts: PlainTextSource) =
+    pts.add(TextElement(str))
+
+  def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
+    def contentsToElem(content: Either[TextElement, BreakElement]) =
+      content match
+        case Left(TextElement(txt)) => txt + "\n"
+        case Right(_)               => "\n-----\n\n"
+    CharacterStream(pts.contents.flatMap(contentsToElem).toList)

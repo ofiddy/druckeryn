@@ -2,4 +2,5 @@ package druckeryn
 
 import druckeryn.SemanticChannels.TextualContent
 
-val printToTxt: Function[TextualContent, String] = (document) => "txt content"
+object TxtCompiler:
+  def printToTxt(document: TextualContent) = document.getOrderedPlainText
