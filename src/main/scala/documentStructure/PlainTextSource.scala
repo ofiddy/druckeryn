@@ -23,6 +23,12 @@ object PlainTextSource:
   def line(str: String)(using pts: PlainTextSource) =
     pts.add(TextElement(str))
 
+  given Conversion[String, PlainTextSource ?=> ArrayBuffer[
+    Either[TextElement, BreakElement]
+  ]] =
+    val pts = summon[PlainTextSource]
+    (str: String) => line(str)
+
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
     def contentsToElem(content: Either[TextElement, BreakElement]) =
       content match

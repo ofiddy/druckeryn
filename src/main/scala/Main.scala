@@ -8,12 +8,11 @@ import druckeryn.TxtCompiler.printToTxt
 
 @main def basicPress(): Unit =
   val source = text {
-    line("Number 1")
-    line("Number 2")
+    "Number 1"
+    "Number 2"
     P
-    line("Number 3")
+    "Number 3"
   }
 
-  val stream = plainTextToCharacterStream(source)
-  val output = printToTxt(stream)
-  println(output)
+  val basicPress = printToTxt compose plainTextToCharacterStream
+  println(basicPress(source))
