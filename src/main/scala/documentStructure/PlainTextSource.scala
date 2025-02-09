@@ -23,6 +23,8 @@ object PlainTextSource:
   def line(str: String)(using pts: PlainTextSource) =
     pts.add(TextElement(str))
 
+  extension (s: String) def unary_- = TextElement(s)
+
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
     def contentsToElem(content: Either[TextElement, BreakElement]) =
       content match

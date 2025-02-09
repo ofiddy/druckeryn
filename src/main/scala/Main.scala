@@ -5,13 +5,14 @@ import druckeryn.PlainTextSource.line
 import druckeryn.PlainTextSource.P
 import druckeryn.PlainTextSource.plainTextToCharacterStream
 import druckeryn.TxtCompiler.printToTxt
+import druckeryn.PlainTextSource.unary_-
 
 @main def basicPress(): Unit =
   val source = text {
-    line("Number 1")
-    line("Number 2")
+    -"Number 1"
+    -"Number 2"
     P
-    line("Number 3")
+    -"Number 3"
   }
 
   val stream = plainTextToCharacterStream(source)
