@@ -32,6 +32,8 @@ object PlainTextSource:
   extension (f1: PlainTextSource ?=> PlainTextSource)
     def >(f2: PlainTextSource ?=> PlainTextSource)(using pts: PlainTextSource) =
       f1; f2
+    def >(s: String)(using pts: PlainTextSource) =
+      f1; line(s)
 
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
     def contentsToElem(content: Either[TextElement, BreakElement]) =
