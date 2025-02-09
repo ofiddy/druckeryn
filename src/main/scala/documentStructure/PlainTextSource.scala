@@ -9,8 +9,12 @@ object PlainTextSource:
   // Text Source contains just an ordered list of textual elements
   class PlainTextSource:
     val contents = new ArrayBuffer[Either[TextElement, BreakElement]]
-    def add(t: TextElement) = contents += Left(t)
-    def add(b: BreakElement) = contents += Right(b)
+    def add(t: TextElement) =
+      contents += Left(t)
+      this
+    def add(b: BreakElement) =
+      contents += Right(b)
+      this
 
   def text(init: PlainTextSource ?=> Unit) =
     given pts: PlainTextSource = PlainTextSource()
@@ -23,7 +27,7 @@ object PlainTextSource:
   def line(str: String)(using pts: PlainTextSource) =
     pts.add(TextElement(str))
 
-  extension (s: String) def unary_- = TextElement(s)
+  extension (s: String) def unary_-(using pts: PlainTextSource) = line(s)
 
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
     def contentsToElem(content: Either[TextElement, BreakElement]) =
