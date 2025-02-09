@@ -20,8 +20,12 @@ object PlainTextSource:
 
   def P = BreakElement()
 
-  given easyText: Conversion[String, TextElement] = (str: String) =>
-    TextElement(str)
+  given Conversion[
+    PlainTextSource,
+    (TextElement | BreakElement) => PlainTextSource
+  ] = (ptsm: PlainTextSource) => ptsm.apply
+
+  given Conversion[String, TextElement] = (str: String) => TextElement(str)
 
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
     def contentsToElem(content: Either[TextElement, BreakElement]) =

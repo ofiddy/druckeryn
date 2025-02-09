@@ -5,11 +5,10 @@ import druckeryn.PlainTextSource.P
 import druckeryn.PlainTextSource.plainTextToCharacterStream
 import druckeryn.TxtCompiler.printToTxt
 import druckeryn.ContentElements.TextElement
-import druckeryn.PlainTextSource.PlainTextSource
-import druckeryn.PlainTextSource.easyText
+import PlainTextSource.given_Conversion_String_TextElement
 
 @main def basicPress(): Unit =
-  val source: PlainTextSource = text
+  val source = text
     > "Number 1"
     > "Number 2"
     > P
