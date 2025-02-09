@@ -6,30 +6,26 @@ import druckeryn.CharacterStream.CharacterStream
 import scala.collection.mutable.ArrayBuffer
 
 object PlainTextSource:
+  // Text Source contains just an ordered list of textual elements
+  class PlainTextSource:
+    val contents = new ArrayBuffer[Either[TextElement, BreakElement]]
+    def add(t: TextElement) = contents += Left(t)
+    def add(b: BreakElement) = contents += Right(b)
 
-  case class PlainTextSource(
-      contents: List[Either[TextElement, BreakElement]]
-  ):
-    def consume(e: TextElement | BreakElement) = e match
-      case t: TextElement  => PlainTextSource(Left(t) :: contents)
-      case b: BreakElement => PlainTextSource(Right(b) :: contents)
+  def text(init: PlainTextSource ?=> Unit) =
+    given pts: PlainTextSource = PlainTextSource()
+    init
+    pts
 
-    def > = consume
+  def P(using pts: PlainTextSource) =
+    pts.add(BreakElement())
 
-  def text = PlainTextSource(Nil)
-
-  def P = BreakElement()
-
-  given Conversion[
-    PlainTextSource,
-    (TextElement | BreakElement) => PlainTextSource
-  ] = (ptsm: PlainTextSource) => ptsm.apply
-
-  given Conversion[String, TextElement] = (str: String) => TextElement(str)
+  def line(str: String)(using pts: PlainTextSource) =
+    pts.add(TextElement(str))
 
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
     def contentsToElem(content: Either[TextElement, BreakElement]) =
       content match
         case Left(TextElement(txt)) => txt + "\n"
         case Right(_)               => "\n-----\n\n"
-    CharacterStream(pts.contents.reverse.flatMap(contentsToElem).toList)
+    CharacterStream(pts.contents.flatMap(contentsToElem).toList)
