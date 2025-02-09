@@ -10,7 +10,7 @@ import druckeryn.PlainTextSource.>
 
 @main def basicPress(): Unit =
   val source = text {
-    -"Number 1" > "Number 1.5"
+    "Number 1" > "Number 1.5" > "Number 1.6"
     -"Number 2"; -"Number 3";
     P
     -"Number 3"

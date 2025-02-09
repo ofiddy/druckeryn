@@ -27,7 +27,12 @@ object PlainTextSource:
   def line(str: String)(using pts: PlainTextSource) =
     pts.add(TextElement(str))
 
-  extension (s: String) def unary_-(using pts: PlainTextSource) = line(s)
+  extension (s: String)
+    def unary_-(using pts: PlainTextSource) = line(s)
+    def >(f2: PlainTextSource ?=> PlainTextSource)(using pts: PlainTextSource) =
+      line(s); f2
+    def >(s2: String)(using pts: PlainTextSource) =
+      line(s); line(s2)
 
   extension (f1: PlainTextSource ?=> PlainTextSource)
     def >(f2: PlainTextSource ?=> PlainTextSource)(using pts: PlainTextSource) =
