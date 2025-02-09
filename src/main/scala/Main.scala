@@ -6,11 +6,12 @@ import druckeryn.PlainTextSource.P
 import druckeryn.PlainTextSource.plainTextToCharacterStream
 import druckeryn.TxtCompiler.printToTxt
 import druckeryn.PlainTextSource.unary_-
+import druckeryn.PlainTextSource.>
 
 @main def basicPress(): Unit =
   val source = text {
-    -"Number 1"
-    -"Number 2";-"Number 3";
+    -"Number 1" > -"Number 1.5"
+    -"Number 2"; -"Number 3";
     P
     -"Number 3"
   }
