@@ -29,3 +29,6 @@ object PlainTextSource:
         case Left(TextElement(txt)) => txt + "\n"
         case Right(_)               => "\n-----\n\n"
     CharacterStream(pts.contents.reverse.flatMap(contentsToElem).toList)
+
+  def macroify[T](f: T => T): (T ?=> T) =
+    f(summon[T])
