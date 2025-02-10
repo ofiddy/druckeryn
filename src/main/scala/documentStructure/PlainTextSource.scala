@@ -8,13 +8,15 @@ import scala.collection.mutable.ArrayBuffer
 object PlainTextSource:
   // Text Source contains just an ordered list of textual elements
   class PlainTextSource:
-    val contents = new ArrayBuffer[Either[TextElement, BreakElement]]
+    val contents = new ArrayBuffer[TextElement | BreakElement]
     def add(t: TextElement) =
-      contents += Left(t)
+      contents += t
       this
     def add(b: BreakElement) =
-      contents += Right(b)
+      contents += b
       this
+
+  type Macro = PlainTextSource ?=> PlainTextSource
 
   def text(init: PlainTextSource ?=> Unit) =
     given pts: PlainTextSource = PlainTextSource()
@@ -27,14 +29,16 @@ object PlainTextSource:
   def line(str: String)(using pts: PlainTextSource) =
     pts.add(TextElement(str))
 
+  def >(init: PlainTextSource ?=> Unit): Macro =
+    (pts: PlainTextSource) ?=>
+      init
+      pts
+
   extension (s: String) def unary_-(using pts: PlainTextSource) = line(s)
 
-  extension (f: PlainTextSource ?=> PlainTextSource)
-    def unary_!(using pts: PlainTextSource) = f
-
   def plainTextToCharacterStream(pts: PlainTextSource): CharacterStream =
-    def contentsToElem(content: Either[TextElement, BreakElement]) =
+    def contentsToElem(content: TextElement | BreakElement) =
       content match
-        case Left(TextElement(txt)) => txt + "\n"
-        case Right(_)               => "\n-----\n\n"
+        case TextElement(txt) => txt + "\n"
+        case _                => "\n-----\n\n"
     CharacterStream(pts.contents.flatMap(contentsToElem).toList)
