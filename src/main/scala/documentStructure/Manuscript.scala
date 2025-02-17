@@ -10,7 +10,7 @@ object DocumentStructure:
       contents += e
       this
 
-    def source(init: Manuscript[A] ?=> Unit): Manuscript[A] =
+    def write(init: Manuscript[A] ?=> Unit): Manuscript[A] =
       given m: Manuscript[A] = new Manuscript[A] {}
       init
       m
@@ -27,3 +27,7 @@ object DocumentStructure:
       def unary_-(using m: Manuscript[A]) =
         m.add(a)
         a
+
+    // given m: Manuscript[A]:
+    //   given Conversion[A, Manuscript[A]] =
+    //     (a: A) => m.add(a)

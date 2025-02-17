@@ -4,14 +4,14 @@ import druckeryn.TxtCompiler.printToTxt
 import druckeryn.PlainTextSource.PlainTextSource
 
 @main def basicPress(): Unit =
-  val context = new PlainTextSource()
-  import context.unary_-
-  type Macro = context.Macro
-  def > : context.MacroFactory = context.>
+  val manuscript = new PlainTextSource()
+  import manuscript.unary_-
+  type Macro = manuscript.Macro
+  def > : manuscript.MacroFactory = manuscript.>
 
   val P: Macro = > { -"\n" }
 
-  val text = context source {
+  val text = manuscript write {
     -"Number 1"
     P
     -"Number 2"
