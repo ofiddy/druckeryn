@@ -12,13 +12,12 @@ object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters
   type Contents = TextElement | BreakElement
 
-  sealed case class CharacterStream(contents: List[Contents])
-      extends IntermediateRepresentation[Contents]
+  sealed case class CharacterStream[A](contents: List[Contents])
+      extends IntermediateRepresentation[Contents | A]
       with TextualContent
       with Paragraphed:
 
     override def getPureContents: List[Contents] = contents
-
     override def getSourceContentSegments: List[List[ContentElement]] =
       val isNotBreakElem = (x: Contents) =>
         x match

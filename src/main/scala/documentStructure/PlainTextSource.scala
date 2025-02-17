@@ -12,7 +12,7 @@ object PlainTextSource:
   type Elements = String | BreakElement
   class PlainTextSource extends Manuscript[Elements, PlainTextSource]
 
-  val setter: PlainTextSource => CharacterStream = (p) =>
+  val setter: PlainTextSource => CharacterStream[Elements] = (p) =>
     CharacterStream(
       p.contents
         .map(_ match
