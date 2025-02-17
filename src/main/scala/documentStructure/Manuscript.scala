@@ -3,28 +3,29 @@ package druckeryn
 import scala.collection.mutable.ArrayBuffer
 
 object DocumentStructure:
-  class Manuscript[A]:
+  trait Manuscript[A, M <: Manuscript[A, M]]:
+    this: M =>
 
     val contents = new ArrayBuffer[A]
     def add(e: A) =
       contents += e
       this
 
-    def write(init: Manuscript[A] ?=> Unit): Manuscript[A] =
-      given m: Manuscript[A] = this
+    def write(init: M ?=> Unit): M =
+      given m: M = this
       init
       m
 
-    type Macro = Manuscript[A] ?=> Manuscript[A]
-    type MacroFactory = (Manuscript[A] ?=> Unit) => Macro
+    type Macro = M ?=> M
+    type MacroFactory = (M ?=> Unit) => Macro
 
-    def >(init: Manuscript[A] ?=> Unit): Macro =
-      (m: Manuscript[A]) ?=>
+    def >(init: M ?=> Unit): Macro =
+      (m: M) ?=>
         init
         m
 
     extension (a: A)
-      def unary_-(using m: Manuscript[A]) =
+      def unary_-(using m: M) =
         m.add(a)
         a
 

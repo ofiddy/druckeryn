@@ -10,7 +10,7 @@ import druckeryn.TxtCompiler.printToTxt
 
 object PlainTextSource:
   type Elements = String | BreakElement
-  type PlainTextSource = Manuscript[Elements]
+  class PlainTextSource extends Manuscript[Elements, PlainTextSource]
 
   val setter: PlainTextSource => CharacterStream = (p) =>
     CharacterStream(
