@@ -6,7 +6,20 @@ import druckeryn.CharacterStream.CharacterStream
 import scala.collection.mutable.ArrayBuffer
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.DocumentStructure.Manuscript
+import druckeryn.TxtCompiler.printToTxt
 
 object PlainTextSource:
-  type Elements = String
-  class PlainTextSource extends Manuscript[Elements]
+  type Elements = String | BreakElement
+  type PlainTextSource = Manuscript[Elements]
+
+  val setter: PlainTextSource => CharacterStream = (p) =>
+    CharacterStream(
+      p.contents
+        .map(_ match
+          case s: String       => TextElement(s)
+          case b: BreakElement => b
+        )
+        .toList
+    )
+
+  val press = printToTxt compose setter

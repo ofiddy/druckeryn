@@ -9,7 +9,7 @@ sealed case class CodexStructure(pages: List[Page])
     with TextualContent
     with Hyperlinks
     with ImageContent:
-  override def getOrderedPlainText: String = ""
+  override def getSourcePlainText: String = ""
 
 sealed case class Page() extends TextualContent:
-  override def getOrderedPlainText: String = ""
+  override def getSourcePlainText: String = ""

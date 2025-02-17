@@ -1,8 +1,48 @@
 package druckeryn
 
 import druckeryn.SemanticChannels.TextualContent
+import druckeryn.SemanticChannels.Paragraphed
+import druckeryn.ContentElements.ContentElement
+import druckeryn.ContentElements.TextElement
+import druckeryn.ContentElements.BreakElement
+import druckeryn.IntermediateRepresentation.IntermediateRepresentation
+import scala.annotation.tailrec
 
 object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters
-  sealed case class CharacterStream(chars: List[Char]) extends TextualContent:
-    override def getOrderedPlainText: String = chars.mkString
+  type Contents = TextElement | BreakElement
+
+  sealed case class CharacterStream(contents: List[Contents])
+      extends IntermediateRepresentation[Contents]
+      with TextualContent
+      with Paragraphed:
+
+    override def getPureContents: List[Contents] = contents
+
+    override def getSourceContentSegments: List[List[ContentElement]] =
+      val isNotBreakElem = (x: Contents) =>
+        x match
+          case BreakElement() => false
+          case _              => true
+
+      @tailrec
+      def splitByDelimiter(
+          list: List[Contents],
+          acc: List[List[ContentElement]]
+      ): List[List[ContentElement]] = list match
+        case Nil => acc.reverse
+        case (x: BreakElement) :: xs =>
+          val (pref, suff) = xs.tail.span(isNotBreakElem)
+          splitByDelimiter(suff, (x :: pref) :: acc)
+        case (x: TextElement) :: xs =>
+          val (pref, suff) = xs.span(isNotBreakElem)
+          splitByDelimiter(suff, pref :: acc)
+      splitByDelimiter(contents, Nil)
+
+    override def getSourcePlainText: String = contents
+      .flatMap(e =>
+        e match
+          case TextElement(txt) => txt
+          case BreakElement()   => "\n\n"
+      )
+      .mkString

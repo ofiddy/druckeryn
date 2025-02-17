@@ -3,7 +3,7 @@ package druckeryn
 import scala.collection.mutable.ArrayBuffer
 
 object DocumentStructure:
-  trait Manuscript[A]:
+  class Manuscript[A]:
 
     val contents = new ArrayBuffer[A]
     def add(e: A) =
@@ -11,7 +11,7 @@ object DocumentStructure:
       this
 
     def write(init: Manuscript[A] ?=> Unit): Manuscript[A] =
-      given m: Manuscript[A] = new Manuscript[A] {}
+      given m: Manuscript[A] = this
       init
       m
 
