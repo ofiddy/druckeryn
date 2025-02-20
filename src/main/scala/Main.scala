@@ -3,7 +3,8 @@ package druckeryn
 import druckeryn.TxtCompiler.printToTxt
 import druckeryn.PlainTextSource.PlainTextSource
 import druckeryn.ContentElements.BreakElement
-import druckeryn.PlainTextSource.press
+import druckeryn.PdfCompiler.paragraphedToA4Pdf
+import druckeryn.PlainTextSource.setter
 
 @main def basicPress(): Unit =
   val manuscript = new PlainTextSource()
@@ -20,4 +21,5 @@ import druckeryn.PlainTextSource.press
     -"Number 2"
   }
 
-  println(press(text))
+  val press = paragraphedToA4Pdf compose setter
+  press(text)

@@ -10,6 +10,7 @@ import scala.annotation.tailrec
 
 object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters
+  // With the barest amount of semantic annotation (paragraph breaks)
   type Contents = TextElement | BreakElement
 
   sealed case class CharacterStream[A](contents: List[Contents])
