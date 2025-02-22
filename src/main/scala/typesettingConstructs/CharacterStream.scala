@@ -31,11 +31,13 @@ object CharacterStream:
           acc: List[List[ContentElement]]
       ): List[List[ContentElement]] = list match
         case Nil => acc.reverse
+        case (x: BreakElement) :: Nil =>
+          acc.reverse
         case (x: BreakElement) :: xs =>
-          val (pref, suff) = xs.tail.span(isNotBreakElem)
+          val (pref, suff) = xs.span(isNotBreakElem)
           splitByDelimiter(suff, (x :: pref) :: acc)
         case (x: TextElement) :: xs =>
-          val (pref, suff) = xs.span(isNotBreakElem)
+          val (pref, suff) = list.span(isNotBreakElem)
           splitByDelimiter(suff, pref :: acc)
       splitByDelimiter(contents, Nil)
 

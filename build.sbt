@@ -7,5 +7,7 @@ lazy val root = project
     version := "0.1.0-SNAPSHOT",
     scalaVersion := scala3Version,
     libraryDependencies += "org.scalameta" %% "munit" % "1.0.0" % Test,
-    libraryDependencies += "com.github.librepdf" % "openpdf" % "2.0.3"
+    libraryDependencies += "com.github.librepdf" % "openpdf" % "2.0.3",
+    libraryDependencies += "org.apache.xmlgraphics" % "fop" % "2.9",
+    libraryDependencies += "org.apache.xmlgraphics" % "xmlgraphics-commons" % "2.9"
   )
