@@ -1,0 +1,32 @@
+package druckeryn.examples
+
+import druckeryn.PlainTextSource.PlainTextSource
+import druckeryn.ContentElements.BreakElement
+import druckeryn.PdfCompiler.paragraphedToA4Pdf
+import druckeryn.PlainTextSource.setter
+
+object longWords {
+  def genBook() =
+    val manuscript = new PlainTextSource()
+    import manuscript.unary_-
+    type Macro = manuscript.Macro
+    def > : manuscript.MacroFactory = manuscript.>
+
+    val P: Macro = > { -BreakElement() }
+    def hundredTimes: String => Macro = (str) =>
+      > {
+        for (i <- 0 to 100)
+          -str; -" "
+      }
+
+    val text = manuscript write {
+      -"Magnitude Exfoliation Loquaicious and Impossible Explosion"; P
+      hundredTimes("Magnitude")
+      P
+
+      -"WA"
+    }
+
+    val press = paragraphedToA4Pdf compose setter
+    press(text)
+}

@@ -10,15 +10,23 @@ import com.lowagie.text.Paragraph
 import com.lowagie.text.pdf.BaseFont
 import com.lowagie.text.Font
 import com.lowagie.text.pdf.LayoutProcessor
+import com.lowagie.text.Element.ALIGN_JUSTIFIED
+import com.lowagie.text.PageSize
+import com.lowagie.text.pdf.HyphenationAuto
+import com.lowagie.text.pdf.hyphenation.Hyphenator
+import com.lowagie.text.Chunk
 
 object PdfCompiler {
   def paragraphedToA4Pdf(document: Paragraphed) =
     val outputDoc = Document()
+    outputDoc.setPageSize(PageSize.A5)
     val instance =
       PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
     outputDoc.open()
 
+    Hyphenator.setHyphenDir("hyphendir")
     LayoutProcessor.enableKernLiga()
+    val auto = new HyphenationAuto("en", "GB", 3, 3);
 
     instance
       .getInfo()
@@ -30,12 +38,19 @@ object PdfCompiler {
       BaseFont.EMBEDDED
     )
 
-    val font = Font(typeface, 12);
+    val font = Font(typeface, 11);
 
     val paragraphs = document.getSourceContentSegments
     paragraphs.foreach { p =>
-      val paragraph = p.flatMap(_.toString).mkString
-      outputDoc.add(Paragraph(paragraph, font))
+      val paragraphText = p.flatMap(_.toString).mkString
+      val chunk = Chunk()
+      val paragraph = Paragraph()
+      paragraph.setAlignment(ALIGN_JUSTIFIED)
+      chunk.setHyphenation(auto)
+      chunk.setFont(font)
+      chunk.append(paragraphText)
+      paragraph.add(chunk)
+      outputDoc.add(paragraph)
     }
 
     outputDoc.close()
