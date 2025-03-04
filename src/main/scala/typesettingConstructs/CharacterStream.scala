@@ -7,6 +7,7 @@ import druckeryn.ContentElements.TextElement
 import druckeryn.ContentElements.BreakElement
 import druckeryn.IntermediateRepresentation.IntermediateRepresentation
 import scala.annotation.tailrec
+import druckeryn.ContentElements.PageInspectionElement
 
 object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters

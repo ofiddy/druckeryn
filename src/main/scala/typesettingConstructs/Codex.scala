@@ -3,13 +3,14 @@ package druckeryn
 import druckeryn.SemanticChannels.{Paginated, TextualContent}
 import druckeryn.SemanticChannels.Hyperlinks
 import druckeryn.SemanticChannels.ImageContent
+import druckeryn.BoxAndGlue.ContainerVBox
+import java.awt.font.GlyphVector
 
-sealed case class CodexStructure(pages: List[Page])
+type CodexContents = GlyphVector
+
+sealed case class CodexStructure[A](pages: List[Page[CodexContents | A]])
     extends Paginated
-    with TextualContent
-    with Hyperlinks
-    with ImageContent:
+    with TextualContent:
   override def getSourcePlainText: String = ""
 
-sealed case class Page() extends TextualContent:
-  override def getSourcePlainText: String = ""
+type Page[T] = ContainerVBox[T]

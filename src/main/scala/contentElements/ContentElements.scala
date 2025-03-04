@@ -6,4 +6,6 @@ object ContentElements {
     override def toString = txt
   sealed case class BreakElement() extends ContentElement:
     override def toString = ""
+  sealed case class PageInspectionElement() extends ContentElement:
+    override def toString = ""
 }

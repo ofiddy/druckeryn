@@ -2,8 +2,9 @@ package druckeryn.examples
 
 import druckeryn.PlainTextSource.PlainTextSource
 import druckeryn.ContentElements.BreakElement
-import druckeryn.PdfCompiler.paragraphedToA4Pdf
-import druckeryn.PlainTextSource.setter
+import druckeryn.PdfCompiler.paragraphedToPdf
+import druckeryn.PlainTextSource.setToCharacterStream
+import com.lowagie.text.PageSize
 
 object longWords {
   def genBook() =
@@ -27,6 +28,6 @@ object longWords {
       -"WA"
     }
 
-    val press = paragraphedToA4Pdf compose setter
+    val press = paragraphedToPdf(PageSize.A4) compose setToCharacterStream
     press(text)
 }

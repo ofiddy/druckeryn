@@ -15,11 +15,15 @@ import com.lowagie.text.PageSize
 import com.lowagie.text.pdf.HyphenationAuto
 import com.lowagie.text.pdf.hyphenation.Hyphenator
 import com.lowagie.text.Chunk
+import com.lowagie.text.Rectangle
 
 object PdfCompiler {
-  def paragraphedToA4Pdf(document: Paragraphed) =
+  def paragraphedToPdf(pagesize: Rectangle)(
+      document: Paragraphed
+  ) =
     val outputDoc = Document()
-    outputDoc.setPageSize(PageSize.A5)
+    outputDoc.setPageSize(pagesize)
+    outputDoc.setMargins(72, 72, 72, 72)
     val instance =
       PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
     outputDoc.open()
@@ -49,6 +53,7 @@ object PdfCompiler {
       chunk.setHyphenation(auto)
       chunk.setFont(font)
       chunk.append(paragraphText)
+      chunk.setCharacterSpacing(0)
       paragraph.add(chunk)
       outputDoc.add(paragraph)
     }
