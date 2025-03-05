@@ -52,3 +52,7 @@ object BoxAndGlue:
   trait VBoxElem[A]
 
   case class ContainerVBox[A](contents: List[VBoxElem[A]])
+
+  def finishingGlue[A]: Glue[A] = Glue(0, 0, 100000)
+
+  def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)
