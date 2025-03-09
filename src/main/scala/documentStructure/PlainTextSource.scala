@@ -16,11 +16,24 @@ import scala.annotation.tailrec
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.BoxAndGlue.interwordGlue
 import druckeryn.BoxAndGlue.PrimitiveHBox
+import com.lowagie.text.pdf.HyphenationAuto
+import com.lowagie.text.pdf.hyphenation.Hyphenator
+import druckeryn.StringUtilities.getSubStrings
+import druckeryn.Font.Font
+import druckeryn.Font.eb_garamond_regular
+import com.lowagie.text.pdf.Type3Glyph
+import java.awt.font.GlyphVector
+import java.awt.font.FontRenderContext
+import java.awt.geom.AffineTransform
+import druckeryn.BoxAndGlue.Glue
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
   class PlainTextSource extends Manuscript[Elements, PlainTextSource]
+
+  val font = eb_garamond_regular
 
   val setToCharacterStream: PlainTextSource => CharacterStream[Elements] =
     (p) =>
@@ -33,12 +46,18 @@ object PlainTextSource:
           )
       )
 
-  val setToCodex: PlainTextSource => CodexStructure[Elements] = (p) =>
-    // Step 1: Make a list of paragraphs, themselves HBox lists
-    val paragraphs =
-      contentsToHBoxes(p.contents.toList, Queue(), Nil)
-    // Step 2: Arrange those paragraphs into pages
-    ???
+  val setToCodex: PlainTextSource => CodexStructure[Elements] =
+    (p) =>
+      // Step 1: Make a list of paragraphs, themselves HBox lists
+      val paragraphs =
+        contentsToHBoxes(
+          p.contents.toList,
+          Queue(),
+          Nil
+        )
+      // Step 2: Arrange those paragraphs into pages
+      // TODO
+      ???
 
   @tailrec
   def contentsToHBoxes(
@@ -75,6 +94,61 @@ object PlainTextSource:
         (finishingPenalty :: finishingGlue :: currentParagraph).reverse
       )).toList
 
-  def stringToHBoxes[A](s: String): List[HBoxElem[A]] = ???
+  def stringToHBoxes[A >: String](s: String): List[HBoxElem[A]] =
+    // 1: Split the strings into words (including grammar)
+    // 2: Proccess each word into lists of characters and penalties/potential breakpoints
+    // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
+    // Trim to ensure no leading/trailing whitespace
+    s.trim
+      .split(" ")
+      .toList
+      .map(wordToHBox[A])
+      .map(addFinalCharGlue)
+
+  // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
+  // Returns (HBox‚ Final character in the word)
+  def wordToHBox[A >: String](w: String): (HBox[A], Character) =
+    Hyphenator.setHyphenDir("hyphendir")
+    val hyphenator = new Hyphenator("en", "GB", 2, 2);
+    val hyphen = hyphenator.hyphenate(w)
+    val hyphenPoints =
+      (0 :: (hyphen.getHyphenationPoints().toList)) :+ w.length()
+    // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
+    // should those ligatures be across penalties. In addition, re-glyphing will be needed in
+    // the final render - which should restore these ligatures.
+    val wordFragments = w.getSubStrings(hyphenPoints)
+    val subBoxes = wordFragments.map(s => wordFragmentToHBox(s, font))
+    val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
+    ???
+
+  // Adds the appropriate glue to the HBox based on its final character
+  def addFinalCharGlue[A >: String](h: HBox[A], c: Character): HBox[A] =
+    val glue: Glue[A] = c match
+      case '.' => Glue(5, 5.5, 0.5)
+      case _   => Glue(5, 5.5, 0.5)
+    h match
+      case PrimitiveHBox(height, width, depth, contents) =>
+        ContainerHBox(List(h, glue))
+      case ContainerHBox(contents) => ContainerHBox(contents :+ glue)
+
+  def wordFragmentToHBox[A >: String](s: String, f: Font): HBox[A] =
+    val awtFont = f.getAwtFont
+    val ctx = new FontRenderContext(new AffineTransform(), true, true)
+    val glyphs =
+      awtFont.layoutGlyphVector(ctx, s.toCharArray(), 0, s.length(), 0)
+    val bounds = glyphs.getVisualBounds()
+    PrimitiveHBox[A](
+      bounds.getHeight().toFloat,
+      bounds.getWidth().toFloat,
+      0,
+      s
+    )
+
+  def intersperseHBoxesWithPenalties[A](hs: List[HBox[A]]): List[HBoxElem[A]] =
+    hs match
+      case h :: hs2 =>
+        h :: interwordGlue :: intersperseHBoxesWithPenalties(hs2)
+      case h :: Nil => List(h)
+      case Nil      => Nil
 
   val press = printToTxt compose setToCharacterStream

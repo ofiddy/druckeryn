@@ -40,7 +40,7 @@ object BoxAndGlue:
         case c: ContainerHBox[_] => c.width
         case g: Glue[_]          => g.ideal
       }
-      .max()
+      .sum()
 
     override def depth: Float = contents
       .collect {
@@ -56,3 +56,5 @@ object BoxAndGlue:
   def finishingGlue[A]: Glue[A] = Glue(0, 0, 100000)
 
   def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)
+
+  def interwordGlue[A]: Glue[A] = Glue(4, 2, 1.5)

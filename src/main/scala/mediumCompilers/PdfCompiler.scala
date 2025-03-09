@@ -37,7 +37,7 @@ object PdfCompiler {
       .put(PdfName.CREATOR, PdfString(Document.getVersion()))
 
     val typeface = BaseFont.createFont(
-      "C:\\Users\\fiddy\\AppData\\Local\\Microsoft\\Windows\\Fonts\\EBGaramond-Regular.ttf",
+      "fonts\\EBGaramond-Regular.ttf",
       BaseFont.IDENTITY_H,
       BaseFont.EMBEDDED
     )
