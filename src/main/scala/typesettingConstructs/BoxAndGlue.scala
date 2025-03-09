@@ -21,7 +21,8 @@ object BoxAndGlue:
       extends HBoxElem[A]
       with VBoxElem[A]
   case class Penalty[A](value: Float, consequentTag: Boolean)
-      extends HBoxElem[A]
+      extends HBoxElem[A]:
+    override def toString(): String = "-"
 
   case class ContainerHBox[A](contents: List[HBoxElem[A]])
       extends HBox[A]

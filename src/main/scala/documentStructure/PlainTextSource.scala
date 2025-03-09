@@ -28,6 +28,8 @@ import java.awt.font.GlyphVector
 import java.awt.font.FontRenderContext
 import java.awt.geom.AffineTransform
 import druckeryn.BoxAndGlue.Glue
+import com.lowagie.text.pdf.hyphenation.Hyphenation
+import druckeryn.BoxAndGlue.Penalty
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -55,6 +57,7 @@ object PlainTextSource:
           Queue(),
           Nil
         )
+      println(paragraphs)
       // Step 2: Arrange those paragraphs into pages
       // TODO
       ???
@@ -70,7 +73,7 @@ object PlainTextSource:
       contentsToHBoxes(
         xs2,
         overall enqueue ContainerHBox(
-          (finishingPenalty :: finishingGlue :: currentParagraph).reverse
+          currentParagraph :+ finishingGlue :+ finishingPenalty
         ),
         List()
       )
@@ -86,12 +89,12 @@ object PlainTextSource:
       contentsToHBoxes(
         xs2,
         overall,
-        stringToHBoxes[Elements](x) ++ currentParagraph
+        currentParagraph ++ stringToHBoxes[Elements](x)
       )
 
     case Nil =>
       (overall enqueue ContainerHBox(
-        (finishingPenalty :: finishingGlue :: currentParagraph).reverse
+        currentParagraph :+ finishingGlue :+ finishingPenalty
       )).toList
 
   def stringToHBoxes[A >: String](s: String): List[HBoxElem[A]] =
@@ -110,22 +113,23 @@ object PlainTextSource:
   def wordToHBox[A >: String](w: String): (HBox[A], Character) =
     Hyphenator.setHyphenDir("hyphendir")
     val hyphenator = new Hyphenator("en", "GB", 2, 2);
-    val hyphen = hyphenator.hyphenate(w)
-    val hyphenPoints =
-      (0 :: (hyphen.getHyphenationPoints().toList)) :+ w.length()
+    val hyphenPoints = hyphenator.hyphenate(w) match
+      case null => Nil
+      case h: Hyphenation =>
+        (0 :: (h.getHyphenationPoints().toList)) :+ w.length()
     // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
     // should those ligatures be across penalties. In addition, re-glyphing will be needed in
     // the final render - which should restore these ligatures.
     val wordFragments = w.getSubStrings(hyphenPoints)
-    val subBoxes = wordFragments.map(s => wordFragmentToHBox(s, font))
+    val subBoxes = wordFragments.map(s => wordFragmentToHBox[A](s, font))
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
-    ???
+    (ContainerHBox(penaltiesApplied), w.last)
 
   // Adds the appropriate glue to the HBox based on its final character
   def addFinalCharGlue[A >: String](h: HBox[A], c: Character): HBox[A] =
     val glue: Glue[A] = c match
       case '.' => Glue(5, 5.5, 0.5)
-      case _   => Glue(5, 5.5, 0.5)
+      case _   => interwordGlue
     h match
       case PrimitiveHBox(height, width, depth, contents) =>
         ContainerHBox(List(h, glue))
@@ -146,8 +150,8 @@ object PlainTextSource:
 
   def intersperseHBoxesWithPenalties[A](hs: List[HBox[A]]): List[HBoxElem[A]] =
     hs match
-      case h :: hs2 =>
-        h :: interwordGlue :: intersperseHBoxesWithPenalties(hs2)
+      case h1 :: h2 :: hs2 =>
+        h1 :: Penalty(50, true) :: intersperseHBoxesWithPenalties(h2 :: hs2)
       case h :: Nil => List(h)
       case Nil      => Nil
 
