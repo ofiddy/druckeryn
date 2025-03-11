@@ -30,6 +30,9 @@ import java.awt.geom.AffineTransform
 import druckeryn.BoxAndGlue.Glue
 import com.lowagie.text.pdf.hyphenation.Hyphenation
 import druckeryn.BoxAndGlue.Penalty
+import druckeryn.BoxAndGlue.totalWidth
+import druckeryn.BoxAndGlue.totalShrink
+import druckeryn.BoxAndGlue.totalStretch
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -57,7 +60,7 @@ object PlainTextSource:
           Queue(),
           Nil
         )
-      println(paragraphs)
+      println(paragraphs.map(p => p.toString() + "\n"))
       // Step 2: Arrange those paragraphs into pages
       // TODO
       ???
@@ -156,3 +159,16 @@ object PlainTextSource:
       case Nil      => Nil
 
   val press = printToTxt compose setToCharacterStream
+
+  // Calculates r_i as dictated in the Knuth-Plass algorithm
+  def lineAdjustmentRatio(
+      contents: List[HBoxElem[?]],
+      desiredLineLength: Float
+  ): Float =
+    val width = totalWidth(contents)
+    val shrink = totalShrink(contents)
+    val stretch = totalStretch(contents)
+    if (width > desiredLineLength)
+      (desiredLineLength - width) / shrink
+    else
+      (desiredLineLength - width) / stretch
