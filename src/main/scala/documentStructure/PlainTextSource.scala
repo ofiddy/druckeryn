@@ -172,3 +172,7 @@ object PlainTextSource:
       (desiredLineLength - width) / shrink
     else
       (desiredLineLength - width) / stretch
+
+  def lineBadness(lineAdjustmentRatio: Float): Float =
+    if lineAdjustmentRatio < -1 then Integer.MAX_VALUE
+    else 100 * math.pow(math.abs(lineAdjustmentRatio), 3).toFloat
