@@ -9,12 +9,19 @@ import druckeryn.BoxAndGlue.Glue
 
 object Codex:
   val INTERWORD_GLUE = Glue[Any](3.33333, 1.66666, 1.11111)
+  val INTERLINE_DISTANCE = 5
 
   type CodexContents = GlyphVector
 
-  sealed case class CodexStructure[A](pages: List[Page[CodexContents | A]])
-      extends Paginated
+  sealed case class NaiveCodex[A](
+      pages: List[A4Page[CodexContents | A]],
+      pageTemplate: PageTemplate = PageTemplate(
+        List(ContentTemplate((10, 10), (30, 30)))
+      )
+  ) extends Paginated
       with TextualContent:
     override def getSourcePlainText: String = ""
 
-  type Page[T] = ContainerVBox[T]
+  case class A4Page[A](contentAreas: List[ContentTemplate])
+  case class PageTemplate(contentAreas: List[ContentTemplate])
+  case class ContentTemplate(pos: (Float, Float), size: (Float, Float))

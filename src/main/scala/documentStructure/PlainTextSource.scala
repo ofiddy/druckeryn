@@ -9,7 +9,7 @@ import druckeryn.DocumentStructure.Manuscript
 import druckeryn.TxtCompiler.printToTxt
 import druckeryn.ContentElements.PageInspectionElement
 import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.Codex.CodexStructure
+import druckeryn.Codex.NaiveCodex
 import druckeryn.BoxAndGlue.HBox
 import scala.collection.immutable.Queue
 import scala.annotation.tailrec
@@ -55,7 +55,7 @@ object PlainTextSource:
           )
       )
 
-  val setToCodex: PlainTextSource => CodexStructure[Elements] =
+  val setToCodex: PlainTextSource => NaiveCodex[Elements] =
     (p) =>
       // Step 1: Make a list of paragraphs, themselves HBox lists
       val paragraphs =
@@ -64,12 +64,23 @@ object PlainTextSource:
           Queue(),
           Nil
         )
-      // println(paragraphs.map(p => p.toString() + "\nPARAGRAPH END\n"))
-      // Step 2: Arrange those paragraphs into pages
-      // TODO
+      // Step 2: Arrange those paragraphs into lines
       val brokenLines =
         paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 50))
-      ???
+
+      // Step 3: Normalize for final content generation
+      val normalizedLines =
+        brokenLines.map(
+          _.map(l =>
+            normalizeHboxes(
+              l,
+              font.getHyphenHBox.asInstanceOf[PrimitiveHBox[Elements]]
+            )
+          )
+        )
+
+      // Step 4: Start inserting lines into pages, starting new pages
+      // if no room remains for a line
 
   @tailrec
   def contentsToHBoxes(
@@ -189,14 +200,14 @@ object PlainTextSource:
   // TODO: Groundbreaking awesome functional version
   // TODO: Two passes, first without hyphenation
   def breakIntoLines[A](
-      paragraph: ContainerHBox[?],
+      paragraph: ContainerHBox[A],
       consecutiveDemerit: Float = 3000,
       looseness: Int = 0,
       threshold: Float = 1.26,
       lineLengths: Function[Int, Float]
-  ): List[List[HBoxElem[?]]] =
+  ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
-        e: Glue[?] | Penalty[?],
+        e: Glue[A] | Penalty[A],
         lineNum: Int,
         totalDemerits: Float,
         index: Option[Int],
@@ -211,9 +222,9 @@ object PlainTextSource:
 
     val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
 
-    def getGlueOrPenalty(i: Int): Glue[?] | Penalty[?] = hboxes(i) match
-      case p: Penalty[_] => p
-      case g: Glue[_]    => g
+    def getGlueOrPenalty(i: Int): Glue[A] | Penalty[A] = hboxes(i) match
+      case p: Penalty[A] => p
+      case g: Glue[A]    => g
       case _             => ??? // TODO: Handle this nicer
 
     val activeNodes =
@@ -235,7 +246,6 @@ object PlainTextSource:
           lineAdjustmentRatio(proposedLine.toList, lineLengths(a.lineNum))
 
         if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
-          println(s"Deactivating ${a}")
           toDeactivate.addOne(a)
         if (adjustmentRatio < threshold) then
           feasibleBreaks.addOne((a, proposedLine.toList))
@@ -278,3 +288,20 @@ object PlainTextSource:
         lines
           .foreach(l => println(l))
         lines
+
+  // Normalize: combine adjacent glue and ensure any broken penalties are replaced with hyphens where appropriate,
+  // and strip glue from line endings
+  def normalizeHboxes[A >: String](
+      hs: List[HBoxElem[A]],
+      hyphenBox: PrimitiveHBox[A]
+  ): List[HBoxElem[A]] =
+    hs match
+      case (g1: Glue[_]) :: (g2: Glue[_]) :: hs2 =>
+        normalizeHboxes((g1 + g2) :: hs2, hyphenBox)
+      case (g: Glue[_]) :: Nil => Nil
+
+      case (Penalty(_, true, _)) :: Nil => List(hyphenBox)
+      case (p: Penalty[_]) :: hs2       => normalizeHboxes(hs2, hyphenBox)
+
+      case h :: hs2 => h :: normalizeHboxes(hs2, hyphenBox)
+      case Nil      => List()
