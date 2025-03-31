@@ -37,6 +37,8 @@ import druckeryn.BoxAndGlue.isBreakpoint
 import scala.collection.mutable
 import druckeryn.BoxAndGlue.isPenalty
 import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.Codex.PageTemplate
+import druckeryn.Codex.A4Page
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -56,6 +58,7 @@ object PlainTextSource:
       )
 
   val setToCodex: PlainTextSource => NaiveCodex[Elements] =
+    given Font = font
     (p) =>
       // Step 1: Make a list of paragraphs, themselves HBox lists
       val paragraphs =
@@ -72,15 +75,20 @@ object PlainTextSource:
       val normalizedLines =
         brokenLines.map(
           _.map(l =>
-            normalizeHboxes(
+            val hs = normalizeHboxes(
               l,
               font.getHyphenHBox.asInstanceOf[PrimitiveHBox[Elements]]
             )
+            // Step 3.5: recombine hboxes into glue-seperated strings
+            val recombinedLine = recombineSpaceSeperated(hs)
+            println(recombinedLine)
+            // Step 4: rerender words into glyphs and H-Boxes
           )
         )
 
-      // Step 4: Start inserting lines into pages, starting new pages
+      // Step 5: Start inserting lines into pages, starting new pages
       // if no room remains for a line
+      ???
 
   @tailrec
   def contentsToHBoxes(
@@ -286,12 +294,10 @@ object PlainTextSource:
           leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
         val lines = hboxes.getSubSlices(breakIndices :+ hboxes.size)
         lines
-          .foreach(l => println(l))
-        lines
 
   // Normalize: combine adjacent glue and ensure any broken penalties are replaced with hyphens where appropriate,
   // and strip glue from line endings
-  def normalizeHboxes[A >: String](
+  def normalizeHboxes[A](
       hs: List[HBoxElem[A]],
       hyphenBox: PrimitiveHBox[A]
   ): List[HBoxElem[A]] =
@@ -305,3 +311,28 @@ object PlainTextSource:
 
       case h :: hs2 => h :: normalizeHboxes(hs2, hyphenBox)
       case Nil      => List()
+
+  // @tailrec
+  // def generatePagesFromLines[A >: String](
+  //     lines: List[ContainerHBox[A]],
+  //     template: PageTemplate,
+  //     pages: List[A4Page[A]]
+  // ) =
+  //   def newPage = A4Page()
+
+  def recombineSpaceSeperated(
+      hboxes: List[HBoxElem[Elements]]
+  )(using f: Font): List[HBoxElem[Elements]] = hboxes match
+    case h1 :: h2 :: hs =>
+      (h1, h2) match
+        case (
+              PrimitiveHBox(h1, w1, d1, s1: String),
+              PrimitiveHBox(h2, w2, d2, s2: String)
+            ) =>
+          recombineSpaceSeperated(
+            wordFragmentToHBox[Elements](s1 + s2, f) :: hs
+          )
+        case _ => h1 :: recombineSpaceSeperated(h2 :: hs)
+
+    case h1 :: hs => h1 :: recombineSpaceSeperated(hs)
+    case Nil      => Nil

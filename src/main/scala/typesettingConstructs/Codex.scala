@@ -6,6 +6,7 @@ import druckeryn.SemanticChannels.ImageContent
 import druckeryn.BoxAndGlue.ContainerVBox
 import java.awt.font.GlyphVector
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.BoxAndGlue.HBox
 
 object Codex:
   val INTERWORD_GLUE = Glue[Any](3.33333, 1.66666, 1.11111)
@@ -22,6 +23,6 @@ object Codex:
       with TextualContent:
     override def getSourcePlainText: String = ""
 
-  case class A4Page[A](contentAreas: List[ContentTemplate])
+  case class A4Page[A](writeHead: (Float, Float), currentContent: List[HBox[A]])
   case class PageTemplate(contentAreas: List[ContentTemplate])
   case class ContentTemplate(pos: (Float, Float), size: (Float, Float))
