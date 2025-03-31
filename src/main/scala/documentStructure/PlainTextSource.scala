@@ -36,6 +36,7 @@ import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.BoxAndGlue.isBreakpoint
 import scala.collection.mutable
 import druckeryn.BoxAndGlue.isPenalty
+import druckeryn.BoxAndGlue.finishingPenalty
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -67,7 +68,7 @@ object PlainTextSource:
       // Step 2: Arrange those paragraphs into pages
       // TODO
       val brokenLines =
-        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 30))
+        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 50))
       ???
 
   @tailrec
@@ -81,7 +82,7 @@ object PlainTextSource:
       contentsToHBoxes(
         xs2,
         overall enqueue ContainerHBox(
-          currentParagraph :+ finishingGlue
+          currentParagraph :+ finishingGlue :+ finishingPenalty
         ),
         List()
       )
@@ -102,7 +103,7 @@ object PlainTextSource:
 
     case Nil =>
       (overall enqueue ContainerHBox(
-        currentParagraph :+ finishingGlue
+        currentParagraph :+ finishingGlue :+ finishingPenalty
       )).toList
 
   def stringToHBoxes[A >: String](s: String): List[HBoxElem[A]] =
@@ -229,16 +230,20 @@ object PlainTextSource:
       val toDeactivate = mutable.ArrayBuffer[Breakpoint]()
 
       activeNodes.foreach(a => {
-        val proposedLine = hboxes.slice(a.getIndex + 1, b)
+        val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
         val adjustmentRatio =
           lineAdjustmentRatio(proposedLine.toList, lineLengths(a.lineNum))
 
-        if (adjustmentRatio < -1) then toDeactivate.addOne(a)
-        else if (adjustmentRatio < threshold) then
+        if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
+          println(s"Deactivating ${a}")
+          toDeactivate.addOne(a)
+        if (adjustmentRatio < threshold) then
           feasibleBreaks.addOne((a, proposedLine.toList))
       })
 
+      // Remove inactive nodes
       activeNodes --= toDeactivate
+
       val demeritedBreaks = feasibleBreaks.map((a, l) => {
         val r = lineAdjustmentRatio(l, lineLengths(a.lineNum))
         val badness = lineBadness(r)
@@ -253,6 +258,7 @@ object PlainTextSource:
           case _ => Math.pow(1 + badness, 2)
         (a, additionalDemerit.floatValue + a.totalDemerits)
       })
+
       // Select the break with the fewest total demerits
       demeritedBreaks.sortBy((_, d) => d).headOption match
         case Some((a, d)) =>
@@ -262,8 +268,6 @@ object PlainTextSource:
 
         case None =>
     })
-
-    println("\n\n\nEND LOOP\n\n\n")
     activeNodes.sortBy((b => b.totalDemerits)).headOption match
       case None                   => List()
       case Some(leastDemeritNode) =>
@@ -272,11 +276,5 @@ object PlainTextSource:
           leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
         val lines = hboxes.getSubSlices(breakIndices :+ hboxes.size)
         lines
-          .foreach(l =>
-            print(l)
-            println(
-              // s":  ${totalWidth(l.filterNot(isPenalty))} shrinking ${{ totalShrink(l.filterNot(isPenalty)) }}"
-              s":    ${{ lineBadness(lineAdjustmentRatio(l, 30)) }}"
-            )
-          )
+          .foreach(l => println(l))
         lines
