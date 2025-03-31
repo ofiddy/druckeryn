@@ -1,12 +1,12 @@
 package druckeryn
 
-import scala.collection.mutable.ArrayBuffer
+import scala.collection.mutable
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
     this: M =>
 
-    val contents = new ArrayBuffer[A]
+    val contents = new mutable.ArrayBuffer[A]
     def add(e: A) =
       contents += e
       this

@@ -1,15 +1,20 @@
 package druckeryn
 
 import java.awt.font.GlyphVector
+import scala.compiletime.ops.boolean
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
   // Implements the Knuth-Liang-Plass algorithms
-  trait HBoxElem[A]
+  trait HBoxElem[A]:
+    def flattenedContents: List[HBoxElem[A]] = List(this)
+
   trait HBox[A] extends HBoxElem[A]:
     def height: Float
     def width: Float
     def depth: Float
+
+  // For single glyphs or inseperable glyph strings: atomic but not necessarily single
   case class PrimitiveHBox[A](
       height: Float,
       width: Float,
@@ -18,11 +23,12 @@ object BoxAndGlue:
   ) extends HBox[A]
       with VBoxElem[A]:
     override def toString(): String = contents.toString()
+
   case class Glue[A](ideal: Float, shrink: Float, stretch: Float)
       extends HBoxElem[A]
       with VBoxElem[A]:
     override def toString(): String = " "
-  case class Penalty[A](value: Float, consequentTag: Boolean)
+  case class Penalty[A](value: Int, consequentTag: Boolean, width: Float = 0)
       extends HBoxElem[A]:
     override def toString(): String = "-"
 
@@ -42,6 +48,7 @@ object BoxAndGlue:
         case p: PrimitiveHBox[_] => p.width
         case c: ContainerHBox[_] => c.width
         case g: Glue[_]          => g.ideal
+        case p: Penalty[_]       => p.width
       }
       .sum()
 
@@ -51,8 +58,10 @@ object BoxAndGlue:
         case c: ContainerHBox[_] => c.depth
       }
       .max()
-    override def toString(): String =
-      contents.flatMap(c => c.toString()).mkString
+    // override def toString(): String =
+    //   contents.flatMap(c => c.toString()).mkString
+
+    override def flattenedContents: List[HBoxElem[A]] = contents
 
   trait VBoxElem[A]
 
@@ -90,3 +99,12 @@ object BoxAndGlue:
         case _                       => 0
     )
     .sum()
+
+  def isBreakpoint(b: HBoxElem[?]): Boolean = b match
+    case _: Glue[?]    => true
+    case _: Penalty[?] => true
+    case _             => false
+
+  def isPenalty(b: HBoxElem[?]): Boolean = b match
+    case _: Penalty[?] => true
+    case _             => false
