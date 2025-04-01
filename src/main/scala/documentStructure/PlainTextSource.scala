@@ -79,14 +79,13 @@ object PlainTextSource:
               l,
               font.getHyphenHBox.asInstanceOf[PrimitiveHBox[Elements]]
             )
-            // Step 3.5: recombine hboxes into glue-seperated strings
+            // Step 3.5: recombine hboxes into glue-seperated chunks and reset
             val recombinedLine = recombineSpaceSeperated(hs)
             println(recombinedLine)
-            // Step 4: rerender words into glyphs and H-Boxes
           )
         )
 
-      // Step 5: Start inserting lines into pages, starting new pages
+      // Step 4: Start inserting lines into pages, starting new pages
       // if no room remains for a line
       ???
 
@@ -312,13 +311,26 @@ object PlainTextSource:
       case h :: hs2 => h :: normalizeHboxes(hs2, hyphenBox)
       case Nil      => List()
 
-  // @tailrec
-  // def generatePagesFromLines[A >: String](
-  //     lines: List[ContainerHBox[A]],
-  //     template: PageTemplate,
-  //     pages: List[A4Page[A]]
-  // ) =
-  //   def newPage = A4Page()
+  @tailrec
+  def generatePagesFromLines[A >: String](
+      lines: List[ContainerHBox[A]],
+      template: PageTemplate,
+      pages: List[A4Page[A]]
+  ): List[A4Page[A]] =
+    lines match
+      case Nil => pages
+      case l :: ls =>
+        pages match
+          case Nil =>
+            generatePagesFromLines(lines, template, List(A4Page[A](template)))
+          case p :: ps if !p.canFit(l) =>
+            generatePagesFromLines(
+              l :: ls,
+              template,
+              A4Page[A](template) :: p :: ps
+            )
+          case p :: ps =>
+            generatePagesFromLines(ls, template, p.addLine(l) :: ps)
 
   def recombineSpaceSeperated(
       hboxes: List[HBoxElem[Elements]]
