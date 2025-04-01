@@ -7,11 +7,18 @@ import java.awt.font.FontRenderContext
 import java.awt.geom.AffineTransform
 import druckeryn.BoxAndGlue.HBox
 import scala.compiletime.uninitialized
+import com.lowagie.text.pdf.BaseFont
 
 object Font {
   class Font(filepath: String):
     val getAwtFont: java.awt.Font =
       awtFont.createFont(awtFont.TRUETYPE_FONT, new File(filepath))
+
+    val getBaseTypeface: BaseFont = BaseFont.createFont(
+      filepath,
+      BaseFont.IDENTITY_H,
+      BaseFont.EMBEDDED
+    )
 
     private var hyphenHBox: Option[PrimitiveHBox[String]] = None
 

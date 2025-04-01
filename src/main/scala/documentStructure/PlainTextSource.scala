@@ -71,7 +71,7 @@ object PlainTextSource:
         )
       // Step 2: Arrange those paragraphs into lines
       val brokenLines =
-        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 49.6))
+        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 300))
 
       // Step 3: Normalize for final content generation
       val normalizedLines =
@@ -86,18 +86,18 @@ object PlainTextSource:
             ContainerHBox(recombinedLine)
           ).filter(p => p.hasPrimitiveContent)
         )
-      println(normalizedLines)
 
       // Step 4: Start inserting lines into pages, starting new pages
       // if no room remains for a line
-      val pages =
+      val pages: List[A4Page[Elements]] =
         generatePagesFromLines(
           normalizedLines.flatten,
           PageTemplate(List(fullTemplateA4)),
           Nil
         )
       println(pages.reverse.mkString("\n"))
-      ???
+
+      NaiveCodex[Elements](pages.reverse)
 
   @tailrec
   def contentsToHBoxes(
@@ -179,8 +179,8 @@ object PlainTextSource:
       awtFont.layoutGlyphVector(ctx, s.toCharArray(), 0, s.length(), 0)
     val bounds = glyphs.getVisualBounds()
     PrimitiveHBox[A](
-      bounds.getHeight().toFloat,
-      bounds.getWidth().toFloat,
+      bounds.getHeight().toFloat * 12,
+      bounds.getWidth().toFloat * 12,
       0,
       s
     )

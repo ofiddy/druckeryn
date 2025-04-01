@@ -10,27 +10,31 @@ import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.ContainerHBox
 import scala.collection.immutable.Queue
+import druckeryn.SemanticChannels.PositionedHBox
+import druckeryn.SemanticChannels.Page
 
 object Codex:
-  val INTERWORD_GLUE = Glue[Any](3.33333, 1.66666, 1.11111)
-  val INTERLINE_DISTANCE = 2
-
-  type CodexContents = GlyphVector
+  val INTERWORD_GLUE = Glue[Any](24, 12, 8)
+  val INTERLINE_DISTANCE = 13
 
   sealed case class NaiveCodex[A](
-      pages: List[A4Page[CodexContents | A]],
+      pages: List[A4Page[A]],
       pageTemplate: PageTemplate = PageTemplate(
         List(ContentTemplate((10, 10), (30, 30)))
       )
-  ) extends Paginated
+  ) extends Paginated[A]
       with TextualContent:
     override def getSourcePlainText: String = ""
+    def getPages = pages
 
   case class A4Page[A](
       writeHead: (Float, Float),
       currentContent: Queue[PositionedHBox[A]],
       remainingAreas: List[ContentTemplate]
-  ):
+  ) extends Page[A]:
+    def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
+      currentContent.toList
+
     def canFit(l: ContainerHBox[A], baselineHeight: Float): Boolean =
       remainingAreas match
         case Nil => false
@@ -85,10 +89,6 @@ object Codex:
 
   case class PageTemplate(contentAreas: List[ContentTemplate])
   case class ContentTemplate(pos: (Float, Float), size: (Float, Float))
-  case class PositionedHBox[A](
-      pos: (Float, Float),
-      intendedWidth: Float,
-      contents: HBox[A]
-  )
 
-  val fullTemplateA4 = ContentTemplate((0, 0), (49.6f, 70.2f))
+  val fullTemplateA4 =
+    ContentTemplate((20, 20), (300, 800)) // Actual width is 595

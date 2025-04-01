@@ -16,8 +16,14 @@ import com.lowagie.text.pdf.HyphenationAuto
 import com.lowagie.text.pdf.hyphenation.Hyphenator
 import com.lowagie.text.Chunk
 import com.lowagie.text.Rectangle
+import druckeryn.SemanticChannels.Paginated
+import druckeryn.Font.eb_garamond_regular
+import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.BoxAndGlue.Glue
+import druckeryn.BoxAndGlue.totalStretch
+import druckeryn.BoxAndGlue.totalShrink
 
-object PdfCompiler {
+object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
       document: Paragraphed
   ) =
@@ -42,7 +48,7 @@ object PdfCompiler {
       BaseFont.EMBEDDED
     )
 
-    val font = Font(typeface, 11);
+    val font = Font(typeface, 11)
 
     val paragraphs = document.getSourceContentSegments
     paragraphs.foreach { p =>
@@ -59,4 +65,45 @@ object PdfCompiler {
     }
 
     outputDoc.close()
-}
+
+  def paginatedToPdf[A](document: Paginated[A]) =
+    val outputDoc = Document()
+    outputDoc.setPageSize(PageSize.A4)
+    val instance =
+      PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
+    outputDoc.open()
+    val typeface = eb_garamond_regular.getBaseTypeface
+    val cb = instance.getDirectContent()
+
+    document.getPages.foreach(p =>
+      outputDoc.newPage()
+      cb.beginText()
+      cb.setFontAndSize(typeface, 12)
+      p.getOrderedAndPositionedContent.foreach(l =>
+        val contentWidth = l.contents.width
+        val spaceDiff = l.intendedWidth - contentWidth
+        val lineStretch = totalStretch(l.contents.contents)
+        val lineShrink = totalShrink(l.contents.contents)
+        val (x, y) = l.pos
+        cb.setTextMatrix(x, PageSize.A4.getHeight() - y)
+        l.contents.flattenedContents.foreach(_ match
+          case PrimitiveHBox(height, width, depth, contents) =>
+            val x = cb.getXTLM()
+            val y = cb.getYTLM()
+            cb.lineTo(x + width, y)
+            cb.showTextKerned(contents.toString())
+            cb.setTextMatrix(x + width, y)
+          case Glue(ideal, shrink, stretch) =>
+            val x = cb.getXTLM()
+            val y = cb.getYTLM()
+            val glueDiff =
+              if spaceDiff < 0 then shrink * (spaceDiff / lineShrink)
+              else stretch * (spaceDiff / lineStretch)
+            cb.setTextMatrix(x + ideal + glueDiff, y)
+        )
+        // cb.showText(l.contents.toString())
+      )
+      cb.endText()
+    )
+
+    outputDoc.close()
