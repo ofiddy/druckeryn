@@ -39,6 +39,8 @@ import druckeryn.BoxAndGlue.isPenalty
 import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.Codex.PageTemplate
 import druckeryn.Codex.A4Page
+import druckeryn.Codex.INTERLINE_DISTANCE
+import druckeryn.Codex.fullTemplateA4
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -69,7 +71,7 @@ object PlainTextSource:
         )
       // Step 2: Arrange those paragraphs into lines
       val brokenLines =
-        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 50))
+        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 49.6))
 
       // Step 3: Normalize for final content generation
       val normalizedLines =
@@ -81,12 +83,20 @@ object PlainTextSource:
             )
             // Step 3.5: recombine hboxes into glue-seperated chunks and reset
             val recombinedLine = recombineSpaceSeperated(hs)
-            println(recombinedLine)
-          )
+            ContainerHBox(recombinedLine)
+          ).filter(p => p.hasPrimitiveContent)
         )
+      println(normalizedLines)
 
       // Step 4: Start inserting lines into pages, starting new pages
       // if no room remains for a line
+      val pages =
+        generatePagesFromLines(
+          normalizedLines.flatten,
+          PageTemplate(List(fullTemplateA4)),
+          Nil
+        )
+      println(pages.reverse.mkString("\n"))
       ???
 
   @tailrec
@@ -323,14 +333,16 @@ object PlainTextSource:
         pages match
           case Nil =>
             generatePagesFromLines(lines, template, List(A4Page[A](template)))
-          case p :: ps if !p.canFit(l) =>
+          case p :: ps if !p.canFit(l, INTERLINE_DISTANCE) =>
             generatePagesFromLines(
               l :: ls,
               template,
               A4Page[A](template) :: p :: ps
             )
           case p :: ps =>
-            generatePagesFromLines(ls, template, p.addLine(l) :: ps)
+            p.addLine(l, INTERLINE_DISTANCE) match
+              case Right(_) => println("TODO Handle this better!"); Nil
+              case Left(p)  => generatePagesFromLines(ls, template, p :: ps)
 
   def recombineSpaceSeperated(
       hboxes: List[HBoxElem[Elements]]

@@ -27,7 +27,7 @@ object BoxAndGlue:
   case class Glue[A](ideal: Float, shrink: Float, stretch: Float)
       extends HBoxElem[A]
       with VBoxElem[A]:
-    override def toString(): String = ""
+    override def toString(): String = " "
     def +(g: Glue[A]): Glue[A] = Glue(
       this.ideal + g.ideal,
       this.shrink + g.shrink,
@@ -68,6 +68,12 @@ object BoxAndGlue:
       contents.flatMap(c => c.toString()).mkString
 
     override def flattenedContents: List[HBoxElem[A]] = contents
+
+    def hasPrimitiveContent: Boolean = contents.exists(_ match
+      case _: PrimitiveHBox[A] => true
+      case c: ContainerHBox[A] => c.hasPrimitiveContent
+      case _                   => false
+    )
 
   trait VBoxElem[A]
 
