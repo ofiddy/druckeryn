@@ -66,46 +66,59 @@ object PlainTextSource:
           )
       )
 
-  val setToCodex: PlainTextSource => NaiveCodex[Elements] =
+  def setToCodex1[M <: Manuscript[Elements, M]](
+      p: Manuscript[Elements, M]
+  ): NaiveCodex[Elements] =
     given Font = font
-    (p) =>
-      // Step 1: Make a list of paragraphs, themselves HBox lists
-      val paragraphs =
-        contentsToHBoxes(
-          p.contents.toList,
-          Queue(),
-          Nil
-        )
-      // Step 2: Arrange those paragraphs into lines
-      val brokenLines =
-        paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 300))
+    // Step 1: Make a list of paragraphs, themselves HBox lists
+    val paragraphs =
+      contentsToHBoxes(
+        p.contents.toList,
+        Queue(),
+        Nil
+      )
+    setToCodex2(paragraphs)
 
-      // Step 3: Normalize for final content generation
-      val normalizedLines =
-        brokenLines.map(
-          _.map(l =>
-            val hs = normalizeHboxes(
-              l,
-              font.getHyphenHBox.asInstanceOf[PrimitiveHBox[Elements]]
-            )
-            // Step 3.5: recombine hboxes into glue-seperated chunks and reset
-            val recombinedLine = recombineSpaceSeperated(hs)
-            ContainerHBox(recombinedLine)
-          ).filter(p => p.hasPrimitiveContent)
-        )
+  def setToCodex2[A >: String](
+      paragraphs: List[ContainerHBox[A]]
+  )(using font: Font): NaiveCodex[A] =
+    // // Step 1: Make a list of paragraphs, themselves HBox lists
+    // val paragraphs =
+    //   contentsToHBoxes(
+    //     p.contents.toList,
+    //     Queue(),
+    //     Nil
+    //   )
+    // Step 2: Arrange those paragraphs into lines
+    val brokenLines =
+      paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 300))
 
-      // Step 4: Start inserting lines into pages, starting new pages
-      // if no room remains for a line
-      val pages: List[Page[Elements]] =
-        generatePagesFromLines(
-          normalizedLines.flatten,
-          PageTemplate(List(fullTemplateA4)),
-          Nil,
-          CodexPage.apply[Elements]
-        )
-      println(pages.reverse.mkString("\n"))
+    // Step 3: Normalize for final content generation
+    val normalizedLines =
+      brokenLines.map(
+        _.map(l =>
+          val hs = normalizeHboxes(
+            l,
+            font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
+          )
+          // Step 3.5: recombine hboxes into glue-seperated chunks and reset
+          val recombinedLine = recombineSpaceSeperated(hs)
+          ContainerHBox(recombinedLine)
+        ).filter(p => p.hasPrimitiveContent)
+      )
 
-      NaiveCodex[Elements](pages.reverse)
+    // Step 4: Start inserting lines into pages, starting new pages
+    // if no room remains for a line
+    val pages: List[Page[A]] =
+      generatePagesFromLines(
+        normalizedLines.flatten,
+        PageTemplate(List(fullTemplateA4)),
+        Nil,
+        CodexPage.apply[A]
+      )
+    println(pages.reverse.mkString("\n"))
+
+    NaiveCodex[A](pages.reverse)
 
   @tailrec
   def contentsToHBoxes(
@@ -144,9 +157,9 @@ object PlainTextSource:
 
   val press = printToTxt compose setToCharacterStream
 
-  def recombineSpaceSeperated(
-      hboxes: List[HBoxElem[Elements]]
-  )(using f: Font): List[HBoxElem[Elements]] = hboxes match
+  def recombineSpaceSeperated[A >: String](
+      hboxes: List[HBoxElem[A]]
+  )(using f: Font): List[HBoxElem[A]] = hboxes match
     case h1 :: h2 :: hs =>
       (h1, h2) match
         case (
@@ -154,7 +167,7 @@ object PlainTextSource:
               PrimitiveHBox(h2, w2, d2, s2: String)
             ) =>
           recombineSpaceSeperated(
-            wordFragmentToHBox[Elements](s1 + s2, f) :: hs
+            wordFragmentToHBox[A](s1 + s2, f) :: hs
           )
         case _ => h1 :: recombineSpaceSeperated(h2 :: hs)
 
@@ -162,7 +175,7 @@ object PlainTextSource:
     case Nil      => Nil
 
   @tailrec
-  def generatePagesFromLines[A >: String](
+  def generatePagesFromLines[A](
       lines: List[ContainerHBox[A]],
       template: PageTemplate,
       pages: List[Page[A]],

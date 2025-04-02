@@ -34,7 +34,7 @@ object Codex:
       currentContent: Queue[PositionedHBox[A]],
       remainingAreas: List[ContentTemplate],
       sizeInPoints: (Float, Float) =
-        (PageSize.A4.getWidth() - 100, PageSize.A4.getHeight())
+        (PageSize.A4.getWidth(), PageSize.A4.getHeight())
   ) extends Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
