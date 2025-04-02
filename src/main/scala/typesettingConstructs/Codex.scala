@@ -14,8 +14,8 @@ import druckeryn.SemanticChannels.PositionedHBox
 import druckeryn.SemanticChannels.Page
 
 object Codex:
-  val INTERWORD_GLUE = Glue[Any](24, 12, 8)
-  val INTERLINE_DISTANCE = 13
+  def INTERWORD_GLUE[A] = Glue[A](4, 2, 1.33333)
+  val INTERLINE_DISTANCE = 14
 
   sealed case class NaiveCodex[A](
       pages: List[A4Page[A]],

@@ -41,6 +41,7 @@ import druckeryn.Codex.PageTemplate
 import druckeryn.Codex.A4Page
 import druckeryn.Codex.INTERLINE_DISTANCE
 import druckeryn.Codex.fullTemplateA4
+import druckeryn.Codex.INTERWORD_GLUE
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -165,8 +166,8 @@ object PlainTextSource:
   // Adds the appropriate glue to the HBox based on its final character
   def addFinalCharGlue[A >: String](h: HBox[A], c: Character): HBox[A] =
     val glue: Glue[A] = c match
-      case '.' => Glue(5, 5.5, 0.5)
-      case _   => interwordGlue
+      case '.' => Glue(5, 3.5, 0.5)
+      case _   => INTERWORD_GLUE
     h match
       case PrimitiveHBox(height, width, depth, contents) =>
         ContainerHBox(List(h, glue))

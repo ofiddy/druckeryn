@@ -10,7 +10,7 @@ import scala.compiletime.uninitialized
 import com.lowagie.text.pdf.BaseFont
 
 object Font {
-  class Font(filepath: String):
+  class Font(val filepath: String):
     val getAwtFont: java.awt.Font =
       awtFont.createFont(awtFont.TRUETYPE_FONT, new File(filepath))
 

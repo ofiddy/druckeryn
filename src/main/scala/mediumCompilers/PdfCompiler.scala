@@ -22,6 +22,7 @@ import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.BoxAndGlue.totalShrink
+import java.awt.font.FontRenderContext
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -42,11 +43,8 @@ object PdfCompiler:
       .getInfo()
       .put(PdfName.CREATOR, PdfString(Document.getVersion()))
 
-    val typeface = BaseFont.createFont(
-      "fonts\\EBGaramond-Regular.ttf",
-      BaseFont.IDENTITY_H,
-      BaseFont.EMBEDDED
-    )
+    val typeface = eb_garamond_regular.getBaseTypeface
+    println(typeface.hasKernPairs())
 
     val font = Font(typeface, 11)
 
@@ -69,11 +67,14 @@ object PdfCompiler:
   def paginatedToPdf[A](document: Paginated[A]) =
     val outputDoc = Document()
     outputDoc.setPageSize(PageSize.A4)
+    LayoutProcessor.enableKernLiga()
     val instance =
       PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
     outputDoc.open()
     val typeface = eb_garamond_regular.getBaseTypeface
+    LayoutProcessor.loadFont(typeface, eb_garamond_regular.filepath)
     val cb = instance.getDirectContent()
+    println(LayoutProcessor.supportsFont(typeface))
 
     document.getPages.foreach(p =>
       outputDoc.newPage()
@@ -90,8 +91,7 @@ object PdfCompiler:
           case PrimitiveHBox(height, width, depth, contents) =>
             val x = cb.getXTLM()
             val y = cb.getYTLM()
-            cb.lineTo(x + width, y)
-            cb.showTextKerned(contents.toString())
+            cb.showText(contents.toString())
             cb.setTextMatrix(x + width, y)
           case Glue(ideal, shrink, stretch) =>
             val x = cb.getXTLM()
