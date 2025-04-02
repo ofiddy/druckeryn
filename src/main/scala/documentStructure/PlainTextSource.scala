@@ -42,6 +42,10 @@ import druckeryn.Codex.A4Page
 import druckeryn.Codex.INTERLINE_DISTANCE
 import druckeryn.Codex.fullTemplateA4
 import druckeryn.Codex.INTERWORD_GLUE
+import druckeryn.BoxAndGlue.stringToHBoxes
+import druckeryn.BoxAndGlue.lineAdjustmentRatio
+import druckeryn.BoxAndGlue.lineBadness
+import druckeryn.BoxAndGlue.wordFragmentToHBox
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -105,7 +109,7 @@ object PlainTextSource:
       xs: List[Elements],
       overall: Queue[ContainerHBox[Elements]],
       currentParagraph: List[HBoxElem[Elements]]
-  ): List[ContainerHBox[Elements]] = xs match
+  )(using Font): List[ContainerHBox[Elements]] = xs match
 
     case (x: BreakElement) :: xs2 =>
       contentsToHBoxes(
@@ -135,82 +139,7 @@ object PlainTextSource:
         currentParagraph :+ finishingGlue :+ finishingPenalty
       )).toList
 
-  def stringToHBoxes[A >: String](s: String): List[HBoxElem[A]] =
-    // 1: Split the strings into words (including grammar)
-    // 2: Proccess each word into lists of characters and penalties/potential breakpoints
-    // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
-    // Trim to ensure no leading/trailing whitespace
-    s.trim
-      .split(" ")
-      .toList
-      .map(wordToHBox[A])
-      .map(addFinalCharGlue)
-
-  // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
-  // Returns (HBox‚ Final character in the word)
-  def wordToHBox[A >: String](w: String): (HBox[A], Character) =
-    Hyphenator.setHyphenDir("hyphendir")
-    val hyphenator = new Hyphenator("en", "GB", 2, 2);
-    val hyphenPoints = hyphenator.hyphenate(w) match
-      case null => Nil
-      case h: Hyphenation =>
-        (0 :: (h.getHyphenationPoints().toList)) :+ w.length()
-    // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
-    // and kerning should those be across penalties. In addition, re-glyphing will be needed in
-    // the final render - which should restore these artifacts.
-    val wordFragments = w.getSubStrings(hyphenPoints)
-    val subBoxes = wordFragments.map(s => wordFragmentToHBox[A](s, font))
-    val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
-    (ContainerHBox(penaltiesApplied), w.last)
-
-  // Adds the appropriate glue to the HBox based on its final character
-  def addFinalCharGlue[A >: String](h: HBox[A], c: Character): HBox[A] =
-    val glue: Glue[A] = c match
-      case '.' => Glue(5, 3.5, 0.5)
-      case _   => INTERWORD_GLUE
-    h match
-      case PrimitiveHBox(height, width, depth, contents) =>
-        ContainerHBox(List(h, glue))
-      case ContainerHBox(contents) => ContainerHBox(contents :+ glue)
-
-  def wordFragmentToHBox[A >: String](s: String, f: Font): HBox[A] =
-    val awtFont = f.getAwtFont
-    val ctx = new FontRenderContext(new AffineTransform(), true, true)
-    val glyphs =
-      awtFont.layoutGlyphVector(ctx, s.toCharArray(), 0, s.length(), 0)
-    val bounds = glyphs.getVisualBounds()
-    PrimitiveHBox[A](
-      bounds.getHeight().toFloat * 12,
-      bounds.getWidth().toFloat * 12,
-      0,
-      s
-    )
-
-  def intersperseHBoxesWithPenalties[A](hs: List[HBox[A]]): List[HBoxElem[A]] =
-    hs match
-      case h1 :: h2 :: hs2 =>
-        h1 :: Penalty(50, true, 1) :: intersperseHBoxesWithPenalties(h2 :: hs2)
-      case h :: Nil => List(h)
-      case Nil      => Nil
-
   val press = printToTxt compose setToCharacterStream
-
-  // Calculates r_i as dictated in the Knuth-Plass algorithm
-  def lineAdjustmentRatio(
-      contents: List[HBoxElem[?]],
-      desiredLineLength: Float
-  ): Float =
-    val width = totalWidth(contents)
-    val shrink = totalShrink(contents)
-    val stretch = totalStretch(contents)
-    if (width > desiredLineLength)
-      (desiredLineLength - width) / shrink
-    else
-      (desiredLineLength - width) / stretch
-
-  def lineBadness(lineAdjustmentRatio: Float): Float =
-    if lineAdjustmentRatio < -1 then Integer.MAX_VALUE
-    else 100 * math.pow(math.abs(lineAdjustmentRatio), 3).toFloat
 
   // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
   // Initial values taken from the TeX algorithm used for the TeXbook
@@ -255,7 +184,7 @@ object PlainTextSource:
 
     breakpointIndices.foreach(b => {
       val feasibleBreaks =
-        mutable.ArrayBuffer[(Breakpoint, List[HBoxElem[?]])]()
+        mutable.ArrayBuffer[(Breakpoint, List[HBoxElem[A]])]()
       val toDeactivate = mutable.ArrayBuffer[Breakpoint]()
 
       activeNodes.foreach(a => {
