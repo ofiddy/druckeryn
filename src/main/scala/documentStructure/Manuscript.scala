@@ -7,13 +7,13 @@ import druckeryn.Font.Font
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.BoxAndGlue.PrimitiveHBox
-import typesettingConstructs.Page.Page
 import druckeryn.Codex.fullTemplateA4
-import druckeryn.Codex.PageTemplate
 import druckeryn.Codex.CodexPage
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.wordFragmentToHBox
 import scala.annotation.tailrec
+import typesettingConstructs.Page.Page
+import typesettingConstructs.Page.PageTemplate
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -42,11 +42,7 @@ object DocumentStructure:
         m.add(a)
         a
 
-    // given m: Manuscript[A]:
-    //   given Conversion[A, Manuscript[A]] =
-    //     (a: A) => m.add(a)
-
-  def setToCodex2[A >: String](
+  def paragraphsToCodex[A >: String](
       paragraphs: List[ContainerHBox[A]]
   )(using font: Font): NaiveCodex[A] =
     // Step 2: Arrange those paragraphs into lines
@@ -115,7 +111,7 @@ object DocumentStructure:
               List(newPage(template)),
               newPage
             )
-          case p :: ps if !p.canFit(l, font.defaultInterlineDistance) =>
+          case p :: ps if !p.canFit(l, font.interlineDistance) =>
             generatePagesFromLines(
               l :: ls,
               template,
@@ -123,7 +119,7 @@ object DocumentStructure:
               newPage
             )
           case p :: ps =>
-            p.addLine(l, font.defaultInterlineDistance) match
+            p.addLine(l, font.interlineDistance) match
               case Right(_) => println("TODO Handle this better!"); Nil
               case Left(p) =>
                 generatePagesFromLines(ls, template, p :: ps, newPage)

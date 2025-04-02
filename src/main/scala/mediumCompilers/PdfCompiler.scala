@@ -19,6 +19,7 @@ import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.totalShrink
 import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.Font.eb_garamond_regular
+import druckeryn.Font.eb_garamond_regular_face
 import druckeryn.SemanticChannels.Paginated
 import druckeryn.SemanticChannels.Paragraphed
 
@@ -44,7 +45,7 @@ object PdfCompiler:
       .getInfo()
       .put(PdfName.CREATOR, PdfString(Document.getVersion()))
 
-    val typeface = eb_garamond_regular.getBaseTypeface
+    val typeface = eb_garamond_regular_face.getBaseTypeface
     println(typeface.hasKernPairs())
 
     val font = Font(typeface, 11)
@@ -72,8 +73,8 @@ object PdfCompiler:
     val instance =
       PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
     outputDoc.open()
-    val typeface = eb_garamond_regular.getBaseTypeface
-    LayoutProcessor.loadFont(typeface, eb_garamond_regular.filepath)
+    val typeface = eb_garamond_regular_face.getBaseTypeface
+    LayoutProcessor.loadFont(typeface, eb_garamond_regular_face.filepath)
     val cb = instance.getDirectContent()
     println(LayoutProcessor.supportsFont(typeface))
 

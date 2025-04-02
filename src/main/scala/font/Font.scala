@@ -11,11 +11,11 @@ import com.lowagie.text.pdf.BaseFont
 import druckeryn.BoxAndGlue.Glue
 
 object Font {
-  class Font(
+  class Typeface(
       val filepath: String,
       val gluePartialMap: PartialFunction[Char, (Float, Float, Float)],
-      val interwordGlue: (Float, Float, Float),
-      val defaultInterlineDistance: Float
+      val size12interwordGlue: (Float, Float, Float),
+      val size12InterlineDistance: Float
   ):
     val getAwtFont: java.awt.Font =
       awtFont.createFont(awtFont.TRUETYPE_FONT, new File(filepath))
@@ -26,12 +26,21 @@ object Font {
       BaseFont.EMBEDDED
     )
 
+  case class Font(face: Typeface, pointSize: Float):
+    def glueMap[A](c: Char): Glue[A] =
+      Glue[A].apply.tupled(
+        face.gluePartialMap.applyOrElse(c, _ => interwordGlue)
+      )
+    def getAwtFont = face.getAwtFont
+
     private var hyphenHBox: Option[PrimitiveHBox[String]] = None
 
     def getHyphenHBox: PrimitiveHBox[String] =
       if hyphenHBox.isEmpty then
         val awtFont = getAwtFont
-        val ctx = new FontRenderContext(new AffineTransform(), true, true)
+        val sizedTransform = new AffineTransform()
+        sizedTransform.setToScale(pointSize, pointSize)
+        val ctx = new FontRenderContext(sizedTransform, true, true)
         val glyphs =
           awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
         val bounds = glyphs.getVisualBounds()
@@ -45,17 +54,21 @@ object Font {
         )
       hyphenHBox.get
 
-    def glueMap[A](c: Char): Glue[A] =
-      Glue[A].apply.tupled(gluePartialMap.applyOrElse(c, _ => interwordGlue))
+    def interwordGlue =
+      val (x, y, z) = face.size12interwordGlue
+      (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
+
+    def interlineDistance = face.size12InterlineDistance * pointSize / 12
 
   val eb_garamond_gluemap: PartialFunction[Char, (Float, Float, Float)] =
     case '.' => (5f, 3.5f, 0.5f)
-  val eb_garamond_interlineDistance = 14
-  val eb_garamond_regular =
-    Font(
+  val eb_garamond_interlineDistance = 13
+  val eb_garamond_regular_face =
+    Typeface(
       "src\\fonts\\EBGaramond-Regular.ttf",
       eb_garamond_gluemap,
       (4f, 2f, 1.33333f),
-      13
+      eb_garamond_interlineDistance
     )
+  val eb_garamond_regular = Font(eb_garamond_regular_face, 12)
 }

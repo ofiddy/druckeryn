@@ -16,6 +16,8 @@ import scala.collection.immutable.Queue
 import typesettingConstructs.Page.Page
 import java.awt.Rectangle
 import com.lowagie.text.PageSize
+import typesettingConstructs.Page.ContentTemplate
+import typesettingConstructs.Page.PageTemplate
 
 object Codex:
 
@@ -42,7 +44,7 @@ object Codex:
     def canFit(l: ContainerHBox[A], baselineHeight: Float): Boolean =
       remainingAreas match
         case Nil => false
-        case ContentTemplate(_, (_, height)) :: ts =>
+        case ContentTemplate(_, (_, height), _) :: ts =>
           val verticalSpaceNeeded = l.depth + baselineHeight
           val (_, y) = writeHead
           val spaceAvailable = height - y
@@ -54,7 +56,7 @@ object Codex:
     ): Either[CodexPage[A], Error] =
       remainingAreas match
         case Nil => Right(Error("No space remaining to add line on Page"))
-        case (t @ ContentTemplate(_, (width, height))) :: ts =>
+        case (t @ ContentTemplate(_, (width, height), _)) :: ts =>
           val verticalSpaceNeeded = l.depth + baselineHeight
           val (x, y) = writeHead
           val spaceAvailable = height - y
@@ -71,7 +73,7 @@ object Codex:
           else
             ts match
               case Nil => Right(Error("No space remaining to add line on Page"))
-              case ContentTemplate(pos, size) :: ts2 =>
+              case ContentTemplate(pos, size, _) :: ts2 =>
                 val newPos = CodexPage(pos, currentContent, ts)
                 newPos.addLine(l, baselineHeight)
 
@@ -88,11 +90,8 @@ object Codex:
             List(fullTemplateA4)
           )
         case a :: as =>
-          val ContentTemplate(pos, _) = a
+          val ContentTemplate(pos, _, _) = a
           new CodexPage[A](pos, Queue(), a :: as)
-
-  case class PageTemplate(contentAreas: List[ContentTemplate])
-  case class ContentTemplate(pos: (Float, Float), size: (Float, Float))
 
   val fullTemplateA4 =
     ContentTemplate((20, 20), (300, 800)) // Actual width is 595

@@ -27,17 +27,19 @@ import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.Codex.CodexPage
 import druckeryn.Codex.NaiveCodex
-import druckeryn.Codex.PageTemplate
 import druckeryn.Codex.fullTemplateA4
 import druckeryn.ContentElements.BreakElement
 import druckeryn.ContentElements.PageInspectionElement
 import druckeryn.ContentElements.TextElement
 import druckeryn.DocumentStructure.Manuscript
+import druckeryn.DocumentStructure.paragraphsToCodex
 import druckeryn.Font.Font
 import druckeryn.Font.eb_garamond_regular
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import druckeryn.StringUtilities.getSubStrings
 import druckeryn.TxtCompiler.printToTxt
+import typesettingConstructs.Page
+import typesettingConstructs.Page.Page
 
 import java.awt.font.FontRenderContext
 import java.awt.font.GlyphVector
@@ -46,9 +48,6 @@ import scala.annotation.tailrec
 import scala.collection.immutable.Queue
 import scala.collection.mutable
 import scala.collection.mutable.ArrayBuffer
-import typesettingConstructs.Page.Page
-import typesettingConstructs.Page
-import druckeryn.DocumentStructure.setToCodex2
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -80,7 +79,7 @@ object PlainTextSource:
         Queue(),
         Nil
       )
-    setToCodex2(paragraphs)
+    paragraphsToCodex(paragraphs)
 
   @tailrec
   def contentsToHBoxes(

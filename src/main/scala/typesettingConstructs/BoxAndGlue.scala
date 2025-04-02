@@ -11,7 +11,7 @@ import java.awt.geom.AffineTransform
 import scala.collection.mutable
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
-import druckeryn.Codex.PageTemplate
+import druckeryn.Font.Typeface
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -132,7 +132,9 @@ object BoxAndGlue:
     case _: Penalty[?] => true
     case _             => false
 
-  def stringToHBoxes[A >: String](s: String)(using Font): List[HBoxElem[A]] =
+  def stringToHBoxes[A >: String](s: String)(using
+      font: Font
+  ): List[HBoxElem[A]] =
     // 1: Split the strings into words (including grammar)
     // 2: Proccess each word into lists of characters and penalties/potential breakpoints
     // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
@@ -141,7 +143,7 @@ object BoxAndGlue:
       .split(" ")
       .toList
       .map(wordToHBox[A])
-      .map((h, c) => addFinalCharGlue(h, c, summon[Font].glueMap))
+      .map((h, c) => addFinalCharGlue(h, c, font.glueMap))
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   // Returns (HBox‚ Final character in the word)
