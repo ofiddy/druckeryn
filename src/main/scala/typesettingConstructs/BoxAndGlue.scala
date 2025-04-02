@@ -8,6 +8,11 @@ import com.lowagie.text.pdf.hyphenation.Hyphenation
 import druckeryn.StringUtilities.getSubStrings
 import druckeryn.Font.Font
 import java.awt.geom.AffineTransform
+import scala.collection.mutable
+import druckeryn.IndexedSeqUtilities.getSubSlices
+import scala.annotation.tailrec
+import druckeryn.Codex.PageTemplate
+import druckeryn.Codex.A4Page
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -205,3 +210,113 @@ object BoxAndGlue:
   def lineBadness(lineAdjustmentRatio: Float): Float =
     if lineAdjustmentRatio < -1 then Integer.MAX_VALUE
     else 100 * math.pow(math.abs(lineAdjustmentRatio), 3).toFloat
+
+  // Normalize: combine adjacent glue and ensure any broken penalties are replaced with hyphens where appropriate,
+  // and strip glue from line endings
+  def normalizeHboxes[A](
+      hs: List[HBoxElem[A]],
+      hyphenBox: PrimitiveHBox[A]
+  ): List[HBoxElem[A]] =
+    hs match
+      case (g1: Glue[_]) :: (g2: Glue[_]) :: hs2 =>
+        normalizeHboxes((g1 + g2) :: hs2, hyphenBox)
+      case (g: Glue[_]) :: Nil => Nil
+
+      case (Penalty(_, true, _)) :: Nil => List(hyphenBox)
+      case (p: Penalty[_]) :: hs2       => normalizeHboxes(hs2, hyphenBox)
+
+      case h :: hs2 => h :: normalizeHboxes(hs2, hyphenBox)
+      case Nil      => List()
+
+  // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
+  // Initial values taken from the TeX algorithm used for the TeXbook
+  // This is a disgusting and non-functional version
+  // TODO: Groundbreaking awesome functional version
+  // TODO: Two passes, first without hyphenation
+  def breakIntoLines[A](
+      paragraph: ContainerHBox[A],
+      consecutiveDemerit: Float = 3000,
+      looseness: Int = 0,
+      threshold: Float = 1.26,
+      lineLengths: Function[Int, Float]
+  ): List[List[HBoxElem[A]]] =
+    case class Breakpoint(
+        e: Glue[A] | Penalty[A],
+        lineNum: Int,
+        totalDemerits: Float,
+        index: Option[Int],
+        previous: Option[
+          Breakpoint
+        ] // If None, then this is the beginning "Node"
+    ):
+      def getIndex = index.getOrElse(-1)
+      def followIndices: List[Int] = previous match
+        case None    => List(getIndex)
+        case Some(b) => getIndex :: b.followIndices
+
+    val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
+
+    def getGlueOrPenalty(i: Int): Glue[A] | Penalty[A] = hboxes(i) match
+      case p: Penalty[A] => p
+      case g: Glue[A]    => g
+      case _             => ??? // TODO: Handle this nicer
+
+    val activeNodes =
+      mutable.ArrayBuffer[Breakpoint](
+        Breakpoint(Glue(0, 0, 0), 0, 0, None, None)
+      ) // -1 is the initial "active" position
+
+    val breakpointIndices =
+      hboxes.filter(isBreakpoint).map(b => hboxes.indexWhere(h => h eq b))
+
+    breakpointIndices.foreach(b => {
+      val feasibleBreaks =
+        mutable.ArrayBuffer[(Breakpoint, List[HBoxElem[A]])]()
+      val toDeactivate = mutable.ArrayBuffer[Breakpoint]()
+
+      activeNodes.foreach(a => {
+        val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
+        val adjustmentRatio =
+          lineAdjustmentRatio(proposedLine.toList, lineLengths(a.lineNum))
+
+        if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
+          toDeactivate.addOne(a)
+        if (adjustmentRatio < threshold) then
+          feasibleBreaks.addOne((a, proposedLine.toList))
+      })
+
+      // Remove inactive nodes
+      activeNodes --= toDeactivate
+
+      val demeritedBreaks = feasibleBreaks.map((a, l) => {
+        val r = lineAdjustmentRatio(l, lineLengths(a.lineNum))
+        val badness = lineBadness(r)
+        val additionalDemerit = hboxes(b) match
+          case Penalty(value, consequentTag, _) =>
+            if value >= 0 then Math.pow(1 + badness + value, 2)
+            else if value != Integer.MIN_VALUE then
+              Math.pow(1 + badness, 2) - Math.pow(value, 2)
+            else Math.pow(1 + badness, 2)
+          // TODO: Rage against adjacent demerits
+
+          case _ => Math.pow(1 + badness, 2)
+        (a, additionalDemerit.floatValue + a.totalDemerits)
+      })
+
+      // Select the break with the fewest total demerits
+      demeritedBreaks.sortBy((_, d) => d).headOption match
+        case Some((a, d)) =>
+          val newActive =
+            Breakpoint(getGlueOrPenalty(b), a.lineNum + 1, d, Some(b), Some(a))
+          activeNodes.addOne(newActive)
+
+        case None =>
+    })
+    activeNodes.sortBy((b => b.totalDemerits)).headOption match
+      case None                   => List()
+      case Some(leastDemeritNode) =>
+        // Tail to ignore the "initial node"
+        val breakIndices =
+          leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
+        val lines = hboxes.getSubSlices(breakIndices :+ hboxes.size)
+        lines

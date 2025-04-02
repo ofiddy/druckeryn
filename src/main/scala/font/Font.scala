@@ -14,7 +14,8 @@ object Font {
   class Font(
       val filepath: String,
       val gluePartialMap: PartialFunction[Char, (Float, Float, Float)],
-      val interwordGlue: (Float, Float, Float)
+      val interwordGlue: (Float, Float, Float),
+      val defaultInterlineDistance: Float
   ):
     val getAwtFont: java.awt.Font =
       awtFont.createFont(awtFont.TRUETYPE_FONT, new File(filepath))
@@ -45,15 +46,16 @@ object Font {
       hyphenHBox.get
 
     def glueMap[A](c: Char): Glue[A] =
-      val glueTuple = gluePartialMap.applyOrElse(c, _ => interwordGlue)
-      Glue[A](glueTuple._1, glueTuple._2, glueTuple._3)
+      Glue[A].apply.tupled(gluePartialMap.applyOrElse(c, _ => interwordGlue))
 
   val eb_garamond_gluemap: PartialFunction[Char, (Float, Float, Float)] =
     case '.' => (5f, 3.5f, 0.5f)
+  val eb_garamond_interlineDistance = 14
   val eb_garamond_regular =
     Font(
       "src\\fonts\\EBGaramond-Regular.ttf",
       eb_garamond_gluemap,
-      (4f, 2f, 1.33333f)
+      (4f, 2f, 1.33333f),
+      13
     )
 }

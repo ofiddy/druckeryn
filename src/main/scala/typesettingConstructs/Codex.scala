@@ -1,21 +1,21 @@
 package druckeryn
 
-import druckeryn.SemanticChannels.{Paginated, TextualContent}
-import druckeryn.SemanticChannels.Hyperlinks
-import druckeryn.SemanticChannels.ImageContent
+import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.ContainerVBox
-import java.awt.font.GlyphVector
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.BoxAndGlue.ContainerHBox
-import scala.collection.immutable.Queue
-import druckeryn.SemanticChannels.PositionedHBox
+import druckeryn.SemanticChannels.Hyperlinks
+import druckeryn.SemanticChannels.ImageContent
 import druckeryn.SemanticChannels.Page
+import druckeryn.SemanticChannels.Paginated
+import druckeryn.SemanticChannels.PositionedHBox
+import druckeryn.SemanticChannels.TextualContent
+
+import java.awt.font.GlyphVector
+import scala.collection.immutable.Queue
 
 object Codex:
-  def INTERWORD_GLUE[A] = Glue[A](4, 2, 1.33333)
-  val INTERLINE_DISTANCE = 14
 
   sealed case class NaiveCodex[A](
       pages: List[A4Page[A]],

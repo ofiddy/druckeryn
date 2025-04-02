@@ -1,51 +1,51 @@
 package druckeryn
 
-import druckeryn.ContentElements.TextElement
-import druckeryn.ContentElements.BreakElement
-import druckeryn.CharacterStream.CharacterStream
-import scala.collection.mutable.ArrayBuffer
-import druckeryn.DocumentStructure.Manuscript
-import druckeryn.DocumentStructure.Manuscript
-import druckeryn.TxtCompiler.printToTxt
-import druckeryn.ContentElements.PageInspectionElement
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.Codex.NaiveCodex
-import druckeryn.BoxAndGlue.HBox
-import scala.collection.immutable.Queue
-import scala.annotation.tailrec
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.BoxAndGlue.interwordGlue
-import druckeryn.BoxAndGlue.PrimitiveHBox
 import com.lowagie.text.pdf.HyphenationAuto
-import com.lowagie.text.pdf.hyphenation.Hyphenator
-import druckeryn.StringUtilities.getSubStrings
-import druckeryn.IndexedSeqUtilities.getSubSlices
-import druckeryn.Font.Font
-import druckeryn.Font.eb_garamond_regular
 import com.lowagie.text.pdf.Type3Glyph
-import java.awt.font.GlyphVector
-import java.awt.font.FontRenderContext
-import java.awt.geom.AffineTransform
-import druckeryn.BoxAndGlue.Glue
 import com.lowagie.text.pdf.hyphenation.Hyphenation
+import com.lowagie.text.pdf.hyphenation.Hyphenator
+import druckeryn.BoxAndGlue.ContainerHBox
+import druckeryn.BoxAndGlue.Glue
+import druckeryn.BoxAndGlue.HBox
+import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.Penalty
-import druckeryn.BoxAndGlue.totalWidth
-import druckeryn.BoxAndGlue.totalShrink
-import druckeryn.BoxAndGlue.totalStretch
-import druckeryn.BoxAndGlue.isBreakpoint
-import scala.collection.mutable
-import druckeryn.BoxAndGlue.isPenalty
+import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.BoxAndGlue.breakIntoLines
+import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
-import druckeryn.Codex.PageTemplate
-import druckeryn.Codex.A4Page
-import druckeryn.Codex.INTERLINE_DISTANCE
-import druckeryn.Codex.fullTemplateA4
-import druckeryn.Codex.INTERWORD_GLUE
-import druckeryn.BoxAndGlue.stringToHBoxes
+import druckeryn.BoxAndGlue.interwordGlue
+import druckeryn.BoxAndGlue.isBreakpoint
+import druckeryn.BoxAndGlue.isPenalty
 import druckeryn.BoxAndGlue.lineAdjustmentRatio
 import druckeryn.BoxAndGlue.lineBadness
+import druckeryn.BoxAndGlue.normalizeHboxes
+import druckeryn.BoxAndGlue.stringToHBoxes
+import druckeryn.BoxAndGlue.totalShrink
+import druckeryn.BoxAndGlue.totalStretch
+import druckeryn.BoxAndGlue.totalWidth
 import druckeryn.BoxAndGlue.wordFragmentToHBox
+import druckeryn.CharacterStream.CharacterStream
+import druckeryn.Codex.A4Page
+import druckeryn.Codex.NaiveCodex
+import druckeryn.Codex.PageTemplate
+import druckeryn.Codex.fullTemplateA4
+import druckeryn.ContentElements.BreakElement
+import druckeryn.ContentElements.PageInspectionElement
+import druckeryn.ContentElements.TextElement
+import druckeryn.DocumentStructure.Manuscript
+import druckeryn.Font.Font
+import druckeryn.Font.eb_garamond_regular
+import druckeryn.IndexedSeqUtilities.getSubSlices
+import druckeryn.StringUtilities.getSubStrings
+import druckeryn.TxtCompiler.printToTxt
+
+import java.awt.font.FontRenderContext
+import java.awt.font.GlyphVector
+import java.awt.geom.AffineTransform
+import scala.annotation.tailrec
+import scala.collection.immutable.Queue
+import scala.collection.mutable
+import scala.collection.mutable.ArrayBuffer
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -141,139 +141,6 @@ object PlainTextSource:
 
   val press = printToTxt compose setToCharacterStream
 
-  // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
-  // Initial values taken from the TeX algorithm used for the TeXbook
-  // This is a disgusting and non-functional version
-  // TODO: Groundbreaking awesome functional version
-  // TODO: Two passes, first without hyphenation
-  def breakIntoLines[A](
-      paragraph: ContainerHBox[A],
-      consecutiveDemerit: Float = 3000,
-      looseness: Int = 0,
-      threshold: Float = 1.26,
-      lineLengths: Function[Int, Float]
-  ): List[List[HBoxElem[A]]] =
-    case class Breakpoint(
-        e: Glue[A] | Penalty[A],
-        lineNum: Int,
-        totalDemerits: Float,
-        index: Option[Int],
-        previous: Option[
-          Breakpoint
-        ] // If None, then this is the beginning "Node"
-    ):
-      def getIndex = index.getOrElse(-1)
-      def followIndices: List[Int] = previous match
-        case None    => List(getIndex)
-        case Some(b) => getIndex :: b.followIndices
-
-    val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
-
-    def getGlueOrPenalty(i: Int): Glue[A] | Penalty[A] = hboxes(i) match
-      case p: Penalty[A] => p
-      case g: Glue[A]    => g
-      case _             => ??? // TODO: Handle this nicer
-
-    val activeNodes =
-      mutable.ArrayBuffer[Breakpoint](
-        Breakpoint(Glue(0, 0, 0), 0, 0, None, None)
-      ) // -1 is the initial "active" position
-
-    val breakpointIndices =
-      hboxes.filter(isBreakpoint).map(b => hboxes.indexWhere(h => h eq b))
-
-    breakpointIndices.foreach(b => {
-      val feasibleBreaks =
-        mutable.ArrayBuffer[(Breakpoint, List[HBoxElem[A]])]()
-      val toDeactivate = mutable.ArrayBuffer[Breakpoint]()
-
-      activeNodes.foreach(a => {
-        val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
-        val adjustmentRatio =
-          lineAdjustmentRatio(proposedLine.toList, lineLengths(a.lineNum))
-
-        if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
-          toDeactivate.addOne(a)
-        if (adjustmentRatio < threshold) then
-          feasibleBreaks.addOne((a, proposedLine.toList))
-      })
-
-      // Remove inactive nodes
-      activeNodes --= toDeactivate
-
-      val demeritedBreaks = feasibleBreaks.map((a, l) => {
-        val r = lineAdjustmentRatio(l, lineLengths(a.lineNum))
-        val badness = lineBadness(r)
-        val additionalDemerit = hboxes(b) match
-          case Penalty(value, consequentTag, _) =>
-            if value >= 0 then Math.pow(1 + badness + value, 2)
-            else if value != Integer.MIN_VALUE then
-              Math.pow(1 + badness, 2) - Math.pow(value, 2)
-            else Math.pow(1 + badness, 2)
-          // TODO: Rage against adjacent demerits
-
-          case _ => Math.pow(1 + badness, 2)
-        (a, additionalDemerit.floatValue + a.totalDemerits)
-      })
-
-      // Select the break with the fewest total demerits
-      demeritedBreaks.sortBy((_, d) => d).headOption match
-        case Some((a, d)) =>
-          val newActive =
-            Breakpoint(getGlueOrPenalty(b), a.lineNum + 1, d, Some(b), Some(a))
-          activeNodes.addOne(newActive)
-
-        case None =>
-    })
-    activeNodes.sortBy((b => b.totalDemerits)).headOption match
-      case None                   => List()
-      case Some(leastDemeritNode) =>
-        // Tail to ignore the "initial node"
-        val breakIndices =
-          leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
-        val lines = hboxes.getSubSlices(breakIndices :+ hboxes.size)
-        lines
-
-  // Normalize: combine adjacent glue and ensure any broken penalties are replaced with hyphens where appropriate,
-  // and strip glue from line endings
-  def normalizeHboxes[A](
-      hs: List[HBoxElem[A]],
-      hyphenBox: PrimitiveHBox[A]
-  ): List[HBoxElem[A]] =
-    hs match
-      case (g1: Glue[_]) :: (g2: Glue[_]) :: hs2 =>
-        normalizeHboxes((g1 + g2) :: hs2, hyphenBox)
-      case (g: Glue[_]) :: Nil => Nil
-
-      case (Penalty(_, true, _)) :: Nil => List(hyphenBox)
-      case (p: Penalty[_]) :: hs2       => normalizeHboxes(hs2, hyphenBox)
-
-      case h :: hs2 => h :: normalizeHboxes(hs2, hyphenBox)
-      case Nil      => List()
-
-  @tailrec
-  def generatePagesFromLines[A >: String](
-      lines: List[ContainerHBox[A]],
-      template: PageTemplate,
-      pages: List[A4Page[A]]
-  ): List[A4Page[A]] =
-    lines match
-      case Nil => pages
-      case l :: ls =>
-        pages match
-          case Nil =>
-            generatePagesFromLines(lines, template, List(A4Page[A](template)))
-          case p :: ps if !p.canFit(l, INTERLINE_DISTANCE) =>
-            generatePagesFromLines(
-              l :: ls,
-              template,
-              A4Page[A](template) :: p :: ps
-            )
-          case p :: ps =>
-            p.addLine(l, INTERLINE_DISTANCE) match
-              case Right(_) => println("TODO Handle this better!"); Nil
-              case Left(p)  => generatePagesFromLines(ls, template, p :: ps)
-
   def recombineSpaceSeperated(
       hboxes: List[HBoxElem[Elements]]
   )(using f: Font): List[HBoxElem[Elements]] = hboxes match
@@ -290,3 +157,26 @@ object PlainTextSource:
 
     case h1 :: hs => h1 :: recombineSpaceSeperated(hs)
     case Nil      => Nil
+
+  @tailrec
+  def generatePagesFromLines[A >: String](
+      lines: List[ContainerHBox[A]],
+      template: PageTemplate,
+      pages: List[A4Page[A]]
+  )(using font: Font): List[A4Page[A]] =
+    lines match
+      case Nil => pages
+      case l :: ls =>
+        pages match
+          case Nil =>
+            generatePagesFromLines(lines, template, List(A4Page[A](template)))
+          case p :: ps if !p.canFit(l, font.defaultInterlineDistance) =>
+            generatePagesFromLines(
+              l :: ls,
+              template,
+              A4Page[A](template) :: p :: ps
+            )
+          case p :: ps =>
+            p.addLine(l, font.defaultInterlineDistance) match
+              case Right(_) => println("TODO Handle this better!"); Nil
+              case Left(p)  => generatePagesFromLines(ls, template, p :: ps)
