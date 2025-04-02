@@ -12,7 +12,6 @@ import scala.collection.mutable
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
 import druckeryn.Codex.PageTemplate
-import druckeryn.Codex.A4Page
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
