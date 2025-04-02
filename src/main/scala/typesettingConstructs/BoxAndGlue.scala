@@ -91,7 +91,6 @@ object BoxAndGlue:
   case class ContainerVBox[A](contents: List[VBoxElem[A]])
 
   def finishingGlue[A]: Glue[A] = Glue(0, 0, 100000)
-  // def finishingGlue[A]: Glue[A] = Glue(0, 100000, 0)
 
   def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)
 

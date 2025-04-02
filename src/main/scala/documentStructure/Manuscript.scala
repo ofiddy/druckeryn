@@ -85,7 +85,7 @@ object DocumentStructure:
         case (
               PrimitiveHBox(h1, w1, d1, s1: FormattedString),
               PrimitiveHBox(h2, w2, d2, s2: FormattedString)
-            ) if s1 == s2 =>
+            ) if s1.formatting == s2.formatting =>
           recombineSpaceSeperated(
             wordFragmentToHBox[A](s1 + s2) :: hs
           )
