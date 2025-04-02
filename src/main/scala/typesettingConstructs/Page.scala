@@ -8,10 +8,10 @@ import druckeryn.RichText.RichStringFormatting
 object Page:
   trait Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]]
-    def canFit(l: ContainerHBox[A], baselineHeight: Float): Boolean
+    def canFit(l: ContainerHBox[A], neededHeight: Float): Boolean
     def addLine(
         l: ContainerHBox[A],
-        baselineHeight: Float
+        neededHeight: Float
     ): Either[Page[A], Error]
     def sizeInPoints: (Float, Float)
 

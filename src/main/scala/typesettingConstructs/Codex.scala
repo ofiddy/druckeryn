@@ -41,32 +41,36 @@ object Codex:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
 
-    def canFit(l: ContainerHBox[A], baselineHeight: Float): Boolean =
+    def canFit(l: ContainerHBox[A], neededHeight: Float): Boolean =
       remainingAreas match
         case Nil => false
         case ContentTemplate(_, (_, height)) :: ts =>
-          val verticalSpaceNeeded = l.depth + baselineHeight
+          val verticalSpaceNeeded = neededHeight
           val (_, y) = writeHead
           val spaceAvailable = height - y
           spaceAvailable > verticalSpaceNeeded || !ts.isEmpty
 
     def addLine(
         l: ContainerHBox[A],
-        baselineHeight: Float
+        neededHeight: Float
     ): Either[CodexPage[A], Error] =
       remainingAreas match
         case Nil => Right(Error("No space remaining to add line on Page"))
         case (t @ ContentTemplate(_, (width, height))) :: ts =>
-          val verticalSpaceNeeded = l.depth + baselineHeight
+          val verticalSpaceNeeded = neededHeight
           val (x, y) = writeHead
           val spaceAvailable = height - y
+          println(s"Needed Height: ${neededHeight}")
           if spaceAvailable > verticalSpaceNeeded then
-            val newHead = (x, y + l.depth + baselineHeight)
-            println(newHead)
+            val newHead = (x, y + neededHeight)
             Left(
               CodexPage(
                 newHead,
-                currentContent enqueue PositionedHBox((x, y), width, l),
+                currentContent enqueue PositionedHBox(
+                  newHead,
+                  width,
+                  l
+                ),
                 t :: ts
               )
             )
@@ -75,7 +79,7 @@ object Codex:
               case Nil => Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, size) :: ts2 =>
                 val newPos = CodexPage(pos, currentContent, ts)
-                newPos.addLine(l, baselineHeight)
+                newPos.addLine(l, neededHeight)
 
     override def toString(): String = currentContent.mkString("\n")
 
@@ -94,4 +98,4 @@ object Codex:
           new CodexPage[A](pos, Queue(), a :: as)
 
   val fullTemplateA4 =
-    ContentTemplate((20, 20), (300, 800)) // Actual width is 595
+    ContentTemplate((20, 10), (300, 800)) // Actual width is 595

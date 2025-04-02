@@ -100,7 +100,7 @@ object DocumentStructure:
       template: PageTemplate,
       pages: List[Page[A]],
       newPage: Function[PageTemplate, Page[A]]
-  )(using font: Font): List[Page[A]] =
+  ): List[Page[A]] =
     lines match
       case Nil => pages
       case l :: ls =>
@@ -112,7 +112,7 @@ object DocumentStructure:
               List(newPage(template)),
               newPage
             )
-          case p :: ps if !p.canFit(l, font.interlineDistance) =>
+          case p :: ps if !p.canFit(l, l.height + l.depth) =>
             generatePagesFromLines(
               l :: ls,
               template,
@@ -120,7 +120,7 @@ object DocumentStructure:
               newPage
             )
           case p :: ps =>
-            p.addLine(l, font.interlineDistance) match
+            p.addLine(l, l.height + l.depth) match
               case Right(_) => println("TODO Handle this better!"); Nil
               case Left(p) =>
                 generatePagesFromLines(ls, template, p :: ps, newPage)
