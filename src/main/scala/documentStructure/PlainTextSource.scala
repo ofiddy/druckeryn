@@ -25,7 +25,7 @@ import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.BoxAndGlue.totalWidth
 import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.CharacterStream.CharacterStream
-import druckeryn.Codex.A4Page
+import druckeryn.Codex.CodexPage
 import druckeryn.Codex.NaiveCodex
 import druckeryn.Codex.PageTemplate
 import druckeryn.Codex.fullTemplateA4
@@ -46,6 +46,8 @@ import scala.annotation.tailrec
 import scala.collection.immutable.Queue
 import scala.collection.mutable
 import scala.collection.mutable.ArrayBuffer
+import typesettingConstructs.Page.Page
+import typesettingConstructs.Page
 
 object PlainTextSource:
   type Elements = String | BreakElement | PageInspectionElement
@@ -94,11 +96,12 @@ object PlainTextSource:
 
       // Step 4: Start inserting lines into pages, starting new pages
       // if no room remains for a line
-      val pages: List[A4Page[Elements]] =
+      val pages: List[Page[Elements]] =
         generatePagesFromLines(
           normalizedLines.flatten,
           PageTemplate(List(fullTemplateA4)),
-          Nil
+          Nil,
+          CodexPage.apply[Elements]
         )
       println(pages.reverse.mkString("\n"))
 
@@ -162,21 +165,29 @@ object PlainTextSource:
   def generatePagesFromLines[A >: String](
       lines: List[ContainerHBox[A]],
       template: PageTemplate,
-      pages: List[A4Page[A]]
-  )(using font: Font): List[A4Page[A]] =
+      pages: List[Page[A]],
+      newPage: Function[PageTemplate, Page[A]]
+  )(using font: Font): List[Page[A]] =
     lines match
       case Nil => pages
       case l :: ls =>
         pages match
           case Nil =>
-            generatePagesFromLines(lines, template, List(A4Page[A](template)))
+            generatePagesFromLines(
+              lines,
+              template,
+              List(newPage(template)),
+              newPage
+            )
           case p :: ps if !p.canFit(l, font.defaultInterlineDistance) =>
             generatePagesFromLines(
               l :: ls,
               template,
-              A4Page[A](template) :: p :: ps
+              newPage(template) :: p :: ps,
+              newPage
             )
           case p :: ps =>
             p.addLine(l, font.defaultInterlineDistance) match
               case Right(_) => println("TODO Handle this better!"); Nil
-              case Left(p)  => generatePagesFromLines(ls, template, p :: ps)
+              case Left(p) =>
+                generatePagesFromLines(ls, template, p :: ps, newPage)

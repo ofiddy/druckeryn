@@ -3,6 +3,7 @@ package druckeryn
 import druckeryn.ContentElements.ContentElement
 import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.ContainerHBox
+import typesettingConstructs.Page.Page
 
 object SemanticChannels:
   trait SemanticChannel
@@ -12,8 +13,6 @@ object SemanticChannels:
 
   trait Paginated[A] extends SemanticChannel:
     def getPages: List[Page[A]]
-  trait Page[A]:
-    def getOrderedAndPositionedContent: List[PositionedHBox[A]]
 
   trait Paragraphed extends SemanticChannel:
     def getSourceContentSegments: List[List[ContentElement]]

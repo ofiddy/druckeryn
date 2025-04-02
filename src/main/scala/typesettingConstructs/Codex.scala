@@ -7,18 +7,20 @@ import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.SemanticChannels.Hyperlinks
 import druckeryn.SemanticChannels.ImageContent
-import druckeryn.SemanticChannels.Page
 import druckeryn.SemanticChannels.Paginated
 import druckeryn.SemanticChannels.PositionedHBox
 import druckeryn.SemanticChannels.TextualContent
 
 import java.awt.font.GlyphVector
 import scala.collection.immutable.Queue
+import typesettingConstructs.Page.Page
+import java.awt.Rectangle
+import com.lowagie.text.PageSize
 
 object Codex:
 
   sealed case class NaiveCodex[A](
-      pages: List[A4Page[A]],
+      pages: List[Page[A]],
       pageTemplate: PageTemplate = PageTemplate(
         List(ContentTemplate((10, 10), (30, 30)))
       )
@@ -27,10 +29,12 @@ object Codex:
     override def getSourcePlainText: String = ""
     def getPages = pages
 
-  case class A4Page[A](
+  case class CodexPage[A](
       writeHead: (Float, Float),
       currentContent: Queue[PositionedHBox[A]],
-      remainingAreas: List[ContentTemplate]
+      remainingAreas: List[ContentTemplate],
+      sizeInPoints: (Float, Float) =
+        (PageSize.A4.getWidth() - 100, PageSize.A4.getHeight())
   ) extends Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
@@ -47,7 +51,7 @@ object Codex:
     def addLine(
         l: ContainerHBox[A],
         baselineHeight: Float
-    ): Either[A4Page[A], Error] =
+    ): Either[CodexPage[A], Error] =
       remainingAreas match
         case Nil => Right(Error("No space remaining to add line on Page"))
         case (t @ ContentTemplate(_, (width, height))) :: ts =>
@@ -58,7 +62,7 @@ object Codex:
             val newHead = (x, y + l.depth + baselineHeight)
             println(newHead)
             Left(
-              A4Page(
+              CodexPage(
                 newHead,
                 currentContent enqueue PositionedHBox((x, y), width, l),
                 t :: ts
@@ -68,24 +72,24 @@ object Codex:
             ts match
               case Nil => Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, size) :: ts2 =>
-                val newPos = A4Page(pos, currentContent, ts)
+                val newPos = CodexPage(pos, currentContent, ts)
                 newPos.addLine(l, baselineHeight)
 
     override def toString(): String = currentContent.mkString("\n")
 
-  object A4Page:
+  object CodexPage:
     def apply[A](template: PageTemplate) =
       val PageTemplate(areas) = template
       areas match
         case Nil =>
-          new A4Page[A](
+          new CodexPage[A](
             (0, 0),
             Queue(),
             List(fullTemplateA4)
           )
         case a :: as =>
           val ContentTemplate(pos, _) = a
-          new A4Page[A](pos, Queue(), a :: as)
+          new CodexPage[A](pos, Queue(), a :: as)
 
   case class PageTemplate(contentAreas: List[ContentTemplate])
   case class ContentTemplate(pos: (Float, Float), size: (Float, Float))

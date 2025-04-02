@@ -1,28 +1,29 @@
 package druckeryn
 
-import druckeryn.SemanticChannels.Paragraphed
-import com.lowagie.text.Document;
-import com.lowagie.text.pdf.PdfWriter
-import java.io.FileOutputStream
+import com.lowagie.text.Chunk
+import com.lowagie.text.Document
+import com.lowagie.text.Element.ALIGN_JUSTIFIED
+import com.lowagie.text.Font
+import com.lowagie.text.PageSize
+import com.lowagie.text.Paragraph
+import com.lowagie.text.Rectangle
+import com.lowagie.text.pdf.BaseFont
+import com.lowagie.text.pdf.HyphenationAuto
+import com.lowagie.text.pdf.LayoutProcessor
 import com.lowagie.text.pdf.PdfName
 import com.lowagie.text.pdf.PdfString
-import com.lowagie.text.Paragraph
-import com.lowagie.text.pdf.BaseFont
-import com.lowagie.text.Font
-import com.lowagie.text.pdf.LayoutProcessor
-import com.lowagie.text.Element.ALIGN_JUSTIFIED
-import com.lowagie.text.PageSize
-import com.lowagie.text.pdf.HyphenationAuto
+import com.lowagie.text.pdf.PdfWriter
 import com.lowagie.text.pdf.hyphenation.Hyphenator
-import com.lowagie.text.Chunk
-import com.lowagie.text.Rectangle
-import druckeryn.SemanticChannels.Paginated
-import druckeryn.Font.eb_garamond_regular
-import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.totalStretch
+import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.totalShrink
+import druckeryn.BoxAndGlue.totalStretch
+import druckeryn.Font.eb_garamond_regular
+import druckeryn.SemanticChannels.Paginated
+import druckeryn.SemanticChannels.Paragraphed
+
 import java.awt.font.FontRenderContext
+import java.io.FileOutputStream
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -77,6 +78,7 @@ object PdfCompiler:
     println(LayoutProcessor.supportsFont(typeface))
 
     document.getPages.foreach(p =>
+      outputDoc.setPageSize(new Rectangle(p.sizeInPoints._1, p.sizeInPoints._2))
       outputDoc.newPage()
       cb.beginText()
       cb.setFontAndSize(typeface, 12)
