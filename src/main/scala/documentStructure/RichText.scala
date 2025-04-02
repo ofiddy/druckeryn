@@ -2,11 +2,35 @@ package druckeryn
 
 import druckeryn.Font.Font
 import druckeryn.Font.eb_garamond_regular
+import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.BoxAndGlue.wordToHBox
+import druckeryn.BoxAndGlue.addFinalCharGlue
+import druckeryn.BoxAndGlue.ContainerHBox
+import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.BoxAndGlue.Glue
+import druckeryn.BoxAndGlue.Penalty
 
 object RichText:
-  case class FormattedString(text: String, formatting: RichStringFormatting)
+  case class FormattedString(text: String, formatting: RichStringFormatting):
+    // Concatenates two formatted strings, overwriting the formatting of the second with the first's
+    def +(f: FormattedString): FormattedString =
+      FormattedString(text + f.text, formatting)
 
   case class RichStringFormatting(
-      typeface: Font = eb_garamond_regular,
-      baselineHeightOverride: Option[Float] = None
+      font: Font = eb_garamond_regular
   )
+
+  def formattedStringToHBoxes[A >: FormattedString](
+      f: FormattedString
+  ): List[HBoxElem[A]] =
+    // 1: Split the strings into words (including grammar)
+    // 2: Proccess each word into lists of characters and penalties/potential breakpoints
+    // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
+    // Trim to ensure no leading/trailing whitespace
+    val FormattedString(s, formatting) = f
+    given font: Font = formatting.font
+    s.trim
+      .split(" ")
+      .toList
+      .map(str => wordToHBox[A](FormattedString(str, formatting)))
+      .map((h, c) => addFinalCharGlue(h, c, font.glueMap))

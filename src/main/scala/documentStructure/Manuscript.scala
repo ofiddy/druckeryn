@@ -14,6 +14,7 @@ import druckeryn.BoxAndGlue.wordFragmentToHBox
 import scala.annotation.tailrec
 import typesettingConstructs.Page.Page
 import typesettingConstructs.Page.PageTemplate
+import druckeryn.RichText.FormattedString
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -42,7 +43,7 @@ object DocumentStructure:
         m.add(a)
         a
 
-  def paragraphsToCodex[A >: String](
+  def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[ContainerHBox[A]]
   )(using font: Font): NaiveCodex[A] =
     // Step 2: Arrange those paragraphs into lines
@@ -76,17 +77,17 @@ object DocumentStructure:
 
     NaiveCodex[A](pages.reverse)
 
-  def recombineSpaceSeperated[A >: String](
+  def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]
   )(using f: Font): List[HBoxElem[A]] = hboxes match
     case h1 :: h2 :: hs =>
       (h1, h2) match
         case (
-              PrimitiveHBox(h1, w1, d1, s1: String),
-              PrimitiveHBox(h2, w2, d2, s2: String)
-            ) =>
+              PrimitiveHBox(h1, w1, d1, s1: FormattedString),
+              PrimitiveHBox(h2, w2, d2, s2: FormattedString)
+            ) if s1 == s2 =>
           recombineSpaceSeperated(
-            wordFragmentToHBox[A](s1 + s2, f) :: hs
+            wordFragmentToHBox[A](s1 + s2) :: hs
           )
         case _ => h1 :: recombineSpaceSeperated(h2 :: hs)
 

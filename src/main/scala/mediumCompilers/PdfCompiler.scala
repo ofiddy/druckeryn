@@ -25,6 +25,7 @@ import druckeryn.SemanticChannels.Paragraphed
 
 import java.awt.font.FontRenderContext
 import java.io.FileOutputStream
+import druckeryn.RichText.FormattedString
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -91,11 +92,20 @@ object PdfCompiler:
         val (x, y) = l.pos
         cb.setTextMatrix(x, PageSize.A4.getHeight() - y)
         l.contents.flattenedContents.foreach(_ match
-          case PrimitiveHBox(height, width, depth, contents) =>
+          case PrimitiveHBox(height, width, depth, contents: String) =>
+            cb.setFontAndSize(typeface, 12)
             val x = cb.getXTLM()
             val y = cb.getYTLM()
             cb.showText(contents.toString())
             cb.setTextMatrix(x + width, y)
+
+          case PrimitiveHBox(height, width, depth, contents: FormattedString) =>
+            cb.setFontAndSize(typeface, contents.formatting.font.pointSize)
+            val x = cb.getXTLM()
+            val y = cb.getYTLM()
+            cb.showText(contents.text)
+            cb.setTextMatrix(x + width, y)
+
           case Glue(ideal, shrink, stretch) =>
             val x = cb.getXTLM()
             val y = cb.getYTLM()
@@ -104,7 +114,6 @@ object PdfCompiler:
               else stretch * (spaceDiff / lineStretch)
             cb.setTextMatrix(x + ideal + glueDiff, y)
         )
-        // cb.showText(l.contents.toString())
       )
       cb.endText()
     )

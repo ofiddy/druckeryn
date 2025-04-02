@@ -18,6 +18,5 @@ object Page:
   case class PageTemplate(contentAreas: List[ContentTemplate])
   case class ContentTemplate(
       pos: (Float, Float),
-      size: (Float, Float),
-      defaultStringFormatting: RichStringFormatting = RichStringFormatting()
+      size: (Float, Float)
   )

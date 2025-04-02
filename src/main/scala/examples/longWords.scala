@@ -10,6 +10,7 @@ object longWords {
   def genBook() =
     val manuscript = new PlainTextSource()
     import manuscript.unary_-
+    import druckeryn.PlainTextSource.defaultFormatting
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 

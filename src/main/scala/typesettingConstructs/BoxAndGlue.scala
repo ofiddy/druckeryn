@@ -12,6 +12,7 @@ import scala.collection.mutable
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
 import druckeryn.Font.Typeface
+import druckeryn.RichText.FormattedString
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -94,8 +95,6 @@ object BoxAndGlue:
 
   def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)
 
-  def interwordGlue[A]: Glue[A] = Glue(4, 2, 1.5)
-
   def totalWidth(bs: List[HBoxElem[?]]): Float = bs
     .map(b =>
       b match
@@ -132,23 +131,27 @@ object BoxAndGlue:
     case _: Penalty[?] => true
     case _             => false
 
-  def stringToHBoxes[A >: String](s: String)(using
-      font: Font
+  def stringToHBoxes[A >: FormattedString](
+      s: FormattedString
   ): List[HBoxElem[A]] =
     // 1: Split the strings into words (including grammar)
     // 2: Proccess each word into lists of characters and penalties/potential breakpoints
     // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
     // Trim to ensure no leading/trailing whitespace
-    s.trim
+    val FormattedString(w, f) = s
+    w.trim
       .split(" ")
       .toList
-      .map(wordToHBox[A])
-      .map((h, c) => addFinalCharGlue(h, c, font.glueMap))
+      .map(str => wordToHBox[A](FormattedString(str, f)))
+      .map((h, c) => addFinalCharGlue(h, c, f.font.glueMap))
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   // Returns (HBox‚ Final character in the word)
-  def wordToHBox[A >: String](w: String)(using Font): (HBox[A], Character) =
+  def wordToHBox[A >: FormattedString](
+      s: FormattedString
+  ): (HBox[A], Character) =
     Hyphenator.setHyphenDir("hyphendir")
+    val FormattedString(w, f) = s
     val hyphenator = new Hyphenator("en", "GB", 2, 2);
     val hyphenPoints = hyphenator.hyphenate(w) match
       case null => Nil
@@ -159,12 +162,12 @@ object BoxAndGlue:
     // the final render - which should restore these artifacts.
     val wordFragments = w.getSubStrings(hyphenPoints)
     val subBoxes =
-      wordFragments.map(s => wordFragmentToHBox[A](s, summon[Font]))
+      wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
     (ContainerHBox(penaltiesApplied), w.last)
 
   // Adds the appropriate glue to the HBox based on its final character
-  def addFinalCharGlue[A >: String](
+  def addFinalCharGlue[A >: FormattedString](
       h: HBox[A],
       c: Character,
       glueMap: (Character => Glue[A])
@@ -175,15 +178,21 @@ object BoxAndGlue:
         ContainerHBox(List(h, glue))
       case ContainerHBox(contents) => ContainerHBox(contents :+ glue)
 
-  def wordFragmentToHBox[A >: String](s: String, f: Font): HBox[A] =
-    val awtFont = f.getAwtFont
+  def wordFragmentToHBox[A >: FormattedString](s: FormattedString): HBox[A] =
+    val awtFont = s.formatting.font.getAwtFont
     val ctx = new FontRenderContext(new AffineTransform(), true, true)
     val glyphs =
-      awtFont.layoutGlyphVector(ctx, s.toCharArray(), 0, s.length(), 0)
+      awtFont.layoutGlyphVector(
+        ctx,
+        s.text.toCharArray(),
+        0,
+        s.text.length(),
+        0
+      )
     val bounds = glyphs.getVisualBounds()
     PrimitiveHBox[A](
-      bounds.getHeight().toFloat * 12,
-      bounds.getWidth().toFloat * 12,
+      bounds.getHeight().toFloat * s.formatting.font.pointSize,
+      bounds.getWidth().toFloat * s.formatting.font.pointSize,
       0,
       s
     )

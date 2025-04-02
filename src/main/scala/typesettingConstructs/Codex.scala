@@ -44,7 +44,7 @@ object Codex:
     def canFit(l: ContainerHBox[A], baselineHeight: Float): Boolean =
       remainingAreas match
         case Nil => false
-        case ContentTemplate(_, (_, height), _) :: ts =>
+        case ContentTemplate(_, (_, height)) :: ts =>
           val verticalSpaceNeeded = l.depth + baselineHeight
           val (_, y) = writeHead
           val spaceAvailable = height - y
@@ -56,7 +56,7 @@ object Codex:
     ): Either[CodexPage[A], Error] =
       remainingAreas match
         case Nil => Right(Error("No space remaining to add line on Page"))
-        case (t @ ContentTemplate(_, (width, height), _)) :: ts =>
+        case (t @ ContentTemplate(_, (width, height))) :: ts =>
           val verticalSpaceNeeded = l.depth + baselineHeight
           val (x, y) = writeHead
           val spaceAvailable = height - y
@@ -73,7 +73,7 @@ object Codex:
           else
             ts match
               case Nil => Right(Error("No space remaining to add line on Page"))
-              case ContentTemplate(pos, size, _) :: ts2 =>
+              case ContentTemplate(pos, size) :: ts2 =>
                 val newPos = CodexPage(pos, currentContent, ts)
                 newPos.addLine(l, baselineHeight)
 
@@ -90,7 +90,7 @@ object Codex:
             List(fullTemplateA4)
           )
         case a :: as =>
-          val ContentTemplate(pos, _, _) = a
+          val ContentTemplate(pos, _) = a
           new CodexPage[A](pos, Queue(), a :: as)
 
   val fullTemplateA4 =
