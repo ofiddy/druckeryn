@@ -52,7 +52,6 @@ import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.RichText.RichStringFormatting
 
 object PlainTextSource:
-  // type Elements = String | BreakElement | PageInspectionElement
   type Elements = BreakElement | PageInspectionElement | FormattedString
   class PlainTextSource extends Manuscript[Elements, PlainTextSource]
 

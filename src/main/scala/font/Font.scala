@@ -55,13 +55,14 @@ object Font {
       hyphenHBox.get
 
     def interwordGlue =
-      val (x, y, z) = face.size12interwordGlue
+      val (x, y, z) =
+        face.size12interwordGlue // TODO: Calculate this based off of em size, 1/3, 1/6, 1/9
       (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
 
     def interlineDistance = face.size12InterlineDistance * pointSize / 12
 
   val eb_garamond_gluemap: PartialFunction[Char, (Float, Float, Float)] =
-    case '.' => (5f, 3.5f, 0.5f)
+    case '.' => (5f, 3f, 0.5f)
   val eb_garamond_interlineDistance = 13
   val eb_garamond_regular_face =
     Typeface(
