@@ -60,7 +60,6 @@ object Codex:
           val verticalSpaceNeeded = neededHeight
           val (x, y) = writeHead
           val spaceAvailable = height - y
-          println(s"Needed Height: ${neededHeight}")
           if spaceAvailable > verticalSpaceNeeded then
             val newHead = (x, y + neededHeight)
             Left(
@@ -98,4 +97,4 @@ object Codex:
           new CodexPage[A](pos, Queue(), a :: as)
 
   val fullTemplateA4 =
-    ContentTemplate((20, 10), (300, 800)) // Actual width is 595
+    ContentTemplate((20, 10), (300, 300)) // Actual width is 595

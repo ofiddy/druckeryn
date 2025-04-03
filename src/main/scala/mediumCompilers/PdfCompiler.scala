@@ -47,7 +47,6 @@ object PdfCompiler:
       .put(PdfName.CREATOR, PdfString(Document.getVersion()))
 
     val typeface = eb_garamond_regular_face.getBaseTypeface
-    println(typeface.hasKernPairs())
 
     val font = Font(typeface, 11)
 
@@ -77,7 +76,6 @@ object PdfCompiler:
     val typeface = eb_garamond_regular_face.getBaseTypeface
     LayoutProcessor.loadFont(typeface, eb_garamond_regular_face.filepath)
     val cb = instance.getDirectContent()
-    println(LayoutProcessor.supportsFont(typeface))
 
     document.getPages.foreach(p =>
       outputDoc.setPageSize(new Rectangle(p.sizeInPoints._1, p.sizeInPoints._2))
@@ -113,6 +111,8 @@ object PdfCompiler:
               if spaceDiff < 0 then shrink * (spaceDiff / lineShrink)
               else stretch * (spaceDiff / lineStretch)
             cb.setTextMatrix(x + ideal + glueDiff, y)
+
+          case _ =>
         )
       )
       cb.endText()

@@ -73,7 +73,6 @@ object DocumentStructure:
         Nil,
         CodexPage.apply[A]
       )
-    println(pages.reverse.mkString("\n"))
 
     NaiveCodex[A](pages.reverse)
 

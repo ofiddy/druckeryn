@@ -29,8 +29,10 @@ object RichText:
     // Trim to ensure no leading/trailing whitespace
     val FormattedString(s, formatting) = f
     given font: Font = formatting.font
-    s.trim
-      .split(" ")
-      .toList
-      .map(str => wordToHBox[A](FormattedString(str, formatting)))
-      .map((h, c) => addFinalCharGlue(h, c, font.glueMap))
+    s match
+      case "" => List(Glue(0, 0, 0))
+      case s =>
+        s.split(" ")
+          .toList
+          .map(str => wordToHBox[A](FormattedString(str, formatting)))
+          .map((h, c) => addFinalCharGlue(h, c, font.glueMap))

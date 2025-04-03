@@ -130,19 +130,22 @@ object BoxAndGlue:
     case _: Penalty[?] => true
     case _             => false
 
-  def stringToHBoxes[A >: FormattedString](
-      s: FormattedString
-  ): List[HBoxElem[A]] =
-    // 1: Split the strings into words (including grammar)
-    // 2: Proccess each word into lists of characters and penalties/potential breakpoints
-    // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
-    // Trim to ensure no leading/trailing whitespace
-    val FormattedString(w, f) = s
-    w.trim
-      .split(" ")
-      .toList
-      .map(str => wordToHBox[A](FormattedString(str, f)))
-      .map((h, c) => addFinalCharGlue(h, c, f.font.glueMap))
+  // def stringToHBoxes[A >: FormattedString](
+  //     s: FormattedString
+  // ): List[HBoxElem[A]] =
+  //   // 1: Split the strings into words (including grammar)
+  //   // 2: Proccess each word into lists of characters and penalties/potential breakpoints
+  //   // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
+  //   // Trim to ensure no leading/trailing whitespace
+  //   val FormattedString(w, f) = s
+  //   w match
+  //     case "" => List(Glue(0, 0, 0))
+  //     case _ =>
+  //       w.trim
+  //         .split(" ")
+  //         .toList
+  //         .map(str => wordToHBox[A](FormattedString(str, f)))
+  //         .map((h, c) => addFinalCharGlue(h, c, f.font.glueMap))
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   // Returns (HBox‚ Final character in the word)

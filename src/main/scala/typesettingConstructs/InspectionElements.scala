@@ -37,6 +37,7 @@ object InspectionElements {
           page match
             case None => None
             case Some(page) =>
+              println(s"Found Page ${p.getPages.indexOf(page)}")
               Some(FormattedString(p.getPages.indexOf(page).toString(), f))
 
         case _ => None
