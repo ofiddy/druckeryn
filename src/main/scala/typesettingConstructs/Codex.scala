@@ -44,10 +44,10 @@ object Codex:
     def canFit(neededHeight: Float): Boolean =
       remainingAreas match
         case Nil => false
-        case ContentTemplate(_, (_, height)) :: ts =>
+        case ContentTemplate((_, ty), (_, height)) :: ts =>
           val verticalSpaceNeeded = neededHeight
           val (_, y) = writeHead
-          val spaceAvailable = height - y
+          val spaceAvailable = (ty + height) - y
           spaceAvailable > verticalSpaceNeeded || !ts.isEmpty
 
     def addLine(
@@ -55,11 +55,12 @@ object Codex:
         neededHeight: Float
     ): Either[CodexPage[A], Error] =
       remainingAreas match
-        case Nil => Right(Error("No space remaining to add line on Page"))
-        case (t @ ContentTemplate(_, (width, height))) :: ts =>
+        case Nil =>
+          Right(Error("No space remaining to add line on Page"))
+        case (t @ ContentTemplate((_, ty), (width, height))) :: ts =>
           val verticalSpaceNeeded = neededHeight
           val (x, y) = writeHead
-          val spaceAvailable = height - y
+          val spaceAvailable = (ty + height) - y
           if spaceAvailable > verticalSpaceNeeded then
             val newHead = (x, y + neededHeight)
             Left(
@@ -75,7 +76,8 @@ object Codex:
             )
           else
             ts match
-              case Nil => Right(Error("No space remaining to add line on Page"))
+              case Nil =>
+                Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, size) :: ts2 =>
                 val newPos = CodexPage(pos, currentContent, ts)
                 newPos.addLine(l, neededHeight)
@@ -84,10 +86,10 @@ object Codex:
       remainingAreas match
         case Nil =>
           Right(Error("No space remaining to add vertical space on Page"))
-        case (t @ ContentTemplate(_, (width, height))) :: ts =>
+        case (t @ ContentTemplate((_, ty), (width, height))) :: ts =>
           val verticalSpaceNeeded = space
           val (x, y) = writeHead
-          val spaceAvailable = height - y
+          val spaceAvailable = (ty + height) - y
           if spaceAvailable > verticalSpaceNeeded then
             val newHead = (x, y + space)
             Left(
@@ -112,7 +114,7 @@ object Codex:
       areas match
         case Nil =>
           new CodexPage[A](
-            (0, 0),
+            (20, 10),
             Queue(),
             List(fullTemplateA4)
           )
@@ -121,4 +123,5 @@ object Codex:
           new CodexPage[A](pos, Queue(), a :: as)
 
   val fullTemplateA4 =
-    ContentTemplate((20, 10), (300, 300)) // Actual width is 595
+    ContentTemplate((20, 10), (300, 200)) // Actual width is 595
+  val temp2 = ContentTemplate((230, 300), (300, 200))

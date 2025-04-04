@@ -17,6 +17,7 @@ import typesettingConstructs.Page.PageTemplate
 import druckeryn.RichText.FormattedString
 import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.Codex.temp2
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -86,7 +87,7 @@ object DocumentStructure:
     val pages: List[Page[A]] =
       generatePagesFromLines(
         brokenLines,
-        PageTemplate(List(fullTemplateA4)),
+        PageTemplate(List(fullTemplateA4, temp2)),
         Nil,
         CodexPage.apply[A]
       )
@@ -137,7 +138,7 @@ object DocumentStructure:
             )
           case p :: ps =>
             p.addLine(l, l.height + l.depth) match
-              case Right(_) => println("TODO Handle this better!"); Nil
+              case Right(_) => println("TODO Handle these better! 1"); Nil
               case Left(p) =>
                 generatePagesFromLines(ls, template, p :: ps, newPage)
 
@@ -161,6 +162,6 @@ object DocumentStructure:
           // And if it does, just add a spacing
           case p :: ps =>
             p.addVerticalSpace(i) match
-              case Right(_) => println("TODO Handle this better!"); Nil
+              case Right(_) => println("TODO Handle these better! 2"); Nil
               case Left(p) =>
                 generatePagesFromLines(ls, template, p :: ps, newPage)
