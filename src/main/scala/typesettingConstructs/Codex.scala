@@ -42,14 +42,19 @@ object Codex:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
 
-    def canFit(neededHeight: Float): Boolean =
+    def canFit(neededHeight: Float): Boolean = canFit(neededHeight, false)
+
+    def canFit(
+        neededHeight: Float,
+        constrainToSingleArea: Boolean = false
+    ): Boolean =
       remainingAreas match
         case Nil => false
         case ContentTemplate((_, ty), (_, height)) :: ts =>
           val verticalSpaceNeeded = neededHeight
           val (_, y) = writeHead
           val spaceAvailable = (ty + height) - y
-          spaceAvailable >= verticalSpaceNeeded || !ts.isEmpty
+          spaceAvailable >= verticalSpaceNeeded || (!constrainToSingleArea && !ts.isEmpty)
 
     def addLine(
         l: ContainerHBox[A],
@@ -119,7 +124,7 @@ object Codex:
       remainingAreas match
         case Nil =>
           generateSuccessor.predictTextWidth(candidateHeights, requiredSpace)
-        case t :: ts if canFit(heightToFit) =>
+        case t :: ts if canFit(heightToFit, true) =>
           candidateHeights match
             case Nil =>
               val (width, _) = t.size
@@ -162,5 +167,5 @@ object Codex:
     )
 
   val fullTemplateA4 =
-    ContentTemplate((20, 10), (300, 200)) // Actual width is 595
-  val temp2 = ContentTemplate((230, 300), (200, 300))
+    ContentTemplate((20, 10), (200, 200)) // Actual width is 595
+  val temp2 = ContentTemplate((230, 300), (300, 300))

@@ -56,8 +56,8 @@ object DocumentStructure:
       .foreach(p =>
         val brokenElements = p match
           case c: ContainerHBox[A] if c.hasPrimitiveContent =>
-            def getLineWidth =
-              pages.headOption.getOrElse(CodexPage.defaultPage).predictTextWidth
+            val getLineWidth =
+              pages.head.predictTextWidth
 
             val lines = breakIntoLines(c, lineLengths = getLineWidth)
             lines.map(l =>
