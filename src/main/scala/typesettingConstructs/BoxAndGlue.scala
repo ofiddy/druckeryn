@@ -31,7 +31,8 @@ object BoxAndGlue:
       width: Float,
       depth: Float,
       contents: A
-  ) extends HBox[A]:
+  ) extends HBox[A]
+      with VBoxElem[A]:
     override def toString(): String = contents.toString()
 
   case class Glue[A](ideal: Float, shrink: Float, stretch: Float)

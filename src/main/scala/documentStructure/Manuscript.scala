@@ -50,47 +50,48 @@ object DocumentStructure:
       paragraphs: List[VBoxElem[A]]
   )(using font: Font): NaiveCodex[A] =
     // Step 2: Arrange those paragraphs into lines
-    val brokenLines: List[ContainerHBox[A] | Glue[A]] =
-      paragraphs
-        .map(p =>
-          p match
-            case c: ContainerHBox[A] =>
-              val lines = breakIntoLines(c, lineLengths = (_) => 300)
-              lines.map(l =>
-                // Normalize for final content generation
-                val normal = normalizeHboxes(
-                  l,
-                  font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
-                )
-                ContainerHBox(recombineSpaceSeperated(normal))
+    // TODO: Illegal Var
+    var pages: List[Page[A]] = Nil
+    paragraphs
+      .foreach(p =>
+        val brokenElements = p match
+          case c: ContainerHBox[A] =>
+            val lines = breakIntoLines(c, lineLengths = (_) => 300)
+            lines.map(l =>
+              // Normalize for final content generation
+              val normal = normalizeHboxes(
+                l,
+                font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
               )
-            case g: Glue[A] => List(g)
-        )
-        .flatten
-
-    // // Step 3: Normalize for final content generation
-    // val normalizedLines =
-    //   brokenLines.map(
-    //     _.map(l =>
-    //       val hs = normalizeHboxes(
-    //         l,
-    //         font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
-    //       )
-    //       // Step 3.5: recombine hboxes into glue-seperated chunks and reset
-    //       val recombinedLine = recombineSpaceSeperated(hs)
-    //       ContainerHBox(recombinedLine)
-    //     ).filter(p => p.hasPrimitiveContent)
-    //   )
-
-    // Step 4: Start inserting lines into pages, starting new pages
-    // if no room remains for a line
-    val pages: List[Page[A]] =
-      fillPagesFromLines(
-        brokenLines,
-        Nil
+              ContainerHBox(recombineSpaceSeperated(normal))
+            )
+          case g: Glue[A] => List(g)
+        pages = fillPagesFromLines(brokenElements, pages)
       )
-
+    // .flatten
     NaiveCodex[A](pages.reverse)
+
+  // // Step 3: Normalize for final content generation
+  // val normalizedLines =
+  //   brokenLines.map(
+  //     _.map(l =>
+  //       val hs = normalizeHboxes(
+  //         l,
+  //         font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
+  //       )
+  //       // Step 3.5: recombine hboxes into glue-seperated chunks and reset
+  //       val recombinedLine = recombineSpaceSeperated(hs)
+  //       ContainerHBox(recombinedLine)
+  //     ).filter(p => p.hasPrimitiveContent)
+  //   )
+
+  // Step 4: Start inserting lines into pages, starting new pages
+  // if no room remains for a line
+  // val pages: List[Page[A]] =
+  //   fillPagesFromLines(
+  //     brokenLines,
+  //     Nil
+  //   )
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]
