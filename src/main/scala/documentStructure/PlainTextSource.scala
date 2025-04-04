@@ -25,7 +25,7 @@ import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.Codex.CodexPage
 import druckeryn.Codex.NaiveCodex
-import druckeryn.Codex.fullTemplateA4
+import druckeryn.Codex.leftCol
 import druckeryn.ContentElements.BreakElement
 import druckeryn.ContentElements.PageInspectionElement
 import druckeryn.ContentElements.TextElement

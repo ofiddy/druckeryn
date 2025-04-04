@@ -67,7 +67,7 @@ object Codex:
           val verticalSpaceNeeded = neededHeight
           val (x, y) = writeHead
           val spaceAvailable = (ty + height) - y
-          if spaceAvailable > verticalSpaceNeeded then
+          if spaceAvailable >= verticalSpaceNeeded then
             val newHead = (x, y + neededHeight)
             Left(
               CodexPage(
@@ -96,7 +96,7 @@ object Codex:
           val verticalSpaceNeeded = space
           val (x, y) = writeHead
           val spaceAvailable = (ty + height) - y
-          if spaceAvailable > verticalSpaceNeeded then
+          if spaceAvailable >= verticalSpaceNeeded then
             val newHead = (x, y + space)
             Left(
               CodexPage(
@@ -156,16 +156,16 @@ object Codex:
           new CodexPage[A](
             (20, 10),
             Queue(),
-            List(fullTemplateA4)
+            List(leftCol)
           )
         case a :: as =>
           val ContentTemplate(pos, _) = a
           new CodexPage[A](pos, Queue(), a :: as)
 
     def defaultPage[A] = CodexPage[A](
-      PageTemplate(List(fullTemplateA4, temp2))
+      PageTemplate(List(leftCol, rightCol))
     )
 
-  val fullTemplateA4 =
-    ContentTemplate((20, 10), (200, 200)) // Actual width is 595
-  val temp2 = ContentTemplate((230, 300), (300, 300))
+  val leftCol =
+    ContentTemplate((20, 10), (250, 800)) // Actual width is 595
+  val rightCol = ContentTemplate((300, 10), (250, 800))

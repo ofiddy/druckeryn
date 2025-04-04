@@ -7,7 +7,7 @@ import druckeryn.Font.Font
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.Codex.fullTemplateA4
+import druckeryn.Codex.leftCol
 import druckeryn.Codex.CodexPage
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.wordFragmentToHBox
@@ -17,7 +17,7 @@ import typesettingConstructs.Page.PageTemplate
 import druckeryn.RichText.FormattedString
 import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
-import druckeryn.Codex.temp2
+import druckeryn.Codex.rightCol
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -71,30 +71,7 @@ object DocumentStructure:
           case g: Glue[A] => List(g)
         pages = fillPagesFromLines(brokenElements, pages)
       )
-    // .flatten
     NaiveCodex[A](pages.reverse)
-
-  // // Step 3: Normalize for final content generation
-  // val normalizedLines =
-  //   brokenLines.map(
-  //     _.map(l =>
-  //       val hs = normalizeHboxes(
-  //         l,
-  //         font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
-  //       )
-  //       // Step 3.5: recombine hboxes into glue-seperated chunks and reset
-  //       val recombinedLine = recombineSpaceSeperated(hs)
-  //       ContainerHBox(recombinedLine)
-  //     ).filter(p => p.hasPrimitiveContent)
-  //   )
-
-  // Step 4: Start inserting lines into pages, starting new pages
-  // if no room remains for a line
-  // val pages: List[Page[A]] =
-  //   fillPagesFromLines(
-  //     brokenLines,
-  //     Nil
-  //   )
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]
@@ -127,14 +104,19 @@ object DocumentStructure:
               lines,
               List(CodexPage.defaultPage)
             )
-          case p :: ps if !p.canFit(l.height + l.depth) =>
+          case p :: ps if !p.canFit(l.overallHeightNeeded) =>
             fillPagesFromLines(
               l :: ls,
               p.generateSuccessor :: p :: ps
             )
           case p :: ps =>
-            p.addLine(l, l.height + l.depth) match
-              case Right(_) => println("TODO Handle these better! 1"); Nil
+            p.addLine(l, l.overallHeightNeeded) match
+              case Right(_) =>
+                println(s"TODO Handle these better! ${l}")
+                fillPagesFromLines(
+                  l :: ls,
+                  p.generateSuccessor :: p :: ps
+                )
               case Left(p) =>
                 fillPagesFromLines(ls, p :: ps)
 

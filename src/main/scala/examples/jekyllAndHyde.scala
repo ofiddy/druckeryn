@@ -67,8 +67,8 @@ object jekyllAndHyde {
 
       -"AV fi ft Vd Tv "; -"A"; -eofTrack; -"V"
       P
-      Size(24)("BIG TEXT. ");
-      Size(4)("and tiny text.")
+      -Size(24)("BIG TEXT. ");
+      -Size(4)("and tiny text.")
 
     }
 
