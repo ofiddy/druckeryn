@@ -15,6 +15,8 @@ import scala.annotation.tailrec
 import typesettingConstructs.Page.Page
 import typesettingConstructs.Page.PageTemplate
 import druckeryn.RichText.FormattedString
+import druckeryn.BoxAndGlue.VBoxElem
+import druckeryn.BoxAndGlue.Glue
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -44,31 +46,46 @@ object DocumentStructure:
         a
 
   def paragraphsToCodex[A >: FormattedString](
-      paragraphs: List[ContainerHBox[A]]
+      paragraphs: List[VBoxElem[A]]
   )(using font: Font): NaiveCodex[A] =
     // Step 2: Arrange those paragraphs into lines
-    val brokenLines =
-      paragraphs.map(p => breakIntoLines(p, lineLengths = (_) => 300))
+    val brokenLines: List[ContainerHBox[A] | Glue[A]] =
+      paragraphs
+        .map(p =>
+          p match
+            case c: ContainerHBox[A] =>
+              val lines = breakIntoLines(c, lineLengths = (_) => 300)
+              lines.map(l =>
+                // Normalize for final content generation
+                val normal = normalizeHboxes(
+                  l,
+                  font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
+                )
+                ContainerHBox(recombineSpaceSeperated(normal))
+              )
+            case g: Glue[A] => List(g)
+        )
+        .flatten
 
-    // Step 3: Normalize for final content generation
-    val normalizedLines =
-      brokenLines.map(
-        _.map(l =>
-          val hs = normalizeHboxes(
-            l,
-            font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
-          )
-          // Step 3.5: recombine hboxes into glue-seperated chunks and reset
-          val recombinedLine = recombineSpaceSeperated(hs)
-          ContainerHBox(recombinedLine)
-        ).filter(p => p.hasPrimitiveContent)
-      )
+    // // Step 3: Normalize for final content generation
+    // val normalizedLines =
+    //   brokenLines.map(
+    //     _.map(l =>
+    //       val hs = normalizeHboxes(
+    //         l,
+    //         font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
+    //       )
+    //       // Step 3.5: recombine hboxes into glue-seperated chunks and reset
+    //       val recombinedLine = recombineSpaceSeperated(hs)
+    //       ContainerHBox(recombinedLine)
+    //     ).filter(p => p.hasPrimitiveContent)
+    //   )
 
     // Step 4: Start inserting lines into pages, starting new pages
     // if no room remains for a line
     val pages: List[Page[A]] =
       generatePagesFromLines(
-        normalizedLines.flatten,
+        brokenLines,
         PageTemplate(List(fullTemplateA4)),
         Nil,
         CodexPage.apply[A]
@@ -95,14 +112,14 @@ object DocumentStructure:
 
   @tailrec
   def generatePagesFromLines[A](
-      lines: List[ContainerHBox[A]],
+      lines: List[ContainerHBox[A] | Glue[A]],
       template: PageTemplate,
       pages: List[Page[A]],
       newPage: Function[PageTemplate, Page[A]]
   ): List[Page[A]] =
     lines match
       case Nil => pages
-      case l :: ls =>
+      case (l: ContainerHBox[A]) :: ls =>
         pages match
           case Nil =>
             generatePagesFromLines(
@@ -111,7 +128,7 @@ object DocumentStructure:
               List(newPage(template)),
               newPage
             )
-          case p :: ps if !p.canFit(l, l.height + l.depth) =>
+          case p :: ps if !p.canFit(l.height + l.depth) =>
             generatePagesFromLines(
               l :: ls,
               template,
@@ -120,6 +137,30 @@ object DocumentStructure:
             )
           case p :: ps =>
             p.addLine(l, l.height + l.depth) match
+              case Right(_) => println("TODO Handle this better!"); Nil
+              case Left(p) =>
+                generatePagesFromLines(ls, template, p :: ps, newPage)
+
+      case (Glue(i, _, _)) :: ls =>
+        pages match
+          // If current glue won't fit on a page template area, start the next area
+          case Nil =>
+            generatePagesFromLines(
+              ls,
+              template,
+              List(newPage(template)),
+              newPage
+            )
+          case p :: ps if !p.canFit(i) =>
+            generatePagesFromLines(
+              ls,
+              template,
+              newPage(template) :: p :: ps,
+              newPage
+            )
+          // And if it does, just add a spacing
+          case p :: ps =>
+            p.addVerticalSpace(i) match
               case Right(_) => println("TODO Handle this better!"); Nil
               case Left(p) =>
                 generatePagesFromLines(ls, template, p :: ps, newPage)

@@ -23,8 +23,8 @@ object CharacterStream:
     override def getSourceContentSegments: List[List[ContentElement]] =
       val isNotBreakElem = (x: Contents) =>
         x match
-          case BreakElement() => false
-          case _              => true
+          case _: BreakElement => false
+          case _               => true
 
       @tailrec
       def splitByDelimiter(
@@ -46,6 +46,6 @@ object CharacterStream:
       .flatMap(e =>
         e match
           case TextElement(txt) => txt
-          case BreakElement()   => "\n\n"
+          case _: BreakElement  => "\n\n"
       )
       .mkString

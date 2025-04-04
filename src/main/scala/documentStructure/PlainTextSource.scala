@@ -52,9 +52,9 @@ import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.InspectionElements.InspectionElement
 import druckeryn.InspectionElements.Track
+import druckeryn.BoxAndGlue.VBoxElem
 
 object PlainTextSource:
-  // type Elements = String | BreakElement | PageInspectionElement
   type Elements = BreakElement | FormattedString |
     InspectionElement[FormattedString] | Track
   class PlainTextSource extends Manuscript[Elements, PlainTextSource]
@@ -84,7 +84,7 @@ object PlainTextSource:
   ): NaiveCodex[Elements] =
     given Font = default_font
     // Step 1: Make a list of paragraphs, themselves HBox lists
-    val paragraphs = paragraphsToContainerHBoxes(p.contents.toList)
+    val paragraphs = paragraphsToVBoxes(p.contents.toList)
 
     val ATTEMPT_LIMIT = 5
 
@@ -102,16 +102,15 @@ object PlainTextSource:
       )
 
       val newCodex = paragraphsToCodex(
-        paragraphsToContainerHBoxes(filledInSource.toList)
+        paragraphsToVBoxes(filledInSource.toList)
       )
       if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
       else attemptFilledGeneration(attemptsLeft - 1, newCodex)
     attemptFilledGeneration(ATTEMPT_LIMIT, paragraphsToCodex(paragraphs))
-    // paragraphsToCodex(paragraphs)
 
-  def paragraphsToContainerHBoxes(
+  def paragraphsToVBoxes(
       ps: List[Elements]
-  )(using Font): List[ContainerHBox[Elements]] = contentsToHBoxes(
+  )(using Font): List[VBoxElem[Elements]] = contentsToHBoxes(
     ps,
     Queue(),
     Nil
@@ -120,30 +119,25 @@ object PlainTextSource:
   @tailrec
   def contentsToHBoxes(
       xs: List[Elements],
-      overall: Queue[ContainerHBox[Elements]],
+      overall: Queue[VBoxElem[Elements]],
       currentParagraph: List[HBoxElem[Elements]]
-  )(using Font): List[ContainerHBox[Elements]] = xs match
+  )(using Font): List[VBoxElem[Elements]] = xs match
 
-    case (x: BreakElement) :: xs2 =>
+    case BreakElement(size) :: xs2 =>
       contentsToHBoxes(
         xs2,
         overall enqueue ContainerHBox(
           currentParagraph :+ finishingGlue :+ finishingPenalty
-        ),
+        ) enqueue Glue(size, 0, 0),
         List()
       )
 
-    // case (x: String) :: xs2 =>
-    //   contentsToHBoxes(
-    //     xs2,
-    //     overall,
-    //     currentParagraph ++ stringToHBoxes[Elements](x)
-    //   )
-
-    case Nil =>
+    case Nil if !currentParagraph.isEmpty =>
       (overall enqueue ContainerHBox(
         currentParagraph :+ finishingGlue :+ finishingPenalty
       )).toList
+
+    case Nil => overall.toList
 
     case (f: FormattedString) :: xs2 =>
       contentsToHBoxes(

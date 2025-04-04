@@ -41,7 +41,7 @@ object Codex:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
 
-    def canFit(l: ContainerHBox[A], neededHeight: Float): Boolean =
+    def canFit(neededHeight: Float): Boolean =
       remainingAreas match
         case Nil => false
         case ContentTemplate(_, (_, height)) :: ts =>
@@ -79,6 +79,30 @@ object Codex:
               case ContentTemplate(pos, size) :: ts2 =>
                 val newPos = CodexPage(pos, currentContent, ts)
                 newPos.addLine(l, neededHeight)
+
+    def addVerticalSpace(space: Float): Either[Page[A], Error] =
+      remainingAreas match
+        case Nil =>
+          Right(Error("No space remaining to add vertical space on Page"))
+        case (t @ ContentTemplate(_, (width, height))) :: ts =>
+          val verticalSpaceNeeded = space
+          val (x, y) = writeHead
+          val spaceAvailable = height - y
+          if spaceAvailable > verticalSpaceNeeded then
+            val newHead = (x, y + space)
+            Left(
+              CodexPage(
+                newHead,
+                currentContent,
+                t :: ts
+              )
+            )
+          else
+            ts match
+              case Nil => Right(Error("No space remaining to add line on Page"))
+              case ContentTemplate(pos, size) :: ts2 =>
+                val newPos = CodexPage(pos, currentContent, ts)
+                newPos.addVerticalSpace(space)
 
     override def toString(): String = currentContent.mkString("\n")
 

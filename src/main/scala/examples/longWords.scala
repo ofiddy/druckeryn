@@ -14,7 +14,7 @@ object longWords {
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
-    val P: Macro = > { -BreakElement() }
+    val P: Macro = > { -BreakElement(12) }
     def hundredTimes: String => Macro = (str) =>
       > {
         for (i <- 0 to 100)
