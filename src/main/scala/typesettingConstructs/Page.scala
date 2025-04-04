@@ -16,6 +16,10 @@ object Page:
     def addVerticalSpace(space: Float): Either[Page[A], Error]
     def sizeInPoints: (Float, Float)
     def generateSuccessor: Page[A]
+    def predictTextWidth(
+        candidateHeights: List[Float],
+        consideredHeight: Float
+    ): Float
 
   case class PageTemplate(contentAreas: List[ContentTemplate])
   case class ContentTemplate(

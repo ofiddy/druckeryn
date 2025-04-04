@@ -49,7 +49,7 @@ object Codex:
           val verticalSpaceNeeded = neededHeight
           val (_, y) = writeHead
           val spaceAvailable = (ty + height) - y
-          spaceAvailable > verticalSpaceNeeded || !ts.isEmpty
+          spaceAvailable >= verticalSpaceNeeded || !ts.isEmpty
 
     def addLine(
         l: ContainerHBox[A],
@@ -111,6 +111,38 @@ object Codex:
 
     def generateSuccessor: Page[A] = defaultPage[A]
 
+    def predictTextWidth(
+        candidateHeights: List[Float],
+        requiredSpace: Float
+    ): Float =
+      val heightToFit = candidateHeights.headOption.getOrElse(requiredSpace)
+      remainingAreas match
+        case Nil =>
+          generateSuccessor.predictTextWidth(candidateHeights, requiredSpace)
+        case t :: ts if canFit(heightToFit) =>
+          candidateHeights match
+            case Nil =>
+              val (width, _) = t.size
+              width
+            case h :: hs =>
+              val (x, y) = writeHead
+              CodexPage((x, y + h), currentContent, remainingAreas)
+                .predictTextWidth(hs, requiredSpace)
+
+        // Implicitly cannot fit, must generate new template area
+        case t :: ts =>
+          ts match
+            case Nil =>
+              generateSuccessor.predictTextWidth(
+                candidateHeights,
+                requiredSpace
+              )
+            case ContentTemplate(pos, size) :: _ =>
+              CodexPage(pos, currentContent, ts).predictTextWidth(
+                candidateHeights,
+                requiredSpace
+              )
+
   object CodexPage:
     def apply[A](template: PageTemplate) =
       val PageTemplate(areas) = template
@@ -131,4 +163,4 @@ object Codex:
 
   val fullTemplateA4 =
     ContentTemplate((20, 10), (300, 200)) // Actual width is 595
-  val temp2 = ContentTemplate((230, 300), (300, 200))
+  val temp2 = ContentTemplate((230, 300), (200, 300))

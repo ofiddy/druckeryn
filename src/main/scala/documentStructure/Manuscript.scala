@@ -51,12 +51,15 @@ object DocumentStructure:
   )(using font: Font): NaiveCodex[A] =
     // Step 2: Arrange those paragraphs into lines
     // TODO: Illegal Var
-    var pages: List[Page[A]] = Nil
+    var pages: List[Page[A]] = List(CodexPage.defaultPage)
     paragraphs
       .foreach(p =>
         val brokenElements = p match
-          case c: ContainerHBox[A] =>
-            val lines = breakIntoLines(c, lineLengths = (_) => 300)
+          case c: ContainerHBox[A] if c.hasPrimitiveContent =>
+            def getLineWidth =
+              pages.headOption.getOrElse(CodexPage.defaultPage).predictTextWidth
+
+            val lines = breakIntoLines(c, lineLengths = getLineWidth)
             lines.map(l =>
               // Normalize for final content generation
               val normal = normalizeHboxes(

@@ -58,7 +58,8 @@ object BoxAndGlue:
           case p: PrimitiveHBox[_] => p.height
           case c: ContainerHBox[_] => c.height
         }
-        .max()
+        .maxOption
+        .getOrElse(0)
 
     override def width: Float = contents
       .collect {
@@ -74,9 +75,12 @@ object BoxAndGlue:
         case p: PrimitiveHBox[_] => p.depth
         case c: ContainerHBox[_] => c.depth
       }
-      .max()
+      .maxOption
+      .getOrElse(0)
     override def toString(): String =
       contents.flatMap(c => c.toString()).mkString
+
+    def overallHeightNeeded = height + depth
 
     override def flattenedContents: List[HBoxElem[A]] = contents
 
@@ -236,11 +240,11 @@ object BoxAndGlue:
       consecutiveDemerit: Float = 3000,
       looseness: Int = 0,
       threshold: Float = 1.26,
-      lineLengths: Function[Int, Float]
+      lineLengths: (List[Float], Float) => Float
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
         e: Glue[A] | Penalty[A],
-        lineNum: Int,
+        lineHeight: Float,
         totalDemerits: Float,
         index: Option[Int],
         previous: Option[
@@ -251,6 +255,9 @@ object BoxAndGlue:
       def followIndices: List[Int] = previous match
         case None    => List(getIndex)
         case Some(b) => getIndex :: b.followIndices
+      def requiredLineHeights: List[Float] = previous match
+        case None    => List(lineHeight)
+        case Some(b) => lineHeight :: b.requiredLineHeights
 
     val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
 
@@ -274,8 +281,13 @@ object BoxAndGlue:
 
       activeNodes.foreach(a => {
         val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
+        val proposedLineHeight =
+          ContainerHBox(proposedLine.toList).overallHeightNeeded
         val adjustmentRatio =
-          lineAdjustmentRatio(proposedLine.toList, lineLengths(a.lineNum))
+          lineAdjustmentRatio(
+            proposedLine.toList,
+            lineLengths(a.requiredLineHeights.reverse, proposedLineHeight)
+          )
 
         if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
           toDeactivate.addOne(a)
@@ -287,7 +299,15 @@ object BoxAndGlue:
       activeNodes --= toDeactivate
 
       val demeritedBreaks = feasibleBreaks.map((a, l) => {
-        val r = lineAdjustmentRatio(l, lineLengths(a.lineNum))
+        val lineHeight = ContainerHBox(l).overallHeightNeeded
+        val r =
+          lineAdjustmentRatio(
+            l,
+            lineLengths(
+              a.requiredLineHeights.reverse,
+              lineHeight
+            )
+          )
         val badness = lineBadness(r)
         val additionalDemerit = hboxes(b) match
           case Penalty(value, consequentTag, _) =>
@@ -298,14 +318,14 @@ object BoxAndGlue:
           // TODO: Rage against adjacent demerits
 
           case _ => Math.pow(1 + badness, 2)
-        (a, additionalDemerit.floatValue + a.totalDemerits)
+        (a, additionalDemerit.floatValue + a.totalDemerits, lineHeight)
       })
 
       // Select the break with the fewest total demerits
-      demeritedBreaks.sortBy((_, d) => d).headOption match
-        case Some((a, d)) =>
+      demeritedBreaks.sortBy((_, d, _) => d).headOption match
+        case Some((a, d, h)) =>
           val newActive =
-            Breakpoint(getGlueOrPenalty(b), a.lineNum + 1, d, Some(b), Some(a))
+            Breakpoint(getGlueOrPenalty(b), h, d, Some(b), Some(a))
           activeNodes.addOne(newActive)
 
         case None =>

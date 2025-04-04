@@ -10,7 +10,6 @@ import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.Penalty
 import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.BoxAndGlue.isBreakpoint
