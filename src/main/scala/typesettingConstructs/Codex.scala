@@ -18,6 +18,7 @@ import java.awt.Rectangle
 import com.lowagie.text.PageSize
 import typesettingConstructs.Page.ContentTemplate
 import typesettingConstructs.Page.PageTemplate
+import druckeryn.Codex.CodexPage.defaultPage
 
 object Codex:
 
@@ -108,6 +109,8 @@ object Codex:
 
     override def toString(): String = currentContent.mkString("\n")
 
+    def generateSuccessor: Page[A] = defaultPage[A]
+
   object CodexPage:
     def apply[A](template: PageTemplate) =
       val PageTemplate(areas) = template
@@ -121,6 +124,10 @@ object Codex:
         case a :: as =>
           val ContentTemplate(pos, _) = a
           new CodexPage[A](pos, Queue(), a :: as)
+
+    def defaultPage[A] = CodexPage[A](
+      PageTemplate(List(fullTemplateA4, temp2))
+    )
 
   val fullTemplateA4 =
     ContentTemplate((20, 10), (300, 200)) // Actual width is 595

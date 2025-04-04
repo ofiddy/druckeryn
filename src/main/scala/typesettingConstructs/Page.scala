@@ -15,6 +15,7 @@ object Page:
     ): Either[Page[A], Error]
     def addVerticalSpace(space: Float): Either[Page[A], Error]
     def sizeInPoints: (Float, Float)
+    def generateSuccessor: Page[A]
 
   case class PageTemplate(contentAreas: List[ContentTemplate])
   case class ContentTemplate(

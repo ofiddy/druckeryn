@@ -85,11 +85,9 @@ object DocumentStructure:
     // Step 4: Start inserting lines into pages, starting new pages
     // if no room remains for a line
     val pages: List[Page[A]] =
-      generatePagesFromLines(
+      fillPagesFromLines(
         brokenLines,
-        PageTemplate(List(fullTemplateA4, temp2)),
-        Nil,
-        CodexPage.apply[A]
+        Nil
       )
 
     NaiveCodex[A](pages.reverse)
@@ -112,56 +110,46 @@ object DocumentStructure:
     case Nil      => Nil
 
   @tailrec
-  def generatePagesFromLines[A](
+  def fillPagesFromLines[A](
       lines: List[ContainerHBox[A] | Glue[A]],
-      template: PageTemplate,
-      pages: List[Page[A]],
-      newPage: Function[PageTemplate, Page[A]]
+      pages: List[Page[A]]
   ): List[Page[A]] =
     lines match
       case Nil => pages
       case (l: ContainerHBox[A]) :: ls =>
         pages match
           case Nil =>
-            generatePagesFromLines(
+            fillPagesFromLines(
               lines,
-              template,
-              List(newPage(template)),
-              newPage
+              List(CodexPage.defaultPage)
             )
           case p :: ps if !p.canFit(l.height + l.depth) =>
-            generatePagesFromLines(
+            fillPagesFromLines(
               l :: ls,
-              template,
-              newPage(template) :: p :: ps,
-              newPage
+              p.generateSuccessor :: p :: ps
             )
           case p :: ps =>
             p.addLine(l, l.height + l.depth) match
               case Right(_) => println("TODO Handle these better! 1"); Nil
               case Left(p) =>
-                generatePagesFromLines(ls, template, p :: ps, newPage)
+                fillPagesFromLines(ls, p :: ps)
 
       case (Glue(i, _, _)) :: ls =>
         pages match
           // If current glue won't fit on a page template area, start the next area
           case Nil =>
-            generatePagesFromLines(
+            fillPagesFromLines(
               ls,
-              template,
-              List(newPage(template)),
-              newPage
+              List(CodexPage.defaultPage)
             )
           case p :: ps if !p.canFit(i) =>
-            generatePagesFromLines(
+            fillPagesFromLines(
               ls,
-              template,
-              newPage(template) :: p :: ps,
-              newPage
+              p.generateSuccessor :: p :: ps
             )
           // And if it does, just add a spacing
           case p :: ps =>
             p.addVerticalSpace(i) match
               case Right(_) => println("TODO Handle these better! 2"); Nil
               case Left(p) =>
-                generatePagesFromLines(ls, template, p :: ps, newPage)
+                fillPagesFromLines(ls, p :: ps)
