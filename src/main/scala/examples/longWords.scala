@@ -3,14 +3,13 @@ package druckeryn.examples
 import druckeryn.PlainTextSource.PlainTextSource
 import druckeryn.ContentElements.BreakElement
 import druckeryn.PdfCompiler.paragraphedToPdf
-import druckeryn.PlainTextSource.setToCharacterStream
 import com.lowagie.text.PageSize
 
 object longWords {
   def genBook() =
-    val manuscript = new PlainTextSource()
+    val manuscript = new PlainTextSource[Nothing]()
     import manuscript.unary_-
-    import druckeryn.PlainTextSource.defaultFormatting
+    import manuscript.defaultFormatting
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
@@ -29,6 +28,7 @@ object longWords {
       -"WA"
     }
 
-    val press = paragraphedToPdf(PageSize.A4) compose setToCharacterStream
+    val press =
+      paragraphedToPdf(PageSize.A4) compose manuscript.setToCharacterStream
     press(text)
 }
