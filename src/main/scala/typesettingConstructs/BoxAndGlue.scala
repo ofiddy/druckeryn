@@ -31,8 +31,7 @@ object BoxAndGlue:
       width: Float,
       depth: Float,
       contents: A
-  ) extends HBox[A]
-      with VBoxElem[A]:
+  ) extends HBox[A]:
     override def toString(): String = contents.toString()
 
   case class Glue[A](ideal: Float, shrink: Float, stretch: Float)
@@ -50,7 +49,7 @@ object BoxAndGlue:
       consequentTag: Boolean,
       insertionHBox: Option[PrimitiveHBox[A]] = None
   ) extends HBoxElem[A]:
-    override def toString(): String = ""
+    override def toString(): String = "--"
 
   case class ContainerHBox[A](contents: List[HBoxElem[A]])
       extends HBox[A]

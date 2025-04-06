@@ -146,6 +146,7 @@ object DocumentStructure:
               ContainerHBox(recombineSpaceSeperated(normal))
             )
           case g: Glue[A] => List(g)
+          case _          => List()
         pages = fillPagesFromLines(brokenElements, pages)
       )
     NaiveCodex[A](pages.reverse)

@@ -59,17 +59,24 @@ import druckeryn.DocumentStructure.manuscriptToCodex
 object PlainTextSource:
   type Elements = BreakElement | FormattedString | FormattedStringInspector |
     Track
-  class PlainTextSource[A] extends Manuscript[A | Elements, PlainTextSource[A]]:
+  class PlainTextSource[A, P <: PlainTextSource[A, P]]
+      extends Manuscript[A | Elements, P]:
+    this: P =>
 
     val default_font = eb_garamond_regular
     given defaultFormatting: Conversion[String, FormattedString] with
       def apply(s: String) =
         FormattedString(s, RichStringFormatting(font = default_font))
 
-  def defaultCodexSet =
-    manuscriptToCodex[Elements, PlainTextSource[Nothing]](elementToHBox)
+  class PlainTextConcrete[A] extends PlainTextSource[A, PlainTextConcrete[A]]
+  type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
 
-  val elementToHBox: ElementToHBoxSetter[Elements] =
+  def defaultCodexSet =
+    manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
+      elementToHBox
+    )
+
+  def elementToHBox[A >: Elements]: ElementToHBoxSetter[A] =
     (x, overall, currentParagraph) =>
       x match
 
@@ -97,7 +104,7 @@ object PlainTextSource:
 
   // TODO: Investigate why it dislikes being val
   def defaultCharacterStreamSet =
-    manuscriptToCharacterStream[Elements, PlainTextSource[Nothing]](
+    manuscriptToCharacterStream[Elements, PlainTextConcrete[Nothing]](
       ptsElementsToContentElements
     )
 

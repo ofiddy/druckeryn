@@ -5,10 +5,11 @@ import druckeryn.PlainTextSource.defaultCharacterStreamSet
 import druckeryn.ContentElements.BreakElement
 import druckeryn.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
+import druckeryn.PlainTextSource.PlainTextConcrete
 
 object longWords {
   def genBook() =
-    val manuscript = new PlainTextSource[Nothing]()
+    val manuscript = new PlainTextConcrete[Nothing]()
     import manuscript.unary_-
     import manuscript.defaultFormatting
     type Macro = manuscript.Macro
