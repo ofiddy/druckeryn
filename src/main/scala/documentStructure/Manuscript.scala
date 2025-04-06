@@ -18,6 +18,9 @@ import druckeryn.RichText.FormattedString
 import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.Codex.rightCol
+import druckeryn.PlainTextSource.Elements
+import druckeryn.CharacterStream.Contents
+import druckeryn.CharacterStream.CharacterStream
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -45,6 +48,11 @@ object DocumentStructure:
       def unary_-(using m: M) =
         m.add(a)
         a
+
+  val manuscriptToCharacterStream = [A, M <: Manuscript[A, M]] =>
+    (setter: A => List[Contents]) =>
+      (manuscript: M) =>
+        CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]

@@ -1,6 +1,7 @@
 package druckeryn.examples
 
 import druckeryn.PlainTextSource.PlainTextSource
+import druckeryn.PlainTextSource.defaultCharacterStreamSet
 import druckeryn.ContentElements.BreakElement
 import druckeryn.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
@@ -29,6 +30,6 @@ object longWords {
     }
 
     val press =
-      paragraphedToPdf(PageSize.A4) compose manuscript.setToCharacterStream
+      paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
     press(text)
 }

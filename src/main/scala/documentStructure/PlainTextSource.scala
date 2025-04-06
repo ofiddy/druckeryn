@@ -52,31 +52,17 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.InspectionElements.InspectionElement
 import druckeryn.InspectionElements.Track
 import druckeryn.BoxAndGlue.VBoxElem
+import druckeryn.DocumentStructure.manuscriptToCharacterStream
 
 object PlainTextSource:
   type Elements = BreakElement | FormattedString |
     InspectionElement[FormattedString] | Track
-  class PlainTextSource[A] extends Manuscript[Elements, PlainTextSource[A]]:
+  class PlainTextSource[A] extends Manuscript[A | Elements, PlainTextSource[A]]:
 
     val default_font = eb_garamond_regular
     given defaultFormatting: Conversion[String, FormattedString] with
       def apply(s: String) =
         FormattedString(s, RichStringFormatting(font = default_font))
-
-    val setToCharacterStream: PlainTextSource[A] => CharacterStream[Elements] =
-      (p) =>
-        CharacterStream(
-          p.contents.toList
-            .flatMap(_ match
-              // case s: String                => List(TextElement(s))
-              case b: BreakElement            => List(b)
-              case FormattedString(s, _)      => List(TextElement(s))
-              case InspectionElement(_, _, _) => List(TextElement(""))
-              case Track()                    => List(TextElement(""))
-            )
-        )
-
-    val press = printToTxt compose setToCharacterStream
 
     def setToCodex[M <: Manuscript[Elements, M]](
         p: Manuscript[Elements, M]
@@ -158,3 +144,19 @@ object PlainTextSource:
           overall,
           currentParagraph :+ PrimitiveHBox(0, 0, 0, t)
         )
+
+  // TODO: Investigate why it dislikes being val
+  def defaultCharacterStreamSet =
+    manuscriptToCharacterStream[Elements, PlainTextSource[Nothing]](
+      ptsElementsToContentElements
+    )
+
+  val ptsElementsToContentElements = (e: Elements) =>
+    e match
+      // case s: String                => List(TextElement(s))
+      case b: BreakElement            => List(b)
+      case FormattedString(s, _)      => List(TextElement(s))
+      case InspectionElement(_, _, _) => List(TextElement(""))
+      case Track()                    => List(TextElement(""))
+
+  val defaultTextPress = printToTxt compose defaultCharacterStreamSet
