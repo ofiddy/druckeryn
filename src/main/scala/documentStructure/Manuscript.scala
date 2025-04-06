@@ -21,6 +21,11 @@ import druckeryn.Codex.rightCol
 import druckeryn.PlainTextSource.Elements
 import druckeryn.CharacterStream.Contents
 import druckeryn.CharacterStream.CharacterStream
+import druckeryn.InspectionElements.InspectionElement
+import druckeryn.InspectionElements.FormattedStringInspector
+import scala.collection.immutable.Queue
+import druckeryn.BoxAndGlue.finishingGlue
+import druckeryn.BoxAndGlue.finishingPenalty
 
 object DocumentStructure:
   trait Manuscript[A, M <: Manuscript[A, M]]:
@@ -54,9 +59,76 @@ object DocumentStructure:
       (manuscript: M) =>
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
+  type ElementToHBoxSetter[A] =
+    (A, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
+        Queue[VBoxElem[A]],
+        List[HBoxElem[A]]
+    )
+
+  val manuscriptToCodex =
+    [
+        A >: (FormattedString | FormattedStringInspector),
+        M <: Manuscript[A, M]
+    ] =>
+      (setter: ElementToHBoxSetter[A]) =>
+        (manuscript: M) =>
+
+          @tailrec
+          def contentsToHBoxes(
+              xs: List[A],
+              overall: Queue[VBoxElem[A]],
+              currentParagraph: List[HBoxElem[A]]
+          ): List[VBoxElem[A]] = xs match
+            case Nil if !currentParagraph.isEmpty =>
+              (overall enqueue ContainerHBox(
+                currentParagraph :+ finishingGlue :+ finishingPenalty
+              )).toList
+
+            case Nil => overall.toList
+
+            case x :: xs2 =>
+              val (overall2, currentParagraph2) =
+                setter(x, overall, currentParagraph)
+              contentsToHBoxes(xs2, overall2, currentParagraph2)
+
+          def paragraphsToVBoxes(
+              ps: List[A]
+          ): List[VBoxElem[A]] = contentsToHBoxes(
+            ps,
+            Queue(),
+            Nil
+          )
+
+          val paragraphs = paragraphsToVBoxes(manuscript.contents.toList)
+
+          val ATTEMPT_LIMIT = 5
+
+          @tailrec
+          def attemptFilledGeneration(
+              attemptsLeft: Int,
+              latestCodex: NaiveCodex[A]
+          ): NaiveCodex[A] =
+            val filledInSource = manuscript.contents.map(e =>
+              e match
+                // TODO: Genericise this better (somehow)
+                case FormattedStringInspector(e, t, f) =>
+                  FormattedStringInspector(f(latestCodex), t, f)
+                case e => e
+            )
+
+            val newCodex = paragraphsToCodex(
+              paragraphsToVBoxes(filledInSource.toList)
+            )
+            if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
+            else attemptFilledGeneration(attemptsLeft - 1, newCodex)
+          attemptFilledGeneration(
+            ATTEMPT_LIMIT,
+            paragraphsToCodex(paragraphs)
+        )
+
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]
-  )(using font: Font): NaiveCodex[A] =
+  ): NaiveCodex[A] =
     // Step 2: Arrange those paragraphs into lines
     // TODO: Illegal Var
     var pages: List[Page[A]] = List(CodexPage.defaultPage)
@@ -70,10 +142,7 @@ object DocumentStructure:
             val lines = breakIntoLines(c, lineLengths = getLineWidth)
             lines.map(l =>
               // Normalize for final content generation
-              val normal = normalizeHboxes(
-                l,
-                font.getHyphenHBox.asInstanceOf[PrimitiveHBox[A]]
-              )
+              val normal = normalizeHboxes(l)
               ContainerHBox(recombineSpaceSeperated(normal))
             )
           case g: Glue[A] => List(g)
@@ -83,7 +152,7 @@ object DocumentStructure:
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]
-  )(using f: Font): List[HBoxElem[A]] = hboxes match
+  ): List[HBoxElem[A]] = hboxes match
     case h1 :: h2 :: hs =>
       (h1, h2) match
         case (

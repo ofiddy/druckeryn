@@ -9,6 +9,8 @@ import druckeryn.BoxAndGlue.HBox
 import scala.compiletime.uninitialized
 import com.lowagie.text.pdf.BaseFont
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.RichText.FormattedString
+import druckeryn.RichText.RichStringFormatting
 
 object Font {
   class Typeface(
@@ -33,26 +35,21 @@ object Font {
       )
     def getAwtFont = face.getAwtFont
 
-    private var hyphenHBox: Option[PrimitiveHBox[String]] = None
-
-    def getHyphenHBox: PrimitiveHBox[String] =
-      if hyphenHBox.isEmpty then
-        val awtFont = getAwtFont
-        val sizedTransform = new AffineTransform()
-        sizedTransform.setToScale(pointSize, pointSize)
-        val ctx = new FontRenderContext(sizedTransform, true, true)
-        val glyphs =
-          awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
-        val bounds = glyphs.getVisualBounds()
-        hyphenHBox = Some(
-          PrimitiveHBox[String](
-            bounds.getHeight().toFloat,
-            bounds.getWidth().toFloat,
-            0,
-            "-"
-          )
-        )
-      hyphenHBox.get
+    // TODO restore optimisation
+    def getHyphenHBox[A >: FormattedString]: PrimitiveHBox[A] =
+      val awtFont = getAwtFont
+      val sizedTransform = new AffineTransform()
+      sizedTransform.setToScale(pointSize, pointSize)
+      val ctx = new FontRenderContext(sizedTransform, true, true)
+      val glyphs =
+        awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
+      val bounds = glyphs.getVisualBounds()
+      PrimitiveHBox[A](
+        bounds.getHeight().toFloat,
+        bounds.getWidth().toFloat,
+        0,
+        FormattedString("—", RichStringFormatting(font = this))
+      )
 
     def interwordGlue =
       val (x, y, z) = face.size12interwordGlue

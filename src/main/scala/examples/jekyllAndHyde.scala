@@ -14,6 +14,7 @@ import druckeryn.Font.Font
 import druckeryn.InspectionElements.Track
 import druckeryn.InspectionElements.InspectionElement
 import druckeryn.InspectionElements.PageNumberOf
+import druckeryn.PlainTextSource.defaultCodexSet
 
 object jekyllAndHyde {
   def genBook() =
@@ -72,7 +73,7 @@ object jekyllAndHyde {
 
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
-    val codex = manuscript.setToCodex(text)
-    // paginatedToPdf(codex)
-    press(text)
+    val codex = defaultCodexSet(text)
+    paginatedToPdf(codex)
+    // press(text)
 }

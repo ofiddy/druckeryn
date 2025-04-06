@@ -45,8 +45,11 @@ object BoxAndGlue:
       this.shrink + g.stretch
     )
 
-  case class Penalty[A](value: Int, consequentTag: Boolean, width: Float = 0)
-      extends HBoxElem[A]:
+  case class Penalty[A](
+      value: Int,
+      consequentTag: Boolean,
+      insertionHBox: Option[PrimitiveHBox[A]] = None
+  ) extends HBoxElem[A]:
     override def toString(): String = ""
 
   case class ContainerHBox[A](contents: List[HBoxElem[A]])
@@ -66,7 +69,7 @@ object BoxAndGlue:
         case p: PrimitiveHBox[_] => p.width
         case c: ContainerHBox[_] => c.width
         case g: Glue[_]          => g.ideal
-        case p: Penalty[_]       => p.width
+        case p: Penalty[_]       => 0
       }
       .sum()
 
@@ -141,6 +144,7 @@ object BoxAndGlue:
   ): (HBox[A], Character) =
     Hyphenator.setHyphenDir("hyphendir")
     val FormattedString(w, f) = s
+    given Font = f.font
     val hyphenator = new Hyphenator("en", "GB", 2, 2);
     val hyphenPoints = hyphenator.hyphenate(w) match
       case null => Nil
@@ -189,10 +193,16 @@ object BoxAndGlue:
       s
     )
 
-  def intersperseHBoxesWithPenalties[A](hs: List[HBox[A]]): List[HBoxElem[A]] =
+  def intersperseHBoxesWithPenalties[A >: FormattedString](hs: List[HBox[A]])(
+      using f: Font
+  ): List[HBoxElem[A]] =
     hs match
       case h1 :: h2 :: hs2 =>
-        h1 :: Penalty(50, true, 1) :: intersperseHBoxesWithPenalties(h2 :: hs2)
+        h1 :: Penalty[A](
+          50,
+          true,
+          Some(f.getHyphenHBox)
+        ) :: intersperseHBoxesWithPenalties(h2 :: hs2)
       case h :: Nil => List(h)
       case Nil      => Nil
 
@@ -215,19 +225,19 @@ object BoxAndGlue:
 
   // Normalize: combine adjacent glue and ensure any broken penalties are replaced with hyphens where appropriate,
   // and strip glue from line endings
-  def normalizeHboxes[A](
-      hs: List[HBoxElem[A]],
-      hyphenBox: PrimitiveHBox[A]
+  def normalizeHboxes[A >: FormattedString](
+      hs: List[HBoxElem[A]]
   ): List[HBoxElem[A]] =
     hs match
       case (g1: Glue[_]) :: (g2: Glue[_]) :: hs2 =>
-        normalizeHboxes((g1 + g2) :: hs2, hyphenBox)
+        normalizeHboxes((g1 + g2) :: hs2)
       case (g: Glue[_]) :: Nil => Nil
 
-      case (Penalty(_, true, _)) :: Nil => List(hyphenBox)
-      case (p: Penalty[_]) :: hs2       => normalizeHboxes(hs2, hyphenBox)
+      case (Penalty(_, true, Some(w))) :: Nil =>
+        List(w)
+      case (p: Penalty[_]) :: hs2 => normalizeHboxes(hs2)
 
-      case h :: hs2 => h :: normalizeHboxes(hs2, hyphenBox)
+      case h :: hs2 => h :: normalizeHboxes(hs2)
       case Nil      => List()
 
   // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.

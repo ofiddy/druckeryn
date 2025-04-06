@@ -12,16 +12,21 @@ object InspectionElements {
     override def toString(): String = ""
 
   // Element that allows inspection of another location within the document's final structure
-  case class InspectionElement[A](
-      estimatedValue: Option[A],
+  trait InspectionElement[A]:
+    def estimatedValue: Option[A]
+    def anchorTrack: Track
+    def generateEstimate: SemanticChannel => Option[A]
+
+  case class FormattedStringInspector(
+      estimatedValue: Option[FormattedString],
       anchorTrack: Track,
-      generateEstimate: SemanticChannel => Option[A]
-  )
+      generateEstimate: SemanticChannel => Option[FormattedString]
+  ) extends InspectionElement[FormattedString]
 
   val PageNumberOf: (
       Track,
       RichStringFormatting
-  ) => InspectionElement[FormattedString] = (t, f) =>
+  ) => FormattedStringInspector = (t, f) =>
     val getPageNumberOfTracked: SemanticChannel => Option[FormattedString] =
       _ match
         case p: Paginated[?] =>
@@ -41,6 +46,6 @@ object InspectionElements {
               Some(FormattedString(p.getPages.indexOf(page).toString(), f))
 
         case _ => None
-    InspectionElement(None, t, getPageNumberOfTracked)
+    FormattedStringInspector(None, t, getPageNumberOfTracked)
 
 }
