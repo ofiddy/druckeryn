@@ -242,7 +242,6 @@ object BoxAndGlue:
   // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
   // Initial values taken from the TeX algorithm used for the TeXbook
   // This is a disgusting and non-functional version
-  // TODO: Groundbreaking awesome functional version
   // TODO: Two passes, first without hyphenation
   def breakIntoLines[A](
       paragraph: ContainerHBox[A],
@@ -281,26 +280,31 @@ object BoxAndGlue:
     val activeNodes = breakpointIndices.foldLeft(
       List(Breakpoint(Glue(0, 0, 0), 0, 0, None, None))
     )((activeNodes, b) => {
-      val feasibleBreaks =
-        mutable.ArrayBuffer[(Breakpoint, List[HBoxElem[A]])]()
-      val toDeactivate = mutable.ArrayBuffer[Breakpoint]()
+      val feasibleBreaksInit: List[(Breakpoint, List[HBoxElem[A]])] = Nil
+      val toDeactivateInit: List[Breakpoint] = Nil
 
       // Fold toDeactivate and feasibleBreaks in here
-      activeNodes.foreach(a => {
-        val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
-        val proposedLineHeight =
-          ContainerHBox(proposedLine.toList).overallHeightNeeded
-        val adjustmentRatio =
-          lineAdjustmentRatio(
-            proposedLine.toList,
-            lineLengths(a.requiredLineHeights.reverse, proposedLineHeight)
-          )
-
-        if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
-          toDeactivate.addOne(a)
-        if (adjustmentRatio < threshold) then
-          feasibleBreaks.addOne((a, proposedLine.toList))
-      })
+      val (feasibleBreaks, toDeactivate) =
+        activeNodes.foldLeft((feasibleBreaksInit, toDeactivateInit))((bs, a) =>
+          val (feasibleBreaks, toDeactivate) = bs
+          val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
+          val proposedLineHeight =
+            ContainerHBox(proposedLine.toList).overallHeightNeeded
+          val adjustmentRatio =
+            lineAdjustmentRatio(
+              proposedLine.toList,
+              lineLengths(a.requiredLineHeights.reverse, proposedLineHeight)
+            )
+          val newDeactive =
+            if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
+              a :: toDeactivate
+            else toDeactivate
+          val newFeasible =
+            if (adjustmentRatio < threshold) then
+              (a, proposedLine.toList) :: feasibleBreaks
+            else feasibleBreaks
+          (newFeasible, newDeactive)
+        )
 
       // Remove inactive nodes
       val cleanedActiveNodes = activeNodes diff toDeactivate
