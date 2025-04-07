@@ -59,8 +59,8 @@ object DocumentStructure:
       (manuscript: M) =>
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
-  type ElementToHBoxSetter[A] =
-    (A, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
+  type ElementToHBoxSetter[E, A >: E] =
+    (E, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
         Queue[VBoxElem[A]],
         List[HBoxElem[A]]
     )
@@ -70,7 +70,7 @@ object DocumentStructure:
         A >: (FormattedString | FormattedStringInspector),
         M <: Manuscript[A, M]
     ] =>
-      (setter: ElementToHBoxSetter[A]) =>
+      (setter: ElementToHBoxSetter[A, A]) =>
         (manuscript: M) =>
 
           @tailrec

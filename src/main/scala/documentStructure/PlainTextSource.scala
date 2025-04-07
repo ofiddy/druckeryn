@@ -57,8 +57,8 @@ import druckeryn.DocumentStructure.manuscriptToCodex
 import druckeryn.Codex.CodexStyle
 
 object PlainTextSource:
-  type Elements = BreakElement | FormattedString | FormattedStringInspector |
-    Track
+  type Elements = BreakElement | String | FormattedStringInspector | Track |
+    FormattedString
   class PlainTextSource[A, P <: PlainTextSource[A, P]]
       extends Manuscript[A | Elements, P]:
     this: P =>
@@ -67,12 +67,14 @@ object PlainTextSource:
   class PlainTextConcrete[A] extends PlainTextSource[A, PlainTextConcrete[A]]
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
 
-  def defaultCodexSet =
+  def defaultCodexSet(using CodexStyle) =
     manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
       elementToHBox
     )
 
-  def elementToHBox[A >: Elements]: ElementToHBoxSetter[A] =
+  def elementToHBox[A >: Elements](using
+      c: CodexStyle
+  ): ElementToHBoxSetter[Elements, A] =
     (x, overall, currentParagraph) =>
       x match
 
@@ -84,19 +86,23 @@ object PlainTextSource:
             List()
           )
 
-        case (f: FormattedString) =>
-          (overall, currentParagraph ++ formattedStringToHBoxes(f))
+        case (s: String) =>
+          import c.defaultFormatting
+          (overall, currentParagraph ++ formattedStringToHBoxes[A](s))
 
         case (f @ FormattedStringInspector(e, _, _)) =>
           (
             overall,
             currentParagraph ++ (if e.isDefined then
-                                   formattedStringToHBoxes(e.get)
+                                   formattedStringToHBoxes[A](e.get)
                                  else Nil)
           )
 
         case (t: Track) =>
           (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t))
+
+        case f: FormattedString =>
+          (overall, currentParagraph ++ formattedStringToHBoxes[A](f))
 
   // TODO: Investigate why it dislikes being val
   def defaultCharacterStreamSet =
@@ -107,6 +113,7 @@ object PlainTextSource:
   val ptsElementsToContentElements = (e: Elements) =>
     e match
       case b: BreakElement                   => List(b)
+      case s: String                         => List(TextElement(s))
       case FormattedString(s, _)             => List(TextElement(s))
       case FormattedStringInspector(_, _, _) => List(TextElement(""))
       case Track()                           => List(TextElement(""))

@@ -16,6 +16,7 @@ import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.Codex.CodexStyle
 
 object BookManuscript:
   case class Chapter(title: String)
@@ -30,10 +31,12 @@ object BookManuscript:
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
-  def defaultCodexSet =
+  def defaultCodexSet(using CodexStyle) =
     manuscriptToCodex[CombinedElements, BookResult[Nothing]](elementToHBox)
 
-  def elementToHBox[A >: CombinedElements]: ElementToHBoxSetter[A] =
+  def elementToHBox[A >: CombinedElements](using
+      CodexStyle
+  ): ElementToHBoxSetter[CombinedElements, A] =
     (x, overall, currentParagraph) =>
       x match
         case Chapter(title) =>
@@ -56,4 +59,5 @@ object BookManuscript:
               Nil
             )
         case e: Elements =>
-          druckeryn.PlainTextSource.elementToHBox(e, overall, currentParagraph)
+          druckeryn.PlainTextSource
+            .elementToHBox[A](e, overall, currentParagraph)

@@ -19,13 +19,13 @@ import druckeryn.PlainTextSource.PlainTextConcrete
 import druckeryn.PlainTextSource.defaultCodexSet
 import druckeryn.BookManuscript.BookConcrete
 import druckeryn.BookManuscript.Chapter
+import druckeryn.Codex.defaultCodexStyle
+import druckeryn.Codex.CodexStyle
 
 object jekyllAndHyde {
   def genBook() =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
-    val style = manuscript.defaultStyle
-    import style.defaultFormatting
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
@@ -80,7 +80,9 @@ object jekyllAndHyde {
 
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
-    val codex = druckeryn.BookManuscript.defaultCodexSet(text)
+    given CodexStyle = defaultCodexStyle
+    val codex =
+      druckeryn.BookManuscript.defaultCodexSet(text)
     paginatedToPdf(codex)
     // press(text)
 }

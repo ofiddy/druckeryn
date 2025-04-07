@@ -35,6 +35,8 @@ object Codex:
       def apply(s: String) =
         FormattedString(s, RichStringFormatting(font = defaultFont))
 
+  def defaultCodexStyle = CodexStyle()
+
   case class NaiveCodex[A](
       pages: List[Page[A]]
   )(factory: CodexStyle = CodexStyle())
