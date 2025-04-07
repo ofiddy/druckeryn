@@ -15,14 +15,19 @@ import java.awt.font.GlyphVector
 import scala.collection.immutable.Queue
 import typesettingConstructs.Page.Page
 import java.awt.Rectangle
-import com.lowagie.text.PageSize
+import druckeryn.PageSizes.A4Portrait
 import typesettingConstructs.Page.ContentTemplate
 import typesettingConstructs.Page.PageTemplate
 import druckeryn.Codex.CodexPage.defaultPage
 
 object Codex:
+  case class CodexStyle(
+      pageTemplate: PageTemplate = PageTemplate(
+        List(ContentTemplate((10, 10), (30, 30)))
+      )
+  )
 
-  sealed case class NaiveCodex[A](
+  case class NaiveCodex[A](
       pages: List[Page[A]],
       pageTemplate: PageTemplate = PageTemplate(
         List(ContentTemplate((10, 10), (30, 30)))
@@ -36,8 +41,7 @@ object Codex:
       writeHead: (Float, Float),
       currentContent: Queue[PositionedHBox[A]],
       remainingAreas: List[ContentTemplate],
-      sizeInPoints: (Float, Float) =
-        (PageSize.A4.getWidth(), PageSize.A4.getHeight())
+      sizeInPoints: (Float, Float)
   ) extends Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
@@ -56,6 +60,7 @@ object Codex:
           val spaceAvailable = (ty + height) - y
           spaceAvailable >= verticalSpaceNeeded || (!constrainToSingleArea && !ts.isEmpty)
 
+    // TODO: Can definitely patternise this repeated 3-branch code somehow
     def addLine(
         l: ContainerHBox[A],
         neededHeight: Float
@@ -77,15 +82,16 @@ object Codex:
                   width,
                   l
                 ),
-                t :: ts
+                t :: ts,
+                sizeInPoints
               )
             )
           else
             ts match
               case Nil =>
                 Right(Error("No space remaining to add line on Page"))
-              case ContentTemplate(pos, size) :: ts2 =>
-                val newPos = CodexPage(pos, currentContent, ts)
+              case ContentTemplate(pos, _) :: ts2 =>
+                val newPos = CodexPage(pos, currentContent, ts, sizeInPoints)
                 newPos.addLine(l, neededHeight)
 
     def addVerticalSpace(space: Float): Either[Page[A], Error] =
@@ -102,14 +108,15 @@ object Codex:
               CodexPage(
                 newHead,
                 currentContent,
-                t :: ts
+                t :: ts,
+                sizeInPoints
               )
             )
           else
             ts match
               case Nil => Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, size) :: ts2 =>
-                val newPos = CodexPage(pos, currentContent, ts)
+                val newPos = CodexPage(pos, currentContent, ts, sizeInPoints)
                 newPos.addVerticalSpace(space)
 
     override def toString(): String = currentContent.mkString("\n")
@@ -131,7 +138,12 @@ object Codex:
               width
             case h :: hs =>
               val (x, y) = writeHead
-              CodexPage((x, y + h), currentContent, remainingAreas)
+              CodexPage(
+                (x, y + h),
+                currentContent,
+                remainingAreas,
+                sizeInPoints
+              )
                 .predictTextWidth(hs, requiredSpace)
 
         // Implicitly cannot fit, must generate new template area
@@ -143,29 +155,30 @@ object Codex:
                 requiredSpace
               )
             case ContentTemplate(pos, size) :: _ =>
-              CodexPage(pos, currentContent, ts).predictTextWidth(
+              CodexPage(pos, currentContent, ts, size).predictTextWidth(
                 candidateHeights,
                 requiredSpace
               )
 
   object CodexPage:
     def apply[A](template: PageTemplate) =
-      val PageTemplate(areas) = template
+      val PageTemplate(areas, size) = template
       areas match
         case Nil =>
           new CodexPage[A](
             (20, 10),
             Queue(),
-            List(leftCol)
+            List(leftCol),
+            size
           )
         case a :: as =>
           val ContentTemplate(pos, _) = a
-          new CodexPage[A](pos, Queue(), a :: as)
+          new CodexPage[A](pos, Queue(), a :: as, size)
 
     def defaultPage[A] = CodexPage[A](
-      PageTemplate(List(leftCol, rightCol))
+      PageTemplate(List(leftCol, rightCol), (595, 500))
     )
 
   val leftCol =
-    ContentTemplate((20, 10), (250, 800)) // Actual width is 595
-  val rightCol = ContentTemplate((300, 10), (250, 800))
+    ContentTemplate((20, 10), (250, 400)) // Actual width is 595
+  val rightCol = ContentTemplate((300, 10), (250, 400))

@@ -4,6 +4,8 @@ import druckeryn.SemanticChannels.PositionedHBox
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.Codex.CodexPage
 import druckeryn.RichText.RichStringFormatting
+import druckeryn.PageSizes.A4Portrait
+import druckeryn.PageSizes.PageSize
 
 object Page:
   trait Page[A]:
@@ -21,7 +23,10 @@ object Page:
         consideredHeight: Float
     ): Float
 
-  case class PageTemplate(contentAreas: List[ContentTemplate])
+  case class PageTemplate(
+      contentAreas: List[ContentTemplate],
+      size: PageSize = A4Portrait
+  )
   case class ContentTemplate(
       pos: (Float, Float),
       size: (Float, Float)

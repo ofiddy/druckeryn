@@ -68,7 +68,6 @@ object PdfCompiler:
 
   def paginatedToPdf[A](document: Paginated[A]) =
     val outputDoc = Document()
-    outputDoc.setPageSize(PageSize.A4)
     LayoutProcessor.enableKernLiga()
     val instance =
       PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
@@ -78,7 +77,8 @@ object PdfCompiler:
     val cb = instance.getDirectContent()
 
     document.getPages.foreach(p =>
-      outputDoc.setPageSize(new Rectangle(p.sizeInPoints._1, p.sizeInPoints._2))
+      val (pageWidth, pageHeight) = p.sizeInPoints
+      outputDoc.setPageSize(new Rectangle(pageWidth, pageHeight))
       outputDoc.newPage()
       cb.beginText()
       cb.setFontAndSize(typeface, 12)
@@ -88,7 +88,7 @@ object PdfCompiler:
         val lineStretch = totalStretch(l.contents.contents)
         val lineShrink = totalShrink(l.contents.contents)
         val (x, y) = l.pos
-        cb.setTextMatrix(x, PageSize.A4.getHeight() - y)
+        cb.setTextMatrix(x, pageHeight - y)
         l.contents.flattenedContents.foreach(_ match
           case PrimitiveHBox(height, width, depth, contents: String) =>
             cb.setFontAndSize(typeface, 12)
