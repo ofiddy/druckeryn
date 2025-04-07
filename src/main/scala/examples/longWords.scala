@@ -11,7 +11,8 @@ object longWords {
   def genBook() =
     val manuscript = new PlainTextConcrete[Nothing]()
     import manuscript.unary_-
-    import manuscript.defaultFormatting
+    val style = manuscript.defaultStyle
+    import style.defaultFormatting
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 

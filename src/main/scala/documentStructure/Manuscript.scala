@@ -148,7 +148,7 @@ object DocumentStructure:
           case _          => List()
         fillPagesFromLines(brokenElements, pages)
       )
-    NaiveCodex[A](setPages.reverse)
+    NaiveCodex[A](setPages.reverse)()
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]

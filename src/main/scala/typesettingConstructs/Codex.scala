@@ -19,20 +19,26 @@ import druckeryn.PageSizes.A4Portrait
 import typesettingConstructs.Page.ContentTemplate
 import typesettingConstructs.Page.PageTemplate
 import druckeryn.Codex.CodexPage.defaultPage
+import druckeryn.Font.eb_garamond_regular
+import druckeryn.Font.Font
+import druckeryn.RichText.FormattedString
+import druckeryn.RichText.RichStringFormatting
 
 object Codex:
   case class CodexStyle(
       pageTemplate: PageTemplate = PageTemplate(
-        List(ContentTemplate((10, 10), (30, 30)))
-      )
-  )
+        List(ContentTemplate((10, 10), (585, 842)))
+      ),
+      defaultFont: Font = eb_garamond_regular
+  ):
+    given defaultFormatting: Conversion[String, FormattedString] with
+      def apply(s: String) =
+        FormattedString(s, RichStringFormatting(font = defaultFont))
 
   case class NaiveCodex[A](
-      pages: List[Page[A]],
-      pageTemplate: PageTemplate = PageTemplate(
-        List(ContentTemplate((10, 10), (30, 30)))
-      )
-  ) extends Paginated[A]
+      pages: List[Page[A]]
+  )(factory: CodexStyle = CodexStyle())
+      extends Paginated[A]
       with TextualContent:
     override def getSourcePlainText: String = ""
     def getPages = pages
@@ -176,9 +182,9 @@ object Codex:
           new CodexPage[A](pos, Queue(), a :: as, size)
 
     def defaultPage[A] = CodexPage[A](
-      PageTemplate(List(leftCol, rightCol), (595, 500))
+      PageTemplate(List(leftCol, rightCol), A4Portrait)
     )
 
   val leftCol =
-    ContentTemplate((20, 10), (250, 400)) // Actual width is 595
-  val rightCol = ContentTemplate((300, 10), (250, 400))
+    ContentTemplate((20, 10), (250, 800)) // Actual width is 595
+  val rightCol = ContentTemplate((300, 10), (250, 800))

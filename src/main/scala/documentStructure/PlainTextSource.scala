@@ -24,7 +24,6 @@ import druckeryn.BoxAndGlue.totalWidth
 import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.Codex.CodexPage
-import druckeryn.Codex.NaiveCodex
 import druckeryn.Codex.leftCol
 import druckeryn.ContentElements.BreakElement
 import druckeryn.ContentElements.PageInspectionElement
@@ -55,6 +54,7 @@ import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.DocumentStructure.manuscriptToCharacterStream
 import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.DocumentStructure.manuscriptToCodex
+import druckeryn.Codex.CodexStyle
 
 object PlainTextSource:
   type Elements = BreakElement | FormattedString | FormattedStringInspector |
@@ -62,11 +62,7 @@ object PlainTextSource:
   class PlainTextSource[A, P <: PlainTextSource[A, P]]
       extends Manuscript[A | Elements, P]:
     this: P =>
-
-    val default_font = eb_garamond_regular
-    given defaultFormatting: Conversion[String, FormattedString] with
-      def apply(s: String) =
-        FormattedString(s, RichStringFormatting(font = default_font))
+    def defaultStyle = CodexStyle()
 
   class PlainTextConcrete[A] extends PlainTextSource[A, PlainTextConcrete[A]]
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]

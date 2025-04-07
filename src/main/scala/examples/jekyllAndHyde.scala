@@ -24,7 +24,8 @@ object jekyllAndHyde {
   def genBook() =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
-    import manuscript.defaultFormatting
+    val style = manuscript.defaultStyle
+    import style.defaultFormatting
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
