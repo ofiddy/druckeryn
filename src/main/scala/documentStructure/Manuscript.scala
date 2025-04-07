@@ -2,7 +2,7 @@ package druckeryn
 
 import scala.collection.mutable
 import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.Codex.NaiveCodex
+import druckeryn.Codex.Codex
 import druckeryn.Font.Font
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.normalizeHboxes
@@ -106,8 +106,8 @@ object DocumentStructure:
           @tailrec
           def attemptFilledGeneration(
               attemptsLeft: Int,
-              latestCodex: NaiveCodex[A]
-          ): NaiveCodex[A] =
+              latestCodex: Codex[A]
+          ): Codex[A] =
             val filledInSource = manuscript.contents.map(e =>
               e match
                 // TODO: Genericise this better (somehow)
@@ -128,7 +128,7 @@ object DocumentStructure:
 
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]
-  ): NaiveCodex[A] =
+  ): Codex[A] =
     // TODO: Illegal Var
     val initialPages: List[Page[A]] = List(CodexPage.defaultPage)
     val setPages = paragraphs
@@ -148,7 +148,7 @@ object DocumentStructure:
           case _          => List()
         fillPagesFromLines(brokenElements, pages)
       )
-    NaiveCodex[A](setPages.reverse)()
+    Codex[A](setPages.reverse)()
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]

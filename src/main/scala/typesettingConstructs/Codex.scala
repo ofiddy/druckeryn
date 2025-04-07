@@ -37,7 +37,7 @@ object Codex:
 
   def defaultCodexStyle = CodexStyle()
 
-  case class NaiveCodex[A](
+  case class Codex[A](
       pages: List[Page[A]]
   )(factory: CodexStyle = CodexStyle())
       extends Paginated[A]
