@@ -129,12 +129,11 @@ object DocumentStructure:
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]
   ): NaiveCodex[A] =
-    // Step 2: Arrange those paragraphs into lines
     // TODO: Illegal Var
-    var pages: List[Page[A]] = List(CodexPage.defaultPage)
-    paragraphs
-      .foreach(p =>
-        val brokenElements = p match
+    val initialPages: List[Page[A]] = List(CodexPage.defaultPage)
+    val setPages = paragraphs
+      .foldLeft(initialPages)((pages, paragraph) =>
+        val brokenElements = paragraph match
           case c: ContainerHBox[A] if c.hasPrimitiveContent =>
             val getLineWidth =
               pages.head.predictTextWidth
@@ -147,9 +146,9 @@ object DocumentStructure:
             )
           case g: Glue[A] => List(g)
           case _          => List()
-        pages = fillPagesFromLines(brokenElements, pages)
+        fillPagesFromLines(brokenElements, pages)
       )
-    NaiveCodex[A](pages.reverse)
+    NaiveCodex[A](setPages.reverse)
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]
