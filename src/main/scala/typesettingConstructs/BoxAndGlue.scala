@@ -275,19 +275,17 @@ object BoxAndGlue:
       case g: Glue[A]    => g
       case _             => ??? // TODO: Handle this nicer
 
-    val activeNodes =
-      mutable.ArrayBuffer[Breakpoint](
-        Breakpoint(Glue(0, 0, 0), 0, 0, None, None)
-      ) // -1 is the initial "active" position
-
     val breakpointIndices =
       hboxes.filter(isBreakpoint).map(b => hboxes.indexWhere(h => h eq b))
 
-    breakpointIndices.foreach(b => {
+    val activeNodes = breakpointIndices.foldLeft(
+      List(Breakpoint(Glue(0, 0, 0), 0, 0, None, None))
+    )((activeNodes, b) => {
       val feasibleBreaks =
         mutable.ArrayBuffer[(Breakpoint, List[HBoxElem[A]])]()
       val toDeactivate = mutable.ArrayBuffer[Breakpoint]()
 
+      // Fold toDeactivate and feasibleBreaks in here
       activeNodes.foreach(a => {
         val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
         val proposedLineHeight =
@@ -305,7 +303,7 @@ object BoxAndGlue:
       })
 
       // Remove inactive nodes
-      activeNodes --= toDeactivate
+      val cleanedActiveNodes = activeNodes diff toDeactivate
 
       val demeritedBreaks = feasibleBreaks.map((a, l) => {
         val lineHeight = ContainerHBox(l).overallHeightNeeded
@@ -335,9 +333,9 @@ object BoxAndGlue:
         case Some((a, d, h)) =>
           val newActive =
             Breakpoint(getGlueOrPenalty(b), h, d, Some(b), Some(a))
-          activeNodes.addOne(newActive)
+          newActive :: cleanedActiveNodes
 
-        case None =>
+        case None => cleanedActiveNodes
     })
     activeNodes.sortBy((b => b.totalDemerits)).headOption match
       case None                   => List()
