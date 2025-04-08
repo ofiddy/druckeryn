@@ -24,6 +24,7 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.BookManuscript.Bolded
 import druckeryn.BookManuscript.Emphasised
 import druckeryn.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
+import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 
 object jekyllAndHyde {
   def genBook() =
@@ -88,7 +89,7 @@ object jekyllAndHyde {
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
     given CodexStyle =
-      defaultCodexStyle.copy(defaultFont = ibm_plex_sans_regular)
+      defaultCodexStyle.copy(defaultFont = cmu_typewriter_regular)
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text)
     paginatedToPdf(codex)
