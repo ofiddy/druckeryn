@@ -45,10 +45,9 @@ object BookManuscript:
         case Chapter(title) =>
           val chapterHBox = ContainerHBox(
             formattedStringToHBoxes[A](
-              FormattedString(
-                title,
-                RichStringFormatting(font = defaultChapterFont)
-              )
+              Nil,
+              title,
+              RichStringFormatting(font = defaultChapterFont)
             ) :+ finishingGlue :+ finishingPenalty
           )
           if currentParagraph.isEmpty then (overall enqueue chapterHBox, Nil)
@@ -66,16 +65,20 @@ object BookManuscript:
             summon[CodexStyle].defaultFont printed Bold
           (
             overall,
-            currentParagraph ++ formattedStringToHBoxes(
-              FormattedString(txt, RichStringFormatting(font = font))
+            formattedStringToHBoxes(
+              currentParagraph,
+              txt,
+              RichStringFormatting(font = font)
             )
           )
         case Emphasised(txt) =>
           val font = summon[CodexStyle].defaultFont printed Italic
           (
             overall,
-            currentParagraph ++ formattedStringToHBoxes(
-              FormattedString(txt, RichStringFormatting(font = font))
+            formattedStringToHBoxes(
+              currentParagraph,
+              txt,
+              RichStringFormatting(font = font)
             )
           )
 

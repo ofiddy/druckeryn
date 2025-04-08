@@ -31,9 +31,7 @@ object Codex:
       ),
       defaultFont: Font = eb_garamond_regular
   ):
-    given defaultFormatting: Conversion[String, FormattedString] with
-      def apply(s: String) =
-        FormattedString(s, RichStringFormatting(font = defaultFont))
+    def defaultFormatting = RichStringFormatting()
 
   def defaultCodexStyle = CodexStyle()
 

@@ -86,22 +86,28 @@ object PlainTextSource:
           )
 
         case (s: String) =>
-          import c.defaultFormatting
-          (overall, currentParagraph ++ formattedStringToHBoxes[A](s))
+          (
+            overall,
+            formattedStringToHBoxes[A](currentParagraph, s, c.defaultFormatting)
+          )
 
         case (f @ FormattedStringInspector(e, _, _)) =>
           (
             overall,
-            currentParagraph ++ (if e.isDefined then
-                                   formattedStringToHBoxes[A](e.get)
-                                 else Nil)
+            if e.isDefined then
+              formattedStringToHBoxes[A](
+                currentParagraph,
+                e.get.text,
+                e.get.formatting
+              )
+            else currentParagraph
           )
 
         case (t: Track) =>
           (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t))
 
-        case f: FormattedString =>
-          (overall, currentParagraph ++ formattedStringToHBoxes[A](f))
+        case FormattedString(t, f) =>
+          (overall, formattedStringToHBoxes[A](currentParagraph, t, f))
 
   // TODO: Investigate why it dislikes being val
   def defaultCharacterStreamSet =
