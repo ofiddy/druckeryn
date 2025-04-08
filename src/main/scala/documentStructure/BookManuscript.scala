@@ -1,13 +1,13 @@
 package druckeryn
 
-import druckeryn.Font.Font
+import druckeryn.Fonts.Font
 import druckeryn.PlainTextSource.PlainTextSource
 import druckeryn.DocumentStructure.manuscriptToCodex
 import druckeryn.PlainTextSource.Elements
 import druckeryn.PlainTextSource.elementToHBox
 import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.Font.eb_garamond_regular
-import druckeryn.Font.eb_garamond_regular_face
+import druckeryn.Fonts.eb_garamond_regular
+import druckeryn.Fonts.eb_garamond_regular_face
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting

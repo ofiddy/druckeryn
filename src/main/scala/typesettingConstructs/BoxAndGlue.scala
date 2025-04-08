@@ -6,12 +6,11 @@ import java.awt.font.FontRenderContext
 import com.lowagie.text.pdf.hyphenation.Hyphenator
 import com.lowagie.text.pdf.hyphenation.Hyphenation
 import druckeryn.StringUtilities.getSubStrings
-import druckeryn.Font.Font
+import druckeryn.Fonts.Font
 import java.awt.geom.AffineTransform
 import scala.collection.mutable
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
-import druckeryn.Font.Typeface
 import druckeryn.RichText.FormattedString
 
 object BoxAndGlue:

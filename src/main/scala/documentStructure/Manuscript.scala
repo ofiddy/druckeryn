@@ -3,7 +3,7 @@ package druckeryn
 import scala.collection.mutable
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.Codex.Codex
-import druckeryn.Font.Font
+import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.BoxAndGlue.PrimitiveHBox

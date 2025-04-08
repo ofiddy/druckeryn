@@ -19,8 +19,8 @@ import druckeryn.PageSizes.A4Portrait
 import typesettingConstructs.Page.ContentTemplate
 import typesettingConstructs.Page.PageTemplate
 import druckeryn.Codex.CodexPage.defaultPage
-import druckeryn.Font.eb_garamond_regular
-import druckeryn.Font.Font
+import druckeryn.Fonts.eb_garamond_regular
+import druckeryn.Fonts.Font
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
 

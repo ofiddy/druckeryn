@@ -30,8 +30,8 @@ import druckeryn.ContentElements.PageInspectionElement
 import druckeryn.ContentElements.TextElement
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.DocumentStructure.paragraphsToCodex
-import druckeryn.Font.Font
-import druckeryn.Font.eb_garamond_regular
+import druckeryn.Fonts.Font
+import druckeryn.Fonts.eb_garamond_regular
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import druckeryn.StringUtilities.getSubStrings
 import druckeryn.TxtCompiler.printToTxt

@@ -1,7 +1,7 @@
 package druckeryn
 
-import druckeryn.Font.Font
-import druckeryn.Font.eb_garamond_regular
+import druckeryn.Fonts.eb_garamond_regular
+import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.BoxAndGlue.addFinalCharGlue
