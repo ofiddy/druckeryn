@@ -71,8 +71,7 @@ object PdfCompiler:
     val instance =
       PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
     outputDoc.open()
-    val typeface = eb_garamond_regular_face.getBaseTypeface
-    LayoutProcessor.loadFont(typeface, eb_garamond_regular_face.filepath)
+    // LayoutProcessor.loadFont(typeface, eb_garamond_regular_face.filepath)
     val cb = instance.getDirectContent()
 
     document.getPages.foreach(p =>
@@ -80,7 +79,6 @@ object PdfCompiler:
       outputDoc.setPageSize(new Rectangle(pageWidth, pageHeight))
       outputDoc.newPage()
       cb.beginText()
-      cb.setFontAndSize(typeface, 12)
       p.getOrderedAndPositionedContent.foreach(l =>
         val contentWidth = l.contents.width
         val spaceDiff = l.intendedWidth - contentWidth
@@ -89,14 +87,19 @@ object PdfCompiler:
         val (x, y) = l.pos
         cb.setTextMatrix(x, pageHeight - y)
         l.contents.flattenedContents.foreach(_ match
-          case PrimitiveHBox(height, width, depth, contents: String) =>
-            cb.setFontAndSize(typeface, 12)
-            val x = cb.getXTLM()
-            val y = cb.getYTLM()
-            cb.showText(contents.toString())
-            cb.setTextMatrix(x + width, y)
+          // case PrimitiveHBox(height, width, depth, contents: String) =>
+          //   cb.setFontAndSize(typeface, 12)
+          //   val x = cb.getXTLM()
+          //   val y = cb.getYTLM()
+          //   cb.showText(contents.toString())
+          //   cb.setTextMatrix(x + width, y)
 
           case PrimitiveHBox(height, width, depth, contents: FormattedString) =>
+            val typeface = contents.formatting.font.face.getBaseTypeface
+            LayoutProcessor.loadFont(
+              typeface,
+              contents.formatting.font.face.filepath
+            )
             cb.setFontAndSize(typeface, contents.formatting.font.pointSize)
             val x = cb.getXTLM()
             val y = cb.getYTLM()

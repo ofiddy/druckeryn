@@ -16,12 +16,16 @@ import druckeryn.DocumentStructure.Manuscript
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.Codex.CodexStyle
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.Fonts.FontWeightCommands._
 
 object BookManuscript:
-  case class Chapter(title: String)
+  sealed trait BookElements
+  case class Chapter(title: String) extends BookElements
+  case class Bolded(txt: String) extends BookElements
+  case class Emphasised(txt: String) extends BookElements
+
   val defaultChapterFont = Font(eb_garamond_regular_face, 24)
 
-  type BookElements = Chapter
   type CombinedElements = BookElements | Elements
 
   class Book[A, B <: Book[A, B]]
@@ -57,6 +61,24 @@ object BookManuscript:
               ) enqueue chapterHBox enqueue Glue(12, 0, 0),
               Nil
             )
+        case Bolded(txt) =>
+          val font =
+            summon[CodexStyle].defaultFont printed Bold
+          (
+            overall,
+            currentParagraph ++ formattedStringToHBoxes(
+              FormattedString(txt, RichStringFormatting(font = font))
+            )
+          )
+        case Emphasised(txt) =>
+          val font = summon[CodexStyle].defaultFont printed Italic
+          (
+            overall,
+            currentParagraph ++ formattedStringToHBoxes(
+              FormattedString(txt, RichStringFormatting(font = font))
+            )
+          )
+
         case e: Elements =>
           druckeryn.PlainTextSource
             .elementToHBox[A](e, overall, currentParagraph)

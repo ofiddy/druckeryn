@@ -11,8 +11,14 @@ import com.lowagie.text.pdf.BaseFont
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
+import druckeryn.Fonts.FontWeightCommands._
 
 object Fonts:
+  enum FontWeightCommands:
+    case Italic
+    case Bold
+    case Unstyled
+
   case class Font(face: Typeface, pointSize: Float):
     def glueMap[A](c: Char): Glue[A] =
       Glue[A].apply.tupled(
@@ -41,3 +47,8 @@ object Fonts:
       (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
 
     def interlineDistance = face.size12InterlineDistance * pointSize / 12
+
+    infix def printed(c: FontWeightCommands) = c match
+      case Italic   => Font(face.getToggleItalic, pointSize)
+      case Bold     => Font(face.getToggleBolded, pointSize)
+      case Unstyled => Font(face.getUnstyled, pointSize)

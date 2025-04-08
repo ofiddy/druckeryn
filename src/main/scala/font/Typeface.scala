@@ -4,13 +4,13 @@ import com.lowagie.text.pdf.BaseFont
 import java.awt.Font as awtFont
 import java.io.File
 
+type TypefacePro
+
 case class Typeface(
     filepath: String,
     gluePartialMap: PartialFunction[Char, (Float, Float, Float)],
     size12interwordGlue: (Float, Float, Float),
-    size12InterlineDistance: Float,
-    toggleBoldedFace: Option[Typeface] = None,
-    toggleItalicFace: Option[Typeface] = None
+    size12InterlineDistance: Float
 ):
   val getAwtFont: java.awt.Font =
     awtFont.createFont(awtFont.TRUETYPE_FONT, new File(filepath))
@@ -21,5 +21,22 @@ case class Typeface(
     BaseFont.EMBEDDED
   )
 
+  val toggleBoldedFace: SettableOnce[Typeface] = SettableOnce()
+  val toggleItalicFace: SettableOnce[Typeface] = SettableOnce()
+  val unstyledFace: SettableOnce[Typeface] = SettableOnce()
+
+  infix def styleOf(t: Typeface) =
+    unstyledFace.set(t)
+    this
+
   def getToggleBolded = toggleBoldedFace.getOrElse(this)
   def getToggleItalic = toggleItalicFace.getOrElse(this)
+  def getUnstyled = unstyledFace.getOrElse(this)
+
+  infix def italicOf(t2: Typeface) =
+    this.toggleItalicFace.set(t2)
+    t2.toggleItalicFace.set(this)
+
+  infix def boldOf(t2: Typeface) =
+    this.toggleBoldedFace.set(t2)
+    t2.toggleBoldedFace.set(this)

@@ -34,5 +34,6 @@ object RichText:
       case s =>
         s.split(" ")
           .toList
+          .filter(_.size > 0)
           .map(str => wordToHBox[A](FormattedString(str, formatting)))
           .map((h, c) => addFinalCharGlue(h, c, font.glueMap))

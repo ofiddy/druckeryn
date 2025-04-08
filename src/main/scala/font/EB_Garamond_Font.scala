@@ -8,12 +8,41 @@ object EB_Garamond_Font:
     case '.' => (5f, 3f, 0.5f)
 
   val eb_garamond_interlineDistance = 13
-  val eb_garamond_regular_face =
+  val eb_garamond_interwordGlue =
+    (4f, 2f, 1.33333f) // All heuristically determined
+
+  val eb_garamond_regular_face: Typeface =
     Typeface(
       "src\\fonts\\EBGaramond-Regular.ttf",
       eb_garamond_gluemap,
-      (4f, 2f, 1.33333f),
+      eb_garamond_interwordGlue,
       eb_garamond_interlineDistance
     )
+
+  val eb_garamond_bold_face: Typeface = Typeface(
+    "src\\fonts\\EBGaramond-Bold.ttf",
+    eb_garamond_gluemap,
+    eb_garamond_interwordGlue,
+    eb_garamond_interlineDistance
+  ) styleOf eb_garamond_regular_face
+
+  val eb_garamond_italic_face: Typeface = Typeface(
+    "src\\fonts\\EBGaramond-Italic.ttf",
+    eb_garamond_gluemap,
+    eb_garamond_interwordGlue,
+    eb_garamond_interlineDistance
+  ) styleOf eb_garamond_regular_face
+
+  val eb_garamond_boldItalic_face: Typeface = Typeface(
+    "src\\fonts\\EBGaramond-BoldItalic.ttf",
+    eb_garamond_gluemap,
+    eb_garamond_interwordGlue,
+    eb_garamond_interlineDistance
+  ) styleOf eb_garamond_regular_face
+
+  eb_garamond_italic_face italicOf eb_garamond_regular_face
+  eb_garamond_bold_face boldOf eb_garamond_regular_face
+  eb_garamond_boldItalic_face italicOf eb_garamond_bold_face
+  eb_garamond_boldItalic_face boldOf eb_garamond_italic_face
 
   val eb_garamond_regular = Font(eb_garamond_regular_face, 12)
