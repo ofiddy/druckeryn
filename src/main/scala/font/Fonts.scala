@@ -1,0 +1,43 @@
+package druckeryn
+
+import java.awt.Font as awtFont
+import java.io.File
+import druckeryn.BoxAndGlue.PrimitiveHBox
+import java.awt.font.FontRenderContext
+import java.awt.geom.AffineTransform
+import druckeryn.BoxAndGlue.HBox
+import scala.compiletime.uninitialized
+import com.lowagie.text.pdf.BaseFont
+import druckeryn.BoxAndGlue.Glue
+import druckeryn.RichText.FormattedString
+import druckeryn.RichText.RichStringFormatting
+
+object Fonts:
+  case class Font(face: Typeface, pointSize: Float):
+    def glueMap[A](c: Char): Glue[A] =
+      Glue[A].apply.tupled(
+        face.gluePartialMap.applyOrElse(c, _ => interwordGlue)
+      )
+    def getAwtFont = face.getAwtFont
+
+    // TODO restore optimisation
+    def getHyphenHBox[A >: FormattedString]: PrimitiveHBox[A] =
+      val awtFont = getAwtFont
+      val sizedTransform = new AffineTransform()
+      sizedTransform.setToScale(pointSize, pointSize)
+      val ctx = new FontRenderContext(sizedTransform, true, true)
+      val glyphs =
+        awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
+      val bounds = glyphs.getVisualBounds()
+      PrimitiveHBox[A](
+        bounds.getHeight().toFloat,
+        bounds.getWidth().toFloat,
+        0,
+        FormattedString("—", RichStringFormatting(font = this))
+      )
+
+    def interwordGlue =
+      val (x, y, z) = face.size12interwordGlue
+      (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
+
+    def interlineDistance = face.size12InterlineDistance * pointSize / 12

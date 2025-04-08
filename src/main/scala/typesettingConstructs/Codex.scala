@@ -19,10 +19,10 @@ import druckeryn.PageSizes.A4Portrait
 import typesettingConstructs.Page.ContentTemplate
 import typesettingConstructs.Page.PageTemplate
 import druckeryn.Codex.CodexPage.defaultPage
-import druckeryn.Fonts.eb_garamond_regular
 import druckeryn.Fonts.Font
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 
 object Codex:
   case class CodexStyle(

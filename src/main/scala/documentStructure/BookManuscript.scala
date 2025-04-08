@@ -6,8 +6,6 @@ import druckeryn.DocumentStructure.manuscriptToCodex
 import druckeryn.PlainTextSource.Elements
 import druckeryn.PlainTextSource.elementToHBox
 import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.Fonts.eb_garamond_regular
-import druckeryn.Fonts.eb_garamond_regular_face
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
@@ -17,6 +15,7 @@ import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.Codex.CodexStyle
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 
 object BookManuscript:
   case class Chapter(title: String)

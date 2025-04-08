@@ -9,7 +9,7 @@ import druckeryn.ContentElements.PageInspectionElement
 import druckeryn.PdfCompiler.paginatedToPdf
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
-import druckeryn.Fonts.eb_garamond_regular_face
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.Font
 import druckeryn.InspectionElements.Track
 import druckeryn.InspectionElements.InspectionElement

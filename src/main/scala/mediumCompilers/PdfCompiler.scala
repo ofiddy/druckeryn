@@ -18,10 +18,9 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.totalShrink
 import druckeryn.BoxAndGlue.totalStretch
-import druckeryn.Fonts.eb_garamond_regular
-import druckeryn.Fonts.eb_garamond_regular_face
 import druckeryn.SemanticChannels.Paginated
 import druckeryn.SemanticChannels.Paragraphed
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 
 import java.awt.font.FontRenderContext
 import java.io.FileOutputStream

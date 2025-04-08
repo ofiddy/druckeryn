@@ -1,6 +1,5 @@
 package druckeryn
 
-import druckeryn.Fonts.eb_garamond_regular
 import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.wordToHBox
@@ -9,6 +8,7 @@ import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.Penalty
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 
 object RichText:
   case class FormattedString(text: String, formatting: RichStringFormatting):
