@@ -43,11 +43,13 @@ object BookManuscript:
     (x, overall, currentParagraph) =>
       x match
         case Chapter(title) =>
+          val font =
+            summon[CodexStyle].defaultFont withSize 18
           val chapterHBox = ContainerHBox(
             formattedStringToHBoxes[A](
               Nil,
               title,
-              RichStringFormatting(font = defaultChapterFont)
+              RichStringFormatting(font = font)
             ) :+ finishingGlue :+ finishingPenalty
           )
           if currentParagraph.isEmpty then (overall enqueue chapterHBox, Nil)
@@ -57,7 +59,7 @@ object BookManuscript:
                 (
                   currentParagraph :+ finishingGlue :+ finishingPenalty
                 )
-              ) enqueue chapterHBox enqueue Glue(12, 0, 0),
+              ) enqueue chapterHBox enqueue Glue(font.pointSize / 18, 0, 0),
               Nil
             )
         case Bolded(txt) =>

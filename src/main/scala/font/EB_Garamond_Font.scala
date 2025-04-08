@@ -11,30 +11,32 @@ object EB_Garamond_Font:
   val eb_garamond_interwordGlue =
     (4f, 2f, 1.33333f) // All heuristically determined
 
+  val fp = "src\\fonts\\EB Garamond\\"
+
   val eb_garamond_regular_face: Typeface =
     Typeface(
-      "src\\fonts\\EBGaramond-Regular.ttf",
+      fp + "EBGaramond-Regular.ttf",
       eb_garamond_gluemap,
       eb_garamond_interwordGlue,
       eb_garamond_interlineDistance
     )
 
   val eb_garamond_bold_face: Typeface = Typeface(
-    "src\\fonts\\EBGaramond-Bold.ttf",
+    fp + "EBGaramond-Bold.ttf",
     eb_garamond_gluemap,
     eb_garamond_interwordGlue,
     eb_garamond_interlineDistance
   ) styleOf eb_garamond_regular_face
 
   val eb_garamond_italic_face: Typeface = Typeface(
-    "src\\fonts\\EBGaramond-Italic.ttf",
+    fp + "EBGaramond-Italic.ttf",
     eb_garamond_gluemap,
     eb_garamond_interwordGlue,
     eb_garamond_interlineDistance
   ) styleOf eb_garamond_regular_face
 
   val eb_garamond_boldItalic_face: Typeface = Typeface(
-    "src\\fonts\\EBGaramond-BoldItalic.ttf",
+    fp + "EBGaramond-BoldItalic.ttf",
     eb_garamond_gluemap,
     eb_garamond_interwordGlue,
     eb_garamond_interlineDistance

@@ -52,3 +52,6 @@ object Fonts:
       case Italic   => Font(face.getToggleItalic, pointSize)
       case Bold     => Font(face.getToggleBolded, pointSize)
       case Unstyled => Font(face.getUnstyled, pointSize)
+
+    infix def withSize(i: Int) = Font(face, i)
+    infix def changeSizeBy(i: Int) = Font(face, pointSize + i)
