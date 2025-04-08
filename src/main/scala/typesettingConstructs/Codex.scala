@@ -33,7 +33,7 @@ object Codex:
   ):
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 
-  def defaultCodexStyle = CodexStyle()
+  val defaultCodexStyle = CodexStyle()
 
   case class Codex[A](
       pages: List[Page[A]]
