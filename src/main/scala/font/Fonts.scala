@@ -27,9 +27,16 @@ object Fonts:
     // TODO Intelligent justification with glue
     def glueMap[A](
         c: Char,
-        alignment: TextAlignment = RightRagged
+        alignment: TextAlignment = Justified
     ): List[HBoxElem[A]] = alignment match
-      case RightRagged => ???
+      case RightRagged =>
+        val glueBasis = justifiedInterwordGlue._1
+        List(
+          Glue[A](0, 0, glueBasis * 3),
+          Penalty[A](0, false, None),
+          Glue(glueBasis, 0, -glueBasis * 3)
+        )
+
       case LeftRagged =>
         val glueBasis = justifiedInterwordGlue._1
         List(
@@ -37,6 +44,7 @@ object Fonts:
           Penalty[A](0, false, None),
           Glue(glueBasis, glueBasis * 3, 0)
         )
+
       case CentreAligned => ???
       case Justified =>
         List(

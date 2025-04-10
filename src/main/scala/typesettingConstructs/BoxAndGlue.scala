@@ -213,9 +213,10 @@ object BoxAndGlue:
     val shrink = totalShrink(contents)
     val stretch = totalStretch(contents)
     if (width > desiredLineLength)
-      (desiredLineLength - width) / shrink
-    else
-      (desiredLineLength - width) / stretch
+      if shrink > 0 then (desiredLineLength - width) / shrink
+      else Float.MinValue
+    else if stretch > 0 then (desiredLineLength - width) / stretch
+    else Float.MinValue
 
   def lineBadness(lineAdjustmentRatio: Float): Float =
     if lineAdjustmentRatio < -1 then Integer.MAX_VALUE
@@ -299,8 +300,8 @@ object BoxAndGlue:
               a :: toDeactivate
             else toDeactivate
           val newFeasible =
-            if (adjustmentRatio < threshold) then
-              (a, proposedLine.toList) :: feasibleBreaks
+            if (adjustmentRatio < threshold && adjustmentRatio >= -1)
+            then (a, proposedLine.toList) :: feasibleBreaks
             else feasibleBreaks
           (newFeasible, newDeactive)
         )
