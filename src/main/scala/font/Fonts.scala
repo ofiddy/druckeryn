@@ -12,6 +12,10 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.Fonts.FontWeightCommands._
+import druckeryn.BookElements.TextAlignment
+import druckeryn.BookElements.TextAlignment._
+import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.BoxAndGlue.Penalty
 
 object Fonts:
   enum FontWeightCommands:
@@ -20,12 +24,26 @@ object Fonts:
     case Unstyled
 
   case class Font(face: Typeface, pointSize: Float):
-    def glueMap[A](c: Char): List[Glue[A]] =
-      List(
-        Glue[A].apply.tupled(
-          face.gluePartialMap.applyOrElse(c, _ => justifiedInterwordGlue)
+    // TODO Intelligent justification with glue
+    def glueMap[A](
+        c: Char,
+        alignment: TextAlignment = RightRagged
+    ): List[HBoxElem[A]] = alignment match
+      case RightRagged => ???
+      case LeftRagged =>
+        val glueBasis = justifiedInterwordGlue._1
+        List(
+          Glue[A](0, 0, glueBasis * 3),
+          Penalty[A](0, false, None),
+          Glue(glueBasis, glueBasis * 3, 0)
         )
-      )
+      case CentreAligned => ???
+      case Justified =>
+        List(
+          Glue[A].apply.tupled(
+            face.gluePartialMap.applyOrElse(c, _ => justifiedInterwordGlue)
+          )
+        )
 
     def getAwtFont = face.getAwtFont
 

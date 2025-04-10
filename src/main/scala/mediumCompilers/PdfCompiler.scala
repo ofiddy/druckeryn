@@ -87,12 +87,6 @@ object PdfCompiler:
         val (x, y) = l.pos
         cb.setTextMatrix(x, pageHeight - y)
         l.contents.flattenedContents.foreach(_ match
-          // case PrimitiveHBox(height, width, depth, contents: String) =>
-          //   cb.setFontAndSize(typeface, 12)
-          //   val x = cb.getXTLM()
-          //   val y = cb.getYTLM()
-          //   cb.showText(contents.toString())
-          //   cb.setTextMatrix(x + width, y)
 
           case PrimitiveHBox(height, width, depth, contents: FormattedString) =>
             val typeface = contents.formatting.font.face.getBaseTypeface
