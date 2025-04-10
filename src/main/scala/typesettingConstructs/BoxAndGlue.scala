@@ -355,7 +355,8 @@ object BoxAndGlue:
         // Tail to ignore the "initial node"
         val breakIndices =
           leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
-        val lines = hboxes.getSubSlices(breakIndices :+ hboxes.size)
+        val lines =
+          hboxes.getSubSlices(breakIndices :+ hboxes.size, excludeSliced = true)
         alignment match
           case TextAlignment.LeftRagged =>
             lines.map(l => Glue(0, 0, Int.MaxValue) +: l)
