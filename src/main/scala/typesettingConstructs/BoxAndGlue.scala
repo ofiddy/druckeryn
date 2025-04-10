@@ -12,8 +12,8 @@ import scala.collection.mutable
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
 import druckeryn.RichText.FormattedString
-import druckeryn.BookElements.TextAlignment
-import org.w3c.dom.Text
+import druckeryn.paragraphStyling.TextAlignment
+import druckeryn.paragraphStyling.ParagraphStyling
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -52,9 +52,7 @@ object BoxAndGlue:
   ) extends HBoxElem[A]:
     override def toString(): String = "--"
 
-  case class ContainerHBox[A](contents: List[HBoxElem[A]])
-      extends HBox[A]
-      with VBoxElem[A]:
+  case class ContainerHBox[A](contents: List[HBoxElem[A]]) extends HBox[A]:
     override def height: Float =
       contents
         .collect {
@@ -93,7 +91,10 @@ object BoxAndGlue:
       case _                   => false
     )
 
-  trait VBoxElem[A]
+  sealed trait VBoxElem[A]
+
+  case class Paragraph[A](contents: ContainerHBox[A], alignment: TextAlignment)
+      extends VBoxElem[A]
 
   case class ContainerVBox[A](contents: List[VBoxElem[A]])
 
@@ -255,7 +256,7 @@ object BoxAndGlue:
       looseness: Int = 0,
       threshold: Float = 1.26,
       lineLengths: (List[Float], Float) => Float,
-      alignment: TextAlignment = TextAlignment.LeftRagged
+      alignment: TextAlignment
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
         e: Glue[A] | Penalty[A],

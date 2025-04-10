@@ -12,8 +12,6 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.Fonts.FontWeightCommands._
-import druckeryn.BookElements.TextAlignment
-import druckeryn.BookElements.TextAlignment._
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.Penalty
 

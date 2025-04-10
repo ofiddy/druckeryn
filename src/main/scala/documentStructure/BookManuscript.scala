@@ -18,6 +18,7 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.FontWeightCommands._
 import druckeryn.BookElements._
+import druckeryn.BoxAndGlue.Paragraph
 import documentStructure.BookElements.BookStyling
 
 object BookManuscript:
@@ -47,30 +48,36 @@ object BookManuscript:
 
         case s: Section =>
           val font = s.style.font
-          val chapterHBox = ContainerHBox(
-            formattedStringToHBoxes[A](
-              Nil,
-              s.text,
-              RichStringFormatting(font = font)
-            ) :+ finishingGlue :+ finishingPenalty
+          val chapterParagraph = Paragraph(
+            ContainerHBox(
+              formattedStringToHBoxes[A](
+                Nil,
+                s.text,
+                RichStringFormatting(font = font)
+              ) :+ finishingGlue :+ finishingPenalty
+            ),
+            s.style.alignment
           )
           if currentParagraph.isEmpty then
             (
               overall
                 enqueue Glue(s.style.spaceAbove, 0, 0)
-                enqueue chapterHBox
+                enqueue chapterParagraph
                 enqueue Glue(s.style.spaceBelow, 0, 0),
               Nil
             )
           else
             (
-              overall enqueue ContainerHBox(
-                (
-                  currentParagraph :+ finishingGlue :+ finishingPenalty
-                )
+              overall enqueue Paragraph(
+                ContainerHBox(
+                  (
+                    currentParagraph :+ finishingGlue :+ finishingPenalty
+                  )
+                ),
+                s.style.alignment
               )
                 enqueue Glue(s.style.spaceAbove, 0, 0)
-                enqueue chapterHBox
+                enqueue chapterParagraph
                 enqueue Glue(s.style.spaceBelow, 0, 0),
               Nil
             )

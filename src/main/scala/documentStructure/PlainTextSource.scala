@@ -17,7 +17,6 @@ import druckeryn.BoxAndGlue.isPenalty
 import druckeryn.BoxAndGlue.lineAdjustmentRatio
 import druckeryn.BoxAndGlue.lineBadness
 import druckeryn.BoxAndGlue.normalizeHboxes
-// import druckeryn.BoxAndGlue.stringToHBoxes
 import druckeryn.BoxAndGlue.totalShrink
 import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.BoxAndGlue.totalWidth
@@ -52,6 +51,8 @@ import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.DocumentStructure.manuscriptToCodex
 import druckeryn.DocumentStructure.BreakElement
 import druckeryn.Codex.CodexStyle
+import druckeryn.paragraphStyling.TextAlignment._
+import druckeryn.BoxAndGlue.Paragraph
 
 object PlainTextSource:
   type Elements = BreakElement | String | FormattedStringInspector | Track |
@@ -77,13 +78,16 @@ object PlainTextSource:
 
         case BreakElement(size) =>
           (
-            overall enqueue ContainerHBox(
-              (currentParagraph :+ PrimitiveHBox(
-                0,
-                0,
-                0,
-                BreakElement(size)
-              )) :+ finishingGlue :+ finishingPenalty
+            overall enqueue Paragraph(
+              ContainerHBox(
+                (currentParagraph :+ PrimitiveHBox(
+                  0,
+                  0,
+                  0,
+                  BreakElement(size)
+                )) :+ finishingGlue :+ finishingPenalty
+              ),
+              Justified
             ) enqueue Glue(size, 0, 0),
             List()
           )

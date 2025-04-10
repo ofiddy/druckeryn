@@ -25,6 +25,10 @@ import druckeryn.InspectionElements.FormattedStringInspector
 import scala.collection.immutable.Queue
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.paragraphStyling.ParagraphDefaultStyling
+import druckeryn.BoxAndGlue.Paragraph
+import druckeryn.paragraphStyling.TextAlignment._
 
 object DocumentStructure:
   case class BreakElement(size: Float):
@@ -82,8 +86,11 @@ object DocumentStructure:
               currentParagraph: List[HBoxElem[A]]
           ): List[VBoxElem[A]] = xs match
             case Nil if !currentParagraph.isEmpty =>
-              (overall enqueue ContainerHBox(
-                currentParagraph :+ finishingGlue :+ finishingPenalty
+              (overall enqueue Paragraph(
+                ContainerHBox(
+                  currentParagraph :+ finishingGlue :+ finishingPenalty
+                ),
+                Justified
               )).toList
 
             case Nil => overall.toList
@@ -133,13 +140,17 @@ object DocumentStructure:
   ): Codex[A] =
     val initialPages: List[Page[A]] = List(CodexPage.defaultPage)
     val setPages = paragraphs
-      .foldLeft(initialPages)((pages, paragraph) =>
-        val brokenElements = paragraph match
-          case c: ContainerHBox[A] if c.hasPrimitiveContent =>
+      .foldLeft(initialPages)((pages, vbox) =>
+        val brokenElements = vbox match
+          case p: Paragraph[A] if p.contents.hasPrimitiveContent =>
             val getLineWidth =
               pages.head.predictTextWidth
 
-            val lines = breakIntoLines(c, lineLengths = getLineWidth)
+            val lines = breakIntoLines(
+              p.contents,
+              lineLengths = getLineWidth,
+              alignment = p.alignment
+            )
             lines.map(l =>
               // Normalize for final content generation
               val normal = normalizeHboxes(l)
