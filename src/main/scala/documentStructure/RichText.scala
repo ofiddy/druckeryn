@@ -23,24 +23,6 @@ object RichText:
       font: Font = eb_garamond_regular
   )
 
-  // def formattedStringToHBoxes[A >: FormattedString](
-  //     f: FormattedString
-  // ): List[HBoxElem[A]] =
-  //   // 1: Split the strings into words (including grammar)
-  //   // 2: Proccess each word into lists of characters and penalties/potential breakpoints
-  //   // 3: Then add the appropriate glue at the end of each word (changes based on ending punctuation).
-  //   // Trim to ensure no leading/trailing whitespace
-  //   val FormattedString(s, formatting) = f
-  //   given font: Font = formatting.font
-  //   s match
-  //     case "" => List(Glue(0, 0, 0))
-  //     case s =>
-  //       s.split(" ")
-  //         .toList
-  //         .filter(_.size > 0)
-  //         .map(str => wordToHBox[A](FormattedString(str, formatting)))
-  //         .map((h, c) => addFinalCharGlue(h, c, font.glueMap))
-
   @tailrec
   def formattedStringToHBoxes[A >: FormattedString](
       acc: List[HBoxElem[A]],
@@ -58,11 +40,11 @@ object RichText:
         acc2 match
           case (PrimitiveHBox(_, _, _, FormattedString(s, _))) :: _ =>
             assert(!s.isEmpty())
-            val acc3 = acc2 :+ formatting.font.glueMap(s.last)
+            val acc3 = acc2 ++ formatting.font.glueMap(s.last)
             formattedStringToHBoxes(acc3, remainder.stripLeading(), formatting)
           case Nil =>
             formattedStringToHBoxes(acc2, remainder.stripLeading(), formatting)
           case _ =>
             val acc3 =
-              acc2 :+ Glue[A].apply.tupled(formatting.font.interwordGlue)
+              acc2 ++ formatting.font.glueMap('x')
             formattedStringToHBoxes(acc3, remainder.stripLeading(), formatting)

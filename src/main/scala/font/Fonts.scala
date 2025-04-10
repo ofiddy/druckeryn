@@ -20,10 +20,13 @@ object Fonts:
     case Unstyled
 
   case class Font(face: Typeface, pointSize: Float):
-    def glueMap[A](c: Char): Glue[A] =
-      Glue[A].apply.tupled(
-        face.gluePartialMap.applyOrElse(c, _ => interwordGlue)
+    def glueMap[A](c: Char): List[Glue[A]] =
+      List(
+        Glue[A].apply.tupled(
+          face.gluePartialMap.applyOrElse(c, _ => justifiedInterwordGlue)
+        )
       )
+
     def getAwtFont = face.getAwtFont
 
     // TODO restore optimisation
@@ -42,7 +45,7 @@ object Fonts:
         FormattedString("—", RichStringFormatting(font = this))
       )
 
-    def interwordGlue =
+    def justifiedInterwordGlue =
       val (x, y, z) = face.size12interwordGlue
       (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
 

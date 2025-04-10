@@ -44,6 +44,7 @@ object BookManuscript:
   ): ElementToHBoxSetter[CombinedElements, A] =
     (x, overall, currentParagraph) =>
       x match
+
         case s: Section =>
           val font = s.style.font
           val chapterHBox = ContainerHBox(
@@ -53,16 +54,27 @@ object BookManuscript:
               RichStringFormatting(font = font)
             ) :+ finishingGlue :+ finishingPenalty
           )
-          if currentParagraph.isEmpty then (overall enqueue chapterHBox, Nil)
+          if currentParagraph.isEmpty then
+            (
+              overall
+                enqueue Glue(s.style.spaceAbove, 0, 0)
+                enqueue chapterHBox
+                enqueue Glue(s.style.spaceBelow, 0, 0),
+              Nil
+            )
           else
             (
               overall enqueue ContainerHBox(
                 (
                   currentParagraph :+ finishingGlue :+ finishingPenalty
                 )
-              ) enqueue chapterHBox enqueue Glue(font.pointSize / 18, 0, 0),
+              )
+                enqueue Glue(s.style.spaceAbove, 0, 0)
+                enqueue chapterHBox
+                enqueue Glue(s.style.spaceBelow, 0, 0),
               Nil
             )
+
         case Bolded(txt) =>
           val font =
             summon[CodexStyle].defaultFont printed Bold

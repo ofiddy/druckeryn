@@ -1,7 +1,7 @@
 package druckeryn.BookElements
 
 enum TextAlignment:
-  case LeftAligned
-  case RightAligned
+  case LeftRagged
+  case RightRagged
   case CentreAligned
   case Justified
