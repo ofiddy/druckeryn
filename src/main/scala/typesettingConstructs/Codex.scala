@@ -24,6 +24,10 @@ import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import druckeryn.SemanticChannels.Paragraphed
+import druckeryn.ListUtilities.splitByDelimiter
+import druckeryn.DocumentStructure.BreakElement
+import druckeryn.BoxAndGlue.Penalty
+import druckeryn.BoxAndGlue.PrimitiveHBox
 
 object Codex:
   case class CodexStyle(
@@ -43,16 +47,26 @@ object Codex:
       with Paragraphed[A]
       with TextualContent:
     override def getSourcePlainText: String =
-      getPages
-        .map(p =>
-          p.getOrderedAndPositionedContent
-            .map(hb => hb.contents.contents.mkString)
-            .mkString("\n")
-        )
-        .mkString("\n\n")
+      getSourceContentSegments.map(_.mkString(" ")).mkString("\n")
+
     def getPages = pages
 
-    override def getSourceContentSegments: List[List[A]] = ???
+    override def getSourceContentSegments: List[List[A]] =
+      val unpagedContents = pages.map(_.getOrderedAndPositionedContent).flatten
+      val unpositionedContents =
+        unpagedContents.map(hb => hb.contents.contents).flatten
+      def getBoxContents(hb: HBoxElem[A]): List[A] = hb match
+        case PrimitiveHBox(height, width, depth, contents) => List(contents)
+        case Glue(ideal, shrink, stretch)                  => Nil
+        case Penalty(value, consequentTag, insertionHBox)  => Nil
+        case c: ContainerHBox[A] => c.flattenedContents.flatMap(getBoxContents)
+
+      val unboxedContents = unpositionedContents.flatMap(getBoxContents)
+
+      def isBreakElem(x: Any) = x match
+        case BreakElement(_) => true
+        case _               => false
+      splitByDelimiter(unboxedContents, Nil, isBreakElem)
 
   case class CodexPage[A](
       writeHead: (Float, Float),

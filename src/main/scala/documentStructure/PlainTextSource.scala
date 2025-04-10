@@ -78,7 +78,12 @@ object PlainTextSource:
         case BreakElement(size) =>
           (
             overall enqueue ContainerHBox(
-              currentParagraph :+ finishingGlue :+ finishingPenalty
+              (currentParagraph :+ PrimitiveHBox(
+                0,
+                0,
+                0,
+                BreakElement(size)
+              )) :+ finishingGlue :+ finishingPenalty
             ) enqueue Glue(size, 0, 0),
             List()
           )

@@ -27,7 +27,8 @@ import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
 
 object DocumentStructure:
-  case class BreakElement(size: Float)
+  case class BreakElement(size: Float):
+    override def toString(): String = ""
 
   trait Manuscript[A, M <: Manuscript[A, M]]:
     this: M =>

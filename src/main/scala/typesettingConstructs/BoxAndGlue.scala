@@ -16,10 +16,10 @@ import druckeryn.RichText.FormattedString
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
   // Implements the Knuth-Liang-Plass algorithms
-  trait HBoxElem[A]:
+  sealed trait HBoxElem[A]:
     def flattenedContents: List[HBoxElem[A]] = List(this)
 
-  trait HBox[A] extends HBoxElem[A]:
+  sealed trait HBox[A] extends HBoxElem[A]:
     def height: Float
     def width: Float
     def depth: Float

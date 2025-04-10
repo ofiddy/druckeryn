@@ -5,6 +5,7 @@ import druckeryn.SemanticChannels.Paragraphed
 import druckeryn.IntermediateRepresentation.IntermediateRepresentation
 import scala.annotation.tailrec
 import druckeryn.DocumentStructure.BreakElement
+import druckeryn.ListUtilities.splitByDelimiter
 
 object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters
@@ -20,26 +21,27 @@ object CharacterStream:
 
     override def getPureContents: List[Contents] = contents
     override def getSourceContentSegments: List[List[Contents]] =
-      val isNotBreakElem = (x: Contents) =>
+      val isBreakElem = (x: Contents) =>
         x match
-          case _: BreakElement => false
-          case _               => true
+          case _: BreakElement => true
+          case _               => false
 
-      @tailrec
-      def splitByDelimiter(
-          list: List[Contents],
-          acc: List[List[Contents]]
-      ): List[List[Contents]] = list match
-        case Nil => acc.reverse
-        case (x: BreakElement) :: Nil =>
-          acc.reverse
-        case (x: BreakElement) :: xs =>
-          val (pref, suff) = xs.span(isNotBreakElem)
-          splitByDelimiter(suff, (x :: pref) :: acc)
-        case _ :: xs =>
-          val (pref, suff) = list.span(isNotBreakElem)
-          splitByDelimiter(suff, pref :: acc)
-      splitByDelimiter(contents, Nil)
+      // @tailrec
+      // def splitByDelimiter(
+      //     list: List[Contents],
+      //     acc: List[List[Contents]]
+      // ): List[List[Contents]] = list match
+      //   case Nil => acc.reverse
+      //   case (x: BreakElement) :: Nil =>
+      //     acc.reverse
+      //   case (x: BreakElement) :: xs =>
+      //     val (pref, suff) = xs.span(isNotBreakElem)
+      //     splitByDelimiter(suff, (x :: pref) :: acc)
+      //   case _ :: xs =>
+      //     val (pref, suff) = list.span(isNotBreakElem)
+      //     splitByDelimiter(suff, pref :: acc)
+      // splitByDelimiter(contents, Nil)
+      splitByDelimiter(contents, Nil, isBreakElem)
 
     override def getSourcePlainText: String = contents
       .flatMap(e =>
