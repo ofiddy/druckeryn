@@ -26,32 +26,13 @@ object Fonts:
   case class Font(face: Typeface, pointSize: Float):
     // TODO Intelligent justification with glue
     def glueMap[A](
-        c: Char,
-        alignment: TextAlignment = Justified
-    ): List[HBoxElem[A]] = alignment match
-      case RightRagged =>
-        val glueBasis = justifiedInterwordGlue._1
-        List(
-          Glue[A](0, 0, glueBasis * 3),
-          Penalty[A](0, false, None),
-          Glue(glueBasis, 0, -glueBasis * 3)
+        c: Char
+    ): List[HBoxElem[A]] =
+      List(
+        Glue[A].apply.tupled(
+          face.gluePartialMap.applyOrElse(c, _ => justifiedInterwordGlue)
         )
-
-      case LeftRagged =>
-        val glueBasis = justifiedInterwordGlue._1
-        List(
-          Glue[A](0, 0, glueBasis * 3),
-          Penalty[A](0, false, None),
-          Glue(glueBasis, glueBasis * 3, 0)
-        )
-
-      case CentreAligned => ???
-      case Justified =>
-        List(
-          Glue[A].apply.tupled(
-            face.gluePartialMap.applyOrElse(c, _ => justifiedInterwordGlue)
-          )
-        )
+      )
 
     def getAwtFont = face.getAwtFont
 

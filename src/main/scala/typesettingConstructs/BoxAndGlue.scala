@@ -12,6 +12,8 @@ import scala.collection.mutable
 import druckeryn.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
 import druckeryn.RichText.FormattedString
+import druckeryn.BookElements.TextAlignment
+import org.w3c.dom.Text
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -197,7 +199,7 @@ object BoxAndGlue:
     hs match
       case h1 :: h2 :: hs2 =>
         h1 :: Penalty[A](
-          50,
+          200,
           true,
           Some(f.getHyphenHBox)
         ) :: intersperseHBoxesWithPenalties(h2 :: hs2)
@@ -212,11 +214,16 @@ object BoxAndGlue:
     val width = totalWidth(contents)
     val shrink = totalShrink(contents)
     val stretch = totalStretch(contents)
-    if (width > desiredLineLength)
-      if shrink > 0 then (desiredLineLength - width) / shrink
-      else Float.MinValue
-    else if stretch > 0 then (desiredLineLength - width) / stretch
-    else Float.MinValue
+    // This hews closer to the Plass algorithm but also produces less pleasant results overall
+    // if (width > desiredLineLength) then
+    //   if shrink > 0 then (desiredLineLength - width) / shrink
+    //   else Float.MinValue
+    // else if (width < desiredLineLength)
+    //   (if stretch > 0 then (desiredLineLength - width) / stretch
+    //    else Float.MinValue)
+    // else 0
+    if width > desiredLineLength then (desiredLineLength - width) / shrink
+    else (desiredLineLength - width) / stretch
 
   def lineBadness(lineAdjustmentRatio: Float): Float =
     if lineAdjustmentRatio < -1 then Integer.MAX_VALUE
@@ -230,7 +237,7 @@ object BoxAndGlue:
     hs match
       case (g1: Glue[_]) :: (g2: Glue[_]) :: hs2 =>
         normalizeHboxes((g1 + g2) :: hs2)
-      case (g: Glue[_]) :: Nil => Nil
+      // case (g: Glue[_]) :: Nil => Nil
 
       case (Penalty(_, true, Some(w))) :: Nil =>
         List(w)
@@ -241,14 +248,14 @@ object BoxAndGlue:
 
   // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
   // Initial values taken from the TeX algorithm used for the TeXbook
-  // This is a disgusting and non-functional version
   // TODO: Two passes, first without hyphenation
   def breakIntoLines[A](
       paragraph: ContainerHBox[A],
       consecutiveDemerit: Float = 3000,
       looseness: Int = 0,
       threshold: Float = 1.26,
-      lineLengths: (List[Float], Float) => Float
+      lineLengths: (List[Float], Float) => Float,
+      alignment: TextAlignment = TextAlignment.LeftRagged
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
         e: Glue[A] | Penalty[A],
@@ -348,4 +355,14 @@ object BoxAndGlue:
         val breakIndices =
           leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
         val lines = hboxes.getSubSlices(breakIndices :+ hboxes.size)
-        lines
+        alignment match
+          case TextAlignment.LeftRagged =>
+            lines.map(l => Glue(0, 0, Int.MaxValue) +: l)
+          case TextAlignment.RightRagged =>
+            lines.map(l => l :+ Glue(0, 0, Int.MaxValue))
+          case TextAlignment.CentreAligned =>
+            lines.map(l =>
+              Glue(0, 0, Int.MaxValue) +: l :+ Glue(0, 0, Int.MaxValue)
+            )
+          case TextAlignment.Justified =>
+            lines
