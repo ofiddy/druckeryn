@@ -17,19 +17,21 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.Codex.CodexStyle
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.FontWeightCommands._
+import druckeryn.BookElements._
+import documentStructure.BookElements.BookStyling
 
 object BookManuscript:
-  sealed trait BookElements
-  case class Chapter(title: String) extends BookElements
-  case class Bolded(txt: String) extends BookElements
-  case class Emphasised(txt: String) extends BookElements
 
   val defaultChapterFont = Font(eb_garamond_regular_face, 24)
 
   type CombinedElements = BookElements | Elements
 
   class Book[A, B <: Book[A, B]]
-      extends PlainTextSource[A | CombinedElements, Book[A, B]]
+      extends PlainTextSource[A | CombinedElements, Book[A, B]]:
+    this: B =>
+    def Chapter(text: String)(using b: BookStyling): Macro = > {
+      -Section(1)(b.chapterStyle)(text)
+    }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
@@ -42,13 +44,12 @@ object BookManuscript:
   ): ElementToHBoxSetter[CombinedElements, A] =
     (x, overall, currentParagraph) =>
       x match
-        case Chapter(title) =>
-          val font =
-            summon[CodexStyle].defaultFont withSize 18
+        case s: Section =>
+          val font = s.style.font
           val chapterHBox = ContainerHBox(
             formattedStringToHBoxes[A](
               Nil,
-              title,
+              s.text,
               RichStringFormatting(font = font)
             ) :+ finishingGlue :+ finishingPenalty
           )
