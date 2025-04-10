@@ -25,9 +25,6 @@ import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.Codex.CodexPage
 import druckeryn.Codex.leftCol
-import druckeryn.ContentElements.BreakElement
-import druckeryn.ContentElements.PageInspectionElement
-import druckeryn.ContentElements.TextElement
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.DocumentStructure.paragraphsToCodex
 import druckeryn.Fonts.Font
@@ -53,6 +50,7 @@ import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.DocumentStructure.manuscriptToCharacterStream
 import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.DocumentStructure.manuscriptToCodex
+import druckeryn.DocumentStructure.BreakElement
 import druckeryn.Codex.CodexStyle
 
 object PlainTextSource:
@@ -118,9 +116,9 @@ object PlainTextSource:
   val ptsElementsToContentElements = (e: Elements) =>
     e match
       case b: BreakElement                   => List(b)
-      case s: String                         => List(TextElement(s))
-      case FormattedString(s, _)             => List(TextElement(s))
-      case FormattedStringInspector(_, _, _) => List(TextElement(""))
-      case Track()                           => List(TextElement(""))
+      case s: String                         => List(s)
+      case FormattedString(s, _)             => List(s)
+      case FormattedStringInspector(_, _, _) => List("")
+      case Track()                           => List("")
 
   val defaultTextPress = printToTxt compose defaultCharacterStreamSet

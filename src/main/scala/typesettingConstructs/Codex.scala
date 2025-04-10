@@ -23,6 +23,7 @@ import druckeryn.Fonts.Font
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.SemanticChannels.Paragraphed
 
 object Codex:
   case class CodexStyle(
@@ -39,9 +40,19 @@ object Codex:
       pages: List[Page[A]]
   )(factory: CodexStyle = CodexStyle())
       extends Paginated[A]
+      with Paragraphed[A]
       with TextualContent:
-    override def getSourcePlainText: String = ""
+    override def getSourcePlainText: String =
+      getPages
+        .map(p =>
+          p.getOrderedAndPositionedContent
+            .map(hb => hb.contents.contents.mkString)
+            .mkString("\n")
+        )
+        .mkString("\n\n")
     def getPages = pages
+
+    override def getSourceContentSegments: List[List[A]] = ???
 
   case class CodexPage[A](
       writeHead: (Float, Float),

@@ -2,7 +2,7 @@ package druckeryn.examples
 
 import druckeryn.PlainTextSource.PlainTextSource
 import druckeryn.PlainTextSource.defaultCharacterStreamSet
-import druckeryn.ContentElements.BreakElement
+import druckeryn.DocumentStructure.BreakElement
 import druckeryn.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
 import druckeryn.PlainTextSource.PlainTextConcrete

@@ -2,25 +2,24 @@ package druckeryn
 
 import druckeryn.SemanticChannels.TextualContent
 import druckeryn.SemanticChannels.Paragraphed
-import druckeryn.ContentElements.ContentElement
-import druckeryn.ContentElements.TextElement
-import druckeryn.ContentElements.BreakElement
 import druckeryn.IntermediateRepresentation.IntermediateRepresentation
 import scala.annotation.tailrec
-import druckeryn.ContentElements.PageInspectionElement
+import druckeryn.DocumentStructure.BreakElement
 
 object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters
   // With the barest amount of semantic annotation (paragraph breaks)
-  type Contents = TextElement | BreakElement
 
-  sealed case class CharacterStream[A](contents: List[Contents])
-      extends IntermediateRepresentation[Contents | A]
+  sealed case class CharacterStream[A](
+      contents: List[BreakElement | String | A]
+  ) extends IntermediateRepresentation[BreakElement | String | A]
       with TextualContent
-      with Paragraphed:
+      with Paragraphed[BreakElement | String | A]:
+
+    type Contents = BreakElement | String | A
 
     override def getPureContents: List[Contents] = contents
-    override def getSourceContentSegments: List[List[ContentElement]] =
+    override def getSourceContentSegments: List[List[Contents]] =
       val isNotBreakElem = (x: Contents) =>
         x match
           case _: BreakElement => false
@@ -29,15 +28,15 @@ object CharacterStream:
       @tailrec
       def splitByDelimiter(
           list: List[Contents],
-          acc: List[List[ContentElement]]
-      ): List[List[ContentElement]] = list match
+          acc: List[List[Contents]]
+      ): List[List[Contents]] = list match
         case Nil => acc.reverse
         case (x: BreakElement) :: Nil =>
           acc.reverse
         case (x: BreakElement) :: xs =>
           val (pref, suff) = xs.span(isNotBreakElem)
           splitByDelimiter(suff, (x :: pref) :: acc)
-        case (x: TextElement) :: xs =>
+        case _ :: xs =>
           val (pref, suff) = list.span(isNotBreakElem)
           splitByDelimiter(suff, pref :: acc)
       splitByDelimiter(contents, Nil)
@@ -45,7 +44,7 @@ object CharacterStream:
     override def getSourcePlainText: String = contents
       .flatMap(e =>
         e match
-          case TextElement(txt) => txt
-          case _: BreakElement  => "\n\n"
+          case _: BreakElement => "\n\n"
+          case a               => a.toString()
       )
       .mkString

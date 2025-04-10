@@ -2,10 +2,8 @@ package druckeryn.examples
 
 import druckeryn.PlainTextSource.PlainTextSource
 import druckeryn.PlainTextSource.defaultCharacterStreamSet
-import druckeryn.ContentElements.BreakElement
 import druckeryn.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
-import druckeryn.ContentElements.PageInspectionElement
 import druckeryn.PdfCompiler.paginatedToPdf
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
@@ -23,6 +21,7 @@ import druckeryn.Codex.defaultCodexStyle
 import druckeryn.Codex.CodexStyle
 import druckeryn.BookManuscript.Bolded
 import druckeryn.BookManuscript.Emphasised
+import druckeryn.DocumentStructure.BreakElement
 import druckeryn.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
 import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 
@@ -89,9 +88,10 @@ object jekyllAndHyde {
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
     given CodexStyle =
-      defaultCodexStyle.copy(defaultFont = cmu_typewriter_regular)
+      defaultCodexStyle
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text)
+    println(codex.getSourcePlainText)
     paginatedToPdf(codex)
     // press(text)
 }

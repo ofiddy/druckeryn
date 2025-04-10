@@ -19,7 +19,6 @@ import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.Codex.rightCol
 import druckeryn.PlainTextSource.Elements
-import druckeryn.CharacterStream.Contents
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.InspectionElements.InspectionElement
 import druckeryn.InspectionElements.FormattedStringInspector
@@ -28,6 +27,8 @@ import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
 
 object DocumentStructure:
+  case class BreakElement(size: Float)
+
   trait Manuscript[A, M <: Manuscript[A, M]]:
     this: M =>
 
@@ -55,7 +56,7 @@ object DocumentStructure:
         a
 
   val manuscriptToCharacterStream = [A, M <: Manuscript[A, M]] =>
-    (setter: A => List[Contents]) =>
+    (setter: A => List[A]) =>
       (manuscript: M) =>
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
@@ -129,7 +130,6 @@ object DocumentStructure:
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]
   ): Codex[A] =
-    // TODO: Illegal Var
     val initialPages: List[Page[A]] = List(CodexPage.defaultPage)
     val setPages = paragraphs
       .foldLeft(initialPages)((pages, paragraph) =>

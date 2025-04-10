@@ -28,7 +28,7 @@ import druckeryn.RichText.FormattedString
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
-      document: Paragraphed
+      document: Paragraphed[?]
   ) =
     val outputDoc = Document()
     outputDoc.setPageSize(pagesize)
@@ -51,7 +51,7 @@ object PdfCompiler:
 
     val paragraphs = document.getSourceContentSegments
     paragraphs.foreach { p =>
-      val paragraphText = p.flatMap(_.toString).mkString
+      val paragraphText = p.toString()
       val chunk = Chunk()
       val paragraph = Paragraph()
       paragraph.setAlignment(ALIGN_JUSTIFIED)
