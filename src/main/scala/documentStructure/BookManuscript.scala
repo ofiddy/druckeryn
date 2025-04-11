@@ -97,13 +97,6 @@ object BookManuscript:
       b.add(prevStyle)
       b
 
-    def Bolded(s: String): StyledMacro = Font(_ printed Bold, s)
-    def Italicised(s: String): StyledMacro = Font(_ printed Italic, s)
-    def b: String => StyledMacro = Bolded
-    def i: String => StyledMacro = Italicised
-    def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
-    def code: String => StyledMacro = Monospace
-
     def Font(f: Font => Font, s: String): StyledMacro =
       val prevFont = mostRecentStyleSetter.style.formatting.font;
       > {
@@ -112,6 +105,12 @@ object BookManuscript:
           RichStringFormatting(font = f(prevFont))
         )
       }
+    def Bolded(s: String): StyledMacro = Font(_ printed Bold, s)
+    def Italicised(s: String): StyledMacro = Font(_ printed Italic, s)
+    def b: String => StyledMacro = Bolded
+    def i: String => StyledMacro = Italicised
+    def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
+    def code: String => StyledMacro = Monospace
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
