@@ -6,10 +6,12 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.paragraphStyling.TextAlignment
 import druckeryn.paragraphStyling.TextAlignment._
+import druckeryn.RichText.RichStringFormatting
 
 final case class SectionStyling(
-    font: Font = Font(eb_garamond_bold_face, 18),
-    alignment: TextAlignment = RightRagged, // Unimplemented
+    textFormat: RichStringFormatting =
+      RichStringFormatting(font = Font(eb_garamond_bold_face, 18)),
+    alignment: TextAlignment = RightRagged,
     marginIndentPoints: Float = 0, // Unimplemented
     spaceAbove: Float = 8,
     spaceBelow: Float = 18,
@@ -17,7 +19,7 @@ final case class SectionStyling(
 )
 
 val ChapterDefaultStyle = SectionStyling(
-  font = Font(eb_garamond_bold_face, 24),
+  textFormat = RichStringFormatting(font = Font(eb_garamond_bold_face, 24)),
   alignment = RightRagged,
   marginIndentPoints = 0,
   spaceAbove = 8,
@@ -26,7 +28,7 @@ val ChapterDefaultStyle = SectionStyling(
 )
 
 val SectionDefaultStyle = SectionStyling(
-  font = Font(eb_garamond_bold_face, 14),
+  textFormat = RichStringFormatting(font = Font(eb_garamond_bold_face, 14)),
   alignment = RightRagged,
   marginIndentPoints = 0,
   spaceAbove = 8,
@@ -35,7 +37,7 @@ val SectionDefaultStyle = SectionStyling(
 )
 
 val SubSectionDefaultStyle = SectionStyling(
-  font = Font(eb_garamond_regular_face, 14),
+  textFormat = RichStringFormatting(font = Font(eb_garamond_regular_face, 14)),
   alignment = RightRagged,
   marginIndentPoints = 0,
   spaceAbove = 8,
@@ -44,7 +46,7 @@ val SubSectionDefaultStyle = SectionStyling(
 )
 
 val SubSubSectionDefaultStyle = SectionStyling(
-  font = Font(eb_garamond_regular_face, 12),
+  textFormat = RichStringFormatting(font = Font(eb_garamond_regular_face, 12)),
   alignment = RightRagged,
   marginIndentPoints = 0,
   spaceAbove = 8,

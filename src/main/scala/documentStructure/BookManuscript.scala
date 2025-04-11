@@ -47,13 +47,12 @@ object BookManuscript:
       x match
 
         case s: Section =>
-          val font = s.style.font
           val chapterParagraph = Paragraph(
             ContainerHBox(
               formattedStringToHBoxes[A](
                 Nil,
                 s.text,
-                RichStringFormatting(font = font)
+                s.style.textFormat
               ) :+ finishingGlue :+ finishingPenalty
             ),
             s.style.alignment
