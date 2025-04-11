@@ -17,8 +17,8 @@ enum TextAlignment:
 case class ParagraphStyling(
     justification: TextAlignment = TextAlignment.Justified,
     interParagraphSkip: Float = 0,
-    marginLeft: Float = 0, // TODO
-    marginRight: Float = 0, // TODO
+    marginLeft: Float = 0,
+    marginRight: Float = 0,
     formatting: RichStringFormatting = RichStringFormatting(
       font = eb_garamond_regular
     ),

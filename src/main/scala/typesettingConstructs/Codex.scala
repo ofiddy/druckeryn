@@ -96,7 +96,9 @@ object Codex:
     // TODO: Can definitely patternise this repeated 3-branch code somehow
     def addLine(
         l: ContainerHBox[A],
-        neededHeight: Float
+        neededHeight: Float,
+        leftMargin: Float,
+        rightMargin: Float
     ): Either[CodexPage[A], Error] =
       remainingAreas match
         case Nil =>
@@ -107,12 +109,13 @@ object Codex:
           val spaceAvailable = (ty + height) - y
           if spaceAvailable >= verticalSpaceNeeded then
             val newHead = (x, y + neededHeight)
+            val contentHead = (x + leftMargin, y + neededHeight)
             Left(
               CodexPage(
                 newHead,
                 currentContent enqueue PositionedHBox(
-                  newHead,
-                  width,
+                  contentHead,
+                  width - leftMargin - rightMargin,
                   l
                 ),
                 t :: ts,
@@ -125,7 +128,7 @@ object Codex:
                 Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, _) :: ts2 =>
                 val newPos = CodexPage(pos, currentContent, ts, sizeInPoints)
-                newPos.addLine(l, neededHeight)
+                newPos.addLine(l, neededHeight, leftMargin, rightMargin)
 
     def addVerticalSpace(space: Float): Either[Page[A], Error] =
       remainingAreas match

@@ -141,7 +141,7 @@ object DocumentStructure:
     val initialPages: List[Page[A]] = List(CodexPage.defaultPage)
     val setPages = paragraphs
       .foldLeft(initialPages)((pages, vbox) =>
-        val brokenElements = vbox match
+        val (brokenElements, style) = vbox match
           case p: Paragraph[A] if p.contents.hasPrimitiveContent =>
             val getLineWidth =
               pages.head.predictTextWidth
@@ -151,14 +151,17 @@ object DocumentStructure:
               lineLengths = getLineWidth,
               paragraphStyle = p.styling
             )
-            lines.map(l =>
-              // Normalize for final content generation
-              val normal = normalizeHboxes(l)
-              ContainerHBox(recombineSpaceSeperated(normal))
+            (
+              lines.map(l =>
+                // Normalize for final content generation
+                val normal = normalizeHboxes(l)
+                ContainerHBox(recombineSpaceSeperated(normal))
+              ),
+              Some(p.styling)
             )
-          case g: Glue[A] => List(g)
-          case _          => List()
-        fillPagesFromLines(brokenElements, pages)
+          case g: Glue[A] => (List(g), None)
+          case _          => (List(), None)
+        fillPagesFromLines(brokenElements, pages)(using style)
       )
     Codex[A](setPages.reverse)()
 
@@ -183,6 +186,8 @@ object DocumentStructure:
   def fillPagesFromLines[A](
       lines: List[ContainerHBox[A] | Glue[A]],
       pages: List[Page[A]]
+  )(using
+      style: Option[ParagraphStyling]
   ): List[Page[A]] =
     lines match
       case Nil => pages
@@ -199,7 +204,10 @@ object DocumentStructure:
               p.generateSuccessor :: p :: ps
             )
           case p :: ps =>
-            p.addLine(l, l.overallHeightNeeded) match
+            val (leftMargin, rightMargin) = style match
+              case None    => (0f, 0f)
+              case Some(s) => (s.marginLeft, s.marginRight)
+            p.addLine(l, l.overallHeightNeeded, leftMargin, rightMargin) match
               case Right(_) =>
                 println(s"TODO Handle these better! ${l}")
                 fillPagesFromLines(

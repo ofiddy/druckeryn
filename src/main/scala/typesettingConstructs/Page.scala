@@ -13,7 +13,9 @@ object Page:
     def canFit(neededHeight: Float): Boolean
     def addLine(
         l: ContainerHBox[A],
-        neededHeight: Float
+        neededHeight: Float,
+        leftMargin: Float = 0,
+        rightMargin: Float = 0
     ): Either[Page[A], Error]
     def addVerticalSpace(space: Float): Either[Page[A], Error]
     def sizeInPoints: (Float, Float)

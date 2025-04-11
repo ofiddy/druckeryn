@@ -309,7 +309,10 @@ object BoxAndGlue:
           val adjustmentRatio =
             lineAdjustmentRatio(
               proposedLine,
-              lineLengths(a.requiredLineHeights.reverse, proposedLineHeight)
+              lineLengths(
+                a.requiredLineHeights.reverse,
+                proposedLineHeight
+              ) - paragraphStyle.marginLeft - paragraphStyle.marginRight
             )
           val newDeactive =
             if (adjustmentRatio < -1 || hboxes(b) == finishingPenalty) then
@@ -333,7 +336,7 @@ object BoxAndGlue:
             lineLengths(
               a.requiredLineHeights.reverse,
               lineHeight
-            )
+            ) - paragraphStyle.marginLeft - paragraphStyle.marginRight
           )
         val badness = lineBadness(r)
         val additionalDemerit = hboxes(b) match
