@@ -31,6 +31,7 @@ import druckeryn.BookElements.isStyleSetter
 import druckeryn.paragraphStyling.IndentationFunc
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import scala.compiletime.ops.int
 
 object BookManuscript:
 
@@ -80,6 +81,21 @@ object BookManuscript:
     def StartIndent(f: Float): StyledMacro = Indent(
       firstLineLeftIndent(f)
     )
+
+    def ParagraphSpace(f: Float): StyledMacro = > {
+      -ParagraphStyleSetter(
+        mostRecentStyleSetter.style.copy(interParagraphSkip = f)
+      )
+    }
+
+    def P(init: B ?=> Unit)(using BookStyling): Macro =
+      given b: B = this
+      val prevStyle = b.mostRecentStyleSetter
+      b.add(prevStyle)
+      init
+      b.add(BreakElement(0))
+      b.add(prevStyle)
+      b
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
