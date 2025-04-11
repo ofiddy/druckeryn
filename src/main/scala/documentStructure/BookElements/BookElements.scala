@@ -8,8 +8,10 @@ sealed trait BookElements
 
 case class ParagraphStyleSetter(style: ParagraphStyling) extends BookElements
 
-case class Bolded(txt: String) extends BookElements
-case class Emphasised(txt: String) extends BookElements
+sealed trait TextModiferElements extends BookElements
+
+// case class Bolded(txt: TextModiferElements*) extends TextModiferElements
+// case class Emphasised(txt: String) extends BookElements
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)

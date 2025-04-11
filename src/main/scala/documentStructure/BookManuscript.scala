@@ -97,6 +97,30 @@ object BookManuscript:
       b.add(prevStyle)
       b
 
+    def Bolded(s: String): StyledMacro =
+      val prevFont = mostRecentStyleSetter.style.formatting.font;
+      > {
+        -FormattedString(s, RichStringFormatting(font = prevFont printed Bold))
+      }
+
+    def Italicised(s: String): StyledMacro =
+      val prevFont = mostRecentStyleSetter.style.formatting.font;
+      > {
+        -FormattedString(
+          s,
+          RichStringFormatting(font = prevFont printed Italic)
+        )
+      }
+
+    def Font(f: Font => Font, s: String): StyledMacro =
+      val prevFont = mostRecentStyleSetter.style.formatting.font;
+      > {
+        -FormattedString(
+          s,
+          RichStringFormatting(font = f(prevFont))
+        )
+      }
+
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
@@ -189,27 +213,27 @@ object BookManuscript:
         //       Nil
         //     )
 
-        case Bolded(txt) =>
-          val font =
-            summon[CodexStyle].defaultFont printed Bold
-          (
-            overall,
-            formattedStringToHBoxes(
-              currentParagraph,
-              txt,
-              RichStringFormatting(font = font)
-            )
-          )
-        case Emphasised(txt) =>
-          val font = summon[CodexStyle].defaultFont printed Italic
-          (
-            overall,
-            formattedStringToHBoxes(
-              currentParagraph,
-              txt,
-              RichStringFormatting(font = font)
-            )
-          )
+        // case Bolded(txt) =>
+        //   val font =
+        //     summon[CodexStyle].defaultFont printed Bold
+        //   (
+        //     overall,
+        //     formattedStringToHBoxes(
+        //       currentParagraph,
+        //       txt,
+        //       RichStringFormatting(font = font)
+        //     )
+        //   )
+        // case Emphasised(txt) =>
+        //   val font = summon[CodexStyle].defaultFont printed Italic
+        //   (
+        //     overall,
+        //     formattedStringToHBoxes(
+        //       currentParagraph,
+        //       txt,
+        //       RichStringFormatting(font = font)
+        //     )
+        //   )
 
         case e: Elements =>
           druckeryn.PlainTextSource
