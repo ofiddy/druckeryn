@@ -101,6 +101,8 @@ object BookManuscript:
     def Italicised(s: String): StyledMacro = Font(_ printed Italic, s)
     def b: String => StyledMacro = Bolded
     def i: String => StyledMacro = Italicised
+    def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
+    def code: String => StyledMacro = Monospace
 
     def Font(f: Font => Font, s: String): StyledMacro =
       val prevFont = mostRecentStyleSetter.style.formatting.font;

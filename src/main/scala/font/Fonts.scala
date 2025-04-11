@@ -14,12 +14,15 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.Fonts.FontWeightCommands._
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.Penalty
+import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
+import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
 
 object Fonts:
   enum FontWeightCommands:
     case Italic
     case Bold
     case Unstyled
+    case UnstyledMono
 
   case class Font(face: Typeface, pointSize: Float):
     // TODO Intelligent justification with glue
@@ -54,12 +57,15 @@ object Fonts:
       val (x, y, z) = face.size12interwordGlue
       (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
 
+    def matchingMono = Font(cmu_typewriter_regular_face, pointSize)
+
     def interlineDistance = face.size12InterlineDistance * pointSize / 12
 
     infix def printed(c: FontWeightCommands) = c match
-      case Italic   => Font(face.getToggleItalic, pointSize)
-      case Bold     => Font(face.getToggleBolded, pointSize)
-      case Unstyled => Font(face.getUnstyled, pointSize)
+      case Italic       => Font(face.getToggleItalic, pointSize)
+      case Bold         => Font(face.getToggleBolded, pointSize)
+      case Unstyled     => Font(face.getUnstyled, pointSize)
+      case UnstyledMono => matchingMono
 
     infix def withSize(i: Int) = Font(face, i)
     infix def changeSizeBy(i: Int) = Font(face, pointSize + i)

@@ -4,6 +4,8 @@ import druckeryn.BookElements.SectionStyling
 import druckeryn.BookElements.ChapterDefaultStyle
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.paragraphStyling.ParagraphDefaultStyling
+import druckeryn.RichText.RichStringFormatting
+import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 
 final case class BookStyling(
     chapterStyle: SectionStyling = ChapterDefaultStyle,
