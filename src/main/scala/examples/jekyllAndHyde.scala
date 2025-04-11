@@ -87,7 +87,10 @@ object jekyllAndHyde {
       Size(4)("and tiny text.")
       EOP
       TeX; EOP
-      LaTeX
+      LaTeX;
+      -" is a well known typesetting system built by and on top of the "; TeX;
+      -" language created by Donald Knuth, the absolute legend, Archbishop of Banterbury"
+      EOP
 
     }
 

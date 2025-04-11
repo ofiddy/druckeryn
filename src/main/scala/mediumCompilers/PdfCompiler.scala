@@ -80,28 +80,6 @@ object PdfCompiler:
       cb.beginText()
       p.getOrderedAndPositionedContent.foreach(l =>
         val projectedWidth = l.contents.width
-        val contentWidth = l.contents.flattenedContents
-          .map(hbe =>
-            hbe match
-              case PrimitiveHBox(_, _, _, FormattedString(s, t)) =>
-                LayoutProcessor.loadFont(
-                  t.font.face.getBaseTypeface,
-                  t.font.face.filepath
-                )
-                LayoutProcessor
-                  .computeGlyphVector(
-                    t.font.face.getBaseTypeface,
-                    t.font.pointSize,
-                    s
-                  )
-                  .getVisualBounds()
-                  .getWidth()
-                  .toFloat
-              case Glue(i, _, _)                 => i.toFloat
-              case PrimitiveHBox(_, width, _, _) => width
-              case _                             => 0f
-          )
-          .sum()
 
         val spaceDiff = l.intendedWidth - projectedWidth
         val lineStretch = totalStretch(l.contents.contents)
@@ -125,7 +103,7 @@ object PdfCompiler:
             val yOffset = contents.formatting.yPointOffset
             cb.setTextMatrix(x + xOffset, y - yOffset)
             cb.showText(contents.text)
-            cb.setTextMatrix(x + width + contents.formatting.kerning, y)
+            cb.setTextMatrix(x + width, y)
 
           case Glue(ideal, shrink, stretch) =>
             val x = cb.getXTLM()

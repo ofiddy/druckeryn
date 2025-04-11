@@ -184,6 +184,8 @@ object BoxAndGlue:
         0
       )
     val bounds = glyphs.getVisualBounds()
+    if s.formatting.kerning != 0 then
+      println(s"Kern: ${s.formatting.kerning}, ${bounds.getWidth()}")
     PrimitiveHBox[A](
       Math.max(
         bounds.getHeight().toFloat * s.formatting.font.pointSize,

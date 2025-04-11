@@ -147,7 +147,7 @@ object BookManuscript:
           font = font changeSizeBy -(font.pointSize * 0.2f),
           -font.pointSize * 0.2f,
           -0.2f * font.pointSize,
-          kerning = -0.18f * font.pointSize
+          kerning = -0.30f * font.pointSize
         )
       )
       TeX
