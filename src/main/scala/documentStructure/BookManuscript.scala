@@ -97,20 +97,10 @@ object BookManuscript:
       b.add(prevStyle)
       b
 
-    def Bolded(s: String): StyledMacro =
-      val prevFont = mostRecentStyleSetter.style.formatting.font;
-      > {
-        -FormattedString(s, RichStringFormatting(font = prevFont printed Bold))
-      }
-
-    def Italicised(s: String): StyledMacro =
-      val prevFont = mostRecentStyleSetter.style.formatting.font;
-      > {
-        -FormattedString(
-          s,
-          RichStringFormatting(font = prevFont printed Italic)
-        )
-      }
+    def Bolded(s: String): StyledMacro = Font(_ printed Bold, s)
+    def Italicised(s: String): StyledMacro = Font(_ printed Italic, s)
+    def b: String => StyledMacro = Bolded
+    def i: String => StyledMacro = Italicised
 
     def Font(f: Font => Font, s: String): StyledMacro =
       val prevFont = mostRecentStyleSetter.style.formatting.font;
