@@ -16,7 +16,7 @@ object longWords {
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
-    val P: Macro = > { -BreakElement(12) }
+    val EOP: Macro = > { -BreakElement(12) }
     def hundredTimes: String => Macro = (str) =>
       > {
         for (i <- 0 to 100)
@@ -24,9 +24,9 @@ object longWords {
       }
 
     val text = manuscript write {
-      -"Magnitude Exfoliation Loquaicious and Impossible Explosion"; P
+      -"Magnitude Exfoliation Loquaicious and Impossible Explosion"; EOP
       hundredTimes("Magnitude")
-      P
+      EOP
 
       -"WA"
     }

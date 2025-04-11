@@ -53,6 +53,7 @@ import druckeryn.DocumentStructure.BreakElement
 import druckeryn.Codex.CodexStyle
 import druckeryn.paragraphStyling.TextAlignment._
 import druckeryn.BoxAndGlue.Paragraph
+import druckeryn.paragraphStyling.ParagraphStyling
 
 object PlainTextSource:
   type Elements = BreakElement | String | FormattedStringInspector | Track |
@@ -87,7 +88,7 @@ object PlainTextSource:
                   BreakElement(size)
                 )) :+ finishingGlue :+ finishingPenalty
               ),
-              Justified
+              ParagraphStyling()
             ) enqueue Glue(size, 0, 0),
             List()
           )

@@ -93,7 +93,7 @@ object BoxAndGlue:
 
   sealed trait VBoxElem[A]
 
-  case class Paragraph[A](contents: ContainerHBox[A], alignment: TextAlignment)
+  case class Paragraph[A](contents: ContainerHBox[A], styling: ParagraphStyling)
       extends VBoxElem[A]
 
   case class ContainerVBox[A](contents: List[VBoxElem[A]])

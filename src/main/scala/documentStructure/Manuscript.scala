@@ -90,7 +90,7 @@ object DocumentStructure:
                 ContainerHBox(
                   currentParagraph :+ finishingGlue :+ finishingPenalty
                 ),
-                Justified
+                ParagraphStyling()
               )).toList
 
             case Nil => overall.toList
@@ -149,7 +149,7 @@ object DocumentStructure:
             val lines = breakIntoLines(
               p.contents,
               lineLengths = getLineWidth,
-              alignment = p.alignment
+              alignment = p.styling.justification
             )
             lines.map(l =>
               // Normalize for final content generation

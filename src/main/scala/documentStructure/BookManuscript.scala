@@ -20,6 +20,12 @@ import druckeryn.Fonts.FontWeightCommands._
 import druckeryn.BookElements._
 import druckeryn.BoxAndGlue.Paragraph
 import documentStructure.BookElements.BookStyling
+import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.DocumentStructure.BreakElement
+import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.BoxAndGlue.VBoxElem
+import scala.collection.immutable.Queue
 
 object BookManuscript:
 
@@ -30,9 +36,9 @@ object BookManuscript:
   class Book[A, B <: Book[A, B]]
       extends PlainTextSource[A | CombinedElements, Book[A, B]]:
     this: B =>
-    def Chapter(text: String)(using b: BookStyling): Macro = > {
-      -Section(1)(b.chapterStyle)(text)
-    }
+    // def Chapter(text: String)(using b: BookStyling): Macro = > {
+    //   -Section(1)(b.chapterStyle)(text)
+    // }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
@@ -40,46 +46,92 @@ object BookManuscript:
   def defaultCodexSet(using CodexStyle) =
     manuscriptToCodex[CombinedElements, BookResult[Nothing]](elementToHBox)
 
+  def findNearestStyling(using cs: CodexStyle)(
+      overall: Queue[VBoxElem[?]],
+      currentParagraph: List[HBoxElem[?]]
+  ): ParagraphStyling =
+    def isStyling(h: HBoxElem[?]) = h match
+      case PrimitiveHBox(_, _, _, ParagraphStyleSetter(style)) => Some(style)
+      case _                                                   => None
+    currentParagraph
+      .map(isStyling)
+      .findLast(_.isDefined)
+      .flatten
+      .getOrElse(
+        overall
+          .flatten(_ match
+            case Glue(ideal, shrink, stretch) => Nil
+            case Paragraph(contents, _)       => contents.flattenedContents
+          )
+          .map(isStyling)
+          .findLast(_.isDefined)
+          .flatten
+          .getOrElse(cs.paragraphStyling)
+      )
+
   def elementToHBox[A >: CombinedElements](using
-      CodexStyle
+      cs: CodexStyle
   ): ElementToHBoxSetter[CombinedElements, A] =
     (x, overall, currentParagraph) =>
       x match
+        case p: ParagraphStyleSetter =>
+          (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p))
 
-        case s: Section =>
-          val chapterParagraph = Paragraph(
-            ContainerHBox(
-              formattedStringToHBoxes[A](
-                Nil,
-                s.text,
-                s.style.textFormat
-              ) :+ finishingGlue :+ finishingPenalty
-            ),
-            s.style.alignment
+        // Should override PlainTextSource's behaviour
+        case b: BreakElement =>
+          val style = findNearestStyling(overall, currentParagraph)
+          println(s"Found style ${style}")
+          (
+            overall enqueue Paragraph(
+              ContainerHBox(
+                currentParagraph :+ finishingGlue :+ finishingPenalty
+              ),
+              style
+            ) enqueue Glue(style.interParagraphSkip, 0, 0),
+            List()
           )
-          if currentParagraph.isEmpty then
-            (
-              overall
-                enqueue Glue(s.style.spaceAbove, 0, 0)
-                enqueue chapterParagraph
-                enqueue Glue(s.style.spaceBelow, 0, 0),
-              Nil
-            )
-          else
-            (
-              overall enqueue Paragraph(
-                ContainerHBox(
-                  (
-                    currentParagraph :+ finishingGlue :+ finishingPenalty
-                  )
-                ),
-                s.style.alignment
-              )
-                enqueue Glue(s.style.spaceAbove, 0, 0)
-                enqueue chapterParagraph
-                enqueue Glue(s.style.spaceBelow, 0, 0),
-              Nil
-            )
+
+        case s: String =>
+          val style = findNearestStyling(overall, currentParagraph)
+          (
+            overall,
+            formattedStringToHBoxes[A](currentParagraph, s, style.formatting)
+          )
+
+        // case s: Section =>
+        //   val chapterParagraph = Paragraph(
+        //     ContainerHBox(
+        //       formattedStringToHBoxes[A](
+        //         Nil,
+        //         s.text,
+        //         s.style.textFormat
+        //       ) :+ finishingGlue :+ finishingPenalty
+        //     ),
+        //     s.style.alignment
+        //   )
+        //   if currentParagraph.isEmpty then
+        //     (
+        //       overall
+        //         enqueue Glue(s.style.spaceAbove, 0, 0)
+        //         enqueue chapterParagraph
+        //         enqueue Glue(s.style.spaceBelow, 0, 0),
+        //       Nil
+        //     )
+        //   else
+        //     (
+        //       overall enqueue Paragraph(
+        //         ContainerHBox(
+        //           (
+        //             currentParagraph :+ finishingGlue :+ finishingPenalty
+        //           )
+        //         ),
+        //         s.style.alignment
+        //       )
+        //         enqueue Glue(s.style.spaceAbove, 0, 0)
+        //         enqueue chapterParagraph
+        //         enqueue Glue(s.style.spaceBelow, 0, 0),
+        //       Nil
+        //     )
 
         case Bolded(txt) =>
           val font =

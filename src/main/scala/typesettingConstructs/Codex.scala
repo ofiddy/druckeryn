@@ -28,13 +28,15 @@ import druckeryn.ListUtilities.splitByDelimiter
 import druckeryn.DocumentStructure.BreakElement
 import druckeryn.BoxAndGlue.Penalty
 import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.paragraphStyling.ParagraphStyling
 
 object Codex:
   case class CodexStyle(
       pageTemplate: PageTemplate = PageTemplate(
         List(ContentTemplate((10, 10), (585, 842)))
       ),
-      defaultFont: Font = eb_garamond_regular
+      defaultFont: Font = eb_garamond_regular,
+      paragraphStyling: ParagraphStyling = ParagraphStyling()
   ):
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 
