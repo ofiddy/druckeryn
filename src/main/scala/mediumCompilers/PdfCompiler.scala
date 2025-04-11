@@ -117,6 +117,7 @@ object PdfCompiler:
               contents.formatting.font.face.filepath
             )
             cb.setFontAndSize(typeface, contents.formatting.font.pointSize)
+            cb.setColorFill(contents.formatting.font.colour)
             val x = cb.getXTLM()
             val y = cb.getYTLM()
             cb.showText(contents.text)

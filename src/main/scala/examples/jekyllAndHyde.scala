@@ -26,6 +26,7 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.paragraphStyling.TextAlignment
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import java.awt.Color
 
 object jekyllAndHyde {
   def genBook() =
@@ -80,6 +81,7 @@ object jekyllAndHyde {
 
       -"AV fi ft Vd Tv "; -"A"; -eofTrack; -"V"
       EOP
+      Font(_ withColour Color(255, 128, 0), "Reddish!"); EOP
       Size(24)("BIG TEXT. ");
       Size(4)("and tiny text.")
 

@@ -16,6 +16,8 @@ import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.Penalty
 import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
+import com.lowagie.text.pdf.PdfColor
+import java.awt.Color
 
 object Fonts:
   enum FontWeightCommands:
@@ -24,7 +26,11 @@ object Fonts:
     case Unstyled
     case UnstyledMono
 
-  case class Font(face: Typeface, pointSize: Float):
+  case class Font(
+      face: Typeface,
+      pointSize: Float,
+      colour: Color = Color(0, 0, 0)
+  ):
     // TODO Intelligent justification with glue
     def glueMap[A](
         c: Char
@@ -57,15 +63,16 @@ object Fonts:
       val (x, y, z) = face.size12interwordGlue
       (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
 
-    def matchingMono = Font(cmu_typewriter_regular_face, pointSize)
+    def matchingMono = copy(face = cmu_typewriter_regular_face)
 
     def interlineDistance = face.size12InterlineDistance * pointSize / 12
 
     infix def printed(c: FontWeightCommands) = c match
-      case Italic       => Font(face.getToggleItalic, pointSize)
-      case Bold         => Font(face.getToggleBolded, pointSize)
-      case Unstyled     => Font(face.getUnstyled, pointSize)
+      case Italic       => copy(face = face.getToggleItalic)
+      case Bold         => copy(face = face.getToggleBolded)
+      case Unstyled     => copy(face = face.getUnstyled)
       case UnstyledMono => matchingMono
 
-    infix def withSize(i: Int) = Font(face, i)
-    infix def changeSizeBy(i: Int) = Font(face, pointSize + i)
+    infix def withSize(i: Int) = copy(pointSize = i)
+    infix def changeSizeBy(i: Int) = copy(pointSize = i)
+    infix def withColour(c: Color) = copy(colour = c)
