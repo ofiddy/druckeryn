@@ -189,7 +189,9 @@ object BoxAndGlue:
         bounds.getHeight().toFloat * s.formatting.font.pointSize,
         s.formatting.font.interlineDistance
       ),
-      bounds.getWidth().toFloat * s.formatting.font.pointSize,
+      bounds
+        .getWidth()
+        .toFloat * s.formatting.font.pointSize + s.formatting.kerning,
       0,
       s
     )

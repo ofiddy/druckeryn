@@ -86,7 +86,8 @@ object jekyllAndHyde {
       Size(24)("BIG TEXT. ");
       Size(4)("and tiny text.")
       EOP
-      TeX
+      TeX; EOP
+      LaTeX
 
     }
 

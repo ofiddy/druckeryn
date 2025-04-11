@@ -125,7 +125,7 @@ object PdfCompiler:
             val yOffset = contents.formatting.yPointOffset
             cb.setTextMatrix(x + xOffset, y - yOffset)
             cb.showText(contents.text)
-            cb.setTextMatrix(x + width, y)
+            cb.setTextMatrix(x + width + contents.formatting.kerning, y)
 
           case Glue(ideal, shrink, stretch) =>
             val x = cb.getXTLM()

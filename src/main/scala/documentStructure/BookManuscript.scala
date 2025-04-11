@@ -138,6 +138,20 @@ object BookManuscript:
       );
       -"X"
     }
+    def LaTeX: StyledMacro = > {
+      val font = mostRecentStyleSetter.style.formatting.font
+      -"L"
+      -FormattedString(
+        "A",
+        RichStringFormatting(
+          font = font changeSizeBy -(font.pointSize * 0.2f),
+          -font.pointSize * 0.2f,
+          -0.2f * font.pointSize,
+          kerning = -0.18f * font.pointSize
+        )
+      )
+      TeX
+    }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]

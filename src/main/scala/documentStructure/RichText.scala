@@ -22,7 +22,8 @@ object RichText:
   case class RichStringFormatting(
       font: Font = eb_garamond_regular,
       xPointOffset: Float = 0,
-      yPointOffset: Float = 0
+      yPointOffset: Float = 0,
+      kerning: Float = 0
   )
 
   @tailrec

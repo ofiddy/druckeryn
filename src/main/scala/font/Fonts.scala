@@ -73,6 +73,6 @@ object Fonts:
       case Unstyled     => copy(face = face.getUnstyled)
       case UnstyledMono => matchingMono
 
-    infix def withSize(i: Int) = copy(pointSize = i)
-    infix def changeSizeBy(i: Int) = copy(pointSize = i)
+    infix def withSize(i: Float) = copy(pointSize = i)
+    infix def changeSizeBy(i: Float) = copy(pointSize = pointSize + i)
     infix def withColour(c: Color) = copy(colour = c)
