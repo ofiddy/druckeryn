@@ -256,7 +256,7 @@ object BoxAndGlue:
       looseness: Int = 0,
       threshold: Float = 1.26,
       lineLengths: (List[Float], Float) => Float,
-      alignment: TextAlignment
+      paragraphStyle: ParagraphStyling
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
         e: Glue[A] | Penalty[A],
@@ -274,6 +274,9 @@ object BoxAndGlue:
       def requiredLineHeights: List[Float] = previous match
         case None    => List(lineHeight)
         case Some(b) => lineHeight :: b.requiredLineHeights
+      def getLineNum: Int = previous match
+        case None    => 0
+        case Some(a) => 1 + a.getLineNum
 
     val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
 
@@ -295,12 +298,17 @@ object BoxAndGlue:
       val (feasibleBreaks, toDeactivate) =
         activeNodes.foldLeft((feasibleBreaksInit, toDeactivateInit))((bs, a) =>
           val (feasibleBreaks, toDeactivate) = bs
-          val proposedLine = hboxes.slice(a.getIndex + 1, b + 1)
+          val lineNum = a.getLineNum
+          val proposedLine = paragraphStyle
+            .indentationScheme[A](
+              lineNum,
+              hboxes.slice(a.getIndex + 1, b + 1).toList
+            )
           val proposedLineHeight =
-            ContainerHBox(proposedLine.toList).overallHeightNeeded
+            ContainerHBox(proposedLine).overallHeightNeeded
           val adjustmentRatio =
             lineAdjustmentRatio(
-              proposedLine.toList,
+              proposedLine,
               lineLengths(a.requiredLineHeights.reverse, proposedLineHeight)
             )
           val newDeactive =
@@ -309,7 +317,7 @@ object BoxAndGlue:
             else toDeactivate
           val newFeasible =
             if (adjustmentRatio < threshold && adjustmentRatio >= -1)
-            then (a, proposedLine.toList) :: feasibleBreaks
+            then (a, proposedLine) :: feasibleBreaks
             else feasibleBreaks
           (newFeasible, newDeactive)
         )
@@ -356,8 +364,11 @@ object BoxAndGlue:
         val breakIndices =
           leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
         val lines =
-          hboxes.getSubSlices(breakIndices :+ hboxes.size, excludeSliced = true)
-        alignment match
+          hboxes
+            .getSubSlices(breakIndices :+ hboxes.size, excludeSliced = true)
+            .zipWithIndex
+            .map((l, i) => paragraphStyle.indentationScheme[A](i, l))
+        paragraphStyle.justification match
           case TextAlignment.LeftRagged =>
             lines.map(l => Glue(0, 0, Int.MaxValue) +: l)
           case TextAlignment.RightRagged =>

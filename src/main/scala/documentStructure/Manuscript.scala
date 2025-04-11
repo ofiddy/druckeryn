@@ -149,7 +149,7 @@ object DocumentStructure:
             val lines = breakIntoLines(
               p.contents,
               lineLengths = getLineWidth,
-              alignment = p.styling.justification
+              paragraphStyle = p.styling
             )
             lines.map(l =>
               // Normalize for final content generation

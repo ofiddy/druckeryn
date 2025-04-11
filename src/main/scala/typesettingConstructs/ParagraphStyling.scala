@@ -16,21 +16,21 @@ enum TextAlignment:
 
 case class ParagraphStyling(
     justification: TextAlignment = TextAlignment.Justified,
-    interParagraphSkip: Float = 8, // TODO
+    interParagraphSkip: Float = 0,
     marginLeft: Float = 0, // TODO
     marginRight: Float = 0, // TODO
     formatting: RichStringFormatting = RichStringFormatting(
       font = eb_garamond_regular
-    ), // TODO
-    indentationScheme: [A] => ( // TODO
-        Queue[VBoxElem[A]],
-        List[HBoxElem[A]]
-    ) => List[Glue[A]] = [A] => (q, l) => noIndent[A](q, l)
+    ),
+    indentationScheme: [A] => (Int, List[HBoxElem[A]]) => List[HBoxElem[A]] =
+      firstLineLeftIndent(12)
 )
 
-def noIndent[A](
-    overall: Any,
-    current: Any
-): List[Glue[A]] = List()
+def noIndent[A](x: Int) = List()
+
+def firstLineLeftIndent(
+    indentDistance: Float
+): [A] => (n: Int, existingLine: List[HBoxElem[A]]) => List[HBoxElem[A]] =
+  [A] => (n, e) => if n == 0 then Glue(indentDistance, 0, 0) +: e else e
 
 def ParagraphDefaultStyling = ParagraphStyling()

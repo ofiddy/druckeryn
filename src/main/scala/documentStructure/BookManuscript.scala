@@ -80,7 +80,6 @@ object BookManuscript:
         // Should override PlainTextSource's behaviour
         case b: BreakElement =>
           val style = findNearestStyling(overall, currentParagraph)
-          println(s"Found style ${style}")
           (
             overall enqueue Paragraph(
               ContainerHBox(
