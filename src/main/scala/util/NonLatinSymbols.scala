@@ -51,3 +51,5 @@ object NonLatinSymbols:
   def Psi = "Ψ"
   def omega = "ω"
   def Omega = "Ω"
+
+  def Pilcrow = "¶"

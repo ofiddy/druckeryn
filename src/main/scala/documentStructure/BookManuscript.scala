@@ -42,10 +42,15 @@ object BookManuscript:
   class Book[A, B <: Book[A, B]]
       extends PlainTextSource[A | CombinedElements, Book[A, B]]:
     this: B =>
-    // def Chapter(text: String)(using b: BookStyling): Macro = > {
-    //   -Section(1)(b.chapterStyle)(text)
-    // }
     type StyledMacro = (BookStyling) ?=> Macro
+    def Chapter(text: String)(using b: BookStyling): Macro = > {
+      val levels = getSectionOccurencesString(contents.toList, 1)
+      -SectionTitle(1)(b.chapterStyle)(b.chapterStyle.displayFunc(levels, text))
+    }
+    def Section(text: String)(using b: BookStyling): Macro = > {
+      val levels = getSectionOccurencesString(contents.toList, 2)
+      -SectionTitle(2)(b.sectionStyle)(b.sectionStyle.displayFunc(levels, text))
+    }
 
     def mostRecentStyleSetter(using b: BookStyling) = contents.toList
       .map(isStyleSetter)
@@ -169,40 +174,40 @@ object BookManuscript:
             formattedStringToHBoxes[A](currentParagraph, s, style.formatting)
           )
 
-        // case s: Section =>
-        //   val chapterParagraph = Paragraph(
-        //     ContainerHBox(
-        //       formattedStringToHBoxes[A](
-        //         Nil,
-        //         s.text,
-        //         s.style.textFormat
-        //       ) :+ finishingGlue :+ finishingPenalty
-        //     ),
-        //     s.style.alignment
-        //   )
-        //   if currentParagraph.isEmpty then
-        //     (
-        //       overall
-        //         enqueue Glue(s.style.spaceAbove, 0, 0)
-        //         enqueue chapterParagraph
-        //         enqueue Glue(s.style.spaceBelow, 0, 0),
-        //       Nil
-        //     )
-        //   else
-        //     (
-        //       overall enqueue Paragraph(
-        //         ContainerHBox(
-        //           (
-        //             currentParagraph :+ finishingGlue :+ finishingPenalty
-        //           )
-        //         ),
-        //         s.style.alignment
-        //       )
-        //         enqueue Glue(s.style.spaceAbove, 0, 0)
-        //         enqueue chapterParagraph
-        //         enqueue Glue(s.style.spaceBelow, 0, 0),
-        //       Nil
-        //     )
+        case s: SectionTitle =>
+          val chapterParagraph = Paragraph(
+            ContainerHBox(
+              formattedStringToHBoxes[A](
+                Nil,
+                s.text,
+                s.styling.contentStyling.formatting
+              ) :+ finishingGlue :+ finishingPenalty
+            ),
+            s.styling.contentStyling
+          )
+          if currentParagraph.isEmpty then
+            (
+              overall
+                enqueue Glue(s.styling.spaceAbove, 0, 0)
+                enqueue chapterParagraph
+                enqueue Glue(s.styling.spaceBelow, 0, 0),
+              Nil
+            )
+          else
+            (
+              overall enqueue Paragraph(
+                ContainerHBox(
+                  (
+                    currentParagraph :+ finishingGlue :+ finishingPenalty
+                  )
+                ),
+                s.styling.contentStyling
+              )
+                enqueue Glue(s.styling.spaceAbove, 0, 0)
+                enqueue chapterParagraph
+                enqueue Glue(s.styling.spaceBelow, 0, 0),
+              Nil
+            )
 
         // case Bolded(txt) =>
         //   val font =
