@@ -27,6 +27,7 @@ import druckeryn.paragraphStyling.TextAlignment
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
 import java.awt.Color
+import druckeryn.Fonts.FontWeightCommands
 
 object jekyllAndHyde {
   def genBook() =
@@ -84,6 +85,8 @@ object jekyllAndHyde {
       Font(_ withColour Color(255, 128, 0), "Reddish!"); EOP
       Size(24)("BIG TEXT. ");
       Size(4)("and tiny text.")
+      EOP
+      TeX
 
     }
 

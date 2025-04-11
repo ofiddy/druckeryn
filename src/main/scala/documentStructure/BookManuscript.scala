@@ -102,6 +102,18 @@ object BookManuscript:
       b.add(prevStyle)
       b
 
+    def Font(f: Font => Font): StyledMacro =
+      val prevFormatting = mostRecentStyleSetter.style.formatting
+      val prevFont = prevFormatting.font
+
+      > {
+        -ParagraphStyleSetter(
+          mostRecentStyleSetter.style.copy(formatting =
+            prevFormatting.copy(font = f(prevFont))
+          )
+        )
+      }
+
     def Font(f: Font => Font, s: String): StyledMacro =
       val prevFont = mostRecentStyleSetter.style.formatting.font;
       > {
@@ -116,6 +128,16 @@ object BookManuscript:
     def i: String => StyledMacro = Italicised
     def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
     def code: String => StyledMacro = Monospace
+
+    def TeX: StyledMacro = > {
+      val font = mostRecentStyleSetter.style.formatting.font
+      -"T";
+      -FormattedString(
+        "E",
+        RichStringFormatting(font, 0, 0.125f * font.pointSize)
+      );
+      -"X"
+    }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
@@ -160,7 +182,12 @@ object BookManuscript:
           (
             overall enqueue Paragraph(
               ContainerHBox(
-                currentParagraph :+ finishingGlue :+ finishingPenalty
+                currentParagraph :+ PrimitiveHBox(
+                  0,
+                  0,
+                  0,
+                  BreakElement(0)
+                ) :+ finishingGlue :+ finishingPenalty
               ),
               style
             ) enqueue Glue(style.interParagraphSkip, 0, 0),
@@ -208,28 +235,6 @@ object BookManuscript:
                 enqueue Glue(s.styling.spaceBelow, 0, 0),
               Nil
             )
-
-        // case Bolded(txt) =>
-        //   val font =
-        //     summon[CodexStyle].defaultFont printed Bold
-        //   (
-        //     overall,
-        //     formattedStringToHBoxes(
-        //       currentParagraph,
-        //       txt,
-        //       RichStringFormatting(font = font)
-        //     )
-        //   )
-        // case Emphasised(txt) =>
-        //   val font = summon[CodexStyle].defaultFont printed Italic
-        //   (
-        //     overall,
-        //     formattedStringToHBoxes(
-        //       currentParagraph,
-        //       txt,
-        //       RichStringFormatting(font = font)
-        //     )
-        //   )
 
         case e: Elements =>
           druckeryn.PlainTextSource

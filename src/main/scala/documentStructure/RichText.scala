@@ -20,7 +20,9 @@ object RichText:
     override def toString(): String = text
 
   case class RichStringFormatting(
-      font: Font = eb_garamond_regular
+      font: Font = eb_garamond_regular,
+      xPointOffset: Float = 0,
+      yPointOffset: Float = 0
   )
 
   @tailrec

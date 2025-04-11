@@ -120,6 +120,10 @@ object PdfCompiler:
             cb.setColorFill(contents.formatting.font.colour)
             val x = cb.getXTLM()
             val y = cb.getYTLM()
+
+            val xOffset = contents.formatting.xPointOffset
+            val yOffset = contents.formatting.yPointOffset
+            cb.setTextMatrix(x + xOffset, y - yOffset)
             cb.showText(contents.text)
             cb.setTextMatrix(x + width, y)
 
