@@ -26,6 +26,11 @@ import druckeryn.DocumentStructure.BreakElement
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.VBoxElem
 import scala.collection.immutable.Queue
+import druckeryn.paragraphStyling.TextAlignment
+import druckeryn.BookElements.isStyleSetter
+import druckeryn.paragraphStyling.IndentationFunc
+import druckeryn.paragraphStyling.CommonIndents.noIndent
+import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
 
 object BookManuscript:
 
@@ -39,6 +44,42 @@ object BookManuscript:
     // def Chapter(text: String)(using b: BookStyling): Macro = > {
     //   -Section(1)(b.chapterStyle)(text)
     // }
+    type StyledMacro = (BookStyling) ?=> Macro
+
+    def mostRecentStyleSetter(using b: BookStyling) = contents.toList
+      .map(isStyleSetter)
+      .findLast(_.isDefined)
+      .flatten
+      .getOrElse(ParagraphStyleSetter(b.paragraphStyle))
+
+    def Justify(j: TextAlignment): StyledMacro = > {
+      -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(justification = j))
+    }
+    def JustifiedText: StyledMacro = Justify(TextAlignment.Justified)
+    def CentredText: StyledMacro = Justify(TextAlignment.CentreAligned)
+    def LeftRaggedText: StyledMacro = Justify(TextAlignment.LeftRagged)
+    def RightRaggedText: StyledMacro = Justify(TextAlignment.RightRagged)
+
+    def LeftMargin(f: Float): StyledMacro = > {
+      -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(marginLeft = f))
+    }
+    def RightMargin(f: Float): StyledMacro = > {
+      -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(marginRight = f))
+    }
+    def TextFormatting(f: RichStringFormatting): StyledMacro =
+      > {
+        -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(formatting = f))
+      }
+
+    def Indent(i: IndentationFunc): StyledMacro = > {
+      -ParagraphStyleSetter(
+        mostRecentStyleSetter.style.copy(indentationScheme = i)
+      )
+    }
+    def NoIndent: StyledMacro = Indent(noIndent)
+    def StartIndent(f: Float): StyledMacro = Indent(
+      firstLineLeftIndent(f)
+    )
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]

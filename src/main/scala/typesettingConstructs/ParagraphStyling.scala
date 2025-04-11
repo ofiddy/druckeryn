@@ -7,12 +7,15 @@ import scala.collection.immutable.Queue
 import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
 
 enum TextAlignment:
   case LeftRagged
   case RightRagged
   case CentreAligned
   case Justified
+
+type IndentationFunc = [A] => (Int, List[HBoxElem[A]]) => List[HBoxElem[A]]
 
 case class ParagraphStyling(
     justification: TextAlignment = TextAlignment.Justified,
@@ -22,15 +25,15 @@ case class ParagraphStyling(
     formatting: RichStringFormatting = RichStringFormatting(
       font = eb_garamond_regular
     ),
-    indentationScheme: [A] => (Int, List[HBoxElem[A]]) => List[HBoxElem[A]] =
-      firstLineLeftIndent(12)
+    indentationScheme: IndentationFunc = firstLineLeftIndent(12)
 )
 
-def noIndent[A](x: Int) = List()
+object CommonIndents:
+  val noIndent: IndentationFunc = [A] => (n, e) => e
 
-def firstLineLeftIndent(
-    indentDistance: Float
-): [A] => (n: Int, existingLine: List[HBoxElem[A]]) => List[HBoxElem[A]] =
-  [A] => (n, e) => if n == 0 then Glue(indentDistance, 0, 0) +: e else e
+  def firstLineLeftIndent(
+      indentDistance: Float
+  ): [A] => (n: Int, existingLine: List[HBoxElem[A]]) => List[HBoxElem[A]] =
+    [A] => (n, e) => if n == 0 then Glue(indentDistance, 0, 0) +: e else e
 
 def ParagraphDefaultStyling = ParagraphStyling()

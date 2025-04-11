@@ -10,3 +10,7 @@ case class ParagraphStyleSetter(style: ParagraphStyling) extends BookElements
 
 case class Bolded(txt: String) extends BookElements
 case class Emphasised(txt: String) extends BookElements
+
+def isStyleSetter(x: Any) = x match
+  case y: ParagraphStyleSetter => Some(y)
+  case _                       => None
