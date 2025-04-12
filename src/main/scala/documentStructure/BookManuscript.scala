@@ -41,6 +41,7 @@ import druckeryn.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.Page.CompletePageInspection
 import druckeryn.Codex.CodexPage
 import druckeryn.Codex.TwoColumnPageWithNumbers
+import druckeryn.Codex.SingleColumnPageWithNumbers
 
 object BookManuscript:
 
@@ -194,7 +195,7 @@ object BookManuscript:
   def defaultCodexSet(using CodexStyle) =
     manuscriptToCodex[CombinedElements, BookResult[Nothing]](
       elementToHBox,
-      TwoColumnPageWithNumbers[CombinedElements]
+      SingleColumnPageWithNumbers[CombinedElements]
     )
 
   def findNearestStyling(using cs: CodexStyle)(
@@ -280,9 +281,11 @@ object BookManuscript:
             )
 
         case lb: ListBulletpoint =>
-          val bulletAndGlues = bulletToGlues[A](lb.styling)
+          val prevStyle = findNearestStyling(overall, currentParagraph)
+          val bulletAndGlues =
+            bulletToGlues[A](lb.styling, lb.depths, prevStyle.formatting)
           val preGlue =
-            Glue[A](lb.styling.contentStyling.interParagraphSkip, 0, 0)
+            Glue[A](prevStyle.interParagraphSkip, 0, 0)
           if currentParagraph.isEmpty then
             (overall enqueue preGlue, List(bulletAndGlues))
           else
@@ -291,7 +294,7 @@ object BookManuscript:
                 ContainerHBox(
                   currentParagraph :+ finishingGlue :+ finishingPenalty
                 ),
-                findNearestStyling(overall, currentParagraph)
+                prevStyle
               ) enqueue preGlue,
               List(bulletAndGlues)
             )

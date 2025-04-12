@@ -10,21 +10,23 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.formattedStringToHBoxes
 
 case class BulletListStyling(
-    contentStyling: ParagraphStyling = ParagraphStyling(), // Unimplemented
-    bulletSymbol: String = "•",
-    bulletOnlyFormatting: Option[RichStringFormatting] = None, // Unimplemented
+    bulletFormatted: (List[Int], RichStringFormatting) => FormattedString =
+      (_, f) => FormattedString("•", f),
     bulletTextSpacing: Float = 12,
-    inlined: Boolean = true // Unimplemented
+    inlined: Boolean = true
 )
 
 def bulletToGlues[A >: FormattedString](
-    style: BulletListStyling
+    style: BulletListStyling,
+    depth: List[Int],
+    formatting: RichStringFormatting
 ): ContainerHBox[A] =
+  val bullet = style.bulletFormatted(depth, formatting)
   val bulletHBox = ContainerHBox(
     formattedStringToHBoxes[A](
       Nil,
-      style.bulletSymbol,
-      style.bulletOnlyFormatting.getOrElse(style.contentStyling.formatting)
+      bullet.text,
+      bullet.formatting
     )
   )
   ContainerHBox(
