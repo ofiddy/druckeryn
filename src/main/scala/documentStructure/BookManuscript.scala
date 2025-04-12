@@ -113,6 +113,28 @@ object BookManuscript:
       b.add(prevStyle)
       b
 
+    // NOTE: As stands, only for Justified / Right-Ragged
+    def StartList(textMargin: Float)(init: B ?=> Unit)(using
+        depths: List[Int] = Nil
+    ): StyledMacro =
+      given b: B = this
+      given List[Int] = depths :+ 0
+      val prevStyleSetter = b.mostRecentStyleSetter
+      val prevStyle = prevStyleSetter.style
+      val indentStyle =
+        prevStyle.copy(marginLeft = prevStyle.marginLeft)
+      b.add(ParagraphStyleSetter(indentStyle))
+      init
+      b.add(BreakElement(0))
+      b.add(prevStyleSetter)
+      b
+
+    def BulletPoint(using depths: List[Int], bs: BookStyling): Macro =
+      given b: B = this
+      given List[Int] = depths.init :+ depths.last + 1;
+      > { -ListBulletpoint(bs.listBulletStyle, depths) }
+    def +(using depths: List[Int], bs: BookStyling): Macro = BulletPoint
+
     def Font(f: Font => Font): StyledMacro =
       val prevFormatting = mostRecentStyleSetter.style.formatting
       val prevFont = prevFormatting.font
@@ -247,12 +269,29 @@ object BookManuscript:
                     currentParagraph :+ finishingGlue :+ finishingPenalty
                   )
                 ),
-                s.styling.contentStyling
+                findNearestStyling(overall, currentParagraph)
               )
                 enqueue Glue(s.styling.spaceAbove, 0, 0)
                 appendedAll chapterParagraphs
                 enqueue Glue(s.styling.spaceBelow, 0, 0),
               Nil
+            )
+
+        case lb: ListBulletpoint =>
+          val bulletAndGlues = bulletToGlues[A](lb.styling)
+          val preGlue =
+            Glue[A](lb.styling.contentStyling.interParagraphSkip, 0, 0)
+          if currentParagraph.isEmpty then
+            (overall enqueue preGlue, List(bulletAndGlues))
+          else
+            (
+              overall enqueue Paragraph(
+                ContainerHBox(
+                  currentParagraph :+ finishingGlue :+ finishingPenalty
+                ),
+                findNearestStyling(overall, currentParagraph)
+              ) enqueue preGlue,
+              List(bulletAndGlues)
             )
 
         case e: Elements =>

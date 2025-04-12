@@ -15,6 +15,7 @@ import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.RichText.FormattedString
+import druckeryn.BoxAndGlue.PrimitiveHBox
 
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
@@ -24,7 +25,7 @@ final case class SectionStyling(
     inlined: Boolean = false, // Unimplemented
     displayFunc: (List[Int], String) => String = numeralsFirst,
     paragraphFunc:
-      [A >: FormattedString] => (SectionTitle) => List[Paragraph[A]] = DefaultSectionDisplay // Unimplemented
+      [A >: FormattedString | SectionTitle] => (SectionTitle) => List[Paragraph[A]] = DefaultSectionDisplay
 )
 
 val ChapterDefaultStyle = SectionStyling(
@@ -112,7 +113,7 @@ def getSectionOccurencesString[A >: SectionTitle](
     .foldLeft(List[Int]())((as, i) => levelMap.getOrElse(i, 0) :: as)
     .reverse
 
-def DefaultSectionDisplay = [A >: FormattedString] =>
+def DefaultSectionDisplay = [A >: FormattedString | SectionTitle] =>
   (s: SectionTitle) =>
     List(
       Paragraph(
@@ -121,7 +122,7 @@ def DefaultSectionDisplay = [A >: FormattedString] =>
             Nil,
             s.styling.displayFunc(s.calculatedSectionPath, s.text),
             s.styling.contentStyling.formatting
-          ) :+ finishingGlue :+ finishingPenalty
+          ) :+ PrimitiveHBox(0, 0, 0, s) :+ finishingGlue :+ finishingPenalty
         ),
         s.styling.contentStyling
       )
@@ -132,7 +133,7 @@ def TwoLineChapterDisplay =
       line1F: RichStringFormatting,
       line2F: RichStringFormatting
   ) =>
-    [A >: FormattedString] =>
+    [A >: FormattedString | SectionTitle] =>
       (s: SectionTitle) =>
         List(
           Paragraph(
@@ -149,6 +150,6 @@ def TwoLineChapterDisplay =
             Nil,
             s.text,
             line2F
-          ) :+ finishingGlue :+ finishingPenalty)),
+          ) :+ PrimitiveHBox(0, 0, 0, s) :+ finishingGlue :+ finishingPenalty)),
           s.styling.contentStyling.copy(formatting = line2F))
       )
