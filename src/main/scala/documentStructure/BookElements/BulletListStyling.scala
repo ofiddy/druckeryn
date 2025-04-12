@@ -11,10 +11,10 @@ import druckeryn.RichText.formattedStringToHBoxes
 
 case class BulletListStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(), // Unimplemented
-    bulletSymbol: String = "•", // Unimplemented
+    bulletSymbol: String = "•",
     bulletOnlyFormatting: Option[RichStringFormatting] = None, // Unimplemented
-    bulletTextSpacing: Float = 12, // Unimplemented
-    inlined: Boolean = false // Unimplemented
+    bulletTextSpacing: Float = 12,
+    inlined: Boolean = true // Unimplemented
 )
 
 def bulletToGlues[A >: FormattedString](
@@ -28,8 +28,9 @@ def bulletToGlues[A >: FormattedString](
     )
   )
   ContainerHBox(
-    Glue(-style.bulletTextSpacing, 0, 0)
-      +: bulletHBox.contents :+
+    (if style.inlined then Nil
+     else List(Glue(-style.bulletTextSpacing, 0, 0)))
+      ++ bulletHBox.contents :+
       Glue(style.bulletTextSpacing - bulletHBox.width, 0, 0)
   )
 

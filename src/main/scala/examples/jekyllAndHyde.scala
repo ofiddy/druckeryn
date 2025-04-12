@@ -92,13 +92,14 @@ object jekyllAndHyde {
       -" language created by Donald Knuth, the absolute legend, Archbishop of Banterbury"
       EOP
 
-      StartList(10) {
+      StartList {
         +; P { -"An Item of Text!" }; P { -"Oh look, another!" }
         +; -"Followed by something else quite magnificent!"
       }
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }
+      // +; -"And something illegal too!"
 
     }
 

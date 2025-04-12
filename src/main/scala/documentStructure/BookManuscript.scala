@@ -114,7 +114,7 @@ object BookManuscript:
       b
 
     // NOTE: As stands, only for Justified / Right-Ragged
-    def StartList(textMargin: Float)(init: B ?=> Unit)(using
+    def StartList(init: List[Int] ?=> B ?=> Unit)(using
         depths: List[Int] = Nil
     ): StyledMacro =
       given b: B = this
@@ -122,7 +122,9 @@ object BookManuscript:
       val prevStyleSetter = b.mostRecentStyleSetter
       val prevStyle = prevStyleSetter.style
       val indentStyle =
-        prevStyle.copy(marginLeft = prevStyle.marginLeft)
+        prevStyle.copy(marginLeft =
+          prevStyle.marginLeft + summon[BookStyling].listTextIndent
+        )
       b.add(ParagraphStyleSetter(indentStyle))
       init
       b.add(BreakElement(0))
