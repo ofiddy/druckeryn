@@ -43,13 +43,15 @@ object BookManuscript:
       extends PlainTextSource[A | CombinedElements, Book[A, B]]:
     this: B =>
     type StyledMacro = (BookStyling) ?=> Macro
+
+    // Section Presets
     def Chapter(text: String)(using b: BookStyling): Macro = > {
       val levels = getSectionOccurencesString(contents.toList, 1)
-      -SectionTitle(1)(b.chapterStyle)(b.chapterStyle.displayFunc(levels, text))
+      -SectionTitle(1)(b.chapterStyle)(text, levels)
     }
     def Section(text: String)(using b: BookStyling): Macro = > {
       val levels = getSectionOccurencesString(contents.toList, 2)
-      -SectionTitle(2)(b.sectionStyle)(b.sectionStyle.displayFunc(levels, text))
+      -SectionTitle(2)(b.sectionStyle)(text, levels)
     }
 
     def mostRecentStyleSetter(using b: BookStyling) = contents.toList
@@ -191,7 +193,7 @@ object BookManuscript:
           (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p))
 
         // Should override PlainTextSource's behaviour
-        case b: BreakElement =>
+        case BreakElement(size) =>
           val style = findNearestStyling(overall, currentParagraph)
           (
             overall enqueue Paragraph(
@@ -200,11 +202,11 @@ object BookManuscript:
                   0,
                   0,
                   0,
-                  BreakElement(0)
+                  BreakElement(size)
                 ) :+ finishingGlue :+ finishingPenalty
               ),
               style
-            ) enqueue Glue(style.interParagraphSkip, 0, 0),
+            ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
             List()
           )
 
@@ -216,21 +218,12 @@ object BookManuscript:
           )
 
         case s: SectionTitle =>
-          val chapterParagraph = Paragraph(
-            ContainerHBox(
-              formattedStringToHBoxes[A](
-                Nil,
-                s.text,
-                s.styling.contentStyling.formatting
-              ) :+ finishingGlue :+ finishingPenalty
-            ),
-            s.styling.contentStyling
-          )
+          val chapterParagraphs = s.styling.paragraphFunc[A](s)
           if currentParagraph.isEmpty then
             (
               overall
                 enqueue Glue(s.styling.spaceAbove, 0, 0)
-                enqueue chapterParagraph
+                appendedAll chapterParagraphs
                 enqueue Glue(s.styling.spaceBelow, 0, 0),
               Nil
             )
@@ -245,7 +238,7 @@ object BookManuscript:
                 s.styling.contentStyling
               )
                 enqueue Glue(s.styling.spaceAbove, 0, 0)
-                enqueue chapterParagraph
+                appendedAll chapterParagraphs
                 enqueue Glue(s.styling.spaceBelow, 0, 0),
               Nil
             )

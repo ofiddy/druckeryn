@@ -4,7 +4,8 @@ import druckeryn.paragraphStyling.ParagraphStyling
 
 sealed trait BookElements
 case class SectionTitle(level: Int)(val styling: SectionStyling)(
-    val text: String
+    val text: String,
+    val calculatedSectionPath: List[Int]
 ) extends BookElements
 
 case class ParagraphStyleSetter(style: ParagraphStyling) extends BookElements

@@ -10,6 +10,11 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.paragraphStyling.CommonIndents.noIndent
+import druckeryn.BoxAndGlue.ContainerHBox
+import druckeryn.RichText.formattedStringToHBoxes
+import druckeryn.BoxAndGlue.finishingGlue
+import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.RichText.FormattedString
 
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
@@ -17,13 +22,12 @@ final case class SectionStyling(
     spaceAbove: Float = 8,
     spaceBelow: Float = 18,
     inlined: Boolean = false, // Unimplemented
-    displayFunc: (List[Int], String) => String = numeralsFirst, // Unimplemented
-    customOutputFunc: Option[[A] => (List[Int]) => List[Paragraph[A]]] =
-      None // Unimplemented
+    displayFunc: (List[Int], String) => String = numeralsFirst,
+    paragraphFunc:
+      [A >: FormattedString] => (SectionTitle) => List[Paragraph[A]] = DefaultSectionDisplay // Unimplemented
 )
 
 val ChapterDefaultStyle = SectionStyling(
-  // styling = RichStringFormatting(font = Font(eb_garamond_bold_face, 24)),
   contentStyling = ParagraphStyling(
     justification = RightRagged,
     marginLeft = 0,
@@ -33,7 +37,12 @@ val ChapterDefaultStyle = SectionStyling(
   ),
   spaceAbove = 8,
   spaceBelow = 42,
-  inlined = false
+  inlined = false,
+  paragraphFunc = 
+    TwoLineChapterDisplay(
+      RichStringFormatting(font = Font(eb_garamond_bold_face, 20)),
+      RichStringFormatting(font = Font(eb_garamond_bold_face, 24))
+    )
 )
 
 val SectionDefaultStyle = SectionStyling(
@@ -102,3 +111,44 @@ def getSectionOccurencesString[A >: SectionTitle](
   )
     .foldLeft(List[Int]())((as, i) => levelMap.getOrElse(i, 0) :: as)
     .reverse
+
+def DefaultSectionDisplay = [A >: FormattedString] =>
+  (s: SectionTitle) =>
+    List(
+      Paragraph(
+        ContainerHBox(
+          formattedStringToHBoxes[A](
+            Nil,
+            s.styling.displayFunc(s.calculatedSectionPath, s.text),
+            s.styling.contentStyling.formatting
+          ) :+ finishingGlue :+ finishingPenalty
+        ),
+        s.styling.contentStyling
+      )
+  )
+
+def TwoLineChapterDisplay =
+  (
+      line1F: RichStringFormatting,
+      line2F: RichStringFormatting
+  ) =>
+    [A >: FormattedString] =>
+      (s: SectionTitle) =>
+        List(
+          Paragraph(
+            ContainerHBox(
+              (formattedStringToHBoxes[A](
+                Nil,
+                s"Chapter ${s.calculatedSectionPath.mkString(".")}",
+                line1F
+              ) :+ finishingGlue :+ finishingPenalty)
+            ),
+            s.styling.contentStyling.copy(formatting = line1F)
+          ),
+          Paragraph(ContainerHBox((formattedStringToHBoxes[A](
+            Nil,
+            s.text,
+            line2F
+          ) :+ finishingGlue :+ finishingPenalty)),
+          s.styling.contentStyling.copy(formatting = line2F))
+      )

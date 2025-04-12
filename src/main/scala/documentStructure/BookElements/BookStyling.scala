@@ -7,6 +7,9 @@ import druckeryn.paragraphStyling.ParagraphDefaultStyling
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 import druckeryn.BookElements.SectionDefaultStyle
+import druckeryn.BookElements.TwoLineChapterDisplay
+import druckeryn.Fonts.Font
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 
 final case class BookStyling(
     chapterStyle: SectionStyling = ChapterDefaultStyle,
