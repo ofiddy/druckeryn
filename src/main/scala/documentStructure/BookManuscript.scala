@@ -32,6 +32,15 @@ import druckeryn.paragraphStyling.IndentationFunc
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
 import scala.compiletime.ops.int
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
+import druckeryn.typesettingConstructs.Page.Page
+import druckeryn.typesettingConstructs.Page.ContentTemplate
+import druckeryn.typesettingConstructs.Page.PageTemplate
+import druckeryn.SemanticChannels.PositionedHBox
+import druckeryn.PageSizes.A4Portrait
+import druckeryn.typesettingConstructs.Page.CompletePageInspection
+import druckeryn.Codex.CodexPage
+import druckeryn.Codex.TwoColumnPageWithNumbers
 
 object BookManuscript:
 
@@ -159,7 +168,10 @@ object BookManuscript:
   type BookResult[A] = Book[A, BookConcrete[A]]
 
   def defaultCodexSet(using CodexStyle) =
-    manuscriptToCodex[CombinedElements, BookResult[Nothing]](elementToHBox)
+    manuscriptToCodex[CombinedElements, BookResult[Nothing]](
+      elementToHBox,
+      TwoColumnPageWithNumbers[CombinedElements]
+    )
 
   def findNearestStyling(using cs: CodexStyle)(
       overall: Queue[VBoxElem[?]],

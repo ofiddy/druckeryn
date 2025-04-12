@@ -13,12 +13,11 @@ import druckeryn.SemanticChannels.TextualContent
 
 import java.awt.font.GlyphVector
 import scala.collection.immutable.Queue
-import typesettingConstructs.Page.Page
+import druckeryn.typesettingConstructs.Page.Page
 import java.awt.Rectangle
 import druckeryn.PageSizes.A4Portrait
 import typesettingConstructs.Page.ContentTemplate
 import typesettingConstructs.Page.PageTemplate
-import druckeryn.Codex.CodexPage.defaultPage
 import druckeryn.Fonts.Font
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.RichStringFormatting
@@ -29,10 +28,14 @@ import druckeryn.DocumentStructure.BreakElement
 import druckeryn.BoxAndGlue.Penalty
 import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.typesettingConstructs.Page.CompletePageInspection
+import druckeryn.RichText.formattedStringToHBoxes
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
+import java.text.Normalizer.Form
 
 object Codex:
   case class CodexStyle(
-      pageTemplate: PageTemplate = PageTemplate(
+      pageTemplate: PageTemplate[Any] = PageTemplate(
         List(ContentTemplate((10, 10), (585, 842)))
       ),
       defaultFont: Font = eb_garamond_regular,
@@ -74,10 +77,14 @@ object Codex:
       writeHead: (Float, Float),
       currentContent: Queue[PositionedHBox[A]],
       remainingAreas: List[ContentTemplate],
-      sizeInPoints: (Float, Float)
+      sizeInPoints: (Float, Float),
+      pageContentFunc: CompletePageInspection[A],
+      successorTemplate: PageTemplate[A]
   ) extends Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
+    def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]] =
+      pageContentFunc(allPages)(this)
 
     def canFit(neededHeight: Float): Boolean = canFit(neededHeight, false)
 
@@ -119,7 +126,9 @@ object Codex:
                   l
                 ),
                 t :: ts,
-                sizeInPoints
+                sizeInPoints,
+                pageContentFunc,
+                successorTemplate
               )
             )
           else
@@ -127,7 +136,14 @@ object Codex:
               case Nil =>
                 Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, _) :: ts2 =>
-                val newPos = CodexPage(pos, currentContent, ts, sizeInPoints)
+                val newPos = CodexPage(
+                  pos,
+                  currentContent,
+                  ts,
+                  sizeInPoints,
+                  pageContentFunc,
+                  successorTemplate
+                )
                 newPos.addLine(l, neededHeight, leftMargin, rightMargin)
 
     def addVerticalSpace(space: Float): Either[Page[A], Error] =
@@ -145,19 +161,28 @@ object Codex:
                 newHead,
                 currentContent,
                 t :: ts,
-                sizeInPoints
+                sizeInPoints,
+                pageContentFunc,
+                successorTemplate
               )
             )
           else
             ts match
               case Nil => Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, size) :: ts2 =>
-                val newPos = CodexPage(pos, currentContent, ts, sizeInPoints)
+                val newPos = CodexPage(
+                  pos,
+                  currentContent,
+                  ts,
+                  sizeInPoints,
+                  pageContentFunc,
+                  successorTemplate
+                )
                 newPos.addVerticalSpace(space)
 
     override def toString(): String = currentContent.mkString("\n")
 
-    def generateSuccessor: Page[A] = defaultPage[A]
+    def generateSuccessor: Page[A] = CodexPage.apply(successorTemplate)
 
     def predictTextWidth(
         candidateHeights: List[Float],
@@ -178,7 +203,9 @@ object Codex:
                 (x, y + h),
                 currentContent,
                 remainingAreas,
-                sizeInPoints
+                sizeInPoints,
+                pageContentFunc,
+                successorTemplate
               )
                 .predictTextWidth(hs, requiredSpace)
 
@@ -191,30 +218,67 @@ object Codex:
                 requiredSpace
               )
             case ContentTemplate(pos, size) :: _ =>
-              CodexPage(pos, currentContent, ts, size).predictTextWidth(
-                candidateHeights,
-                requiredSpace
+              CodexPage(
+                pos,
+                currentContent,
+                ts,
+                size,
+                pageContentFunc,
+                successorTemplate
               )
+                .predictTextWidth(
+                  candidateHeights,
+                  requiredSpace
+                )
 
   object CodexPage:
-    def apply[A](template: PageTemplate) =
-      val PageTemplate(areas, size) = template
+    def apply[A](template: PageTemplate[A]) =
+      val PageTemplate(areas, size, pageContentFunc) = template
       areas match
-        case Nil =>
-          new CodexPage[A](
-            (20, 10),
-            Queue(),
-            List(leftCol),
-            size
-          )
+        case Nil => ???
         case a :: as =>
           val ContentTemplate(pos, _) = a
-          new CodexPage[A](pos, Queue(), a :: as, size)
+          new CodexPage[A](
+            pos,
+            Queue(),
+            a :: as,
+            size,
+            pageContentFunc,
+            template
+          )
 
-    def defaultPage[A] = CodexPage[A](
-      PageTemplate(List(leftCol, rightCol), A4Portrait)
+  def leftCol =
+    ContentTemplate((20, 10), (250, 700)) // Actual width is 595
+  def rightCol = ContentTemplate((300, 10), (250, 700))
+
+  def withFolio(
+      folioCentredPos: (Float, Float),
+      formatting: RichStringFormatting
+  )[A >: FormattedString]: CompletePageInspection[A] =
+    (pages: List[Page[A]]) =>
+      (
+        thisPage: Page[A]
+      ) =>
+        val (x, y) = folioCentredPos
+        val regularContent = thisPage.getOrderedAndPositionedContent
+        val pageNum = pages.indexWhere(p => p eq thisPage)
+        val folioHBox = ContainerHBox(
+          formattedStringToHBoxes[A](Nil, pageNum.toString(), formatting)
+        )
+        val positionedFolioBox =
+          PositionedHBox(
+            (x - (folioHBox.width / 2), y),
+            folioHBox.width,
+            folioHBox
+          )
+        regularContent :+ positionedFolioBox
+
+  def TwoColumnPageWithNumbers[A >: FormattedString] =
+    PageTemplate(
+      List(leftCol, rightCol),
+      A4Portrait,
+      withFolio(
+        (20, 800),
+        RichStringFormatting(font = Font(eb_garamond_italic_face, 8))
+      )[A]
     )
-
-  val leftCol =
-    ContentTemplate((20, 10), (250, 800)) // Actual width is 595
-  val rightCol = ContentTemplate((300, 10), (250, 800))

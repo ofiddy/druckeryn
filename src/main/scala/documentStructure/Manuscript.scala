@@ -7,7 +7,6 @@ import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.Codex.leftCol
 import druckeryn.Codex.CodexPage
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.wordFragmentToHBox
@@ -17,7 +16,6 @@ import typesettingConstructs.Page.PageTemplate
 import druckeryn.RichText.FormattedString
 import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
-import druckeryn.Codex.rightCol
 import druckeryn.PlainTextSource.Elements
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.InspectionElements.InspectionElement
@@ -76,7 +74,10 @@ object DocumentStructure:
         A >: (FormattedString | FormattedStringInspector),
         M <: Manuscript[A, M]
     ] =>
-      (setter: ElementToHBoxSetter[A, A]) =>
+      (
+          setter: ElementToHBoxSetter[A, A],
+          initialPageTemplate: PageTemplate[A]
+      ) =>
         (manuscript: M) =>
 
           @tailrec
@@ -111,6 +112,7 @@ object DocumentStructure:
           val paragraphs = paragraphsToVBoxes(manuscript.contents.toList)
 
           val ATTEMPT_LIMIT = 5
+          given PageTemplate[A] = initialPageTemplate
 
           @tailrec
           def attemptFilledGeneration(
@@ -124,7 +126,6 @@ object DocumentStructure:
                   FormattedStringInspector(f(latestCodex), t, f)
                 case e => e
             )
-
             val newCodex = paragraphsToCodex(
               paragraphsToVBoxes(filledInSource.toList)
             )
@@ -137,8 +138,8 @@ object DocumentStructure:
 
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]
-  ): Codex[A] =
-    val initialPages: List[Page[A]] = List(CodexPage.defaultPage)
+  )(using t: PageTemplate[A]): Codex[A] =
+    val initialPages: List[Page[A]] = List(CodexPage(t))
     val setPages = paragraphs
       .foldLeft(initialPages)((pages, vbox) =>
         val (brokenElements, style) = vbox match
@@ -187,7 +188,8 @@ object DocumentStructure:
       lines: List[ContainerHBox[A] | Glue[A]],
       pages: List[Page[A]]
   )(using
-      style: Option[ParagraphStyling]
+      style: Option[ParagraphStyling],
+      initialPageTemplate: PageTemplate[A]
   ): List[Page[A]] =
     lines match
       case Nil => pages
@@ -196,7 +198,7 @@ object DocumentStructure:
           case Nil =>
             fillPagesFromLines(
               lines,
-              List(CodexPage.defaultPage)
+              List(CodexPage(initialPageTemplate))
             )
           case p :: ps if !p.canFit(l.overallHeightNeeded) =>
             fillPagesFromLines(
@@ -223,7 +225,7 @@ object DocumentStructure:
           case Nil =>
             fillPagesFromLines(
               ls,
-              List(CodexPage.defaultPage)
+              List(CodexPage(initialPageTemplate))
             )
           case p :: ps if !p.canFit(i) =>
             fillPagesFromLines(

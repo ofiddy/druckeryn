@@ -54,6 +54,7 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.paragraphStyling.TextAlignment._
 import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.Codex.TwoColumnPageWithNumbers
 
 object PlainTextSource:
   type Elements = BreakElement | String | FormattedStringInspector | Track |
@@ -68,7 +69,8 @@ object PlainTextSource:
 
   def defaultCodexSet(using CodexStyle) =
     manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
-      elementToHBox
+      elementToHBox,
+      TwoColumnPageWithNumbers[Elements]
     )
 
   def elementToHBox[A >: Elements](using

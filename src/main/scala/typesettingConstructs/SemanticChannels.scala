@@ -2,7 +2,7 @@ package druckeryn
 
 import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.ContainerHBox
-import typesettingConstructs.Page.Page
+import druckeryn.typesettingConstructs.Page.Page
 
 object SemanticChannels:
   trait SemanticChannel

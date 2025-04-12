@@ -1,4 +1,4 @@
-package typesettingConstructs
+package druckeryn.typesettingConstructs
 
 import druckeryn.SemanticChannels.PositionedHBox
 import druckeryn.BoxAndGlue.ContainerHBox
@@ -24,10 +24,17 @@ object Page:
         candidateHeights: List[Float],
         consideredHeight: Float
     ): Float
+    def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]]
 
-  case class PageTemplate(
+  type CompletePageInspection[A] = List[Page[A]] => Page[A] => List[
+    PositionedHBox[A]
+  ]
+
+  case class PageTemplate[A](
       contentAreas: List[ContentTemplate],
-      size: PageSize = A4Portrait
+      size: PageSize = A4Portrait,
+      pageContentFunc: CompletePageInspection[A] = (ps: List[Page[A]]) =>
+        p => p.getOrderedAndPositionedContent
   )
   case class ContentTemplate(
       pos: (Float, Float),
