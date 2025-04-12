@@ -32,6 +32,8 @@ import druckeryn.typesettingConstructs.Page.CompletePageInspection
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
 import java.text.Normalizer.Form
+import druckeryn.BoxAndGlue.wordToHBox
+import druckeryn.BoxAndGlue.normalizeHboxes
 
 object Codex:
   case class CodexStyle(
@@ -248,8 +250,8 @@ object Codex:
           )
 
   def leftCol =
-    ContentTemplate((20, 10), (250, 700)) // Actual width is 595
-  def rightCol = ContentTemplate((300, 10), (250, 700))
+    ContentTemplate((30, 10), (250, 700)) // Actual width is 595
+  def rightCol = ContentTemplate((315, 10), (250, 700))
 
   def withFolio(
       folioCentredPos: (Float, Float),
@@ -263,7 +265,11 @@ object Codex:
         val regularContent = thisPage.getOrderedAndPositionedContent
         val pageNum = pages.indexWhere(p => p eq thisPage)
         val folioHBox = ContainerHBox(
-          formattedStringToHBoxes[A](Nil, pageNum.toString(), formatting)
+          normalizeHboxes(
+            List(
+              wordToHBox[A](FormattedString(pageNum.toString(), formatting))._1
+            )
+          )
         )
         val positionedFolioBox =
           PositionedHBox(
@@ -271,14 +277,14 @@ object Codex:
             folioHBox.width,
             folioHBox
           )
-        regularContent :+ positionedFolioBox
+        positionedFolioBox +: regularContent
 
   def TwoColumnPageWithNumbers[A >: FormattedString] =
     PageTemplate(
       List(leftCol, rightCol),
       A4Portrait,
       withFolio(
-        (20, 800),
-        RichStringFormatting(font = Font(eb_garamond_italic_face, 8))
+        (297.5f, 800),
+        RichStringFormatting(font = Font(eb_garamond_italic_face, 12))
       )[A]
     )

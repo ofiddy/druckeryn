@@ -32,8 +32,8 @@ object BoxAndGlue:
       width: Float,
       depth: Float,
       contents: A
-  ) extends HBox[A]:
-    override def toString(): String = contents.toString()
+  ) extends HBox[A]
+  // override def toString(): String = contents.toString()
 
   case class Glue[A](ideal: Float, shrink: Float, stretch: Float)
       extends HBoxElem[A]
@@ -83,7 +83,8 @@ object BoxAndGlue:
 
     def overallHeightNeeded = height + depth
 
-    override def flattenedContents: List[HBoxElem[A]] = contents
+    override def flattenedContents: List[HBoxElem[A]] =
+      contents.map(hb => hb.flattenedContents).flatten
 
     def hasPrimitiveContent: Boolean = contents.exists(_ match
       case _: PrimitiveHBox[A] => true

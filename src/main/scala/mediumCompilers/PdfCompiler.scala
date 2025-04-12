@@ -78,45 +78,51 @@ object PdfCompiler:
       outputDoc.setPageSize(new Rectangle(pageWidth, pageHeight))
       outputDoc.newPage()
       cb.beginText()
-      p.getOrderedAndPositionedContent.foreach(l =>
-        val projectedWidth = l.contents.width
+      p.getStyledContent(document.getPages)
+        .foreach(l =>
+          val projectedWidth = l.contents.width
 
-        val spaceDiff = l.intendedWidth - projectedWidth
-        val lineStretch = totalStretch(l.contents.contents)
-        val lineShrink = totalShrink(l.contents.contents)
-        val (x, y) = l.pos
-        cb.setTextMatrix(x, pageHeight - y)
-        l.contents.flattenedContents.foreach(_ match
+          val spaceDiff = l.intendedWidth - projectedWidth
+          val lineStretch = totalStretch(l.contents.contents)
+          val lineShrink = totalShrink(l.contents.contents)
+          val (x, y) = l.pos
+          cb.setTextMatrix(x, pageHeight - y)
+          l.contents.flattenedContents.foreach(c =>
+            c match
+              case PrimitiveHBox(
+                    height,
+                    width,
+                    depth,
+                    contents: FormattedString
+                  ) =>
+                val typeface = contents.formatting.font.face.getBaseTypeface
+                LayoutProcessor.loadFont(
+                  typeface,
+                  contents.formatting.font.face.filepath
+                )
+                cb.setFontAndSize(typeface, contents.formatting.font.pointSize)
+                cb.setColorFill(contents.formatting.font.colour)
+                val x = cb.getXTLM()
+                val y = cb.getYTLM()
 
-          case PrimitiveHBox(height, width, depth, contents: FormattedString) =>
-            val typeface = contents.formatting.font.face.getBaseTypeface
-            LayoutProcessor.loadFont(
-              typeface,
-              contents.formatting.font.face.filepath
-            )
-            cb.setFontAndSize(typeface, contents.formatting.font.pointSize)
-            cb.setColorFill(contents.formatting.font.colour)
-            val x = cb.getXTLM()
-            val y = cb.getYTLM()
+                val xOffset = contents.formatting.xPointOffset
+                val yOffset = contents.formatting.yPointOffset
+                cb.setTextMatrix(x + xOffset, y - yOffset)
+                cb.showText(contents.text)
+                cb.setTextMatrix(x + width, y)
 
-            val xOffset = contents.formatting.xPointOffset
-            val yOffset = contents.formatting.yPointOffset
-            cb.setTextMatrix(x + xOffset, y - yOffset)
-            cb.showText(contents.text)
-            cb.setTextMatrix(x + width, y)
+              case Glue(ideal, shrink, stretch) =>
+                val x = cb.getXTLM()
+                val y = cb.getYTLM()
+                val glueDiff =
+                  if spaceDiff < 0 then shrink * (spaceDiff / lineShrink)
+                  else stretch * (spaceDiff / lineStretch)
+                cb.setTextMatrix(x + ideal + glueDiff, y)
 
-          case Glue(ideal, shrink, stretch) =>
-            val x = cb.getXTLM()
-            val y = cb.getYTLM()
-            val glueDiff =
-              if spaceDiff < 0 then shrink * (spaceDiff / lineShrink)
-              else stretch * (spaceDiff / lineStretch)
-            cb.setTextMatrix(x + ideal + glueDiff, y)
-
-          case _ =>
+              case a =>
+          )
+          val x2 = cb.getXTLM()
         )
-        val x2 = cb.getXTLM()
-      )
       cb.endText()
     )
 
