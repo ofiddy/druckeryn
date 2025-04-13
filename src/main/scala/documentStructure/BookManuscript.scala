@@ -42,6 +42,7 @@ import druckeryn.typesettingConstructs.Page.CompletePageInspection
 import druckeryn.Codex.CodexPage
 import druckeryn.Codex.TwoColumnPageWithNumbers
 import druckeryn.Codex.SingleColumnPageWithNumbers
+import scala.collection.mutable
 
 object BookManuscript:
 
@@ -115,11 +116,12 @@ object BookManuscript:
       b
 
     // NOTE: As stands, only for Justified / Right-Ragged
-    def StartList(init: List[Int] ?=> B ?=> Unit)(using
-        depths: List[Int] = Nil
+    def StartList(init: mutable.ArrayBuffer[Int] ?=> B ?=> Unit)(using
+        depths: mutable.ArrayBuffer[Int] = mutable.ArrayBuffer()
     ): StyledMacro =
       given b: B = this
-      given List[Int] = depths :+ 0
+      depths += 0
+      b.add(BreakElement(0))
       val prevStyleSetter = b.mostRecentStyleSetter
       val prevStyle = prevStyleSetter.style
       val indentStyle =
@@ -132,11 +134,17 @@ object BookManuscript:
       b.add(prevStyleSetter)
       b
 
-    def BulletPoint(using depths: List[Int], bs: BookStyling): Macro =
+    def BulletPoint(using
+        depths: mutable.ArrayBuffer[Int],
+        bs: BookStyling
+    ): Macro =
       given b: B = this
-      given List[Int] = depths.init :+ depths.last + 1;
-      > { -ListBulletpoint(bs.listBulletStyle, depths) }
-    def +(using depths: List[Int], bs: BookStyling): Macro = BulletPoint
+      val lastDepth = depths.last
+      depths.dropRightInPlace(1).addOne(lastDepth + 1)
+
+      > { -ListBulletpoint(bs.listBulletStyle, depths.toList) }
+    def +(using depths: mutable.ArrayBuffer[Int], bs: BookStyling): Macro =
+      BulletPoint
 
     def Font(f: Font => Font): StyledMacro =
       val prevFormatting = mostRecentStyleSetter.style.formatting
@@ -284,10 +292,7 @@ object BookManuscript:
           val prevStyle = findNearestStyling(overall, currentParagraph)
           val bulletAndGlues =
             bulletToGlues[A](lb.styling, lb.depths, prevStyle.formatting)
-          val preGlue =
-            Glue[A](prevStyle.interParagraphSkip, 0, 0)
-          if currentParagraph.isEmpty then
-            (overall enqueue preGlue, List(bulletAndGlues))
+          if currentParagraph.isEmpty then (overall, List(bulletAndGlues))
           else
             (
               overall enqueue Paragraph(
@@ -295,7 +300,7 @@ object BookManuscript:
                   currentParagraph :+ finishingGlue :+ finishingPenalty
                 ),
                 prevStyle
-              ) enqueue preGlue,
+              ),
               List(bulletAndGlues)
             )
 

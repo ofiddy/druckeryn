@@ -291,7 +291,7 @@ object Codex:
 
   def SingleColumnPageWithNumbers[A >: FormattedString] =
     PageTemplate(
-      List(ContentTemplate((10, 10), (575, 750))),
+      List(ContentTemplate((30, 30), (535, 730))),
       A4Portrait,
       withFolio(
         (297.5f, 800),

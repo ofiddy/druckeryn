@@ -18,5 +18,5 @@ final case class BookStyling(
     paragraphStyle: ParagraphStyling = ParagraphDefaultStyling,
     sectionStyle: SectionStyling = SectionDefaultStyle,
     listBulletStyle: BulletListStyling = BulletListDefaultStyling,
-    listTextIndent: Float = 12
+    listTextIndent: Float = 48
 )

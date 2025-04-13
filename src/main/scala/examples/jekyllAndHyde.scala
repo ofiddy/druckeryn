@@ -94,8 +94,16 @@ object jekyllAndHyde {
 
       StartList {
         +; P { -"An Item of Text!" }; P { -"Oh look, another!" }
-        +; -"Followed by something else quite magnificent!"
+        +; P { -"Followed by something else quite magnificent!"; }
+        StartList {
+          +; P { -"That's right fools, another list!" }
+          +; P { -"That's right fools, another list!" }
+          StartList {
+            +; P { -"With it's own kid!" }
+          }
+        }
       }
+
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }

@@ -10,18 +10,25 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.formattedStringToHBoxes
 
 case class BulletListStyling(
-    bulletFormatted: (List[Int], RichStringFormatting) => FormattedString =
-      (_, f) => FormattedString("•", f),
-    bulletTextSpacing: Float = 12,
-    inlined: Boolean = true
+    bulletFunc: (List[Int], RichStringFormatting) => FormattedString =
+      numberedListFunc, // (_, f) =>
+    // FormattedString("•", f),
+    bulletTextSpacing: Float = 24,
+    inlined: Boolean = false
 )
+
+def numberedListFunc(
+    depth: List[Int],
+    f: RichStringFormatting
+): FormattedString =
+  FormattedString(depth.mkString("."), f)
 
 def bulletToGlues[A >: FormattedString](
     style: BulletListStyling,
     depth: List[Int],
     formatting: RichStringFormatting
 ): ContainerHBox[A] =
-  val bullet = style.bulletFormatted(depth, formatting)
+  val bullet = style.bulletFunc(depth, formatting)
   val bulletHBox = ContainerHBox(
     formattedStringToHBoxes[A](
       Nil,
@@ -31,9 +38,9 @@ def bulletToGlues[A >: FormattedString](
   )
   ContainerHBox(
     (if style.inlined then Nil
-     else List(Glue(-style.bulletTextSpacing, 0, 0)))
+     else List(Glue(-style.bulletTextSpacing - bulletHBox.width, 0, 0)))
       ++ bulletHBox.contents :+
-      Glue(style.bulletTextSpacing - bulletHBox.width, 0, 0)
+      Glue(style.bulletTextSpacing, 0, 0)
   )
 
 def BulletListDefaultStyling = BulletListStyling()
