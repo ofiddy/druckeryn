@@ -30,7 +30,7 @@ import java.awt.Color
 import druckeryn.Fonts.FontWeightCommands
 
 object jekyllAndHyde {
-  def genBook() =
+  def genBook(path: String) =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
     type Macro = manuscript.Macro
@@ -117,7 +117,7 @@ object jekyllAndHyde {
       defaultCodexStyle
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text)
-    println(codex.getSourcePlainText)
-    paginatedToPdf(codex)
+    // println(codex.getSourcePlainText)
+    paginatedToPdf(codex, path)
     // press(text)
 }

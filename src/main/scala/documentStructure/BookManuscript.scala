@@ -55,6 +55,9 @@ object BookManuscript:
     this: B =>
     type StyledMacro = (BookStyling) ?=> Macro
 
+    opaque type ListDepth = mutable.ArrayBuffer[Int]
+    opaque type ChapterDepth = mutable.ArrayBuffer[Int]
+
     // Section Presets
     def Chapter(text: String)(using b: BookStyling): Macro = > {
       val levels = getSectionOccurencesString(contents.toList, 1)
@@ -116,8 +119,8 @@ object BookManuscript:
       b
 
     // NOTE: As stands, only for Justified / Right-Ragged
-    def StartList(init: mutable.ArrayBuffer[Int] ?=> B ?=> Unit)(using
-        depths: mutable.ArrayBuffer[Int] = mutable.ArrayBuffer()
+    def StartList(init: ListDepth ?=> B ?=> Unit)(using
+        depths: ListDepth = mutable.ArrayBuffer()
     ): StyledMacro =
       given b: B = this
       depths += 0
@@ -135,7 +138,7 @@ object BookManuscript:
       b
 
     def BulletPoint(using
-        depths: mutable.ArrayBuffer[Int],
+        depths: ListDepth,
         bs: BookStyling
     ): Macro =
       given b: B = this
@@ -143,7 +146,7 @@ object BookManuscript:
       depths.dropRightInPlace(1).addOne(lastDepth + 1)
 
       > { -ListBulletpoint(bs.listBulletStyle, depths.toList) }
-    def +(using depths: mutable.ArrayBuffer[Int], bs: BookStyling): Macro =
+    def +(using depths: ListDepth, bs: BookStyling): Macro =
       BulletPoint
 
     def Font(f: Font => Font): StyledMacro =
@@ -172,13 +175,14 @@ object BookManuscript:
     def i: String => StyledMacro = Italicised
     def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
     def code: String => StyledMacro = Monospace
+    def em: String => StyledMacro = Italicised
 
     def TeX: StyledMacro = > {
       val font = mostRecentStyleSetter.style.formatting.font
       -"T";
       -FormattedString(
         "E",
-        RichStringFormatting(font, 0, 0.125f * font.pointSize)
+        RichStringFormatting(font, 0, 0.225f * font.pointSize)
       );
       -"X"
     }

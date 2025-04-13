@@ -65,11 +65,11 @@ object PdfCompiler:
 
     outputDoc.close()
 
-  def paginatedToPdf[A](document: Paginated[A]) =
+  def paginatedToPdf[A](document: Paginated[A], filepath: String) =
     val outputDoc = Document()
     LayoutProcessor.enableKernLiga()
     val instance =
-      PdfWriter.getInstance(outputDoc, FileOutputStream("TEST_NAME.pdf"))
+      PdfWriter.getInstance(outputDoc, FileOutputStream(filepath))
     outputDoc.open()
     val cb = instance.getDirectContent()
 
