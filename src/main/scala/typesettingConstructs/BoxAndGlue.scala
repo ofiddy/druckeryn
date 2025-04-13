@@ -14,6 +14,7 @@ import scala.annotation.tailrec
 import druckeryn.RichText.FormattedString
 import druckeryn.paragraphStyling.TextAlignment
 import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.SmallCaps.toSmallCaps
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -176,17 +177,16 @@ object BoxAndGlue:
   def wordFragmentToHBox[A >: FormattedString](s: FormattedString): HBox[A] =
     val awtFont = s.formatting.font.getAwtFont
     val ctx = new FontRenderContext(new AffineTransform(), true, true)
+    val text = if s.formatting.smallCaps then toSmallCaps(s.text) else s.text
     val glyphs =
       awtFont.layoutGlyphVector(
         ctx,
-        s.text.toCharArray(),
+        text.toCharArray(),
         0,
         s.text.length(),
         0
       )
     val bounds = glyphs.getVisualBounds()
-    if s.formatting.kerning != 0 then
-      println(s"Kern: ${s.formatting.kerning}, ${bounds.getWidth()}")
     PrimitiveHBox[A](
       Math.max(
         bounds.getHeight().toFloat * s.formatting.font.pointSize,
