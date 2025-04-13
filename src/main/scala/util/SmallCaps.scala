@@ -1,0 +1,11 @@
+package druckeryn
+
+object SmallCaps:
+  val smallCapsLatinAlphabet = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴩqʀꜱᴛᴜᴠᴡxyᴢ".toIndexedSeq
+
+  def toSmallCaps(str: String): String =
+    str.map(c =>
+      if "abcdefghijklmnopqrstuvwxyz".contains(c) then
+        smallCapsLatinAlphabet("abcdefghijklmnopqrstuvwxyz".indexOf(c))
+      else c
+    )

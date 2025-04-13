@@ -43,6 +43,7 @@ import druckeryn.Codex.CodexPage
 import druckeryn.Codex.TwoColumnPageWithNumbers
 import druckeryn.Codex.SingleColumnPageWithNumbers
 import scala.collection.mutable
+import druckeryn.SmallCaps.toSmallCaps
 
 object BookManuscript:
 
@@ -176,6 +177,7 @@ object BookManuscript:
     def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
     def code: String => StyledMacro = Monospace
     def em: String => StyledMacro = Italicised
+    def SmallCaps(s: String): StyledMacro = > { -toSmallCaps(s) }
 
     def TeX: StyledMacro = > {
       val font = mostRecentStyleSetter.style.formatting.font
