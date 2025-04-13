@@ -27,6 +27,7 @@ import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.paragraphStyling.ParagraphDefaultStyling
 import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.TextAlignment._
+import druckeryn.Codex.CodexStyle
 
 object DocumentStructure:
   case class BreakElement(size: Float):
@@ -76,7 +77,7 @@ object DocumentStructure:
     ] =>
       (
           setter: ElementToHBoxSetter[A, A],
-          initialPageTemplate: PageTemplate[A]
+          codexStyle: CodexStyle[A]
       ) =>
         (manuscript: M) =>
 
@@ -112,7 +113,8 @@ object DocumentStructure:
           val paragraphs = paragraphsToVBoxes(manuscript.contents.toList)
 
           val ATTEMPT_LIMIT = 5
-          given PageTemplate[A] = initialPageTemplate
+          given PageTemplate[A] = codexStyle.pageTemplate
+          given CodexStyle[A] = codexStyle
 
           @tailrec
           def attemptFilledGeneration(
@@ -138,7 +140,8 @@ object DocumentStructure:
 
   def paragraphsToCodex[A >: FormattedString](
       paragraphs: List[VBoxElem[A]]
-  )(using t: PageTemplate[A]): Codex[A] =
+  )(using cs: CodexStyle[A]): Codex[A] =
+    given t: PageTemplate[A] = cs.pageTemplate
     val initialPages: List[Page[A]] = List(CodexPage(t))
     val setPages = paragraphs
       .foldLeft(initialPages)((pages, vbox) =>
@@ -164,7 +167,7 @@ object DocumentStructure:
           case _          => (List(), None)
         fillPagesFromLines(brokenElements, pages)(using style)
       )
-    Codex[A](setPages.reverse)()
+    Codex[A](setPages.reverse)(cs)
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]

@@ -67,14 +67,14 @@ object PlainTextSource:
   class PlainTextConcrete[A] extends PlainTextSource[A, PlainTextConcrete[A]]
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
 
-  def defaultCodexSet(using CodexStyle) =
+  def defaultCodexSet(using cs: CodexStyle[Elements]) =
     manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
       elementToHBox,
-      TwoColumnPageWithNumbers[Elements]
+      cs
     )
 
   def elementToHBox[A >: Elements](using
-      c: CodexStyle
+      c: CodexStyle[A]
   ): ElementToHBoxSetter[Elements, A] =
     (x, overall, currentParagraph) =>
       x match

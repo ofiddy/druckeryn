@@ -34,7 +34,7 @@ object Page:
       contentAreas: List[ContentTemplate],
       size: PageSize = A4Portrait,
       pageContentFunc: CompletePageInspection[A] = (ps: List[Page[A]]) =>
-        p => p.getOrderedAndPositionedContent
+        (p: Page[A]) => p.getOrderedAndPositionedContent
   )
   case class ContentTemplate(
       pos: (Float, Float),

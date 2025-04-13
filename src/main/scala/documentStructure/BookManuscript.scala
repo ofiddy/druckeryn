@@ -206,13 +206,13 @@ object BookManuscript:
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
-  def defaultCodexSet(using CodexStyle) =
+  def defaultCodexSet(using cs: CodexStyle[CombinedElements]) =
     manuscriptToCodex[CombinedElements, BookResult[Nothing]](
       elementToHBox,
-      SingleColumnPageWithNumbers[CombinedElements]
+      cs
     )
 
-  def findNearestStyling(using cs: CodexStyle)(
+  def findNearestStyling[A](using cs: CodexStyle[A])(
       overall: Queue[VBoxElem[?]],
       currentParagraph: List[HBoxElem[?]]
   ): ParagraphStyling =
@@ -236,7 +236,7 @@ object BookManuscript:
       )
 
   def elementToHBox[A >: CombinedElements](using
-      cs: CodexStyle
+      cs: CodexStyle[A]
   ): ElementToHBoxSetter[CombinedElements, A] =
     (x, overall, currentParagraph) =>
       x match

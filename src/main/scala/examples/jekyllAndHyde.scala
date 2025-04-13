@@ -28,6 +28,8 @@ import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
 import java.awt.Color
 import druckeryn.Fonts.FontWeightCommands
+import druckeryn.BookManuscript.CombinedElements
+import druckeryn.Codex.SingleColumnPageWithNumbers
 
 object jekyllAndHyde {
   def genBook(path: String) =
@@ -113,8 +115,10 @@ object jekyllAndHyde {
 
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
-    given CodexStyle =
-      defaultCodexStyle
+    given CodexStyle[CombinedElements] =
+      defaultCodexStyle[CombinedElements].copy(pageTemplate =
+        SingleColumnPageWithNumbers
+      )
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text)
     // println(codex.getSourcePlainText)

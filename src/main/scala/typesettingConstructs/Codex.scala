@@ -36,8 +36,8 @@ import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.BoxAndGlue.normalizeHboxes
 
 object Codex:
-  case class CodexStyle(
-      pageTemplate: PageTemplate[Any] = PageTemplate(
+  case class CodexStyle[A](
+      pageTemplate: PageTemplate[A] = PageTemplate[A](
         List(ContentTemplate((10, 10), (585, 842)))
       ),
       defaultFont: Font = eb_garamond_regular,
@@ -45,11 +45,11 @@ object Codex:
   ):
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 
-  val defaultCodexStyle = CodexStyle()
+  def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
   case class Codex[A](
       pages: List[Page[A]]
-  )(factory: CodexStyle = CodexStyle())
+  )(factory: CodexStyle[A] = CodexStyle())
       extends Paginated[A]
       with Paragraphed[A]
       with TextualContent:

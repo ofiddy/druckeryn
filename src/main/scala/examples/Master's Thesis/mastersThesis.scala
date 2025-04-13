@@ -5,6 +5,10 @@ import documentStructure.BookElements.BookStyling
 import druckeryn.PdfCompiler.paginatedToPdf
 import druckeryn.Codex.CodexStyle
 import druckeryn.Codex.defaultCodexStyle
+import druckeryn.typesettingConstructs.Page.PageTemplate
+import druckeryn.typesettingConstructs.Page.ContentTemplate
+import druckeryn.Codex.SingleColumnPageWithNumbers
+import druckeryn.BookManuscript.CombinedElements
 
 object mastersThesis:
   def genBook(path: String) =
@@ -53,7 +57,12 @@ object mastersThesis:
       }
     }
 
-    given CodexStyle = defaultCodexStyle
+    given CodexStyle[CombinedElements] =
+      defaultCodexStyle.copy(pageTemplate =
+        SingleColumnPageWithNumbers.copy(contentAreas =
+          List(ContentTemplate((50, 30), (495, 730)))
+        )
+      )
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text)
     paginatedToPdf(codex, path)
