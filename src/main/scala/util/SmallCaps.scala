@@ -1,7 +1,7 @@
 package druckeryn
 
 object SmallCaps:
-  val smallCapsLatinAlphabet = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴩqʀꜱᴛᴜᴠᴡxyᴢ".toIndexedSeq
+  val smallCapsLatinAlphabet = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴩꞯʀꜱᴛᴜᴠᴡxʏᴢ".toIndexedSeq
 
   def toSmallCaps(str: String): String =
     str.map(c =>

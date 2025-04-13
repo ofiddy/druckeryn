@@ -53,7 +53,8 @@ object mastersThesis:
       P {
         -"Every typesetting system is aimed at a single medium of output (frequently ";
         SmallCaps("pdf");
-        -" files with known dimensions), and cannot easily turn the same source text into multiple outputs.";
+        -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
+        SmallCaps("abcdefghijklmnopqrstuvwxyz")
       }
     }
 
