@@ -34,6 +34,7 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
 import java.text.Normalizer.Form
 import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.BoxAndGlue.normalizeHboxes
+import druckeryn.Fonts.FontWeightCommands
 
 object Codex:
   case class CodexStyle[A](
@@ -41,7 +42,8 @@ object Codex:
         List(ContentTemplate((10, 10), (585, 842)))
       ),
       defaultFont: Font = eb_garamond_regular,
-      paragraphStyling: ParagraphStyling = ParagraphStyling()
+      paragraphStyling: ParagraphStyling = ParagraphStyling(),
+      emphasis: Font => Font = _ printed FontWeightCommands.Italic
   ):
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 

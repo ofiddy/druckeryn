@@ -134,6 +134,12 @@ object BookManuscript:
         }
       }
 
+    def em(text: String): StyledMacro = > {
+      -Emphasis(
+        List(FormattedString(text, mostRecentStyleSetter.style.formatting))
+      )
+    }
+
     def P(init: B ?=> Unit)(using BookStyling): Macro =
       given b: B = this
       val prevStyle = b.mostRecentStyleSetter
@@ -200,7 +206,6 @@ object BookManuscript:
     def i: String => StyledMacro = Italicised
     def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
     def code: String => StyledMacro = Monospace
-    def em: String => StyledMacro = Italicised
     def SmallCaps(s: String): StyledMacro = > { -toSmallCaps(s) }
 
     def TeX: StyledMacro = > {
@@ -310,6 +315,15 @@ object BookManuscript:
           (
             overall,
             formattedStringToHBoxes[A](currentParagraph, s, style.formatting)
+          )
+
+        case Emphasis(text) =>
+          (
+            overall,
+            text.foldLeft(currentParagraph)((c, tf) =>
+              val FormattedString(t, f) = tf
+              formattedStringToHBoxes[A](c, t, f -> cs.emphasis)
+            )
           )
 
         case s: SectionTitle =>
