@@ -39,9 +39,9 @@ def bulletToGlues[A >: FormattedString](
   )
   ContainerHBox(
     (if style.inlined then Nil
-     else List(Glue(-style.bulletTextSpacing - bulletHBox.width, 0, 0)))
+     else List(Glue(-style.bulletTextSpacing, 0, 0)))
       ++ bulletHBox.contents :+
-      Glue(style.bulletTextSpacing, 0, 0)
+      Glue(style.bulletTextSpacing - bulletHBox.width, 0, 0)
   )
 
 def BulletListDefaultStyling = BulletListStyling()
