@@ -254,4 +254,32 @@ sealed trait Citation:
         ).flatten
         author ++ title ++ afterTitle ++ loc ++ other
 
+      case b: Booklet =>
+        val preamble = List(
+          if b.author.isDefined then Some(b.author.get + ". " <# base)
+          else None,
+          Some(b.title + ". " <# base)
+        ).flatten
+        val locUnseperated = List(
+          if b.howPublished.isDefined then Some(b.howPublished.get <# base)
+          else None,
+          if b.address.isDefined then Some(b.address.get <# base) else None,
+          if b.year.isDefined then
+            val s =
+              (if b.month.isDefined then b.month.get + " " else "") + b.year.get
+            Some(s <# base)
+          else None
+        ).flatten
+        val loc =
+          if locUnseperated.isEmpty then Nil
+          else
+            locUnseperated
+              .dropRight(1)
+              .map(f =>
+                f.text + ", " <# f.formatting
+              ) :+ (locUnseperated.last.text + ". " <# locUnseperated.last.formatting)
+        val note =
+          if b.note.isDefined then List(b.note.get + "." <# base) else Nil
+        preamble ++ loc ++ note
+
       case _ => ???
