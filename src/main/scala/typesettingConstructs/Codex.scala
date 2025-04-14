@@ -35,6 +35,7 @@ import java.text.Normalizer.Form
 import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.Fonts.FontWeightCommands
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 
 object Codex:
   case class CodexStyle[A](
@@ -265,7 +266,7 @@ object Codex:
       ) =>
         val (x, y) = folioCentredPos
         val regularContent = thisPage.getOrderedAndPositionedContent
-        val pageNum = pages.indexWhere(p => p eq thisPage)
+        val pageNum = pages.indexWhere(p => p eq thisPage) + 1
         val folioHBox = ContainerHBox(
           normalizeHboxes(
             List(
@@ -287,7 +288,7 @@ object Codex:
       A4Portrait,
       withFolio(
         (297.5f, 800),
-        RichStringFormatting(font = Font(eb_garamond_italic_face, 12))
+        RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
       )[A]
     )
 
@@ -297,6 +298,6 @@ object Codex:
       A4Portrait,
       withFolio(
         (297.5f, 800),
-        RichStringFormatting(font = Font(eb_garamond_italic_face, 12))
+        RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
       )[A]
     )

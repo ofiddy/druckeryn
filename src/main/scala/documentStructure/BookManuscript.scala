@@ -125,10 +125,7 @@ object BookManuscript:
               List(i + 1)
             )
             unsrtnat_citationToFormattedStrings(c, bs.paragraphStyle.formatting)
-              .foreach(f =>
-                println(f)
-                -f
-              )
+              .foreach(f => -f)
             -BreakElement(0)
           )
         }
