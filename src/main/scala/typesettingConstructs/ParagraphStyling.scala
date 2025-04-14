@@ -8,6 +8,8 @@ import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.Fonts.Font
 
 enum TextAlignment:
   case LeftRagged
@@ -23,7 +25,7 @@ case class ParagraphStyling(
     marginLeft: Float = 0,
     marginRight: Float = 0,
     formatting: RichStringFormatting = RichStringFormatting(
-      font = eb_garamond_regular
+      font = Font(eb_garamond_regular_face, 11)
     ),
     indentationScheme: IndentationFunc = firstLineLeftIndent(12)
 )

@@ -3,10 +3,13 @@ package druckeryn.examples
 import druckeryn.citation.Book
 import druckeryn.citation.Misc
 import druckeryn.citation.PhdThesis
+import druckeryn.citation.InProceedings
 
 object mastersCitations:
   given Conversion[String, Option[String]] with
     def apply(s: String) = Some(s)
+  given Conversion[Int, Option[Int]] with
+    def apply(i: Int) = Some(i)
 
   val wordBible = Book(
     author = "Bucki, Lisa",
@@ -39,4 +42,28 @@ object mastersCitations:
     title = "Cascading Style Sheets",
     school = "University of Oslo",
     year = 2005
+  )
+
+  val craftingInterpreters = Misc(
+    author = "Robert Nystrom",
+    year = 2021,
+    title = "640 Pages in 15 Months",
+    howPublished =
+      "https://journal.stuffwithstuff.com/2021/07/29/640-pages-in-15-months/",
+    note = "Online; accessed 6-January-2025"
+  )
+
+  val domainSpecificLanguages = Book(
+    author = "Martin Fowler and Rebecca Parsons",
+    publisher = "Addision–Wesley Professional",
+    title = "Domain Specific Languages [Internet]",
+    year = 2010
+  )
+
+  val dslsWithScala = InProceedings(
+    title = "Domain-Specific Languages with Scala",
+    author =
+      "Cyrille Artho and Klaus Havelund and Rahul Kumar and Yoriyuki Yamagata",
+    year = 2015,
+    bookTitle = "IEEE International Conference on Formal Engineering Methods"
   )

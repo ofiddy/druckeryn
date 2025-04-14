@@ -46,6 +46,7 @@ import scala.collection.mutable
 import druckeryn.SmallCaps.toSmallCaps
 import druckeryn.citation.Citation
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
+import druckeryn.presetFonts.Galdeano.galdeano_regular_face
 
 object BookManuscript:
 
@@ -228,6 +229,20 @@ object BookManuscript:
       )
       TeX
     }
+
+    def Druckeryn: StyledMacro =
+      val mostRecentFormat = mostRecentStyleSetter.style.formatting;
+      > {
+        -FormattedString(
+          "Druckeryn",
+          mostRecentFormat.copy(font =
+            druckeryn.Fonts.Font(
+              galdeano_regular_face,
+              mostRecentFormat.font.pointSize
+            )
+          )
+        )
+      }
 
     def Cite(c: Citation)(using
         cs: mutable.IndexedBuffer[Citation]
