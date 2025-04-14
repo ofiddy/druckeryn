@@ -149,10 +149,10 @@ case class Misc(
 
 case class PhdThesis(
     title: String,
-    school: Option[String] = None,
-    author: Option[String] = None,
+    school: String,
+    author: String,
+    year: Int,
     address: Option[String] = None,
-    year: Option[Int] = None,
     month: Option[String] = None,
     thesisType: Option[String] = None,
     note: Option[String] = None,
@@ -391,6 +391,43 @@ def unsrtnat_citationToFormattedStrings(
           )
         ),
         fieldsToFormattedStrings(List(m.note))
+      ).flatten
+
+    case m: Manual =>
+      List(
+        putOpt(m.author),
+        putList(
+          List((Some(m.title), base -> (_ printed FontWeightCommands.Italic)))
+        ),
+        putList(
+          List(m.organization, m.address, m.edition, monthYear(m.month, m.year))
+        ),
+        putOpt(m.note)
+      ).flatten
+
+    case m: Misc =>
+      List(
+        putOpt(m.author),
+        put(m.title),
+        putList(List(m.howPublished, monthYear(m.month, m.year))),
+        putOpt(m.note)
+      ).flatten
+
+    case p: PhdThesis =>
+      List(
+        put(p.author),
+        putList(
+          List((Some(p.title), base -> (_ printed FontWeightCommands.Italic)))
+        ),
+        putList(
+          List(
+            Some("PhD Thesis"),
+            Some(p.school),
+            p.address,
+            monthYear(p.month, Some(p.year))
+          )
+        ),
+        putOpt(p.note)
       ).flatten
 
     case _ => ???

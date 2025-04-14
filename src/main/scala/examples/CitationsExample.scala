@@ -16,6 +16,9 @@ import druckeryn.citation.InBook
 import druckeryn.citation.InCollection
 import druckeryn.citation.InProceedings
 import druckeryn.citation.MastersThesis
+import druckeryn.citation.Manual
+import druckeryn.citation.Misc
+import druckeryn.citation.PhdThesis
 
 object CitationsExample:
   val exampleBook = Book(
@@ -86,6 +89,31 @@ object CitationsExample:
     year = 1996
   )
 
+  val exampleManual = Manual(
+    author = Some("R Core Team"),
+    title = "R: A Language and Environment for Statistical Computing",
+    organization = Some("R Foundation for Statistical Computing"),
+    address = Some("Vienna, Austria"),
+    year = Some(2018)
+  )
+
+  val exampleMisc = Misc(
+    title = "The ‘other’ red planet",
+    author = Some("NASA"),
+    howPublished = Some("https://www.nasa.gov/nh/pluto-the-other-red-planet"),
+    year = Some(2015),
+    note = Some("Accessed: 2018-12-06")
+  )
+
+  val examplePhd = PhdThesis(
+    title = "Relaxtion Effects for Coupled Nuclear Spin",
+    author = "Robert Charles Rempel",
+    school = "Stanford University",
+    address = Some("Stanford, CA"),
+    month = Some("June"),
+    year = 1956
+  )
+
   def genBook(path: String) =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
@@ -116,6 +144,9 @@ object CitationsExample:
       FullCite(exampleInCollection)
       FullCite(exampleInProceedings)
       FullCite(exampleMasters)
+      FullCite(exampleManual)
+      FullCite(exampleMisc)
+      FullCite(examplePhd)
     }
 
     given CodexStyle[CombinedElements] =
