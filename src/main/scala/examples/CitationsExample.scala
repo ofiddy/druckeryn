@@ -1,0 +1,90 @@
+package druckeryn.examples
+
+import druckeryn.citation.Book
+import druckeryn.BookManuscript.BookConcrete
+import druckeryn.citation.Citation
+import druckeryn.citation.unsrtnat_citationToFormattedStrings
+import documentStructure.BookElements.BookStyling
+import druckeryn.Codex.CodexStyle
+import druckeryn.BookManuscript.CombinedElements
+import druckeryn.Codex.defaultCodexStyle
+import druckeryn.PdfCompiler.paginatedToPdf
+import druckeryn.Codex.SingleColumnPageWithNumbers
+import druckeryn.citation.Article
+import druckeryn.citation.Booklet
+import druckeryn.citation.InBook
+
+object CitationsExample:
+  val exampleBook = Book(
+    title = "Classical mechanics: the theoretical minimum",
+    author = "Leonard Susskind and George Hrabovsky",
+    publisher = "Penguin Random House",
+    year = 2014,
+    address = Some("New York, NY")
+  )
+
+  val exampleArticle = Article(
+    author = "P. J. Cohen",
+    title = "The independence of the continuum hypothesis",
+    journal = "Proceedings of the National Academy of Sciences",
+    year = 1963,
+    volume = Some("50"),
+    number = Some("6"),
+    pages = Some("1143–1148")
+  )
+
+  val exampleBooklet = Booklet(
+    author = Some("Maria Swetla"),
+    title = "Canoe tours in Sweden",
+    howPublished = Some("Distributed at the Stockholm Tourist Office"),
+    month = Some("July"),
+    year = Some(2015)
+  )
+
+  val exampleInBook = InBook(
+    title = "Photosynthesis",
+    author =
+      "Lisa A. Urry, Michael L. Cain, Steven A. Wasserman, Peter V. Minorsky, and Jane B. Reece",
+    year = 2016,
+    publisher = "Pearson",
+    pages = Some("187–221"),
+    address = Some("New York, NY"),
+    bookTitle = Some("Photosynthesis")
+  )
+
+  def genBook(path: String) =
+    val manuscript = new BookConcrete[Nothing]()
+    import manuscript.unary_-
+    type Macro = manuscript.Macro
+    def > : manuscript.MacroFactory = manuscript.>
+    import manuscript._
+
+    val defaultParagraphStyle =
+      BookStyling().paragraphStyle.copy(interParagraphSkip = 8)
+    given style: BookStyling =
+      BookStyling().copy(paragraphStyle = defaultParagraphStyle)
+
+    def FullCite(citation: Citation): Macro = > {
+      P {
+        unsrtnat_citationToFormattedStrings(
+          citation,
+          style.paragraphStyle.formatting
+        ).foreach(-_)
+      }
+    }
+
+    val text = manuscript write {
+      NoIndent
+      FullCite(exampleBook)
+      FullCite(exampleArticle)
+      FullCite(exampleBooklet)
+      FullCite(exampleInBook)
+    }
+
+    given CodexStyle[CombinedElements] =
+      defaultCodexStyle[CombinedElements].copy(pageTemplate =
+        SingleColumnPageWithNumbers
+      )
+    val codex =
+      druckeryn.BookManuscript.defaultCodexSet(text)
+    paginatedToPdf(codex, path)

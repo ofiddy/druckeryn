@@ -20,3 +20,6 @@ object ListUtilities:
       case _ :: xs =>
         val (pref, suff) = list.span(!delimeterPredicate(_))
         splitByDelimiter(suff, pref :: acc, delimeterPredicate)
+
+  def insertBetweenElements[A](l: List[A], a: A): List[A] =
+    l.flatMap(e => List(e, a)).dropRight(1)
