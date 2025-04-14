@@ -25,7 +25,14 @@ object RichText:
       yPointOffset: Float = 0,
       kerning: Float = 0,
       smallCaps: Boolean = false
-  )
+  ):
+    infix def withFont(f: Font => Font): RichStringFormatting =
+      this.copy(font = f(font))
+    infix def -> = withFont
+
+  extension (s: String)
+    def withFormatting(r: RichStringFormatting) = FormattedString(s, r)
+    def <#(r: RichStringFormatting) = s.withFormatting(r)
 
   @tailrec
   def formattedStringToHBoxes[A >: FormattedString](

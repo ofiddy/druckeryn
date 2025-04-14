@@ -1,20 +1,23 @@
 package documentStructure.BookElements
 
 import druckeryn.RichText.FormattedString
+import druckeryn.RichText.RichStringFormatting
+import druckeryn.Fonts.FontWeightCommands
+import druckeryn.RichText.<#
 
 sealed trait Citation:
   def title: String
 
-  // All fields other than "title" are left optional
+  // Almost all fields other than "title" are left optional
   // This invalidates the BibTex format, which specify several of these
   // fields as required.
   // However, specifying this would also invalidate many of BibTex's own examples.
   // The path of greatest permissiveness was chosen
   case class Article(
       title: String,
-      author: Option[String] = None,
-      journal: Option[String] = None,
-      year: Option[String] = None,
+      author: String,
+      journal: String,
+      year: Int,
       volume: Option[String] = None,
       number: Option[String] = None,
       pages: Option[String] = None,
@@ -191,4 +194,15 @@ sealed trait Citation:
       annote: Option[String] = None
   ) extends Citation
 
-  def unsrtnat_citationToFormattedStrings(cite: Citation): FormattedString = ???
+  def unsrtnat_citationToFormattedStrings(
+      cite: Citation,
+      base: RichStringFormatting
+  ): List[FormattedString] =
+    cite match
+      case a: Article =>
+        List(
+          a.author + ". " <# base,
+          a.title + ". " <# (base -> (_ printed FontWeightCommands.Italic))
+        )
+
+      case _ => ???
