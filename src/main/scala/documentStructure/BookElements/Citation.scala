@@ -127,9 +127,9 @@ case class Manual(
 
 case class MastersThesis(
     title: String,
-    author: Option[String] = None,
-    school: Option[String] = None,
-    year: Option[Int] = None,
+    author: String,
+    school: String,
+    year: Int,
     address: Option[String] = None,
     month: Option[String] = None,
     thesisType: Option[String] = None,
@@ -216,6 +216,36 @@ def unsrtnat_citationToFormattedStrings(
               )
             else List())
     else List()
+
+  def fieldsToFormattedStrings(
+      xs: List[
+        Option[String] | (Option[String], RichStringFormatting) |
+          (Option[String], String => String) | List[FormattedString]
+      ]
+  ): List[FormattedString] =
+    val individualFields = xs
+      .map(_ match
+        case x: Option[String] =>
+          if x.isDefined then Some(List(x.get <# base)) else None
+        case (Some(s: String), f: RichStringFormatting) => Some(List(s <# f))
+        case (Some(s: String), f: Function[?, ?]) =>
+          Some(List(f.asInstanceOf[Function[String, String]](s) <# base))
+        case (None, _)                => None
+        case x: List[FormattedString] => if x.isEmpty then None else List(x)
+      )
+      .flatten
+    val withCommas =
+      if individualFields.isEmpty then Nil
+      else
+        insertBetweenElements(individualFields, List(", " <# base)) :+ List(
+          ". " <# base
+        )
+    withCommas.flatten
+
+  def monthYear(month: Option[String], year: Int): Option[String] =
+    Some(
+      (if month.isDefined then s"${month.get} " else "") + s"${year}"
+    )
 
   cite match
     case a: Article =>
@@ -390,5 +420,20 @@ def unsrtnat_citationToFormattedStrings(
         if i.note.isDefined then List(i.note.get <# base)
         else Nil
       authorTitle ++ loc ++ names ++ note
+
+    case m: MastersThesis =>
+      List(
+        fieldsToFormattedStrings(List(Some(m.author))),
+        fieldsToFormattedStrings(List(Some(m.title))),
+        fieldsToFormattedStrings(
+          List(
+            Some("Master’s Thesis"),
+            Some(m.school),
+            m.address,
+            monthYear(m.month, m.year)
+          )
+        ),
+        fieldsToFormattedStrings(List(m.note))
+      ).flatten
 
     case _ => ???

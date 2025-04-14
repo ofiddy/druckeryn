@@ -15,6 +15,7 @@ import druckeryn.citation.Booklet
 import druckeryn.citation.InBook
 import druckeryn.citation.InCollection
 import druckeryn.citation.InProceedings
+import druckeryn.citation.MastersThesis
 
 object CitationsExample:
   val exampleBook = Book(
@@ -76,6 +77,15 @@ object CitationsExample:
     volume = Some("NordiChi’10")
   )
 
+  val exampleMasters = MastersThesis(
+    title = "Spin structure of the nucleon in the asymptotic limit",
+    author = "Jian Tang",
+    school = "Massachusetts Institute of Technology",
+    address = Some("Cambridge, MA"),
+    month = Some("September"),
+    year = 1996
+  )
+
   def genBook(path: String) =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
@@ -105,6 +115,7 @@ object CitationsExample:
       FullCite(exampleInBook)
       FullCite(exampleInCollection)
       FullCite(exampleInProceedings)
+      FullCite(exampleMasters)
     }
 
     given CodexStyle[CombinedElements] =
