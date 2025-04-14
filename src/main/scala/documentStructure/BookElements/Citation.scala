@@ -220,7 +220,7 @@ def unsrtnat_citationToFormattedStrings(
   def fieldsToFormattedStrings(
       xs: List[
         Option[String] | (Option[String], RichStringFormatting) |
-          (Option[String], String => String) | List[FormattedString]
+          List[FormattedString]
       ]
   ): List[FormattedString] =
     val individualFields = xs
@@ -228,9 +228,7 @@ def unsrtnat_citationToFormattedStrings(
         case x: Option[String] =>
           if x.isDefined then Some(List(x.get <# base)) else None
         case (Some(s: String), f: RichStringFormatting) => Some(List(s <# f))
-        case (Some(s: String), f: Function[?, ?]) =>
-          Some(List(f.asInstanceOf[Function[String, String]](s) <# base))
-        case (None, _)                => None
+        case (None, _)                                  => None
         case x: List[FormattedString] => if x.isEmpty then None else List(x)
       )
       .flatten
@@ -242,184 +240,143 @@ def unsrtnat_citationToFormattedStrings(
         )
     withCommas.flatten
 
-  def monthYear(month: Option[String], year: Int): Option[String] =
-    Some(
-      (if month.isDefined then s"${month.get} " else "") + s"${year}"
-    )
+  def putList = fieldsToFormattedStrings
+  def put(s: String) = fieldsToFormattedStrings(List(Some(s)))
+  def putOpt(s: Option[String]) = fieldsToFormattedStrings(List(s))
+
+  def monthYear(month: Option[String], year: Option[Int]): Option[String] =
+    if year.isDefined then
+      Some(
+        (if month.isDefined then s"${month.get} " else "") + s"${year.get}"
+      )
+    else None
 
   cite match
     case a: Article =>
-      val authorAndTitle = List(s"${a.author}. ${a.title}. " <# base)
-      val loc = List(
-        Some(
-          s"${a.journal}" <# base -> (_ printed FontWeightCommands.Italic)
-        ),
-        Some(", " <# base),
-        if a.volume.isDefined then
+      val volNumPages =
+        if !a.volume.isDefined then None
+        else
           Some(
             a.volume.get + (if a.number.isDefined then s"(${a.number.get})"
-                            else "")
-              + (if a.pages.isDefined then s":${a.pages.get}"
-                 else "") + ", " <# base
+                            else "") + (if a.pages.isDefined then
+                                          s":${a.pages.get}"
+                                        else "")
           )
-        else None,
-        Some(
-          (if a.month.isDefined then a.month.get + " "
-           else "") + a.year.toString <# base
-        )
+      List(
+        put(a.author),
+        put(a.title),
+        putList(
+          List(
+            (Some(a.journal), base -> (_ printed FontWeightCommands.Italic)),
+            volNumPages,
+            monthYear(a.month, Some(a.year))
+          )
+        ),
+        putOpt(a.note)
       ).flatten
-      val note = List(
-        if a.note.isDefined then Some(a.note.get <# base) else None
-      ).flatten
-      authorAndTitle ++ loc ++ note
 
     case b: Book =>
-      val author = List(b.author + ". " <# base)
-      val title = List(
-        b.title <# base -> (_ printed FontWeightCommands.Italic)
-      )
-      val afterTitle =
-        volumeOfSeries(b.volume, b.series, ", ") ++ List(". " <# base)
-      val loc = List(
-        if b.address.isDefined then Some(b.address.get + ", " <# base)
-        else None,
-        if b.edition.isDefined then Some(b.edition.get + ", " <# base)
-        else None,
-        if b.month.isDefined then Some(b.month.get + " " <# base) else None,
-        Some(b.year.toString() + "." <# base)
+      List(
+        put(b.author),
+        putList(
+          List(
+            (Some(b.title), base -> (_ printed FontWeightCommands.Italic)),
+            volumeOfSeries(b.volume, b.series)
+          )
+        ),
+        putList(
+          List(
+            Some(b.publisher),
+            b.address,
+            b.edition,
+            monthYear(b.month, Some(b.year))
+          )
+        ),
+        putOpt(b.isbn.map(s => s"ISBN ${s}")),
+        putOpt(b.note)
       ).flatten
-      val other = List(
-        if b.isbn.isDefined then Some(s" ISBN ${b.isbn.get}." <# base)
-        else None,
-        if b.note.isDefined then Some(s" ${b.note.get}" <# base) else None
-      ).flatten
-      author ++ title ++ afterTitle ++ loc ++ other
 
     case b: Booklet =>
-      val preamble = List(
-        if b.author.isDefined then Some(b.author.get + ". " <# base)
-        else None,
-        Some(b.title + ". " <# base)
+      List(
+        putOpt(b.author),
+        put(b.title),
+        putList(List(b.howPublished, b.address, monthYear(b.month, b.year))),
+        putOpt(b.note)
       ).flatten
-      val locUnseperated = List(
-        if b.howPublished.isDefined then Some(b.howPublished.get <# base)
-        else None,
-        if b.address.isDefined then Some(b.address.get <# base) else None,
-        if b.year.isDefined then
-          val s =
-            (if b.month.isDefined then b.month.get + " " else "") + b.year.get
-          Some(s <# base)
-        else None
-      ).flatten
-      val loc =
-        if locUnseperated.isEmpty then Nil
-        else
-          locUnseperated
-            .dropRight(1)
-            .map(f =>
-              f.text + ", " <# f.formatting
-            ) :+ (locUnseperated.last.text + ". " <# locUnseperated.last.formatting)
-      val note =
-        if b.note.isDefined then List(b.note.get + "." <# base) else Nil
-      preamble ++ loc ++ note
 
     case i: InBook =>
-      val author = List(i.author + ". " <# base)
-      val bTitle =
-        if i.bookTitle.isDefined then
-          List(i.bookTitle.get <# base -> (_ printed FontWeightCommands.Italic))
-        else Nil
-      val volAndSeries = volumeOfSeries(i.volume, i.series)
-      val chapAndPage =
-        List(
-          if i.chapter.isDefined then Some(s"chapter ${i.chapter.get}" <# base)
-          else None,
-          if i.pages.isDefined then
-            Some(
-              s"page ${i.pages.get}" <# base
-            )
-          else None
-        ).flatten
-      val locUnstopped = insertBetweenElements(
-        bTitle ++ volAndSeries ++ chapAndPage,
-        ", " <# base
-      )
-      val loc =
-        if locUnstopped.isEmpty then Nil else locUnstopped :+ (". " <# base)
-      val names = insertBetweenElements(
-        List(
-          Some(i.publisher <# base),
-          if i.address.isDefined then Some(i.address.get <# base) else None,
-          if i.edition.isDefined then Some(i.edition.get <# base) else None,
-          if i.month.isDefined then Some(s"${i.month.get} ${i.year}." <# base)
-          else Some(s"${i.year}." <# base)
-        ).flatten,
-        ", " <# base
-      )
-      val note = if i.note.isDefined then List(i.note.get <# base) else Nil
-      author ++ loc ++ names ++ note
+      List(
+        put(i.author),
+        putList(
+          List(
+            (
+              Some(i.bookTitle.getOrElse(i.title)),
+              base -> (_ printed FontWeightCommands.Italic)
+            ),
+            volumeOfSeries(i.volume, i.series),
+            i.chapter.map(s => s"chapter ${s}"),
+            i.pages.map(s => s"page ${s}")
+          )
+        ),
+        putList(
+          List(
+            Some(i.publisher),
+            i.address,
+            i.edition,
+            monthYear(i.month, Some(i.year))
+          )
+        ),
+        putOpt(i.note)
+      ).flatten
 
     case i: InCollection =>
-      val authorTitle = List(i.author + ". " <# base, i.title + ". In " <# base)
-      val locUnstopped = List(
-        if i.editor.isDefined then Some(s"${i.editor.get} editor" <# base)
-        else None,
-        Some(i.bookTitle <# base -> (_ printed FontWeightCommands.Italic))
-      ).flatten ++ volumeOfSeries(i.volume, i.series)
-        ++ List(
-          if i.chapter.isDefined then Some("chapter " + i.chapter.get <# base)
-          else None,
-          if i.pages.isDefined then Some("pages " + i.pages.get <# base)
-          else None
-        ).flatten
-      val loc =
-        insertBetweenElements(locUnstopped, ", " <# base) :+ (". " <# base)
-      val names = insertBetweenElements(
-        List(
-          if i.publisher.isDefined then Some(i.publisher.get <# base) else None,
-          if i.edition.isDefined then Some(i.edition.get <# base) else None,
-          if i.month.isDefined then Some(s"${i.month.get} ${i.year}. " <# base)
-          else Some(s"${i.year}. " <# base)
-        ).flatten,
-        ", " <# base
-      )
-      val note = if i.note.isDefined then List(i.note.get <# base) else Nil
-      authorTitle ++ loc ++ names ++ note
+      List(
+        put(i.author),
+        put(i.title),
+        List("In " <# base),
+        putList(
+          List(
+            i.editor.map(s => s"${s}, editor"),
+            (Some(i.bookTitle), base -> (_ printed FontWeightCommands.Italic)),
+            volumeOfSeries(i.volume, i.series),
+            i.chapter.map(s => s"chapter ${s}"),
+            i.pages.map(s => s"page ${s}")
+          )
+        ),
+        putList(
+          List(
+            i.publisher,
+            i.address,
+            i.edition,
+            monthYear(i.month, Some(i.year))
+          )
+        ),
+        putOpt(i.note)
+      ).flatten
 
     case i: InProceedings =>
-      val authorTitle = List(i.author + ". " <# base, i.title + ". In " <# base)
-      val locUnstopped = List(
-        if i.editor.isDefined then Some(s"${i.editor.get} editor" <# base)
-        else None,
-        Some(i.bookTitle <# base -> (_ printed FontWeightCommands.Italic))
-      ).flatten ++ volumeOfSeries(i.volume, i.series)
-        ++ List(
-          if i.pages.isDefined then Some("pages " + i.pages.get <# base)
-          else None,
-          if i.address.isDefined then Some(i.address.get <# base) else None,
-          if i.month.isDefined then Some(s"${i.month.get} ${i.year}. " <# base)
-          else Some(s"${i.year}. " <# base)
-        ).flatten
-      val loc =
-        insertBetweenElements(locUnstopped, ", " <# base)
-      val namesUnstopped = List(
-        if i.organization.isDefined then Some(i.organization.get <# base)
-        else None,
-        if i.publisher.isDefined then Some(i.publisher.get <# base) else None
-      ).flatten
-      val names =
-        insertBetweenElements(namesUnstopped, ", " <# base) ++
-          (if namesUnstopped.isEmpty
-           then Nil
-           else
-             List(
-               ". " <# base
-             )
+      List(
+        put(i.author),
+        put(i.title),
+        List("In " <# base),
+        putList(
+          List(
+            i.editor.map(s => s"${s}, editor"),
+            (Some(i.bookTitle), base -> (_ printed FontWeightCommands.Italic)),
+            volumeOfSeries(i.volume, i.series),
+            i.pages.map(s => s"page ${s}"),
+            i.address,
+            monthYear(i.month, Some(i.year))
           )
-      val note =
-        if i.note.isDefined then List(i.note.get <# base)
-        else Nil
-      authorTitle ++ loc ++ names ++ note
+        ),
+        putList(
+          List(
+            i.organization,
+            i.publisher
+          )
+        ),
+        putOpt(i.note)
+      ).flatten
 
     case m: MastersThesis =>
       List(
@@ -430,7 +387,7 @@ def unsrtnat_citationToFormattedStrings(
             Some("Master’s Thesis"),
             Some(m.school),
             m.address,
-            monthYear(m.month, m.year)
+            monthYear(m.month, Some(m.year))
           )
         ),
         fieldsToFormattedStrings(List(m.note))

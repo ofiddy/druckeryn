@@ -73,7 +73,7 @@ object CitationsExample:
     pages = Some("207–216"),
     address = Some("New York, NY, USA"),
     year = 2010,
-    note = Some("ACM."),
+    note = Some("ACM"),
     volume = Some("NordiChi’10")
   )
 
@@ -109,8 +109,8 @@ object CitationsExample:
 
     val text = manuscript write {
       NoIndent
-      FullCite(exampleBook)
       FullCite(exampleArticle)
+      FullCite(exampleBook)
       FullCite(exampleBooklet)
       FullCite(exampleInBook)
       FullCite(exampleInCollection)
