@@ -29,9 +29,9 @@ sealed trait Citation:
 
   case class Book(
       title: String,
-      author: Option[String] = None,
-      publisher: Option[String] = None,
-      year: Option[String] = None,
+      author: String,
+      publisher: String,
+      year: Int,
       volume: Option[Int] = None,
       number: Option[Int] = None,
       series: Option[String] = None,
@@ -200,9 +200,58 @@ sealed trait Citation:
   ): List[FormattedString] =
     cite match
       case a: Article =>
-        List(
-          a.author + ". " <# base,
-          a.title + ". " <# (base -> (_ printed FontWeightCommands.Italic))
+        val authorAndTitle = List(s"${a.author}. ${a.title}. " <# base)
+        val loc = List(
+          Some(
+            s"${a.journal}" <# base -> (_ printed FontWeightCommands.Italic)
+          ),
+          Some(", " <# base),
+          if a.volume.isDefined then
+            Some(
+              a.volume.get + (if a.number.isDefined then s"(${a.number.get})"
+                              else "")
+                + (if a.pages.isDefined then s":${a.pages.get}" else "") <# base
+            )
+          else None,
+          Some(
+            (if a.month.isDefined then a.month.get + " "
+             else "") + a.year.toString <# base
+          )
+        ).flatten
+        val note = List(
+          if a.note.isDefined then Some(a.note.get <# base) else None
+        ).flatten
+        authorAndTitle ++ loc ++ note
+
+      case b: Book =>
+        val author = List(b.author + ". " <# base)
+        val title = List(
+          b.title <# base -> (_ printed FontWeightCommands.Italic)
         )
+        val afterTitle =
+          (if b.volume.isDefined then
+             List(
+               s", volume ${b.volume.get}" <# base
+             ) ++ (if b.series.isDefined then
+                     List(
+                       " of " <# base,
+                       b.series.get <# base -> (_ printed FontWeightCommands.Italic)
+                     )
+                   else List())
+           else List()) ++ List(". " <# base)
+        val loc = List(
+          if b.address.isDefined then Some(b.address.get + ", " <# base)
+          else None,
+          if b.edition.isDefined then Some(b.edition.get + ", " <# base)
+          else None,
+          if b.month.isDefined then Some(b.month.get + " " <# base) else None,
+          Some(b.year.toString() + "." <# base)
+        ).flatten
+        val other = List(
+          if b.isbn.isDefined then Some(s" ISBN ${b.isbn.get}." <# base)
+          else None,
+          if b.note.isDefined then Some(s" ${b.note.get}" <# base) else None
+        ).flatten
+        author ++ title ++ afterTitle ++ loc ++ other
 
       case _ => ???
