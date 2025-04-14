@@ -33,7 +33,7 @@ case class Book(
     author: String,
     publisher: String,
     year: Int,
-    volume: Option[Int] = None,
+    volume: Option[String] = None,
     number: Option[Int] = None,
     series: Option[String] = None,
     edition: Option[String] = None,
@@ -63,7 +63,7 @@ case class InBook(
     year: Int,
     publisher: String,
     chapter: Option[String] = None,
-    volume: Option[Int] = None,
+    volume: Option[String] = None,
     series: Option[String] = None,
     bookTitle: Option[String] = None,
     address: Option[String] = None,
@@ -84,7 +84,7 @@ case class InCollection(
     publisher: Option[String] = None,
     address: Option[String] = None,
     pages: Option[String] = None,
-    volume: Option[Int] = None,
+    volume: Option[String] = None,
     edition: Option[String] = None,
     number: Option[String] = None,
     series: Option[String] = None,
@@ -101,7 +101,7 @@ case class InProceedings(
     year: Int,
     bookTitle: String,
     editor: Option[String] = None,
-    volume: Option[Int] = None,
+    volume: Option[String] = None,
     number: Option[String] = None,
     series: Option[String] = None,
     pages: Option[String] = None,
@@ -202,7 +202,7 @@ def unsrtnat_citationToFormattedStrings(
     base: RichStringFormatting
 ): List[FormattedString] =
   def volumeOfSeries(
-      volume: Option[Int],
+      volume: Option[String],
       series: Option[String],
       pre: String = ""
   ) =
