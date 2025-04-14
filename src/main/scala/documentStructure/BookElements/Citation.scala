@@ -77,14 +77,15 @@ case class InBook(
 
 case class InCollection(
     title: String,
-    author: Option[String] = None,
+    author: String,
+    bookTitle: String,
+    year: Int,
     editor: Option[String] = None,
-    bookTitle: Option[String] = None,
-    year: Option[Int] = None,
     publisher: Option[String] = None,
     address: Option[String] = None,
     pages: Option[String] = None,
-    volume: Option[String] = None,
+    volume: Option[Int] = None,
+    edition: Option[String] = None,
     number: Option[String] = None,
     series: Option[String] = None,
     chapter: Option[String] = None,
@@ -96,10 +97,11 @@ case class InCollection(
 
 case class InProceedings(
     title: String,
-    booktitle: Option[String] = None,
-    year: Option[Int] = None,
+    author: String,
+    year: Int,
+    bookTitle: String,
     editor: Option[String] = None,
-    volume: Option[String] = None,
+    volume: Option[Int] = None,
     number: Option[String] = None,
     series: Option[String] = None,
     pages: Option[String] = None,
@@ -326,5 +328,67 @@ def unsrtnat_citationToFormattedStrings(
       )
       val note = if i.note.isDefined then List(i.note.get <# base) else Nil
       author ++ loc ++ names ++ note
+
+    case i: InCollection =>
+      val authorTitle = List(i.author + ". " <# base, i.title + ". In " <# base)
+      val locUnstopped = List(
+        if i.editor.isDefined then Some(s"${i.editor.get} editor" <# base)
+        else None,
+        Some(i.bookTitle <# base -> (_ printed FontWeightCommands.Italic))
+      ).flatten ++ volumeOfSeries(i.volume, i.series)
+        ++ List(
+          if i.chapter.isDefined then Some("chapter " + i.chapter.get <# base)
+          else None,
+          if i.pages.isDefined then Some("pages " + i.pages.get <# base)
+          else None
+        ).flatten
+      val loc =
+        insertBetweenElements(locUnstopped, ", " <# base) :+ (". " <# base)
+      val names = insertBetweenElements(
+        List(
+          if i.publisher.isDefined then Some(i.publisher.get <# base) else None,
+          if i.edition.isDefined then Some(i.edition.get <# base) else None,
+          if i.month.isDefined then Some(s"${i.month.get} ${i.year}. " <# base)
+          else Some(s"${i.year}. " <# base)
+        ).flatten,
+        ", " <# base
+      )
+      val note = if i.note.isDefined then List(i.note.get <# base) else Nil
+      authorTitle ++ loc ++ names ++ note
+
+    case i: InProceedings =>
+      val authorTitle = List(i.author + ". " <# base, i.title + ". In " <# base)
+      val locUnstopped = List(
+        if i.editor.isDefined then Some(s"${i.editor.get} editor" <# base)
+        else None,
+        Some(i.bookTitle <# base -> (_ printed FontWeightCommands.Italic))
+      ).flatten ++ volumeOfSeries(i.volume, i.series)
+        ++ List(
+          if i.pages.isDefined then Some("pages " + i.pages.get <# base)
+          else None,
+          if i.address.isDefined then Some(i.address.get <# base) else None,
+          if i.month.isDefined then Some(s"${i.month.get} ${i.year}. " <# base)
+          else Some(s"${i.year}. " <# base)
+        ).flatten
+      val loc =
+        insertBetweenElements(locUnstopped, ", " <# base)
+      val namesUnstopped = List(
+        if i.organization.isDefined then Some(i.organization.get <# base)
+        else None,
+        if i.publisher.isDefined then Some(i.publisher.get <# base) else None
+      ).flatten
+      val names =
+        insertBetweenElements(namesUnstopped, ", " <# base) ++
+          (if namesUnstopped.isEmpty
+           then Nil
+           else
+             List(
+               ". " <# base
+             )
+          )
+      val note =
+        if i.note.isDefined then List(i.note.get <# base)
+        else Nil
+      authorTitle ++ loc ++ names ++ note
 
     case _ => ???

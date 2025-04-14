@@ -13,6 +13,8 @@ import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.citation.Article
 import druckeryn.citation.Booklet
 import druckeryn.citation.InBook
+import druckeryn.citation.InCollection
+import druckeryn.citation.InProceedings
 
 object CitationsExample:
   val exampleBook = Book(
@@ -52,6 +54,27 @@ object CitationsExample:
     bookTitle = Some("Photosynthesis")
   )
 
+  val exampleInCollection = InCollection(
+    title = "Flow cytometry: The glass is half full",
+    author = "Howard M. Shapiro",
+    bookTitle = "Flow Cytometry Protocols",
+    year = 2018,
+    editor = Some("Teresa S. Hawley and Robert G. Hawley"),
+    pages = Some("1–10"),
+    publisher = Some("Springer"),
+    address = Some("New York, NY")
+  )
+
+  val exampleInProceedings = InProceedings(
+    title = "Studying mobile context-aware social services in the wild",
+    author = "Paul Holleis, Matthias Wagner, and Johan Koolwaaij",
+    bookTitle = "Proc. of the 6th Nordic Conf. on Human-Computer Interaction",
+    pages = Some("207–216"),
+    address = Some("New York, NY, USA"),
+    year = 2010,
+    note = Some("ACM.")
+  )
+
   def genBook(path: String) =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
@@ -79,6 +102,8 @@ object CitationsExample:
       FullCite(exampleArticle)
       FullCite(exampleBooklet)
       FullCite(exampleInBook)
+      FullCite(exampleInCollection)
+      FullCite(exampleInProceedings)
     }
 
     given CodexStyle[CombinedElements] =
