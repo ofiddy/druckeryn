@@ -157,9 +157,10 @@ object BoxAndGlue:
     // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
     // and kerning should those be across penalties. In addition, re-glyphing will be needed in
     // the final render - which should restore these artifacts.
+    val SPLIT_AND_INCLUDE_HYPHEN = "(?<=-)"
     val wordFragments =
       w.getSubStrings(hyphenPoints)
-        .flatMap(s => splitByDelimiter(s.toList, Nil, _ == '-'))
+        .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
         .map(_.mkString)
     val subBoxes =
       wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
