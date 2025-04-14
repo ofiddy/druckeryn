@@ -44,6 +44,8 @@ import druckeryn.Codex.TwoColumnPageWithNumbers
 import druckeryn.Codex.SingleColumnPageWithNumbers
 import scala.collection.mutable
 import druckeryn.SmallCaps.toSmallCaps
+import druckeryn.citation.Citation
+import druckeryn.citation.unsrtnat_citationToFormattedStrings
 
 object BookManuscript:
 
@@ -109,6 +111,28 @@ object BookManuscript:
         mostRecentStyleSetter.style.copy(interParagraphSkip = f)
       )
     }
+
+    def Bibliography(using cs: mutable.IndexedBuffer[Citation]): StyledMacro =
+      val bs = summon[BookStyling]
+
+      > {
+        -BreakElement(Float.MaxValue)
+        StartList {
+          cs.toList.zipWithIndex.foreach(ci =>
+            val (c, i) = ci
+            -ListBulletpoint(
+              summon[BookStyling].bibliographyLabelStyle,
+              List(i + 1)
+            )
+            unsrtnat_citationToFormattedStrings(c, bs.paragraphStyle.formatting)
+              .foreach(f =>
+                println(f)
+                -f
+              )
+            -BreakElement(0)
+          )
+        }
+      }
 
     def P(init: B ?=> Unit)(using BookStyling): Macro =
       given b: B = this
@@ -202,6 +226,26 @@ object BookManuscript:
       )
       TeX
     }
+
+    def Cite(c: Citation)(using
+        cs: mutable.IndexedBuffer[Citation]
+    ): StyledMacro =
+      val citeNumber =
+        if cs.contains(c) then cs.indexOf(c) + 1
+        else
+          cs += c
+          cs.length
+      val style = mostRecentStyleSetter.style.formatting
+
+      > {
+        summon[BookStyling]
+          .citationInlineLabel(
+            c,
+            cs.toList,
+            style -> (_ printed Unstyled)
+          )
+          .foreach(f => -f)
+      }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]

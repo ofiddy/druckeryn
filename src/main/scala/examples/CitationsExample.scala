@@ -19,6 +19,9 @@ import druckeryn.citation.MastersThesis
 import druckeryn.citation.Manual
 import druckeryn.citation.Misc
 import druckeryn.citation.PhdThesis
+import druckeryn.citation.Proceedings
+import druckeryn.citation.TechReport
+import druckeryn.citation.Unpublished
 
 object CitationsExample:
   val exampleBook = Book(
@@ -114,6 +117,33 @@ object CitationsExample:
     year = 1956
   )
 
+  val exampleProceedings = Proceedings(
+    title =
+      "Proceedings of the 17th International Conference on Computation and Natural Computation, Fontainebleau, France",
+    editor = Some("Susan Stepney and Sergey Verlan"),
+    volume = Some("10867"),
+    series = Some("Lecture Notes in Computer Science"),
+    year = 2018,
+    address = Some("Cham, Switzerland"),
+    publisher = Some("Springer")
+  )
+
+  val exampleTechreport = TechReport(
+    title = "Wasatch Solar Project final report",
+    author = "Vicki Bennett, Kate Bowman, and Sarah Wright",
+    number = Some("DOE-SLC-6903-1"),
+    institution = "Salt Lake City Corporation",
+    address = Some("Salt Lake City, UT"),
+    month = Some("September"),
+    year = 2018
+  )
+
+  val exampleUnpublished = Unpublished(
+    title = "Evolution: a revised theory",
+    year = Some(2006),
+    author = "Mohinder Suresh"
+  )
+
   def genBook(path: String) =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
@@ -147,6 +177,9 @@ object CitationsExample:
       FullCite(exampleManual)
       FullCite(exampleMisc)
       FullCite(examplePhd)
+      FullCite(exampleProceedings)
+      FullCite(exampleTechreport)
+      FullCite(exampleUnpublished)
     }
 
     given CodexStyle[CombinedElements] =

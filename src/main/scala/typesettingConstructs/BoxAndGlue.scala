@@ -15,6 +15,7 @@ import druckeryn.RichText.FormattedString
 import druckeryn.paragraphStyling.TextAlignment
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.SmallCaps.toSmallCaps
+import druckeryn.ListUtilities.splitByDelimiter
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -156,7 +157,10 @@ object BoxAndGlue:
     // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
     // and kerning should those be across penalties. In addition, re-glyphing will be needed in
     // the final render - which should restore these artifacts.
-    val wordFragments = w.getSubStrings(hyphenPoints)
+    val wordFragments =
+      w.getSubStrings(hyphenPoints)
+        .flatMap(s => splitByDelimiter(s.toList, Nil, _ == '-'))
+        .map(_.mkString)
     val subBoxes =
       wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)

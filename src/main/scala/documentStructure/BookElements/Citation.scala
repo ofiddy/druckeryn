@@ -5,6 +5,7 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.RichText.<#
 import druckeryn.ListUtilities.insertBetweenElements
+import java.awt.Color
 
 sealed trait Citation:
   def title: String
@@ -161,7 +162,7 @@ case class PhdThesis(
 
 case class Proceedings(
     title: String,
-    year: Option[Int] = None,
+    year: Int,
     booktitle: Option[String] = None,
     editor: Option[String] = None,
     volume: Option[String] = None,
@@ -177,11 +178,11 @@ case class Proceedings(
 
 case class TechReport(
     title: String,
-    author: Option[String] = None,
-    institution: Option[String] = None,
+    author: String,
+    institution: String,
+    year: Int,
     address: Option[String] = None,
     number: Option[String] = None,
-    year: Option[Int] = None,
     month: Option[String] = None,
     repType: Option[String] = None,
     note: Option[String] = None,
@@ -190,12 +191,24 @@ case class TechReport(
 
 case class Unpublished(
     title: String,
-    author: Option[String] = None,
+    author: String,
     year: Option[Int] = None,
     month: Option[String] = None,
     note: Option[String] = None,
     annote: Option[String] = None
 ) extends Citation
+
+def citationNumber(
+    c: Citation,
+    cs: List[Citation],
+    baseStyle: RichStringFormatting
+): List[FormattedString] =
+  val n = cs.indexOf(c) + 1
+  List(
+    "[" <# baseStyle,
+    n.toString <# baseStyle -> (_ withColour Color(0, 0, 255)),
+    "]" <# baseStyle
+  )
 
 def unsrtnat_citationToFormattedStrings(
     cite: Citation,
@@ -430,4 +443,39 @@ def unsrtnat_citationToFormattedStrings(
         putOpt(p.note)
       ).flatten
 
-    case _ => ???
+    case p: Proceedings =>
+      List(
+        putOpt(p.editor.map(s => s"${s}, editor")),
+        putList(
+          List(
+            (Some(p.title), base -> (_ printed FontWeightCommands.Italic)),
+            volumeOfSeries(p.volume, p.series),
+            p.address,
+            monthYear(p.month, Some(p.year))
+          )
+        ),
+        putList(List(p.organization, p.publisher)),
+        putOpt(p.note)
+      ).flatten
+
+    case t: TechReport =>
+      List(
+        put(t.author),
+        put(t.title),
+        putList(
+          List(
+            t.number.map(s => s"Technical Report ${s}"),
+            Some(t.institution),
+            t.address,
+            monthYear(t.month, Some(t.year))
+          )
+        ),
+        putOpt(t.note)
+      ).flatten
+
+    case u: Unpublished =>
+      List(
+        put(u.author),
+        put(u.title),
+        putList(List(u.note, monthYear(u.month, u.year)))
+      ).flatten

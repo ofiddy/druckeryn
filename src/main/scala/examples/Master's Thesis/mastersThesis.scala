@@ -9,6 +9,12 @@ import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
 import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.BookManuscript.CombinedElements
+import druckeryn.examples.mastersCitations.wordBible
+import scala.collection.mutable
+import druckeryn.citation.Citation
+import druckeryn.examples.mastersCitations.overleafLatexUsers
+import druckeryn.examples.mastersCitations.texbook
+import druckeryn.examples.mastersCitations.cssThesis
 
 object mastersThesis:
   def genBook(path: String) =
@@ -21,25 +27,29 @@ object mastersThesis:
       BookStyling().paragraphStyle.copy(interParagraphSkip = 8)
     given style: BookStyling =
       BookStyling().copy(paragraphStyle = defaultParagraphStyle)
+    given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
 
     val text = manuscript write {
       Chapter("Introduction")
       P {
         NoIndent
-        -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights. " // CITE 1
+        -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights ";
+        Cite(wordBible); -"."
         -"However, among scientific and academic authors, plain text tools such as ";
-        LaTeX; -" have come to dominate. " // CITE 2
+        LaTeX; -" have come to dominate "; Cite(overleafLatexUsers); -". "
         -"They allow easy composition of complex layouts of text and mathematics, and automatically handle problems such as word arrangement, font selection, and section and page numbering, allowing the author to ostensibly focus solely on the content of their writing. "
         -"These "; em("typesetting systems");
         -" require a user to annotate source text with "; em("markup");
-        -" instructions, telling the system how to render certain areas. " // CITE 3
+        -" instructions, telling the system how to render certain areas ";
+        Cite(texbook); -".";
       }
 
       P {
         -"Initially, these systems required inputting typesetting instructions. "
         -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting, referred to as the seperation of content and presentation. "
         LaTeX; -" achieves this with "; TeX;
-        -" macros, while HTML (and its companion CSS) is a more obvious and separate example of this split, albeit one that does not strictly qualify as a typesetting system." // CITE CSS Thesis
+        -" macros, while HTML (and its companion CSS) is a more obvious and separate example of this split, albeit one that does not strictly qualify as a typesetting system ";
+        Cite(cssThesis); -"."
       }
 
       P {
@@ -56,7 +66,11 @@ object mastersThesis:
         -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
         SmallCaps("abcdefghijklmnopqrstuvwxyz")
       }
+
+      Bibliography
     }
+
+    println(text.contents)
 
     given CodexStyle[CombinedElements] =
       defaultCodexStyle.copy(pageTemplate =

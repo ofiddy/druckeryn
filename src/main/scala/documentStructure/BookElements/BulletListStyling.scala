@@ -10,9 +10,8 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.formattedStringToHBoxes
 
 case class BulletListStyling(
-    bulletFunc: (List[Int], RichStringFormatting) => FormattedString =
-      numberedListFunc, // (_, f) =>
-    // FormattedString("•", f),
+    bulletFunc: (List[Int], RichStringFormatting) => List[FormattedString] =
+      numberedListFunc,
     bulletTextSpacing: Float = 24,
     inlined: Boolean = false
 )
@@ -20,8 +19,8 @@ case class BulletListStyling(
 def numberedListFunc(
     depth: List[Int],
     f: RichStringFormatting
-): FormattedString =
-  FormattedString(depth.mkString("."), f)
+): List[FormattedString] =
+  List(FormattedString(depth.mkString("."), f))
 
 def bulletToGlues[A >: FormattedString](
     style: BulletListStyling,
@@ -30,10 +29,12 @@ def bulletToGlues[A >: FormattedString](
 ): ContainerHBox[A] =
   val bullet = style.bulletFunc(depth, formatting)
   val bulletHBox = ContainerHBox(
-    formattedStringToHBoxes[A](
-      Nil,
-      bullet.text,
-      bullet.formatting
+    bullet.flatMap(b =>
+      formattedStringToHBoxes[A](
+        Nil,
+        b.text,
+        b.formatting
+      )
     )
   )
   ContainerHBox(
