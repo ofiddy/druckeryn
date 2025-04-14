@@ -71,6 +71,10 @@ object BookManuscript:
       val levels = getSectionOccurencesString(contents.toList, 2)
       -SectionTitle(2)(b.sectionStyle)(text, levels)
     }
+    def SubSection(text: String)(using b: BookStyling): Macro = > {
+      val levels = getSectionOccurencesString(contents.toList, 3)
+      -SectionTitle(3)(b.sectionStyle)(text, levels)
+    }
 
     def mostRecentStyleSetter(using b: BookStyling) = contents.toList
       .map(isStyleSetter)
@@ -244,7 +248,7 @@ object BookManuscript:
         )
       }
 
-    def Cite(c: Citation)(using
+    def Cite(c: Citation, annotate: Option[String] = None)(using
         cs: mutable.IndexedBuffer[Citation]
     ): StyledMacro =
       val citeNumber =
@@ -259,7 +263,8 @@ object BookManuscript:
           .citationInlineLabel(
             c,
             cs.toList,
-            style -> (_ printed Unstyled)
+            style -> (_ printed Unstyled),
+            annotate
           )
           .foreach(f => -f)
       }

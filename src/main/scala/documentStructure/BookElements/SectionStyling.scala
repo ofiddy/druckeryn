@@ -36,8 +36,8 @@ val ChapterDefaultStyle = SectionStyling(
     formatting = RichStringFormatting(font = Font(eb_garamond_bold_face, 24)),
     indentationScheme = noIndent
   ),
-  spaceAbove = 8,
-  spaceBelow = 42,
+  spaceAbove = 30,
+  spaceBelow = 16,
   inlined = false,
   paragraphFunc = 
     TwoLineChapterDisplay(

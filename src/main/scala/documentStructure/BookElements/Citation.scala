@@ -201,14 +201,16 @@ case class Unpublished(
 def citationNumber(
     c: Citation,
     cs: List[Citation],
-    baseStyle: RichStringFormatting
+    baseStyle: RichStringFormatting,
+    annotation: Option[String] = None
 ): List[FormattedString] =
   val n = cs.indexOf(c) + 1
   List(
-    "[" <# baseStyle,
-    n.toString <# baseStyle -> (_ withColour Color(0, 0, 255)),
-    "]" <# baseStyle
-  )
+    Some("[" <# baseStyle),
+    Some(n.toString <# baseStyle -> (_ withColour Color(0, 0, 255))),
+    annotation.map(s => s <# baseStyle),
+    Some("]" <# baseStyle)
+  ).flatten
 
 def unsrtnat_citationToFormattedStrings(
     cite: Citation,

@@ -67,3 +67,17 @@ object mastersCitations:
     year = 2015,
     bookTitle = "IEEE International Conference on Formal Engineering Methods"
   )
+
+  val oxfordDictionaryOfPublishing = Book(
+    author = "Adrian Bullock and Chris Jennings and and Nicola Timbrell",
+    publisher = "Oxford University Press",
+    title = "Oxford Dictionary of Publishing",
+    year = 2019
+  )
+
+  val bringhurst = Book(
+    author = "Robert Bringhurst",
+    publisher = "Hartley & Marks Publishers",
+    title = "The Elements of Typographic Style",
+    year = 2004
+  )

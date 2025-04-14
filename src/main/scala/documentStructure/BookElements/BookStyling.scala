@@ -28,7 +28,8 @@ final case class BookStyling(
     citationInlineLabel: (
         Citation,
         List[Citation],
-        RichStringFormatting
+        RichStringFormatting,
+        Option[String]
     ) => List[FormattedString] = citationNumber,
     bibliographyLabelStyle: BulletListStyling = BulletListStyling(
       bulletFunc = (depths, f) =>
