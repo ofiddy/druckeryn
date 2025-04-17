@@ -55,6 +55,9 @@ import druckeryn.paragraphStyling.TextAlignment._
 import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.Codex.TwoColumnPageWithNumbers
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.Codex.ManuscriptToCodexWriteHead
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 
 object PlainTextSource:
   type Elements = BreakElement | String | FormattedStringInspector | Track |
@@ -67,15 +70,15 @@ object PlainTextSource:
   class PlainTextConcrete[A] extends PlainTextSource[A, PlainTextConcrete[A]]
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
 
-  def defaultCodexSet(using cs: CodexStyle[Elements]) =
-    manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
-      elementToHBox[Elements, PlainTextConcrete[Nothing]],
-      cs
+  def defaultCodexSet(cs: ManuscriptToCodexWriteHead[Elements]) =
+    manuscriptToCodex[Elements, ManuscriptToCodexWriteHead[Elements]](
+      elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]]
     )
 
-  def elementToHBox[A >: Elements, P <: Manuscript[A, P]](using
-      c: CodexStyle[A]
-  ): ElementToHBoxSetter[Elements, A, P] =
+  def elementToHBox[
+      A >: Elements,
+      P <: CodexStyleWriteHead[A, P] & ManuscriptContentsWriteHead[A]
+  ]: ElementToHBoxSetter[Elements, A, P] =
     pts ?=>
       (x, overall, currentParagraph) =>
         x match
@@ -102,7 +105,7 @@ object PlainTextSource:
               formattedStringToHBoxes[A](
                 currentParagraph,
                 s,
-                c.defaultFormatting
+                pts.getCodexWriteHead.defaultFormatting
               )
             )
 

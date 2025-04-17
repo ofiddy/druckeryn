@@ -40,8 +40,16 @@ import druckeryn.BookElements.ChapterDefaultStyle
 import druckeryn.BookElements.SectionDefaultStyle
 import druckeryn.BookElements.SubSectionDefaultStyle
 import druckeryn.BookElements.SectionStyling
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.DocumentStructure.WriteHead
 
 object Codex:
+  trait CodexStyleWriteHead[A, W <: CodexStyleWriteHead[A, W]]
+      extends WriteHead:
+    this: W =>
+    def getCodexWriteHead: CodexStyle[A]
+    def updateCodexWriteHead(cs: CodexStyle[A]): W
+
   case class CodexStyle[A](
       pageTemplate: PageTemplate[A] = PageTemplate[A](
         List(ContentTemplate((10, 10), (585, 842)))
@@ -58,6 +66,16 @@ object Codex:
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
+
+  case class ManuscriptToCodexWriteHead[A](
+      codexStyle: CodexStyle[A],
+      entireContents: List[A]
+  ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
+      with ManuscriptContentsWriteHead[A]:
+    def getCodexWriteHead: CodexStyle[A] = codexStyle
+    def updateCodexWriteHead(cs: CodexStyle[A]) =
+      this.copy(codexStyle = cs)
+    def getManuscriptContents: List[A] = entireContents
 
   case class Codex[A](
       pages: List[Page[A]]

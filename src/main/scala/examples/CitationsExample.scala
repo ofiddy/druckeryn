@@ -182,10 +182,8 @@ object CitationsExample:
       FullCite(exampleUnpublished)
     }
 
-    given CodexStyle[CombinedElements] =
-      defaultCodexStyle[CombinedElements].copy(pageTemplate =
-        SingleColumnPageWithNumbers
-      )
+    val codexStyle: CodexStyle[CombinedElements] =
+      CodexStyle().copy(pageTemplate = SingleColumnPageWithNumbers)
     val codex =
-      druckeryn.BookManuscript.defaultCodexSet(text)
+      druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, path)

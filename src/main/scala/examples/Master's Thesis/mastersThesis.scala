@@ -180,12 +180,12 @@ object mastersThesis:
       Bibliography
     }
 
-    given CodexStyle[CombinedElements] =
-      defaultCodexStyle.copy(pageTemplate =
+    val codexStyle: CodexStyle[CombinedElements] =
+      CodexStyle().copy(pageTemplate =
         SingleColumnPageWithNumbers.copy(contentAreas =
           List(ContentTemplate((50, 30), (495, 730)))
         )
       )
     val codex =
-      druckeryn.BookManuscript.defaultCodexSet(text)
+      druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, path)

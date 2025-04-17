@@ -27,9 +27,14 @@ import druckeryn.BoxAndGlue.HBoxElem
 import scala.collection.immutable.Queue
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.RichText.awaitFormatting
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 
 type DisplayFuncType =
-  [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] => (
+  [
+      A >: SectionTitle | FormattedString,
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+  ] => (
       CodexStyle[A],
       SectionStyling
   ) => ElementToHBoxSetter[SectionTitle, A, M]
@@ -128,7 +133,10 @@ def getSectionOccurencesString[A >: SectionTitle](
     .foldLeft(List[Int]())((as, i) => levelMap.getOrElse(i, 0) :: as)
     .reverse
 
-def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
+def singleLineDisplay[
+    A >: SectionTitle,
+    M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+](
     levelDisplay: List[Int] => (
         SectionTitle,
         SectionStyling
@@ -138,7 +146,8 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
     styling: SectionStyling
 ): ElementToHBoxSetter[SectionTitle, A, M] = book ?=>
   (sectionTitle, overall, currentParagraph) =>
-    val levels = getSectionOccurencesString(book.contents.toList, sectionTitle)
+    val levels =
+      getSectionOccurencesString(book.getManuscriptContents, sectionTitle)
     val cBox = levelDisplay(levels)(sectionTitle, styling)
     val overall2 =
       if !currentParagraph.isEmpty then
@@ -167,7 +176,10 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
       )
 
 def DefaultSectionDisplay: DisplayFuncType =
-  [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] =>
+  [
+      A >: SectionTitle | FormattedString,
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+  ] =>
     (
         cs: CodexStyle[A],
         ss: SectionStyling
@@ -182,7 +194,10 @@ def DefaultSectionDisplay: DisplayFuncType =
       singleLineDisplay[A, M](dottedSections)(cs, ss)
 
 def TwoLineDisplay: DisplayFuncType =
-  [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] =>
+  [
+      A >: SectionTitle | FormattedString,
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+  ] =>
     (
         cs: CodexStyle[A],
         ss: SectionStyling
@@ -197,7 +212,7 @@ def TwoLineDisplay: DisplayFuncType =
                 cs.paragraphStyling
               )
           val levels =
-            getSectionOccurencesString(book.contents.toList, section)
+            getSectionOccurencesString(book.getManuscriptContents, section)
           val aboveSubTitle =
             ss.contentStyling.formatting -> (_ changeSizeBy -4)
           (

@@ -115,12 +115,8 @@ object jekyllAndHyde {
 
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
-    given CodexStyle[CombinedElements] =
-      defaultCodexStyle[CombinedElements].copy(pageTemplate =
-        SingleColumnPageWithNumbers
-      )
     val codex =
-      druckeryn.BookManuscript.defaultCodexSet(text)
+      druckeryn.BookManuscript.defaultCodexSet(text, CodexStyle())
     // println(codex.getSourcePlainText)
     paginatedToPdf(codex, path)
     // press(text)

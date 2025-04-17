@@ -48,6 +48,9 @@ import druckeryn.SmallCaps.toSmallCaps
 import druckeryn.citation.Citation
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
 import druckeryn.presetFonts.Galdeano.galdeano_regular_face
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.Codex.ManuscriptToCodexWriteHead
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 
 object BookManuscript:
 
@@ -279,16 +282,24 @@ object BookManuscript:
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
-  def defaultCodexSet(using cs: CodexStyle[CombinedElements]) =
-    manuscriptToCodex[CombinedElements, BookResult[Nothing]](
-      elementToHBox[CombinedElements, BookResult[Nothing]],
-      cs
-    )
+  def defaultCodexSet(
+      book: BookResult[Nothing],
+      startStyle: CodexStyle[CombinedElements]
+  ) =
+    manuscriptToCodex[CombinedElements, ManuscriptToCodexWriteHead[
+      CombinedElements
+    ]](
+      elementToHBox[CombinedElements, ManuscriptToCodexWriteHead[
+        CombinedElements
+      ]]
+    )(ManuscriptToCodexWriteHead(startStyle, book.contents.toList))
 
-  def findNearestStyling[A](using cs: CodexStyle[A])(
+  // TODO: REMOVE
+  def findNearestStyling[A](
       overall: Queue[VBoxElem[?]],
       currentParagraph: List[HBoxElem[?]]
   ): ParagraphStyling =
+    val cs = CodexStyle()
     def isStyling(h: HBoxElem[?]) = h match
       case PrimitiveHBox(_, _, _, ParagraphStyleSetter(style)) => Some(style)
       case _                                                   => None
@@ -308,10 +319,11 @@ object BookManuscript:
           .getOrElse(cs.paragraphStyling)
       )
 
-  def elementToHBox[A >: CombinedElements, B <: Manuscript[A, B]](using
-      cs: CodexStyle[A]
-  ): ElementToHBoxSetter[CombinedElements, A, B] =
-    book ?=>
+  def elementToHBox[
+      A >: CombinedElements,
+      B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A]
+  ]: ElementToHBoxSetter[CombinedElements, A, B] =
+    writeHead ?=>
       (x, overall, currentParagraph) =>
         x match
           case p: ParagraphStyleSetter =>
@@ -347,14 +359,23 @@ object BookManuscript:
               overall,
               text.foldLeft(currentParagraph)((c, tf) =>
                 val FormattedString(t, f) = tf
-                formattedStringToHBoxes[A](c, t, f -> cs.emphasis)
+                formattedStringToHBoxes[A](
+                  c,
+                  t,
+                  f -> writeHead.getCodexWriteHead.emphasis
+                )
               )
             )
 
           case s: SectionTitle =>
             val styling =
-              cs.sectionStyleMap.getOrElse(s.level, SubSubSectionDefaultStyle)
-            styling.displayFunc[A, B](cs, styling)(s, overall, currentParagraph)
+              writeHead.getCodexWriteHead.sectionStyleMap
+                .getOrElse(s.level, SubSubSectionDefaultStyle)
+            styling.displayFunc[A, B](writeHead.getCodexWriteHead, styling)(
+              s,
+              overall,
+              currentParagraph
+            )
 
           case lb: ListBulletpoint =>
             val prevStyle = findNearestStyling(overall, currentParagraph)

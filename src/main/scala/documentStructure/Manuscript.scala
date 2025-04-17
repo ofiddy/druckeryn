@@ -28,8 +28,13 @@ import druckeryn.paragraphStyling.ParagraphDefaultStyling
 import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.TextAlignment._
 import druckeryn.Codex.CodexStyle
+import druckeryn.Codex.CodexStyleWriteHead
 
 object DocumentStructure:
+  trait WriteHead
+  trait ManuscriptContentsWriteHead[A] extends WriteHead:
+    def getManuscriptContents: List[A]
+
   case class BreakElement(size: Float):
     override def toString(): String = ""
 
@@ -64,7 +69,7 @@ object DocumentStructure:
       (manuscript: M) =>
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
-  type ElementToHBoxSetter[E, A >: E, M <: Manuscript[A, M]] =
+  type ElementToHBoxSetter[E, A >: E, M <: ManuscriptContentsWriteHead[A]] =
     M ?=> (E, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
         Queue[VBoxElem[A]],
         List[HBoxElem[A]]
@@ -73,13 +78,12 @@ object DocumentStructure:
   val manuscriptToCodex =
     [
         A >: (FormattedString | FormattedStringInspector),
-        M <: Manuscript[A, M]
+        M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M]
     ] =>
       (
-          setter: ElementToHBoxSetter[A, A, M],
-          codexStyle: CodexStyle[A]
+        setter: ElementToHBoxSetter[A, A, M]
       ) =>
-        (manuscript: M) =>
+        (writeHead: M) =>
 
           @tailrec
           def contentsToHBoxes(
@@ -99,7 +103,7 @@ object DocumentStructure:
 
             case x :: xs2 =>
               val (overall2, currentParagraph2) =
-                setter(using manuscript)(x, overall, currentParagraph)
+                setter(using writeHead)(x, overall, currentParagraph)
               contentsToHBoxes(xs2, overall2, currentParagraph2)
 
           def paragraphsToVBoxes(
@@ -110,24 +114,27 @@ object DocumentStructure:
             Nil
           )
 
-          val paragraphs = paragraphsToVBoxes(manuscript.contents.toList)
+          val paragraphs = paragraphsToVBoxes(
+            writeHead.getManuscriptContents.toList
+          )
 
           val ATTEMPT_LIMIT = 5
-          given PageTemplate[A] = codexStyle.pageTemplate
-          given CodexStyle[A] = codexStyle
+          given PageTemplate[A] = writeHead.getCodexWriteHead.pageTemplate
+          given CodexStyle[A] = writeHead.getCodexWriteHead
 
           @tailrec
           def attemptFilledGeneration(
               attemptsLeft: Int,
               latestCodex: Codex[A]
           ): Codex[A] =
-            val filledInSource = manuscript.contents.map(e =>
-              e match
-                // TODO: Genericise this better (somehow)
-                case FormattedStringInspector(e, t, f) =>
-                  FormattedStringInspector(f(latestCodex), t, f)
-                case e => e
-            )
+            val filledInSource =
+              writeHead.getManuscriptContents.map(e =>
+                e match
+                  // TODO: Genericise this better (somehow)
+                  case FormattedStringInspector(e, t, f) =>
+                    FormattedStringInspector(f(latestCodex), t, f)
+                  case e => e
+              )
             val newCodex = paragraphsToCodex(
               paragraphsToVBoxes(filledInSource.toList)
             )
