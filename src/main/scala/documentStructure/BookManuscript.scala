@@ -8,6 +8,7 @@ import druckeryn.PlainTextSource.elementToHBox
 import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.RichText.FormattedString
+import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.finishingGlue
@@ -62,18 +63,21 @@ object BookManuscript:
     opaque type ListDepth = mutable.ArrayBuffer[Int]
     opaque type ChapterDepth = mutable.ArrayBuffer[Int]
 
+    given Conversion[String, List[InlinableElements]] with
+      def apply(s: String) = List(StringAwaitingFormatting(s, identity))
+
     // Section Presets
     def Chapter(text: String)(using b: BookStyling): Macro = > {
-      val levels = getSectionOccurencesString(contents.toList, 1)
-      -SectionTitle(1)(b.chapterStyle)(text, levels)
+      // val levels = getSectionOccurencesString(contents.toList, 1)
+      -SectionTitle(1)(text)
     }
     def Section(text: String)(using b: BookStyling): Macro = > {
-      val levels = getSectionOccurencesString(contents.toList, 2)
-      -SectionTitle(2)(b.sectionStyle)(text, levels)
+      // val levels = getSectionOccurencesString(contents.toList, 2)
+      -SectionTitle(2)(text)
     }
     def SubSection(text: String)(using b: BookStyling): Macro = > {
-      val levels = getSectionOccurencesString(contents.toList, 3)
-      -SectionTitle(3)(b.sectionStyle)(text, levels)
+      // val levels = getSectionOccurencesString(contents.toList, 3)
+      -SectionTitle(3)(text)
     }
 
     def mostRecentStyleSetter(using b: BookStyling) = contents.toList
@@ -274,7 +278,7 @@ object BookManuscript:
 
   def defaultCodexSet(using cs: CodexStyle[CombinedElements]) =
     manuscriptToCodex[CombinedElements, BookResult[Nothing]](
-      elementToHBox,
+      elementToHBox[CombinedElements, BookResult[Nothing]],
       cs
     )
 
@@ -301,90 +305,70 @@ object BookManuscript:
           .getOrElse(cs.paragraphStyling)
       )
 
-  def elementToHBox[A >: CombinedElements](using
+  def elementToHBox[A >: CombinedElements, B <: Book[A, B]](using
       cs: CodexStyle[A]
-  ): ElementToHBoxSetter[CombinedElements, A] =
-    (x, overall, currentParagraph) =>
-      x match
-        case p: ParagraphStyleSetter =>
-          (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p))
+  ): ElementToHBoxSetter[CombinedElements, A, B] =
+    book ?=>
+      (x, overall, currentParagraph) =>
+        x match
+          case p: ParagraphStyleSetter =>
+            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p))
 
-        // Should override PlainTextSource's behaviour
-        case BreakElement(size) =>
-          val style = findNearestStyling(overall, currentParagraph)
-          (
-            overall enqueue Paragraph(
-              ContainerHBox(
-                currentParagraph :+ PrimitiveHBox(
-                  0,
-                  0,
-                  0,
-                  BreakElement(size)
-                ) :+ finishingGlue :+ finishingPenalty
-              ),
-              style
-            ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
-            List()
-          )
-
-        case s: String =>
-          val style = findNearestStyling(overall, currentParagraph)
-          (
-            overall,
-            formattedStringToHBoxes[A](currentParagraph, s, style.formatting)
-          )
-
-        case Emphasis(text) =>
-          (
-            overall,
-            text.foldLeft(currentParagraph)((c, tf) =>
-              val FormattedString(t, f) = tf
-              formattedStringToHBoxes[A](c, t, f -> cs.emphasis)
-            )
-          )
-
-        case s: SectionTitle =>
-          val chapterParagraphs = s.styling.paragraphFunc[A](s)
-          if currentParagraph.isEmpty then
-            (
-              overall
-                enqueue Glue(s.styling.spaceAbove, 0, 0)
-                appendedAll chapterParagraphs
-                enqueue Glue(s.styling.spaceBelow, 0, 0),
-              Nil
-            )
-          else
+          // Should override PlainTextSource's behaviour
+          case BreakElement(size) =>
+            val style = findNearestStyling(overall, currentParagraph)
             (
               overall enqueue Paragraph(
                 ContainerHBox(
-                  (
-                    currentParagraph :+ finishingGlue :+ finishingPenalty
-                  )
+                  currentParagraph :+ PrimitiveHBox(
+                    0,
+                    0,
+                    0,
+                    BreakElement(size)
+                  ) :+ finishingGlue :+ finishingPenalty
                 ),
-                findNearestStyling(overall, currentParagraph)
+                style
+              ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
+              List()
+            )
+
+          case s: String =>
+            val style = findNearestStyling(overall, currentParagraph)
+            (
+              overall,
+              formattedStringToHBoxes[A](currentParagraph, s, style.formatting)
+            )
+
+          case Emphasis(text) =>
+            (
+              overall,
+              text.foldLeft(currentParagraph)((c, tf) =>
+                val FormattedString(t, f) = tf
+                formattedStringToHBoxes[A](c, t, f -> cs.emphasis)
               )
-                enqueue Glue(s.styling.spaceAbove, 0, 0)
-                appendedAll chapterParagraphs
-                enqueue Glue(s.styling.spaceBelow, 0, 0),
-              Nil
             )
 
-        case lb: ListBulletpoint =>
-          val prevStyle = findNearestStyling(overall, currentParagraph)
-          val bulletAndGlues =
-            bulletToGlues[A](lb.styling, lb.depths, prevStyle.formatting)
-          if currentParagraph.isEmpty then (overall, List(bulletAndGlues))
-          else
-            (
-              overall enqueue Paragraph(
-                ContainerHBox(
-                  currentParagraph :+ finishingGlue :+ finishingPenalty
+          case s: SectionTitle =>
+            val styling =
+              cs.sectionStyleMap.getOrElse(s.level, SubSubSectionDefaultStyle)
+            styling.displayFunc[A, B](cs, styling)(s, overall, currentParagraph)
+
+          case lb: ListBulletpoint =>
+            val prevStyle = findNearestStyling(overall, currentParagraph)
+            val bulletAndGlues =
+              bulletToGlues[A](lb.styling, lb.depths, prevStyle.formatting)
+            if currentParagraph.isEmpty then (overall, List(bulletAndGlues))
+            else
+              (
+                overall enqueue Paragraph(
+                  ContainerHBox(
+                    currentParagraph :+ finishingGlue :+ finishingPenalty
+                  ),
+                  prevStyle
                 ),
-                prevStyle
-              ),
-              List(bulletAndGlues)
-            )
+                List(bulletAndGlues)
+              )
 
-        case e: Elements =>
-          druckeryn.PlainTextSource
-            .elementToHBox[A](e, overall, currentParagraph)
+          case e: Elements =>
+            druckeryn.PlainTextSource
+              .elementToHBox[A, B](e, overall, currentParagraph)

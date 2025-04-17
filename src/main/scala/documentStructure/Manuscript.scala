@@ -64,8 +64,8 @@ object DocumentStructure:
       (manuscript: M) =>
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
-  type ElementToHBoxSetter[E, A >: E] =
-    (E, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
+  type ElementToHBoxSetter[E, A >: E, M <: Manuscript[A, M]] =
+    M ?=> (E, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
         Queue[VBoxElem[A]],
         List[HBoxElem[A]]
     )
@@ -76,7 +76,7 @@ object DocumentStructure:
         M <: Manuscript[A, M]
     ] =>
       (
-          setter: ElementToHBoxSetter[A, A],
+          setter: ElementToHBoxSetter[A, A, M],
           codexStyle: CodexStyle[A]
       ) =>
         (manuscript: M) =>
@@ -99,7 +99,7 @@ object DocumentStructure:
 
             case x :: xs2 =>
               val (overall2, currentParagraph2) =
-                setter(x, overall, currentParagraph)
+                setter(using manuscript)(x, overall, currentParagraph)
               contentsToHBoxes(xs2, overall2, currentParagraph2)
 
           def paragraphsToVBoxes(

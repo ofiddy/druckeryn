@@ -69,57 +69,61 @@ object PlainTextSource:
 
   def defaultCodexSet(using cs: CodexStyle[Elements]) =
     manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
-      elementToHBox,
+      elementToHBox[Elements, TextResult[Nothing]],
       cs
     )
 
-  def elementToHBox[A >: Elements](using
+  def elementToHBox[A >: Elements, P <: PlainTextSource[A, P]](using
       c: CodexStyle[A]
-  ): ElementToHBoxSetter[Elements, A] =
-    (x, overall, currentParagraph) =>
-      x match
+  ): ElementToHBoxSetter[Elements, A, P] =
+    pts ?=>
+      (x, overall, currentParagraph) =>
+        x match
 
-        case BreakElement(size) =>
-          (
-            overall enqueue Paragraph(
-              ContainerHBox(
-                (currentParagraph :+ PrimitiveHBox(
-                  0,
-                  0,
-                  0,
-                  BreakElement(size)
-                )) :+ finishingGlue :+ finishingPenalty
-              ),
-              ParagraphStyling()
-            ) enqueue Glue(size, 0, 0),
-            List()
-          )
+          case BreakElement(size) =>
+            (
+              overall enqueue Paragraph(
+                ContainerHBox(
+                  (currentParagraph :+ PrimitiveHBox(
+                    0,
+                    0,
+                    0,
+                    BreakElement(size)
+                  )) :+ finishingGlue :+ finishingPenalty
+                ),
+                ParagraphStyling()
+              ) enqueue Glue(size, 0, 0),
+              List()
+            )
 
-        case (s: String) =>
-          (
-            overall,
-            formattedStringToHBoxes[A](currentParagraph, s, c.defaultFormatting)
-          )
-
-        case (f @ FormattedStringInspector(e, _, _)) =>
-          (
-            overall,
-            if e.isDefined then
+          case (s: String) =>
+            (
+              overall,
               formattedStringToHBoxes[A](
                 currentParagraph,
-                e.get.text,
-                e.get.formatting
+                s,
+                c.defaultFormatting
               )
-            else currentParagraph
-          )
+            )
 
-        case (t: Track) =>
-          (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t))
+          case (f @ FormattedStringInspector(e, _, _)) =>
+            (
+              overall,
+              if e.isDefined then
+                formattedStringToHBoxes[A](
+                  currentParagraph,
+                  e.get.text,
+                  e.get.formatting
+                )
+              else currentParagraph
+            )
 
-        case FormattedString(t, f) =>
-          (overall, formattedStringToHBoxes[A](currentParagraph, t, f))
+          case (t: Track) =>
+            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t))
 
-  // TODO: Investigate why it dislikes being val
+          case FormattedString(t, f) =>
+            (overall, formattedStringToHBoxes[A](currentParagraph, t, f))
+
   def defaultCharacterStreamSet =
     manuscriptToCharacterStream[Elements, PlainTextConcrete[Nothing]](
       ptsElementsToContentElements

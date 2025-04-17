@@ -11,13 +11,22 @@ import druckeryn.BoxAndGlue.Penalty
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import scala.annotation.tailrec
 import java.text.Normalizer.Form
+import druckeryn.RichText.RichStringFormatting
+
+trait InlinableElements:
+  def toPrimitiveElements[A](
+      formatting: RichStringFormatting
+  ): List[HBoxElem[A]]
 
 object RichText:
-  case class FormattedString(text: String, formatting: RichStringFormatting):
+  case class FormattedString(text: String, formatting: RichStringFormatting)
+      extends InlinableElements:
     // Concatenates two formatted strings, overwriting the formatting of the second with the first's
     def +(f: FormattedString): FormattedString =
       FormattedString(text + f.text, formatting)
     override def toString(): String = text
+    def toPrimitiveElements[A >: FormattedString](_f: RichStringFormatting) =
+      formattedStringToHBoxes[A](Nil, text, formatting)
 
   case class RichStringFormatting(
       font: Font = eb_garamond_regular,
@@ -29,6 +38,18 @@ object RichText:
     infix def withFont(f: Font => Font): RichStringFormatting =
       this.copy(font = f(font))
     infix def -> = withFont
+
+  case class StringAwaitingFormatting(
+      text: String,
+      transformer: RichStringFormatting => RichStringFormatting
+  ) extends InlinableElements:
+    def toPrimitiveElements[A >: FormattedString](using
+        f: RichStringFormatting
+    ): List[HBoxElem[A]] =
+      FormattedString(text, transformer(f)).toPrimitiveElements(f)
+
+  given Conversion[String, StringAwaitingFormatting] with
+    def apply(s: String) = StringAwaitingFormatting(s, identity)
 
   extension (s: String)
     def withFormatting(r: RichStringFormatting) = FormattedString(s, r)

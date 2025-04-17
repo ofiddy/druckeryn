@@ -36,6 +36,10 @@ import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.BookElements.ChapterDefaultStyle
+import druckeryn.BookElements.SectionDefaultStyle
+import druckeryn.BookElements.SubSectionDefaultStyle
+import druckeryn.BookElements.SectionStyling
 
 object Codex:
   case class CodexStyle[A](
@@ -44,7 +48,12 @@ object Codex:
       ),
       defaultFont: Font = eb_garamond_regular,
       paragraphStyling: ParagraphStyling = ParagraphStyling(),
-      emphasis: Font => Font = _ printed FontWeightCommands.Italic
+      emphasis: Font => Font = _ printed FontWeightCommands.Italic,
+      sectionStyleMap: Map[Int, SectionStyling] = Map(
+        (1, ChapterDefaultStyle),
+        (2, SectionDefaultStyle),
+        (3, SubSectionDefaultStyle)
+      )
   ):
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 

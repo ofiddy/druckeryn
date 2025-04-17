@@ -3,11 +3,11 @@ package druckeryn.BookElements
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.citation.Citation
 import druckeryn.RichText.FormattedString
+import druckeryn.InlinableElements
 
 sealed trait BookElements
-case class SectionTitle(level: Int)(val styling: SectionStyling)(
-    val text: String,
-    val calculatedSectionPath: List[Int]
+class SectionTitle(val level: Int)(
+    val titleBody: List[InlinableElements]
 ) extends BookElements
 
 case class ParagraphStyleSetter(style: ParagraphStyling) extends BookElements
