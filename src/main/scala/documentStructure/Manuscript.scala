@@ -92,6 +92,7 @@ object DocumentStructure:
               overall: Queue[VBoxElem[A]],
               currentParagraph: List[HBoxElem[A]]
           ): List[VBoxElem[A]] =
+            // TODO illegal var
             var currentWriteHead: M = writeHead
             xs match
               case Nil if !currentParagraph.isEmpty =>

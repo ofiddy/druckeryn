@@ -294,31 +294,6 @@ object BookManuscript:
       ]]
     )(ManuscriptToCodexWriteHead(startStyle, book.contents.toList))
 
-  // TODO: REMOVE
-  def findNearestStyling[A](
-      overall: Queue[VBoxElem[?]],
-      currentParagraph: List[HBoxElem[?]]
-  ): ParagraphStyling =
-    val cs = CodexStyle()
-    def isStyling(h: HBoxElem[?]) = h match
-      case PrimitiveHBox(_, _, _, ParagraphStyleSetter(style)) => Some(style)
-      case _                                                   => None
-    currentParagraph
-      .map(isStyling)
-      .findLast(_.isDefined)
-      .flatten
-      .getOrElse(
-        overall
-          .flatten(_ match
-            case Glue(ideal, shrink, stretch) => Nil
-            case Paragraph(contents, _)       => contents.flattenedContents
-          )
-          .map(isStyling)
-          .findLast(_.isDefined)
-          .flatten
-          .getOrElse(cs.paragraphStyling)
-      )
-
   def elementToHBox[
       A >: CombinedElements,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A]
@@ -331,7 +306,7 @@ object BookManuscript:
 
           // Should override PlainTextSource's behaviour
           case BreakElement(size) =>
-            val style = findNearestStyling(overall, currentParagraph)
+            val style = writeHead.getCodexWriteHead.paragraphStyling
             (
               overall enqueue Paragraph(
                 ContainerHBox(
@@ -349,10 +324,13 @@ object BookManuscript:
             )
 
           case s: String =>
-            val style = findNearestStyling(overall, currentParagraph)
             (
               overall,
-              formattedStringToHBoxes[A](currentParagraph, s, style.formatting),
+              formattedStringToHBoxes[A](
+                currentParagraph,
+                s,
+                writeHead.getCodexWriteHead.paragraphStyling.formatting
+              ),
               writeHead
             )
 
@@ -374,16 +352,16 @@ object BookManuscript:
             val styling =
               writeHead.getCodexWriteHead.sectionStyleMap
                 .getOrElse(s.level, SubSubSectionDefaultStyle)
-            styling.displayFunc[A, B](writeHead.getCodexWriteHead, styling)(
+            styling.displayFunc[A, B](styling)(
               s,
               overall,
               currentParagraph
             )
 
           case lb: ListBulletpoint =>
-            val prevStyle = findNearestStyling(overall, currentParagraph)
+            val style = writeHead.getCodexWriteHead.paragraphStyling
             val bulletAndGlues =
-              bulletToGlues[A](lb.styling, lb.depths, prevStyle.formatting)
+              bulletToGlues[A](lb.styling, lb.depths, style.formatting)
             if currentParagraph.isEmpty then
               (overall, List(bulletAndGlues), writeHead)
             else
@@ -392,7 +370,7 @@ object BookManuscript:
                   ContainerHBox(
                     currentParagraph :+ finishingGlue :+ finishingPenalty
                   ),
-                  prevStyle
+                  style
                 ),
                 List(bulletAndGlues),
                 writeHead
