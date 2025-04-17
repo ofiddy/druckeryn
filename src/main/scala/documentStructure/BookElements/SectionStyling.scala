@@ -155,17 +155,18 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
           cs.paragraphStyling
         )
       else overall
-    if styling.inlined then (overall2, cBox)
+    if styling.inlined then
+      (overall2 enqueue Glue(styling.spaceAbove, 0, 0), cBox)
     else
       (
-        overall2 enqueue Paragraph(
+        overall2 enqueue Glue(styling.spaceAbove, 0, 0) enqueue Paragraph(
           ContainerHBox(
             (
               cBox :+ finishingGlue :+ finishingPenalty
             )
           ),
           styling.contentStyling
-        ),
+        ) enqueue Glue(styling.spaceBelow, 0, 0),
         Nil
       )
 
