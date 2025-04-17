@@ -90,7 +90,7 @@ object BookManuscript:
       .map(isStyleSetter)
       .findLast(_.isDefined)
       .flatten
-      .getOrElse(ParagraphStyleSetter(b.paragraphStyle))
+      .getOrElse(ParagraphStyleSetter(_ => b.paragraphStyle))
 
     def Justify(j: TextAlignment): StyledMacro = > {
       -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(justification = j))
@@ -152,14 +152,20 @@ object BookManuscript:
       )
     }
 
-    def P(init: B ?=> Unit)(using BookStyling): Macro =
-      given b: B = this
-      val prevStyle = b.mostRecentStyleSetter
-      b.add(prevStyle)
-      init
-      b.add(BreakElement(0))
-      b.add(prevStyle)
-      b
+    def P(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
+      (b: B) ?=>
+        val prevStyle: SettableOnce[ParagraphStyling] = SettableOnce()
+        b.add(ParagraphStyleSetter(f =>
+          prevStyle.set(f)
+          f
+        ))
+        // Hook for user-overriding styling
+        val startStyle = ParagraphStyleSetter(identity)
+        b.add(startStyle)
+        init
+        b.add(BreakElement(0))
+        b.add(ParagraphStyleSetter(_ => prevStyle.get.get))
+        startStyle
 
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
