@@ -305,7 +305,7 @@ object BookManuscript:
           .getOrElse(cs.paragraphStyling)
       )
 
-  def elementToHBox[A >: CombinedElements, B <: Book[A, B]](using
+  def elementToHBox[A >: CombinedElements, B <: Manuscript[A, B]](using
       cs: CodexStyle[A]
   ): ElementToHBoxSetter[CombinedElements, A, B] =
     book ?=>

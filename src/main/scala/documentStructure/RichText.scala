@@ -12,9 +12,10 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import scala.annotation.tailrec
 import java.text.Normalizer.Form
 import druckeryn.RichText.RichStringFormatting
+import druckeryn.RichText.FormattedString
 
 trait InlinableElements:
-  def toPrimitiveElements[A](
+  def toPrimitiveElements[A >: FormattedString](
       formatting: RichStringFormatting
   ): List[HBoxElem[A]]
 

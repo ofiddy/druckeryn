@@ -28,7 +28,7 @@ import scala.collection.immutable.Queue
 import druckeryn.DocumentStructure.Manuscript
 
 type DisplayFuncType =
-  [A >: SectionTitle, M <: Manuscript[A, M]] => (
+  [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] => (
       CodexStyle[A],
       SectionStyling
   ) => ElementToHBoxSetter[SectionTitle, A, M]
@@ -169,7 +169,7 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
       )
 
 def DefaultSectionDisplay: DisplayFuncType =
-  [A >: SectionTitle, M <: Manuscript[A, M]] =>
+  [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] =>
     (
         cs: CodexStyle[A],
         ss: SectionStyling

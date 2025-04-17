@@ -69,11 +69,11 @@ object PlainTextSource:
 
   def defaultCodexSet(using cs: CodexStyle[Elements]) =
     manuscriptToCodex[Elements, PlainTextConcrete[Nothing]](
-      elementToHBox[Elements, TextResult[Nothing]],
+      elementToHBox[Elements, PlainTextConcrete[Nothing]],
       cs
     )
 
-  def elementToHBox[A >: Elements, P <: PlainTextSource[A, P]](using
+  def elementToHBox[A >: Elements, P <: Manuscript[A, P]](using
       c: CodexStyle[A]
   ): ElementToHBoxSetter[Elements, A, P] =
     pts ?=>
