@@ -55,6 +55,7 @@ object RichText:
   extension (s: String)
     def withFormatting(r: RichStringFormatting) = FormattedString(s, r)
     def <#(r: RichStringFormatting) = s.withFormatting(r)
+    def awaitFormatting = StringAwaitingFormatting(s, identity)
 
   @tailrec
   def formattedStringToHBoxes[A >: FormattedString](

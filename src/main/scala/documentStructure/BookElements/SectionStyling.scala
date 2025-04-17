@@ -26,6 +26,7 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBoxElem
 import scala.collection.immutable.Queue
 import druckeryn.DocumentStructure.Manuscript
+import druckeryn.RichText.awaitFormatting
 
 type DisplayFuncType =
   [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] => (
@@ -176,57 +177,9 @@ def DefaultSectionDisplay: DisplayFuncType =
     ) =>
       val dottedSections = (levels: List[Int]) =>
         (section: SectionTitle, styling: SectionStyling) =>
-          section.titleBody.flatMap(i =>
-            i.toPrimitiveElements[A](styling.contentStyling.formatting)
-          )
+          section.titleBody
+            .prepended((levels.mkString(".") + " - ").awaitFormatting)
+            .flatMap(i =>
+              i.toPrimitiveElements[A](styling.contentStyling.formatting)
+            )
       singleLineDisplay[A, M](dottedSections)(cs, ss)
-
-// def DefaultSectionDisplay = [A >: FormattedString | SectionTitle] =>
-//   (s: SectionTitle, styling: SectionStyling) =>
-//     List(
-//       Paragraph(
-//         ContainerHBox(
-//           formattedStringToHBoxes[A](
-//             Nil,
-//             styling.displayFunc(s.calculatedSectionPath, s.text),
-//             styling.contentStyling.formatting
-//           ) :+ PrimitiveHBox(0, 0, 0, s) :+ finishingGlue :+ finishingPenalty
-//         ),
-//         styling.contentStyling
-//       )
-//   )
-
-// def TwoLineChapterDisplay =
-//   (
-//       line1F: RichStringFormatting,
-//       line2F: RichStringFormatting
-//   ) =>
-//     [A >: FormattedString | SectionTitle] =>
-//       (s: SectionTitle, styling: SectionStyling) =>
-//         List(
-//           Paragraph(
-//             ContainerHBox(
-//               (formattedStringToHBoxes[A](
-//                 Nil,
-//                 s"Chapter ${s.calculatedSectionPath.mkString(".")}",
-//                 line1F
-//               ) :+ finishingGlue :+ finishingPenalty)
-//             ),
-//             styling.contentStyling.copy(formatting = line1F)
-//           ),
-//           Paragraph(
-//             ContainerHBox(
-//               (formattedStringToHBoxes[A](
-//                 Nil,
-//                 s.text,
-//                 line2F
-//               ) :+ PrimitiveHBox(
-//                 0,
-//                 0,
-//                 0,
-//                 s
-//               ) :+ finishingGlue :+ finishingPenalty)
-//             ),
-//             styling.contentStyling.copy(formatting = line2F)
-//           )
-//       )
