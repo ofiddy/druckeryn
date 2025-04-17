@@ -54,7 +54,7 @@ val ChapterDefaultStyle = SectionStyling(
   spaceAbove = 30,
   spaceBelow = 16,
   inlined = false,
-  displayFunc = DefaultSectionDisplay
+  displayFunc = TwoLineDisplay
 )
 
 val SectionDefaultStyle = SectionStyling(
@@ -121,9 +121,6 @@ def getSectionOccurencesString[A >: SectionTitle](
         case _ => m
     )
     .withDefaultValue(0)
-  // val levelMap =
-  //   (levelMap1 + ((thisLevel, levelMap1.getOrElse(thisLevel, 0) + 1)))
-  //     .filterKeys(_ <= thisLevel)
   Range(
     levelMap.keySet.minOption.getOrElse(0),
     levelMap.keySet.maxOption.getOrElse(0) + 1
@@ -142,7 +139,6 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
 ): ElementToHBoxSetter[SectionTitle, A, M] = book ?=>
   (sectionTitle, overall, currentParagraph) =>
     val levels = getSectionOccurencesString(book.contents.toList, sectionTitle)
-    val prefix = levels.mkString(".")
     val cBox = levelDisplay(levels)(sectionTitle, styling)
     val overall2 =
       if !currentParagraph.isEmpty then
@@ -184,3 +180,46 @@ def DefaultSectionDisplay: DisplayFuncType =
               i.toPrimitiveElements[A](styling.contentStyling.formatting)
             )
       singleLineDisplay[A, M](dottedSections)(cs, ss)
+
+def TwoLineDisplay: DisplayFuncType =
+  [A >: SectionTitle | FormattedString, M <: Manuscript[A, M]] =>
+    (
+        cs: CodexStyle[A],
+        ss: SectionStyling
+    ) =>
+      book ?=>
+        (section, overall, currentParagraph) =>
+          val overall2 =
+            if currentParagraph.isEmpty then overall
+            else
+              overall enqueue Paragraph(
+                ContainerHBox(currentParagraph),
+                cs.paragraphStyling
+              )
+          val levels =
+            getSectionOccurencesString(book.contents.toList, section)
+          val aboveSubTitle =
+            ss.contentStyling.formatting -> (_ changeSizeBy -4)
+          (
+            overall2 enqueue Glue(ss.spaceAbove, 0, 0)
+              enqueue
+              Paragraph(
+                ContainerHBox(
+                  formattedStringToHBoxes(
+                    Nil,
+                    "Chapter " + levels.mkString("."),
+                    aboveSubTitle
+                  ) :+ finishingGlue :+ finishingPenalty
+                ),
+                ss.contentStyling.copy(formatting = aboveSubTitle)
+              ) enqueue
+              Paragraph(
+                ContainerHBox(
+                  section.titleBody.flatMap(i =>
+                    i.toPrimitiveElements[A](ss.contentStyling.formatting)
+                  ) :+ finishingGlue :+ finishingPenalty
+                ),
+                ss.contentStyling
+              ) enqueue Glue(ss.spaceBelow, 0, 0),
+            Nil
+        )

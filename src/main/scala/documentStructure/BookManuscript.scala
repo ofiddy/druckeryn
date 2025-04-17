@@ -79,6 +79,9 @@ object BookManuscript:
       // val levels = getSectionOccurencesString(contents.toList, 3)
       -SectionTitle(3)(text)
     }
+    def Chapter(text: InlinableElements*)(using b: BookStyling): Macro = > {
+      -SectionTitle(1)(text.toList)
+    }
 
     def mostRecentStyleSetter(using b: BookStyling) = contents.toList
       .map(isStyleSetter)

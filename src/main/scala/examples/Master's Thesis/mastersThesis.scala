@@ -21,6 +21,7 @@ import druckeryn.examples.mastersCitations.dslsWithScala
 import druckeryn.examples.mastersCitations.oxfordDictionaryOfPublishing
 import druckeryn.examples.mastersCitations.bringhurst
 import druckeryn.InspectionElements.Track
+import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 
 object mastersThesis:
   def genBook(path: String) =
