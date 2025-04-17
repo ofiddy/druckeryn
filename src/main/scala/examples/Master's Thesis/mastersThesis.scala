@@ -1,6 +1,7 @@
 package druckeryn.examples
 
 import druckeryn.BookManuscript.BookConcrete
+import documentStructure.BookElements.BookStyling
 import druckeryn.PdfCompiler.paginatedToPdf
 import druckeryn.Codex.CodexStyle
 import druckeryn.Codex.defaultCodexStyle
@@ -29,6 +30,10 @@ object mastersThesis:
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
+    val defaultParagraphStyle =
+      BookStyling().paragraphStyle.copy(interParagraphSkip = 8)
+    given style: BookStyling =
+      BookStyling().copy(paragraphStyle = defaultParagraphStyle)
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
 
     val text = manuscript write {
@@ -176,12 +181,10 @@ object mastersThesis:
     }
 
     val codexStyle: CodexStyle[CombinedElements] =
-      CodexStyle().copy(
-        pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
+      CodexStyle().copy(pageTemplate =
+        SingleColumnPageWithNumbers.copy(contentAreas =
           List(ContentTemplate((50, 30), (495, 730)))
-        ),
-        paragraphStyling =
-          CodexStyle().paragraphStyling.copy(interParagraphSkip = 8)
+        )
       )
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)

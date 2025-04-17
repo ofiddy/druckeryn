@@ -20,6 +20,7 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.FontWeightCommands._
 import druckeryn.BookElements._
 import druckeryn.BoxAndGlue.Paragraph
+import documentStructure.BookElements.BookStyling
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.DocumentStructure.BreakElement
@@ -60,7 +61,7 @@ object BookManuscript:
   class Book[A, B <: Book[A, B]]
       extends PlainTextSource[A | CombinedElements, Book[A, B]]:
     this: B =>
-    type StyledMacro = Macro
+    type StyledMacro = (BookStyling) ?=> Macro
 
     opaque type ListDepth = mutable.ArrayBuffer[Int]
     opaque type ChapterDepth = mutable.ArrayBuffer[Int]
@@ -69,23 +70,22 @@ object BookManuscript:
       def apply(s: String) = List(StringAwaitingFormatting(s, identity))
 
     // Section Presets
-    def Chapter(text: String): Macro = > {
+    def Chapter(text: String)(using b: BookStyling): Macro = > {
       // val levels = getSectionOccurencesString(contents.toList, 1)
       -SectionTitle(1)(text)
     }
-    def Section(text: String): Macro = > {
+    def Section(text: String)(using b: BookStyling): Macro = > {
       // val levels = getSectionOccurencesString(contents.toList, 2)
       -SectionTitle(2)(text)
     }
-    def SubSection(text: String): Macro = > {
+    def SubSection(text: String)(using b: BookStyling): Macro = > {
       // val levels = getSectionOccurencesString(contents.toList, 3)
       -SectionTitle(3)(text)
     }
-    def Chapter(text: InlinableElements*): Macro = > {
+    def Chapter(text: InlinableElements*)(using b: BookStyling): Macro = > {
       -SectionTitle(1)(text.toList)
     }
 
-    // TODO Delete
     def mostRecentStyleSetter(using b: BookStyling) = contents.toList
       .map(isStyleSetter)
       .findLast(_.isDefined)
@@ -152,20 +152,14 @@ object BookManuscript:
       )
     }
 
-    def P(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
-      (b: B) ?=>
-        val prevStyle: SettableOnce[ParagraphStyling] = SettableOnce()
-        b.add(ParagraphStyleSetter(f =>
-          prevStyle.set(f)
-          f
-        ))
-        // Hook for user-overriding styling
-        val startStyle = ParagraphStyleSetter(identity)
-        b.add(startStyle)
-        init
-        b.add(BreakElement(0))
-        b.add(ParagraphStyleSetter(_ => prevStyle.get.get))
-        startStyle
+    def P(init: B ?=> Unit)(using BookStyling): Macro =
+      given b: B = this
+      val prevStyle = b.mostRecentStyleSetter
+      b.add(prevStyle)
+      init
+      b.add(BreakElement(0))
+      b.add(prevStyle)
+      b
 
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
@@ -308,15 +302,7 @@ object BookManuscript:
       (x, overall, currentParagraph) =>
         x match
           case p: ParagraphStyleSetter =>
-            (
-              overall,
-              currentParagraph :+ PrimitiveHBox(0, 0, 0, p),
-              writeHead.updateCodexWriteHead(
-                writeHead.getCodexWriteHead.copy(paragraphStyling =
-                  p.f(writeHead.getCodexWriteHead.paragraphStyling)
-                )
-              )
-            )
+            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p), writeHead)
 
           // Should override PlainTextSource's behaviour
           case BreakElement(size) =>
