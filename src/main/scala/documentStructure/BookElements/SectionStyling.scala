@@ -34,10 +34,7 @@ type DisplayFuncType =
   [
       A >: SectionTitle | FormattedString,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
-  ] => (
-      CodexStyle[A],
-      SectionStyling
-  ) => ElementToHBoxSetter[SectionTitle, A, M]
+  ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle, A, M]
 
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
@@ -141,50 +138,48 @@ def singleLineDisplay[
         SectionTitle,
         SectionStyling
     ) => List[HBoxElem[A]]
-)(
-    cs: CodexStyle[A],
-    styling: SectionStyling
-): ElementToHBoxSetter[SectionTitle, A, M] = writeHead ?=>
-  (sectionTitle, overall, currentParagraph) =>
-    val levels =
-      getSectionOccurencesString(writeHead.getManuscriptContents, sectionTitle)
-    val cBox = levelDisplay(levels)(sectionTitle, styling)
-    val overall2 =
-      if !currentParagraph.isEmpty then
-        overall enqueue Paragraph(
-          ContainerHBox(
-            (
-              currentParagraph :+ finishingGlue :+ finishingPenalty
-            )
-          ),
-          cs.paragraphStyling
+)(styling: SectionStyling): ElementToHBoxSetter[SectionTitle, A, M] =
+  writeHead ?=>
+    (sectionTitle, overall, currentParagraph) =>
+      val levels =
+        getSectionOccurencesString(
+          writeHead.getManuscriptContents,
+          sectionTitle
         )
-      else overall
-    if styling.inlined then
-      (overall2 enqueue Glue(styling.spaceAbove, 0, 0), cBox, writeHead)
-    else
-      (
-        overall2 enqueue Glue(styling.spaceAbove, 0, 0) enqueue Paragraph(
-          ContainerHBox(
-            (
-              cBox :+ finishingGlue :+ finishingPenalty
-            )
-          ),
-          styling.contentStyling
-        ) enqueue Glue(styling.spaceBelow, 0, 0),
-        Nil,
-        writeHead
-      )
+      val cBox = levelDisplay(levels)(sectionTitle, styling)
+      val overall2 =
+        if !currentParagraph.isEmpty then
+          overall enqueue Paragraph(
+            ContainerHBox(
+              (
+                currentParagraph :+ finishingGlue :+ finishingPenalty
+              )
+            ),
+            writeHead.getCodexWriteHead.paragraphStyling
+          )
+        else overall
+      if styling.inlined then
+        (overall2 enqueue Glue(styling.spaceAbove, 0, 0), cBox, writeHead)
+      else
+        (
+          overall2 enqueue Glue(styling.spaceAbove, 0, 0) enqueue Paragraph(
+            ContainerHBox(
+              (
+                cBox :+ finishingGlue :+ finishingPenalty
+              )
+            ),
+            styling.contentStyling
+          ) enqueue Glue(styling.spaceBelow, 0, 0),
+          Nil,
+          writeHead
+        )
 
 def DefaultSectionDisplay: DisplayFuncType =
   [
       A >: SectionTitle | FormattedString,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
   ] =>
-    (
-        cs: CodexStyle[A],
-        ss: SectionStyling
-    ) =>
+    (ss: SectionStyling) =>
       val dottedSections = (levels: List[Int]) =>
         (section: SectionTitle, styling: SectionStyling) =>
           section.titleBody
@@ -192,17 +187,14 @@ def DefaultSectionDisplay: DisplayFuncType =
             .flatMap(i =>
               i.toPrimitiveElements[A](styling.contentStyling.formatting)
             )
-      singleLineDisplay[A, M](dottedSections)(cs, ss)
+      singleLineDisplay[A, M](dottedSections)(ss)
 
 def TwoLineDisplay: DisplayFuncType =
   [
       A >: SectionTitle | FormattedString,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
   ] =>
-    (
-        cs: CodexStyle[A],
-        ss: SectionStyling
-    ) =>
+    (ss: SectionStyling) =>
       writeHead ?=>
         (section, overall, currentParagraph) =>
           val overall2 =
@@ -210,7 +202,7 @@ def TwoLineDisplay: DisplayFuncType =
             else
               overall enqueue Paragraph(
                 ContainerHBox(currentParagraph),
-                cs.paragraphStyling
+                writeHead.getCodexWriteHead.paragraphStyling
               )
           val levels =
             getSectionOccurencesString(writeHead.getManuscriptContents, section)
