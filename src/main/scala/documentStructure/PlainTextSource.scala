@@ -96,7 +96,8 @@ object PlainTextSource:
                 ),
                 ParagraphStyling()
               ) enqueue Glue(size, 0, 0),
-              List()
+              List(),
+              pts
             )
 
           case (s: String) =>
@@ -106,7 +107,8 @@ object PlainTextSource:
                 currentParagraph,
                 s,
                 pts.getCodexWriteHead.defaultFormatting
-              )
+              ),
+              pts
             )
 
           case (f @ FormattedStringInspector(e, _, _)) =>
@@ -118,14 +120,15 @@ object PlainTextSource:
                   e.get.text,
                   e.get.formatting
                 )
-              else currentParagraph
+              else currentParagraph,
+              pts
             )
 
           case (t: Track) =>
-            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t))
+            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t), pts)
 
           case FormattedString(t, f) =>
-            (overall, formattedStringToHBoxes[A](currentParagraph, t, f))
+            (overall, formattedStringToHBoxes[A](currentParagraph, t, f), pts)
 
   def defaultCharacterStreamSet =
     manuscriptToCharacterStream[Elements, PlainTextConcrete[Nothing]](

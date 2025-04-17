@@ -144,10 +144,10 @@ def singleLineDisplay[
 )(
     cs: CodexStyle[A],
     styling: SectionStyling
-): ElementToHBoxSetter[SectionTitle, A, M] = book ?=>
+): ElementToHBoxSetter[SectionTitle, A, M] = writeHead ?=>
   (sectionTitle, overall, currentParagraph) =>
     val levels =
-      getSectionOccurencesString(book.getManuscriptContents, sectionTitle)
+      getSectionOccurencesString(writeHead.getManuscriptContents, sectionTitle)
     val cBox = levelDisplay(levels)(sectionTitle, styling)
     val overall2 =
       if !currentParagraph.isEmpty then
@@ -161,7 +161,7 @@ def singleLineDisplay[
         )
       else overall
     if styling.inlined then
-      (overall2 enqueue Glue(styling.spaceAbove, 0, 0), cBox)
+      (overall2 enqueue Glue(styling.spaceAbove, 0, 0), cBox, writeHead)
     else
       (
         overall2 enqueue Glue(styling.spaceAbove, 0, 0) enqueue Paragraph(
@@ -172,7 +172,8 @@ def singleLineDisplay[
           ),
           styling.contentStyling
         ) enqueue Glue(styling.spaceBelow, 0, 0),
-        Nil
+        Nil,
+        writeHead
       )
 
 def DefaultSectionDisplay: DisplayFuncType =
@@ -202,7 +203,7 @@ def TwoLineDisplay: DisplayFuncType =
         cs: CodexStyle[A],
         ss: SectionStyling
     ) =>
-      book ?=>
+      writeHead ?=>
         (section, overall, currentParagraph) =>
           val overall2 =
             if currentParagraph.isEmpty then overall
@@ -212,7 +213,7 @@ def TwoLineDisplay: DisplayFuncType =
                 cs.paragraphStyling
               )
           val levels =
-            getSectionOccurencesString(book.getManuscriptContents, section)
+            getSectionOccurencesString(writeHead.getManuscriptContents, section)
           val aboveSubTitle =
             ss.contentStyling.formatting -> (_ changeSizeBy -4)
           (
@@ -236,5 +237,6 @@ def TwoLineDisplay: DisplayFuncType =
                 ),
                 ss.contentStyling
               ) enqueue Glue(ss.spaceBelow, 0, 0),
-            Nil
+            Nil,
+            writeHead
         )

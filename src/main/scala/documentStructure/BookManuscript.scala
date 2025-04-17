@@ -327,7 +327,7 @@ object BookManuscript:
       (x, overall, currentParagraph) =>
         x match
           case p: ParagraphStyleSetter =>
-            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p))
+            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p), writeHead)
 
           // Should override PlainTextSource's behaviour
           case BreakElement(size) =>
@@ -344,14 +344,16 @@ object BookManuscript:
                 ),
                 style
               ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
-              List()
+              List(),
+              writeHead
             )
 
           case s: String =>
             val style = findNearestStyling(overall, currentParagraph)
             (
               overall,
-              formattedStringToHBoxes[A](currentParagraph, s, style.formatting)
+              formattedStringToHBoxes[A](currentParagraph, s, style.formatting),
+              writeHead
             )
 
           case Emphasis(text) =>
@@ -364,7 +366,8 @@ object BookManuscript:
                   t,
                   f -> writeHead.getCodexWriteHead.emphasis
                 )
-              )
+              ),
+              writeHead
             )
 
           case s: SectionTitle =>
@@ -381,7 +384,8 @@ object BookManuscript:
             val prevStyle = findNearestStyling(overall, currentParagraph)
             val bulletAndGlues =
               bulletToGlues[A](lb.styling, lb.depths, prevStyle.formatting)
-            if currentParagraph.isEmpty then (overall, List(bulletAndGlues))
+            if currentParagraph.isEmpty then
+              (overall, List(bulletAndGlues), writeHead)
             else
               (
                 overall enqueue Paragraph(
@@ -390,7 +394,8 @@ object BookManuscript:
                   ),
                   prevStyle
                 ),
-                List(bulletAndGlues)
+                List(bulletAndGlues),
+                writeHead
               )
 
           case e: Elements =>

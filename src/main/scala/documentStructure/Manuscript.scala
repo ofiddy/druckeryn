@@ -70,10 +70,11 @@ object DocumentStructure:
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
   type ElementToHBoxSetter[E, A >: E, M <: ManuscriptContentsWriteHead[A]] =
-    M ?=> (E, Queue[VBoxElem[A]], List[HBoxElem[A]]) => (
+    M ?=> (
+        E,
         Queue[VBoxElem[A]],
         List[HBoxElem[A]]
-    )
+    ) => (Queue[VBoxElem[A]], List[HBoxElem[A]], M)
 
   val manuscriptToCodex =
     [
@@ -90,21 +91,24 @@ object DocumentStructure:
               xs: List[A],
               overall: Queue[VBoxElem[A]],
               currentParagraph: List[HBoxElem[A]]
-          ): List[VBoxElem[A]] = xs match
-            case Nil if !currentParagraph.isEmpty =>
-              (overall enqueue Paragraph(
-                ContainerHBox(
-                  currentParagraph :+ finishingGlue :+ finishingPenalty
-                ),
-                ParagraphStyling()
-              )).toList
+          ): List[VBoxElem[A]] =
+            var currentWriteHead: M = writeHead
+            xs match
+              case Nil if !currentParagraph.isEmpty =>
+                (overall enqueue Paragraph(
+                  ContainerHBox(
+                    currentParagraph :+ finishingGlue :+ finishingPenalty
+                  ),
+                  ParagraphStyling()
+                )).toList
 
-            case Nil => overall.toList
+              case Nil => overall.toList
 
-            case x :: xs2 =>
-              val (overall2, currentParagraph2) =
-                setter(using writeHead)(x, overall, currentParagraph)
-              contentsToHBoxes(xs2, overall2, currentParagraph2)
+              case x :: xs2 =>
+                val (overall2, currentParagraph2, newWriteHead) =
+                  setter(using writeHead)(x, overall, currentParagraph)
+                currentWriteHead = newWriteHead
+                contentsToHBoxes(xs2, overall2, currentParagraph2)
 
           def paragraphsToVBoxes(
               ps: List[A]
