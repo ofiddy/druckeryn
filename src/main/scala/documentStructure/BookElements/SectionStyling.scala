@@ -134,7 +134,7 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
     levelDisplay: List[Int] => (
         SectionTitle,
         SectionStyling
-    ) => ContainerHBox[A]
+    ) => List[HBoxElem[A]]
 )(
     cs: CodexStyle[A],
     styling: SectionStyling
@@ -154,13 +154,13 @@ def singleLineDisplay[A >: SectionTitle, M <: Manuscript[A, M]](
           cs.paragraphStyling
         )
       else overall
-    if styling.inlined then (overall2, cBox.contents)
+    if styling.inlined then (overall2, cBox)
     else
       (
         overall2 enqueue Paragraph(
           ContainerHBox(
             (
-              currentParagraph :+ finishingGlue :+ finishingPenalty
+              cBox :+ finishingGlue :+ finishingPenalty
             )
           ),
           styling.contentStyling
@@ -176,10 +176,8 @@ def DefaultSectionDisplay: DisplayFuncType =
     ) =>
       val dottedSections = (levels: List[Int]) =>
         (section: SectionTitle, styling: SectionStyling) =>
-          ContainerHBox[A](
-            section.titleBody.flatMap(i =>
-              i.toPrimitiveElements(styling.contentStyling.formatting)
-            )
+          section.titleBody.flatMap(i =>
+            i.toPrimitiveElements[A](styling.contentStyling.formatting)
           )
       singleLineDisplay[A, M](dottedSections)(cs, ss)
 
