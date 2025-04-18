@@ -27,6 +27,14 @@ import druckeryn.examples.mastersCitations.practicalTypography
 import druckeryn.BookElements.WithFormatting
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.paragraphStyling.ParagraphStyling
+import java.awt.Color
+import druckeryn.examples.mastersCitations.writerImmortality
+import druckeryn.examples.mastersCitations.reaperMan
+import druckeryn.examples.mastersCitations.isoPdf
+import druckeryn.examples.mastersCitations.given_Conversion_String_Option
+import druckeryn.examples.mastersCitations.sileManual
+import druckeryn.examples.mastersCitations.historyOfDocumentPreparation
+import druckeryn.examples.mastersCitations.linuxCommandLine
 
 object mastersThesis:
   def genBook(path: String) =
@@ -35,6 +43,8 @@ object mastersThesis:
     import manuscript.given_Conversion_String_List
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
+
+    val troff: Macro = > { -Monospace("troff") }
 
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
 
@@ -109,7 +119,7 @@ object mastersThesis:
         -" seeks to advance the possibilities in a typesetting system's ";
         -em("usability"); -" and "; -em("extensibility"); -"."
 
-        -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author)."
+        -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author). "
         -"The content stage will be modular depending on the genre a writer desires: an essay, a fiction book, a theatre script, or any other kind of template. The other stages, on the other hand, must be modular depending on the medium of output: "
         -SmallCaps("pdf"); -" of a given size, HTML, "; -SmallCaps("epub");
         -" or anything else. "
@@ -171,6 +181,7 @@ object mastersThesis:
 
       SubSection("Choices of Semantics")
       P {
+        NoIndent
         -"Not all words in a source text are created equal. "
         -"Some characters, words, or sentences have a particular semantic meaning. "
         -"For instance, some sentences may be chapter titles, serving a different purpose to sentences that make up the content of a chapter. "
@@ -191,7 +202,90 @@ object mastersThesis:
         -", such as "; -SmallCaps("fortran"); -". "
 
       }
+      P {
+        -"Authors and novelists can use typography to communicate artistic intent in various ways. The practice of ";
+        -Font(_ withColour Color(255, 0, 0))("rubrication");
+        -" (print in red font) has been used for emphasis since 1200 BC ";
+        Cite(writerImmortality); -". "
+        -"A slightly more recent example lies in the works of Terry Pratchett: one character's dialogue is set in ";
+        -SmallCaps(
+          "small caps , and usually eschews speech marks while retaining other punctuation "
+        ); Cite(reaperMan); -". "
+        -"Small caps were chosen for this character's dialogue due to the effect the font's shape has on the reader. "
+        -"It could not be so easily substituted without affecting the artistic intent of the work, while the choice of italics or bold for emphasis could be considered a more utilitarian concern."
+      }
 
+      Section("Digital Typesetting")
+      P {
+        NoIndent
+        -"If typesetting is solely the process of arranging text and glyphs (and therefore also the space around them), a minimal piece of software to ``do typesetting'' is easy to imagine. "
+        -"The data would likely consist of a list of pages and their corresponding sizes and contents, where the contents are specific glyphs at specific positions from specific fonts. "
+        -"The user interface would either be a textual format, entering glyph IDs and font IDs in order, or a simple drag-and-drop WYSIWYG GUI. "
+        -"Using this software would be not far removed from the original practice of typesetting, moving blocks of metal type in a physical frame to a configuration suitable for printing, and that also produces appealing typography. "
+        -"The "; -SmallCaps("pdf");
+        -" format developed originally by Adobe is an example of such a data format ";
+        Cite(isoPdf); -". "
+      }
+      P {
+        -"Of far more interest is software that "; -em("produces");
+        -" typesetting, but that performs more tasks than simple glyph selection and placement. "
+        -"Such software can be referred to as a “typesetting system” to account for the additional responsibilities ";
+        Cite(texbook, ", p.91")
+        -"The purpose of such systems is “to produce beautiful printed documents from raw content” ";
+        Cite(sileManual, ", p.91"); -". "
+        -"In other words, a typesetting system applies principles of typography to a source file, consisting of textual content and ";
+        -em("markup");
+        -" (typographical instructions), to produce a fully typeset document with appealing typography."
+      }
+
+      Section("Early typesetting systems – ", Monospace("roff, troff"))
+      P {
+        NoIndent
+        -"While the earliest layout engine comprising of markup is up for debate, perhaps the earliest ";
+        -em("influential"); -" system was "; -SmallCaps("runoff"); -" ";
+        Cite(historyOfDocumentPreparation); -", ported to Unix as ";
+        -Monospace("roff"); -". "
+        -"For typesetting, it was quickly superseded by its descendant, ";
+        troff; Cite(linuxCommandLine, ", p.322"); -"."
+      }
+      P {
+        -"Each command in "; troff;
+        -" is entered on its own line in the source document. "
+        -"The most simple command is a line of plain text with no markup, which is reproduced verbatim in the final product. "
+        -"For instance, "; -Monospace(".SP 2");
+        -" inserts a line space of width two. "
+        -Monospace(".B"); -" bolds the text following it on the line. ";
+        -Monospace(".PP"); -" starts a new paragraph, while ";
+        -Monospace(".PS 14");
+        -" sets the current font to one with point size 14."
+      }
+      P {
+        troff;
+        -" automatically handles linebreaking, hyphenation, and pagination in a few set formats. "
+        -"Difficult to use directly, it was instead shipped to users with several macro packages, each one defining several commands. ";
+        -"For example "; -Monospace("mm");
+        -" is the package for creating memorandums, defining macros for setting the margin sizes, address, and title, for instance. "
+        -"Users can also customise and create their own macros."
+      }
+      P {
+        -"There are several idiosyncracies in "; troff; -". "
+        -"For instance, the "; -Monospace(".B ");
+        -"command to bold text sets all text afterwards to be in a bold typeface, unless there is text on the same line, but only if that text is just a single word. "
+        -"In addition, there is no closure or ‘undoing’ of a formatting command: bold cannot be un-set, but instead the style previously must be manually set. "
+        -"This can lead to issues re-using macros if a macro makes an incorrect assumption about the context it is used in. "
+      }
+      P {
+        -"In addition, as every "; troff;
+        -" command is very similar in appearance, legibility is a pressing concern. "
+        -"It can be very difficult to read a source text and understand it, a problem compounded by the fact that the short length of macros leaves their function opaque, and that text must be broken up into different lines for different typesetting effects."
+      }
+      P {
+        -"The macro packages are capable of automating some content generation tasks. "
+        -"For instance, the "; Monospace(".NH");
+        -" command automatically generates heading numbers. "
+        -"However, once again the utility is limited by the interface's poor legibility. "
+        -"That command, rather than defining a notion of chapters, headings, sections and subsections, leaves the user to input an arbitrary number for the ‘depth’ of the section."
+      }
       -Bibliography()
     }
 

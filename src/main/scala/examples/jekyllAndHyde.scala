@@ -29,6 +29,7 @@ import java.awt.Color
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.BookManuscript.CombinedElements
 import druckeryn.Codex.SingleColumnPageWithNumbers
+import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 
 object jekyllAndHyde {
   def genBook(path: String) =

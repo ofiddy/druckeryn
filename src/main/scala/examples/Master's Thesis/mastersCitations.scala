@@ -4,6 +4,9 @@ import druckeryn.citation.Book
 import druckeryn.citation.Misc
 import druckeryn.citation.PhdThesis
 import druckeryn.citation.InProceedings
+import druckeryn.citation.TechReport
+import druckeryn.citation.Manual
+import druckeryn.citation.Article
 
 object mastersCitations:
   given Conversion[String, Option[String]] with
@@ -88,4 +91,56 @@ object mastersCitations:
     year = 2013,
     howPublished = "https://practicaltypography.com/",
     note = "Online; accessed 4-January-2025"
+  )
+
+  val writerImmortality = Misc(
+    author = "University College London",
+    title = "The immortality of the writer",
+    year = 2003,
+    howPublished =
+      "https://www.ucl.ac.uk/museums-static/digitalegypt/literature/authorspchb.html",
+    note = "Online; accessed 4-January-2025"
+  )
+
+  val reaperMan = Book(
+    author = "Terry Pratchett",
+    publisher = "Victor Gollancz",
+    title = "Reaper Man",
+    year = 1991
+  )
+
+  val isoPdf = TechReport(
+    repType = "Standard",
+    month = "mar",
+    year = 2020,
+    title = "Document management — Portable document format",
+    number = "2020",
+    address = "Geneva, CH",
+    institution = "International Organization for Standardization",
+    author = "International Organization for Standardization"
+  )
+
+  val sileManual = Manual(
+    title = "The SILE Book",
+    author = "Simon Clozen and Caleb Maclennan et al.",
+    note = "Online; accessed 4-January-2025"
+  )
+
+  val historyOfDocumentPreparation = Article(
+    title =
+      "Important papers in the history of document preparation systems: basic sources",
+    year = 1992,
+    volume = "5",
+    number = "1",
+    journal = "Electron. Publ. Origin. Dissem. Des.",
+    month = "March",
+    pages = "19–44",
+    author = "Furuta, Richard"
+  )
+
+  val linuxCommandLine = Book(
+    author = "William Shotts",
+    publisher = "William Pollock",
+    title = "The Linux Command Line, 2nd Edition: A Complete Introduction",
+    year = 2019
   )

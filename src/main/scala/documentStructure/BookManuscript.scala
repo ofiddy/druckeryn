@@ -81,9 +81,10 @@ object BookManuscript:
     def Chapter(text: String): Macro = > {
       -SectionTitle(1)(text)
     }
-    def Section(text: String): Macro = > {
-      -SectionTitle(2)(text)
-    }
+    def Section(text: (InlinableElements | List[InlinableElements])*): Macro =
+      > {
+        -SectionTitle(2)(mixFlatten(text).toList)
+      }
     def SubSection(text: String): Macro = > {
       -SectionTitle(3)(text)
     }
@@ -91,12 +92,7 @@ object BookManuscript:
         text: (InlinableElements | List[InlinableElements])*
     ): Macro = > {
       -SectionTitle(1)(
-        text
-          .flatMap(_ match
-            case i: InlinableElements        => List(i)
-            case is: List[InlinableElements] => is
-          )
-          .toList
+        mixFlatten(text).toList
       )
     }
 
