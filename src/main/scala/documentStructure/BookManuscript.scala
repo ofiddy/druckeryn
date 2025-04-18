@@ -305,7 +305,7 @@ object BookManuscript:
               overall,
               text.foldLeft(currentParagraph)((c, tf) =>
                 c ++ tf.toPrimitiveElements(
-                  writeHead.getCodexWriteHead.paragraphStyling.formatting
+                  writeHead.getCodexWriteHead.paragraphStyling.formatting -> (_ printed Italic)
                 )
               ),
               writeHead
