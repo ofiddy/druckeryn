@@ -51,6 +51,7 @@ import druckeryn.presetFonts.Galdeano.galdeano_regular_face
 import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 
 object BookManuscript:
 
@@ -63,6 +64,10 @@ object BookManuscript:
     this: B =>
     type Macro = B ?=> B
     type StyledMacro = (BookStyling) ?=> Macro
+
+    extension (is: List[StringAwaitingFormatting])
+      def unary_-(using m: B) =
+        is.foreach(m.add(_))
 
     // Encapsulated to prevent other potential ArrayBuffers being used as list depths
     case class ListDepth(ds: mutable.ArrayBuffer[Int])
@@ -178,43 +183,38 @@ object BookManuscript:
     def code: String => StyledMacro = Monospace
     def SmallCaps(s: String): StyledMacro = > { -toSmallCaps(s) }
 
-    def TeX: StyledMacro = > {
-      // val font = mostRecentStyleSetter.style.formatting.font
-      // -"T";
-      // -FormattedString(
-      //   "E",
-      //   RichStringFormatting(font, 0, 0.225f * font.pointSize)
-      // );
-      // -"X"
-    }
-    def LaTeX: StyledMacro = > {
-      // val font = mostRecentStyleSetter.style.formatting.font
-      // -"L"
-      // -FormattedString(
-      //   "A",
-      //   RichStringFormatting(
-      //     font = font changeSizeBy -(font.pointSize * 0.2f),
-      //     -font.pointSize * 0.2f,
-      //     -0.2f * font.pointSize,
-      //     kerning = -0.30f * font.pointSize
-      //   )
-      // )
-      // TeX
-    }
+    def TeX: List[StringAwaitingFormatting] = List(
+      "T",
+      StringAwaitingFormatting(
+        "E",
+        rsf => rsf.copy(yPointOffset = rsf.font.pointSize * 0.225f)
+        // RichStringFormatting(font, 0, 0.225f * font.pointSize)
+      ),
+      "X"
+    )
 
-    def Druckeryn: StyledMacro =
-      // val mostRecentFormat = mostRecentStyleSetter.style.formatting;
-      > {
-        // -FormattedString(
-        //   "Druckeryn",
-        //   mostRecentFormat.copy(font =
-        //     druckeryn.Fonts.Font(
-        //       galdeano_regular_face,
-        //       mostRecentFormat.font.pointSize
-        //     )
-        //   )
-        // )
-      }
+    def LaTeX: List[StringAwaitingFormatting] = (List(
+      "L",
+      StringAwaitingFormatting(
+        "A",
+        rsf =>
+          rsf.copy(
+            font = rsf.font changeSizeBy -(rsf.font.pointSize * 0.2f),
+            xPointOffset = -rsf.font.pointSize * 0.2f,
+            yPointOffset = -rsf.font.pointSize * 0.2f,
+            kerning = -0.4f * rsf.font.pointSize
+          )
+      )
+    ): List[StringAwaitingFormatting]) ++ TeX
+
+    def Druckeryn =
+      StringAwaitingFormatting(
+        "Druckeryn",
+        rsf =>
+          rsf.copy(font =
+            druckeryn.Fonts.Font(galdeano_regular_face, rsf.font.pointSize)
+          )
+      )
 
     def Cite(c: Citation, annotate: Option[String] = None): Macro =
       > {

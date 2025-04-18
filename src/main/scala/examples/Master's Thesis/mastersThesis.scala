@@ -44,7 +44,7 @@ object mastersThesis:
         -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights ";
         Cite(wordBible); -". "
         -"However, among scientific and academic authors, plain text tools such as ";
-        LaTeX; -" have come to dominate "; Cite(overleafLatexUsers); -". "
+        -LaTeX; -" have come to dominate "; Cite(overleafLatexUsers); -". "
         -"They allow easy composition of complex layouts of text and mathematics, and automatically handle problems such as word arrangement, font selection, and section and page numbering, allowing the author to ostensibly focus solely on the content of their writing. "
         -"These "; em("typesetting systems");
         -" require a user to annotate source text with "; em("markup");
@@ -54,7 +54,7 @@ object mastersThesis:
       P {
         -"Initially, these systems required inputting typesetting instructions. "
         -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting, referred to as the seperation of content and presentation. "
-        LaTeX; -" achieves this with "; TeX;
+        -LaTeX; -" achieves this with "; -TeX;
         -" macros, while HTML (and its companion CSS) is a more obvious and separate example of this split, albeit one that does not strictly qualify as a typesetting system ";
         Cite(cssThesis); -"."
       }
@@ -74,7 +74,7 @@ object mastersThesis:
         SmallCaps("epub"); -" or occasionally HTML"
         -" alongside physical releases, and turned into scripts for voice actors to use when recording audiobooks ";
         Cite(craftingInterpreters);
-        -". Scientific writers often write papers or books in "; LaTeX;
+        -". Scientific writers often write papers or books in "; -LaTeX;
         -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
       }
       P {
@@ -93,7 +93,7 @@ object mastersThesis:
       }
       P {
         -"The plan is to create a DSL within Scala, tentatively named ";
-        Druckeryn
+        -Druckeryn
         -" , to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography."
         -"The intent is for a user to describe a source text once. Markup will imbue the text with semantic meaning. Then, the writer specifies typesetting rules and logic for each semantic object per output medium."
       }
