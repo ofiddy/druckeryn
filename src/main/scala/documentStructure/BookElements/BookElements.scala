@@ -15,8 +15,13 @@ case class ParagraphStyleSetter(style: ParagraphStyling) extends BookElements
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
 case class Emphasis(text: List[FormattedString]) extends BookElements
 
-case class ListBulletpoint(styling: BulletListStyling, depths: List[Int])
-    extends BookElements
+case class ListBulletpoint(depths: List[Int]) extends BookElements
+
+case class Bibliography() extends BookElements
+class CitationElement(
+    val citation: Citation,
+    val annotation: Option[String] = None
+) extends BookElements
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)

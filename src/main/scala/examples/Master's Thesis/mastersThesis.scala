@@ -22,6 +22,7 @@ import druckeryn.examples.mastersCitations.oxfordDictionaryOfPublishing
 import druckeryn.examples.mastersCitations.bringhurst
 import druckeryn.InspectionElements.Track
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.BookElements.Bibliography
 
 object mastersThesis:
   def genBook(path: String) =
@@ -110,7 +111,7 @@ object mastersThesis:
         -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author)."
         -"The content stage will be modular depending on the genre a writer desires: an essay, a fiction book, a theatre script, or any other kind of template. The other stages, on the other hand, must be modular depending on the medium of output: "
         SmallCaps("pdf"); -" of a given size, HTML, "; SmallCaps("epub");
-        -" or anything else."
+        -" or anything else. "
         -"Key to this project will be utilising Scala's extremely powerful type system to create constructs that allow for the benefits and safety of a strict type system, without sacrificing ease of use or legibility."
       }
 
@@ -177,7 +178,7 @@ object mastersThesis:
         -"This can be in addition to increasing the amount of space before or after the heading."
       }
 
-      Bibliography
+      -Bibliography()
     }
 
     val codexStyle: CodexStyle[CombinedElements] =

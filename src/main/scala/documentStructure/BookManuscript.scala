@@ -59,18 +59,19 @@ object BookManuscript:
   type CombinedElements = BookElements | Elements
 
   class Book[A, B <: Book[A, B]]
-      extends PlainTextSource[A | CombinedElements, Book[A, B]]:
+      extends PlainTextSource[A | CombinedElements, B]:
     this: B =>
+    type Macro = B ?=> B
     type StyledMacro = (BookStyling) ?=> Macro
 
-    opaque type ListDepth = mutable.ArrayBuffer[Int]
-    opaque type ChapterDepth = mutable.ArrayBuffer[Int]
+    // Encapsulated to prevent other potential ArrayBuffers being used as list depths
+    case class ListDepth(ds: mutable.ArrayBuffer[Int])
 
     given Conversion[String, List[InlinableElements]] with
       def apply(s: String) = List(StringAwaitingFormatting(s, identity))
 
     // Section Presets
-    def Chapter(text: String)(using b: BookStyling): Macro = > {
+    def Chapter(text: String): Macro = > {
       // val levels = getSectionOccurencesString(contents.toList, 1)
       -SectionTitle(1)(text)
     }
@@ -127,24 +128,24 @@ object BookManuscript:
       )
     }
 
-    def Bibliography(using cs: mutable.IndexedBuffer[Citation]): StyledMacro =
-      val bs = summon[BookStyling]
+    // def Bibliography(using cs: mutable.IndexedBuffer[Citation]): StyledMacro =
+    //   val bs = summon[BookStyling]
 
-      > {
-        -BreakElement(Float.MaxValue)
-        StartList {
-          cs.toList.zipWithIndex.foreach(ci =>
-            val (c, i) = ci
-            -ListBulletpoint(
-              summon[BookStyling].bibliographyLabelStyle,
-              List(i + 1)
-            )
-            unsrtnat_citationToFormattedStrings(c, bs.paragraphStyle.formatting)
-              .foreach(f => -f)
-            -BreakElement(0)
-          )
-        }
-      }
+    //   > {
+    //     -BreakElement(Float.MaxValue)
+    //     StartList {
+    //       cs.toList.zipWithIndex.foreach(ci =>
+    //         val (c, i) = ci
+    //         -ListBulletpoint(
+    //           summon[BookStyling].bibliographyLabelStyle,
+    //           List(i + 1)
+    //         )
+    //         unsrtnat_citationToFormattedStrings(c, bs.paragraphStyle.formatting)
+    //           .foreach(f => -f)
+    //         -BreakElement(0)
+    //       )
+    //     }
+    //   }
 
     def em(text: String): StyledMacro = > {
       -Emphasis(
@@ -153,20 +154,20 @@ object BookManuscript:
     }
 
     def P(init: B ?=> Unit)(using BookStyling): Macro =
-      given b: B = this
-      val prevStyle = b.mostRecentStyleSetter
-      b.add(prevStyle)
-      init
-      b.add(BreakElement(0))
-      b.add(prevStyle)
-      b
+      (b: B) ?=>
+        val prevStyle = b.mostRecentStyleSetter
+        b.add(prevStyle)
+        init
+        b.add(BreakElement(0))
+        b.add(prevStyle)
+        b
 
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
-        depths: ListDepth = mutable.ArrayBuffer()
+        depths: ListDepth = ListDepth(mutable.ArrayBuffer())
     ): StyledMacro =
       given b: B = this
-      depths += 0
+      depths.ds += 0
       b.add(BreakElement(0))
       val prevStyleSetter = b.mostRecentStyleSetter
       val prevStyle = prevStyleSetter.style
@@ -185,10 +186,10 @@ object BookManuscript:
         bs: BookStyling
     ): Macro =
       given b: B = this
-      val lastDepth = depths.last
-      depths.dropRightInPlace(1).addOne(lastDepth + 1)
+      val lastDepth = depths.ds.last
+      depths.ds.dropRightInPlace(1).addOne(lastDepth + 1);
+      > { -ListBulletpoint(depths.ds.toList) }
 
-      > { -ListBulletpoint(bs.listBulletStyle, depths.toList) }
     def +(using depths: ListDepth, bs: BookStyling): Macro =
       BulletPoint
 
@@ -258,26 +259,21 @@ object BookManuscript:
         )
       }
 
-    def Cite(c: Citation, annotate: Option[String] = None)(using
-        cs: mutable.IndexedBuffer[Citation]
-    ): StyledMacro =
-      val citeNumber =
-        if cs.contains(c) then cs.indexOf(c) + 1
-        else
-          cs += c
-          cs.length
-      val style = mostRecentStyleSetter.style.formatting
-
+    def Cite(c: Citation, annotate: Option[String] = None): Macro =
       > {
-        summon[BookStyling]
-          .citationInlineLabel(
-            c,
-            cs.toList,
-            style -> (_ printed Unstyled),
-            annotate
-          )
-          .foreach(f => -f)
+        -CitationElement(c, annotate)
       }
+
+    //   > {
+    //     summon[BookStyling]
+    //       .citationInlineLabel(
+    //         c,
+    //         cs.toList,
+    //         style -> (_ printed Unstyled),
+    //         annotate
+    //       )
+    //       .foreach(f => -f)
+    //   }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
@@ -361,7 +357,11 @@ object BookManuscript:
           case lb: ListBulletpoint =>
             val style = writeHead.getCodexWriteHead.paragraphStyling
             val bulletAndGlues =
-              bulletToGlues[A](lb.styling, lb.depths, style.formatting)
+              bulletToGlues[A](
+                writeHead.getCodexWriteHead.listBulletStyling,
+                lb.depths,
+                style.formatting
+              )
             if currentParagraph.isEmpty then
               (overall, List(bulletAndGlues), writeHead)
             else
@@ -375,6 +375,60 @@ object BookManuscript:
                 List(bulletAndGlues),
                 writeHead
               )
+
+          case bib: Bibliography =>
+            val citations: List[Citation] =
+              writeHead.getManuscriptContents.collect {
+                case c: CitationElement => c.citation
+              }.distinct
+            val cs = writeHead.getCodexWriteHead
+            val paragraphStyling =
+              cs.paragraphStyling.copy(marginLeft =
+                cs.paragraphStyling.marginLeft + cs.listTextIndent
+              )
+            val cs2 =
+              cs.copy(
+                listBulletStyling = cs.bibliographyCitationLabel,
+                paragraphStyling = paragraphStyling
+              )
+            val writeHead2 = writeHead.updateCodexWriteHead(cs2)
+            val bibList =
+              citations.zipWithIndex.flatMap((cite, i) =>
+                ListBulletpoint(List(i + 1)) +: cs2.citationStyle(
+                  cite,
+                  cs2.paragraphStyling.formatting
+                ) :+ BreakElement(0)
+              )
+            val (finalOverall, finalPara) = bibList.foldLeft(
+              (overall enqueue Glue(Integer.MAX_VALUE, 0, 0), currentParagraph)
+            )((q_p, elem) =>
+              val (overall, para) = q_p
+              val (overall2, para2, _) =
+                elementToHBox(using writeHead2)(elem, overall, para)
+              (overall2, para2)
+            )
+            (finalOverall, finalPara, writeHead)
+
+          case c: CitationElement =>
+            val distinctCitations: List[Citation] =
+              writeHead.getManuscriptContents.collect {
+                case c: CitationElement =>
+                  c.citation
+              }.distinct
+            val citationInline =
+              writeHead.getCodexWriteHead.inlineCitationLabel(
+                c.citation,
+                distinctCitations,
+                writeHead.getCodexWriteHead.paragraphStyling.formatting,
+                c.annotation
+              )
+            (
+              overall,
+              citationInline.foldLeft(currentParagraph)((p, fs) =>
+                formattedStringToHBoxes(p, fs.text, fs.formatting)
+              ),
+              writeHead
+            )
 
           case e: Elements =>
             druckeryn.PlainTextSource

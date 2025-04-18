@@ -42,6 +42,13 @@ import druckeryn.BookElements.SubSectionDefaultStyle
 import druckeryn.BookElements.SectionStyling
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.DocumentStructure.WriteHead
+import druckeryn.BookElements.BulletListDefaultStyling
+import druckeryn.BookElements.BulletListStyling
+import druckeryn.RichText.<#
+import java.awt.Color
+import druckeryn.citation.Citation
+import druckeryn.citation.citationNumber
+import druckeryn.citation.unsrtnat_citationToFormattedStrings
 
 object Codex:
   trait CodexStyleWriteHead[A, W <: CodexStyleWriteHead[A, W]]
@@ -61,7 +68,27 @@ object Codex:
         (1, ChapterDefaultStyle),
         (2, SectionDefaultStyle),
         (3, SubSectionDefaultStyle)
-      )
+      ),
+      listBulletStyling: BulletListStyling = BulletListDefaultStyling,
+      bibliographyCitationLabel: BulletListStyling = BulletListStyling(
+        bulletFunc = (depths, f) =>
+          List(
+            "[" <# f,
+            (depths.last).toString() <# f -> (_ withColour Color(0, 0, 255)),
+            "]" <# f
+          ),
+        bulletTextSpacing = 36,
+        inlined = false
+      ),
+      inlineCitationLabel: (
+          Citation,
+          List[Citation],
+          RichStringFormatting,
+          Option[String]
+      ) => List[FormattedString] = citationNumber,
+      citationStyle: (Citation, RichStringFormatting) => List[FormattedString] =
+        unsrtnat_citationToFormattedStrings,
+      listTextIndent: Float = 48
   ):
     def defaultFormatting = RichStringFormatting(font = defaultFont)
 
