@@ -24,6 +24,7 @@ import druckeryn.InspectionElements.Track
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.BookElements.Bibliography
 import druckeryn.BookElements.Emphasis
+import druckeryn.examples.mastersCitations.practicalTypography
 
 object mastersThesis:
   def genBook(path: String) =
@@ -177,6 +178,18 @@ object mastersThesis:
         -"Typesetting is a common method of capturing this semantic meaning and communicating it to the reader. "
         -"In the example of chapter titles or other headings, they may be distinguished by selecting a font that is of a larger size, or bolded. "
         -"This can be in addition to increasing the amount of space before or after the heading."
+      }
+      P {
+        -"Inlined text with separate semantic significance can also be easily distinguished with typesetting. "
+        -"The author and typesetter may wish to emphasise certain text through various methods, such as ";
+        i("italic fonts, "); b("bolded fonts, ");
+        -underlined("underlining the text"); -", or doing "
+        //  {underlining the text}, or doing \textit{\textbf{\underline{any combination thereof}}}. "
+        -"For emphasis in a serifed font, italic text is generally preferred ";
+        Cite(practicalTypography); -" . "
+        -"Many acronyms and initialisms are set in "; SmallCaps("small caps");
+        -", such as "; SmallCaps("fortran"); -". "
+
       }
 
       -Bibliography()

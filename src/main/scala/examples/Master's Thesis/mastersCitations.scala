@@ -81,3 +81,11 @@ object mastersCitations:
     title = "The Elements of Typographic Style",
     year = 2004
   )
+
+  val practicalTypography = Misc(
+    author = "Matthew Butterick",
+    title = "Practical Typography",
+    year = 2013,
+    howPublished = "https://practicaltypography.com/",
+    note = "Online; accessed 4-January-2025"
+  )

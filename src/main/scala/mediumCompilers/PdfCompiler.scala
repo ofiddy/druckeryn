@@ -73,6 +73,8 @@ object PdfCompiler:
     outputDoc.open()
     val cb = instance.getDirectContent()
 
+    var underlining = false
+
     document.getPages.foreach(p =>
       val (pageWidth, pageHeight) = p.sizeInPoints
       outputDoc.setPageSize(new Rectangle(pageWidth, pageHeight))
@@ -109,6 +111,15 @@ object PdfCompiler:
                 val yOffset = contents.formatting.yPointOffset
                 cb.setTextMatrix(x + xOffset, y - yOffset)
                 cb.showText(contents.text)
+
+                // Add underline
+                underlining = contents.formatting.underlined
+                if underlining then
+                  cb.moveTo(x, y - 0.5f)
+                  cb.setLineWidth(0.4f)
+                  cb.lineTo(x + width, y - 0.5f)
+                  cb.stroke()
+
                 cb.setTextMatrix(x + width, y)
 
               case Glue(ideal, shrink, stretch) =>
@@ -117,6 +128,11 @@ object PdfCompiler:
                 val glueDiff =
                   if spaceDiff < 0 then shrink * (spaceDiff / lineShrink)
                   else stretch * (spaceDiff / lineStretch)
+                if underlining then
+                  cb.moveTo(x, y - 0.5f)
+                  cb.setLineWidth(0.4f)
+                  cb.lineTo(x + ideal + glueDiff, y - 0.5f)
+                  cb.stroke()
                 cb.setTextMatrix(x + ideal + glueDiff, y)
 
               case a =>

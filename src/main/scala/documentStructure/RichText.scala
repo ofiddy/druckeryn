@@ -34,7 +34,8 @@ object RichText:
       xPointOffset: Float = 0,
       yPointOffset: Float = 0,
       kerning: Float = 0,
-      smallCaps: Boolean = false
+      smallCaps: Boolean = false,
+      underlined: Boolean = false
   ):
     infix def withFont(f: Font => Font): RichStringFormatting =
       this.copy(font = f(font))

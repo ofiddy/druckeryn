@@ -133,17 +133,8 @@ object BookManuscript:
     }
 
     def em(text: String) = Emphasis(List(text))
-    def Em(elems: (InlinableElements | List[InlinableElements])*): Macro =
-      > {
-        -Emphasis(
-          elems
-            .flatMap(_ match
-              case i: InlinableElements       => List(i);
-              case l: List[InlinableElements] => l
-            )
-            .toList
-        )
-      }
+    def underlined(text: String) =
+      StringAwaitingFormatting(text, _.copy(underlined = true))
 
     def P(init: B ?=> Unit)(using BookStyling): B ?=> ParagraphStyleSetter =
       (b: B) ?=>
