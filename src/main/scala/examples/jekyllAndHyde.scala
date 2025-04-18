@@ -21,7 +21,6 @@ import druckeryn.DocumentStructure.BreakElement
 import druckeryn.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
 import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 import druckeryn.BookElements._
-import documentStructure.BookElements.BookStyling
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.paragraphStyling.TextAlignment
 import druckeryn.paragraphStyling.CommonIndents.noIndent
@@ -40,15 +39,10 @@ object jekyllAndHyde {
     import manuscript._
 
     val EOP: Macro = > { -BreakElement(4) }
-    val Size: Int => String => StyledMacro = (size) =>
+    val Size: Int => String => Macro = (size) =>
       (text) => > { -Font(_ withSize size)(text) }
 
     val eofTrack = Track()
-
-    val defaultParagraphStyle =
-      BookStyling().paragraphStyle.copy(interParagraphSkip = 8)
-    given style: BookStyling =
-      BookStyling().copy(paragraphStyle = defaultParagraphStyle)
 
     val text = manuscript write {
       Chapter("Story of the Door")

@@ -20,7 +20,6 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.FontWeightCommands._
 import druckeryn.BookElements._
 import druckeryn.BoxAndGlue.Paragraph
-import documentStructure.BookElements.BookStyling
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.DocumentStructure.BreakElement
@@ -65,7 +64,6 @@ object BookManuscript:
       extends PlainTextSource[A | CombinedElements, B]:
     this: B =>
     type Macro = B ?=> B
-    type StyledMacro = (BookStyling) ?=> Macro
     type Inlinable = InlinableElements & (A | CombinedElements)
     type MixedInline = Inlinable | List[Inlinable]
 
@@ -83,15 +81,15 @@ object BookManuscript:
     def Chapter(text: String): Macro = > {
       -SectionTitle(1)(text)
     }
-    def Section(text: String)(using b: BookStyling): Macro = > {
+    def Section(text: String): Macro = > {
       -SectionTitle(2)(text)
     }
-    def SubSection(text: String)(using b: BookStyling): Macro = > {
+    def SubSection(text: String): Macro = > {
       -SectionTitle(3)(text)
     }
     def Chapter(
         text: (InlinableElements | List[InlinableElements])*
-    )(using b: BookStyling): Macro = > {
+    ): Macro = > {
       -SectionTitle(1)(
         text
           .flatMap(_ match
@@ -102,34 +100,34 @@ object BookManuscript:
       )
     }
 
-    def Justify(j: TextAlignment): StyledMacro = > {
+    def Justify(j: TextAlignment): Macro = > {
       -ParagraphStyleSetter(_.copy(justification = j))
     }
-    def JustifiedText: StyledMacro = Justify(TextAlignment.Justified)
-    def CentredText: StyledMacro = Justify(TextAlignment.CentreAligned)
-    def LeftRaggedText: StyledMacro = Justify(TextAlignment.LeftRagged)
-    def RightRaggedText: StyledMacro = Justify(TextAlignment.RightRagged)
+    def JustifiedText: Macro = Justify(TextAlignment.Justified)
+    def CentredText: Macro = Justify(TextAlignment.CentreAligned)
+    def LeftRaggedText: Macro = Justify(TextAlignment.LeftRagged)
+    def RightRaggedText: Macro = Justify(TextAlignment.RightRagged)
 
-    def LeftMargin(f: Float): StyledMacro = > {
+    def LeftMargin(f: Float): Macro = > {
       -ParagraphStyleSetter(_.copy(marginLeft = f))
     }
-    def RightMargin(f: Float): StyledMacro = > {
+    def RightMargin(f: Float): Macro = > {
       -ParagraphStyleSetter(_.copy(marginRight = f))
     }
-    def TextFormatting(f: RichStringFormatting): StyledMacro =
+    def TextFormatting(f: RichStringFormatting): Macro =
       > {
         -ParagraphStyleSetter(_.copy(formatting = f))
       }
 
-    def Indent(i: IndentationFunc): StyledMacro = > {
+    def Indent(i: IndentationFunc): Macro = > {
       -ParagraphStyleSetter(p => p.copy(indentationScheme = i))
     }
-    def NoIndent: StyledMacro = Indent(noIndent)
-    def StartIndent(f: Float): StyledMacro = Indent(
+    def NoIndent: Macro = Indent(noIndent)
+    def StartIndent(f: Float): Macro = Indent(
       firstLineLeftIndent(f)
     )
 
-    def ParagraphSpace(f: Float): StyledMacro = > {
+    def ParagraphSpace(f: Float): Macro = > {
       -ParagraphStyleSetter(
         _.copy(interParagraphSkip = f)
       )
@@ -139,7 +137,7 @@ object BookManuscript:
     def underlined(text: String) =
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
-    def P(init: B ?=> Unit)(using BookStyling): B ?=> ParagraphStyleSetter =
+    def P(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
       (b: B) ?=>
         val savedStyle = SettableOnce[ParagraphStyling]()
         b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
@@ -153,7 +151,7 @@ object BookManuscript:
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
         depths: ListDepth = ListDepth(mutable.ArrayBuffer())
-    ): StyledMacro =
+    ): Macro =
       given b: B = this
       depths.ds += 0
       b.add(BreakElement(0))
@@ -166,18 +164,16 @@ object BookManuscript:
       b
 
     def BulletPoint(using
-        depths: ListDepth,
-        bs: BookStyling
+        depths: ListDepth
     ): Macro =
-      given b: B = this
       val lastDepth = depths.ds.last
       depths.ds.dropRightInPlace(1).addOne(lastDepth + 1);
       > { -ListBulletpoint(depths.ds.toList) }
 
-    def +(using depths: ListDepth, bs: BookStyling): Macro =
+    def +(using depths: ListDepth): Macro =
       BulletPoint
 
-    def ChangeFont(f: Font => Font): StyledMacro =
+    def ChangeFont(f: Font => Font): Macro =
       > {
         -ParagraphStyleSetter(p => p.fontChange(f))
       }

@@ -4,7 +4,6 @@ import druckeryn.citation.Book
 import druckeryn.BookManuscript.BookConcrete
 import druckeryn.citation.Citation
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
-import documentStructure.BookElements.BookStyling
 import druckeryn.Codex.CodexStyle
 import druckeryn.BookManuscript.CombinedElements
 import druckeryn.Codex.defaultCodexStyle
@@ -22,6 +21,7 @@ import druckeryn.citation.PhdThesis
 import druckeryn.citation.Proceedings
 import druckeryn.citation.TechReport
 import druckeryn.citation.Unpublished
+import druckeryn.RichText.RichStringFormatting
 
 object CitationsExample:
   val exampleBook = Book(
@@ -151,16 +151,11 @@ object CitationsExample:
     def > : manuscript.MacroFactory = manuscript.>
     import manuscript._
 
-    val defaultParagraphStyle =
-      BookStyling().paragraphStyle.copy(interParagraphSkip = 8)
-    given style: BookStyling =
-      BookStyling().copy(paragraphStyle = defaultParagraphStyle)
-
     def FullCite(citation: Citation): Macro = > {
       P {
         unsrtnat_citationToFormattedStrings(
           citation,
-          style.paragraphStyle.formatting
+          RichStringFormatting()
         ).foreach(-_)
       }
     }
