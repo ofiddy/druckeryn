@@ -10,12 +10,15 @@ class SectionTitle(val level: Int)(
     val titleBody: List[InlinableElements]
 ) extends BookElements
 
-case class ParagraphStyleSetter(style: ParagraphStyling) extends BookElements
+case class ParagraphStyleSetter(
+    styleFunc: ParagraphStyling => ParagraphStyling
+) extends BookElements
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis(text: List[FormattedString]) extends BookElements
+case class Emphasis(text: List[InlinableElements]) extends BookElements
 
 case class ListBulletpoint(depths: List[Int]) extends BookElements
+case class ListStyleBeginning() extends BookElements
 
 case class Bibliography() extends BookElements
 class CitationElement(

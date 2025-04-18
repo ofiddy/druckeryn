@@ -28,7 +28,8 @@ case class ParagraphStyling(
       font = Font(eb_garamond_regular_face, 11)
     ),
     indentationScheme: IndentationFunc = firstLineLeftIndent(12)
-)
+):
+  def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
 object CommonIndents:
   val noIndent: IndentationFunc = [A] => (n, e) => e

@@ -58,10 +58,11 @@ import druckeryn.Codex.TwoColumnPageWithNumbers
 import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.RichText.StringAwaitingFormatting
 
 object PlainTextSource:
   type Elements = BreakElement | String | FormattedStringInspector | Track |
-    FormattedString
+    FormattedString | StringAwaitingFormatting
   class PlainTextSource[A, P <: PlainTextSource[A, P]]
       extends Manuscript[A | Elements, P]:
     this: P =>
@@ -130,6 +131,19 @@ object PlainTextSource:
           case FormattedString(t, f) =>
             (overall, formattedStringToHBoxes[A](currentParagraph, t, f), pts)
 
+          case StringAwaitingFormatting(text, transformer) =>
+            val currentFormatting =
+              pts.getCodexWriteHead.paragraphStyling.formatting
+            (
+              overall,
+              formattedStringToHBoxes[A](
+                currentParagraph,
+                text,
+                transformer(currentFormatting)
+              ),
+              pts
+            )
+
   def defaultCharacterStreamSet =
     manuscriptToCharacterStream[Elements, PlainTextConcrete[Nothing]](
       ptsElementsToContentElements
@@ -142,5 +156,6 @@ object PlainTextSource:
       case FormattedString(s, _)             => List(s)
       case FormattedStringInspector(_, _, _) => List("")
       case Track()                           => List("")
+      case StringAwaitingFormatting(s, _)    => List(s)
 
   val defaultTextPress = printToTxt compose defaultCharacterStreamSet

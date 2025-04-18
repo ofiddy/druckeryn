@@ -87,14 +87,8 @@ object BookManuscript:
       -SectionTitle(1)(text.toList)
     }
 
-    def mostRecentStyleSetter(using b: BookStyling) = contents.toList
-      .map(isStyleSetter)
-      .findLast(_.isDefined)
-      .flatten
-      .getOrElse(ParagraphStyleSetter(b.paragraphStyle))
-
     def Justify(j: TextAlignment): StyledMacro = > {
-      -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(justification = j))
+      -ParagraphStyleSetter(_.copy(justification = j))
     }
     def JustifiedText: StyledMacro = Justify(TextAlignment.Justified)
     def CentredText: StyledMacro = Justify(TextAlignment.CentreAligned)
@@ -102,19 +96,19 @@ object BookManuscript:
     def RightRaggedText: StyledMacro = Justify(TextAlignment.RightRagged)
 
     def LeftMargin(f: Float): StyledMacro = > {
-      -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(marginLeft = f))
+      -ParagraphStyleSetter(_.copy(marginLeft = f))
     }
     def RightMargin(f: Float): StyledMacro = > {
-      -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(marginRight = f))
+      -ParagraphStyleSetter(_.copy(marginRight = f))
     }
     def TextFormatting(f: RichStringFormatting): StyledMacro =
       > {
-        -ParagraphStyleSetter(mostRecentStyleSetter.style.copy(formatting = f))
+        -ParagraphStyleSetter(_.copy(formatting = f))
       }
 
     def Indent(i: IndentationFunc): StyledMacro = > {
       -ParagraphStyleSetter(
-        mostRecentStyleSetter.style.copy(indentationScheme = i)
+        _.copy(indentationScheme = i)
       )
     }
     def NoIndent: StyledMacro = Indent(noIndent)
@@ -124,7 +118,7 @@ object BookManuscript:
 
     def ParagraphSpace(f: Float): StyledMacro = > {
       -ParagraphStyleSetter(
-        mostRecentStyleSetter.style.copy(interParagraphSkip = f)
+        _.copy(interParagraphSkip = f)
       )
     }
 
@@ -149,18 +143,20 @@ object BookManuscript:
 
     def em(text: String): StyledMacro = > {
       -Emphasis(
-        List(FormattedString(text, mostRecentStyleSetter.style.formatting))
+        List(StringAwaitingFormatting(text, identity))
       )
     }
 
-    def P(init: B ?=> Unit)(using BookStyling): Macro =
+    def P(init: B ?=> Unit)(using BookStyling): B ?=> ParagraphStyleSetter =
       (b: B) ?=>
-        val prevStyle = b.mostRecentStyleSetter
-        b.add(prevStyle)
+        val savedStyle = SettableOnce[ParagraphStyling]()
+        b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
+        val styleHook = ParagraphStyleSetter(identity)
+        b.add(styleHook)
         init
         b.add(BreakElement(0))
-        b.add(prevStyle)
-        b
+        b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
+        styleHook
 
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
@@ -169,16 +165,12 @@ object BookManuscript:
       given b: B = this
       depths.ds += 0
       b.add(BreakElement(0))
-      val prevStyleSetter = b.mostRecentStyleSetter
-      val prevStyle = prevStyleSetter.style
-      val indentStyle =
-        prevStyle.copy(marginLeft =
-          prevStyle.marginLeft + summon[BookStyling].listTextIndent
-        )
-      b.add(ParagraphStyleSetter(indentStyle))
+      val savedStyle = SettableOnce[ParagraphStyling]()
+      b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
+      b.add(ListStyleBeginning())
       init
       b.add(BreakElement(0))
-      b.add(prevStyleSetter)
+      b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
       b
 
     def BulletPoint(using
@@ -194,24 +186,13 @@ object BookManuscript:
       BulletPoint
 
     def Font(f: Font => Font): StyledMacro =
-      val prevFormatting = mostRecentStyleSetter.style.formatting
-      val prevFont = prevFormatting.font
-
       > {
-        -ParagraphStyleSetter(
-          mostRecentStyleSetter.style.copy(formatting =
-            prevFormatting.copy(font = f(prevFont))
-          )
-        )
+        -ParagraphStyleSetter(p => p.fontChange(f))
       }
 
     def Font(f: Font => Font, s: String): StyledMacro =
-      val prevFont = mostRecentStyleSetter.style.formatting.font;
       > {
-        -FormattedString(
-          s,
-          RichStringFormatting(font = f(prevFont))
-        )
+        -StringAwaitingFormatting(s, _ -> f)
       }
     def Bolded(s: String): StyledMacro = Font(_ printed Bold, s)
     def Italicised(s: String): StyledMacro = Font(_ printed Italic, s)
@@ -222,58 +203,47 @@ object BookManuscript:
     def SmallCaps(s: String): StyledMacro = > { -toSmallCaps(s) }
 
     def TeX: StyledMacro = > {
-      val font = mostRecentStyleSetter.style.formatting.font
-      -"T";
-      -FormattedString(
-        "E",
-        RichStringFormatting(font, 0, 0.225f * font.pointSize)
-      );
-      -"X"
+      // val font = mostRecentStyleSetter.style.formatting.font
+      // -"T";
+      // -FormattedString(
+      //   "E",
+      //   RichStringFormatting(font, 0, 0.225f * font.pointSize)
+      // );
+      // -"X"
     }
     def LaTeX: StyledMacro = > {
-      val font = mostRecentStyleSetter.style.formatting.font
-      -"L"
-      -FormattedString(
-        "A",
-        RichStringFormatting(
-          font = font changeSizeBy -(font.pointSize * 0.2f),
-          -font.pointSize * 0.2f,
-          -0.2f * font.pointSize,
-          kerning = -0.30f * font.pointSize
-        )
-      )
-      TeX
+      // val font = mostRecentStyleSetter.style.formatting.font
+      // -"L"
+      // -FormattedString(
+      //   "A",
+      //   RichStringFormatting(
+      //     font = font changeSizeBy -(font.pointSize * 0.2f),
+      //     -font.pointSize * 0.2f,
+      //     -0.2f * font.pointSize,
+      //     kerning = -0.30f * font.pointSize
+      //   )
+      // )
+      // TeX
     }
 
     def Druckeryn: StyledMacro =
-      val mostRecentFormat = mostRecentStyleSetter.style.formatting;
+      // val mostRecentFormat = mostRecentStyleSetter.style.formatting;
       > {
-        -FormattedString(
-          "Druckeryn",
-          mostRecentFormat.copy(font =
-            druckeryn.Fonts.Font(
-              galdeano_regular_face,
-              mostRecentFormat.font.pointSize
-            )
-          )
-        )
+        // -FormattedString(
+        //   "Druckeryn",
+        //   mostRecentFormat.copy(font =
+        //     druckeryn.Fonts.Font(
+        //       galdeano_regular_face,
+        //       mostRecentFormat.font.pointSize
+        //     )
+        //   )
+        // )
       }
 
     def Cite(c: Citation, annotate: Option[String] = None): Macro =
       > {
         -CitationElement(c, annotate)
       }
-
-    //   > {
-    //     summon[BookStyling]
-    //       .citationInlineLabel(
-    //         c,
-    //         cs.toList,
-    //         style -> (_ printed Unstyled),
-    //         annotate
-    //       )
-    //       .foreach(f => -f)
-    //   }
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
@@ -334,11 +304,8 @@ object BookManuscript:
             (
               overall,
               text.foldLeft(currentParagraph)((c, tf) =>
-                val FormattedString(t, f) = tf
-                formattedStringToHBoxes[A](
-                  c,
-                  t,
-                  f -> writeHead.getCodexWriteHead.emphasis
+                c ++ tf.toPrimitiveElements(
+                  writeHead.getCodexWriteHead.paragraphStyling.formatting
                 )
               ),
               writeHead
@@ -428,6 +395,19 @@ object BookManuscript:
                 formattedStringToHBoxes(p, fs.text, fs.formatting)
               ),
               writeHead
+            )
+
+          case lb: ListStyleBeginning =>
+            (
+              overall,
+              currentParagraph,
+              writeHead.updateCodexWriteHead(
+                writeHead.getCodexWriteHead.copy(paragraphStyling =
+                  writeHead.getCodexWriteHead.paragraphStyling.copy(marginLeft =
+                    writeHead.getCodexWriteHead.paragraphStyling.marginLeft + writeHead.getCodexWriteHead.listTextIndent
+                  )
+                )
+              )
             )
 
           case e: Elements =>
