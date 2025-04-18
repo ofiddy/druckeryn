@@ -182,10 +182,11 @@ object mastersThesis:
     }
 
     val codexStyle: CodexStyle[CombinedElements] =
-      CodexStyle().copy(pageTemplate =
-        SingleColumnPageWithNumbers.copy(contentAreas =
+      CodexStyle().copy(
+        pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
           List(ContentTemplate((50, 30), (495, 730)))
-        )
+        ),
+        paragraphStyling = defaultParagraphStyle.copy(interParagraphSkip = 8)
       )
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
