@@ -187,12 +187,14 @@ object mastersThesis:
         -"The author and typesetter may wish to emphasise certain text through various methods, such as ";
         -i("italic fonts, "); -b("bolded fonts, ");
         -underlined("underlining the text"); -", or doing ";
-        -WithFormatting(rsf =>
-          rsf
-            .copy(underlined =
-              true
-            ) -> (_ printed FontWeightCommands.Bold printed FontWeightCommands.Italic)
-        )("any combination thereof"); -". "
+        // -WithFormatting(rsf =>
+        //   rsf
+        //     .copy(underlined =
+        //       true
+        //     ) -> (_ printed FontWeightCommands.Bold printed FontWeightCommands.Italic)
+        // )("any combination thereof");
+        -i(b(underlined("any combination thereof")))
+        -". "
         -"For emphasis in a serifed font, italic text is generally preferred ";
         Cite(practicalTypography); -" . "
         -"Many acronyms and initialisms are set in "; -SmallCaps("small caps");
