@@ -90,10 +90,10 @@ object DocumentStructure:
           def contentsToHBoxes(
               xs: List[A],
               overall: Queue[VBoxElem[A]],
-              currentParagraph: List[HBoxElem[A]]
+              currentParagraph: List[HBoxElem[A]],
+              writeHead: M
           ): List[VBoxElem[A]] =
             // TODO illegal var
-            var currentWriteHead: M = writeHead
             xs match
               case Nil if !currentParagraph.isEmpty =>
                 (overall enqueue Paragraph(
@@ -108,15 +108,15 @@ object DocumentStructure:
               case x :: xs2 =>
                 val (overall2, currentParagraph2, newWriteHead) =
                   setter(using writeHead)(x, overall, currentParagraph)
-                currentWriteHead = newWriteHead
-                contentsToHBoxes(xs2, overall2, currentParagraph2)
+                contentsToHBoxes(xs2, overall2, currentParagraph2, newWriteHead)
 
           def paragraphsToVBoxes(
               ps: List[A]
           ): List[VBoxElem[A]] = contentsToHBoxes(
             ps,
             Queue(),
-            Nil
+            Nil,
+            writeHead
           )
 
           val paragraphs = paragraphsToVBoxes(

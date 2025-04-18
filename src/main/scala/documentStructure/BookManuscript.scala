@@ -72,15 +72,12 @@ object BookManuscript:
 
     // Section Presets
     def Chapter(text: String): Macro = > {
-      // val levels = getSectionOccurencesString(contents.toList, 1)
       -SectionTitle(1)(text)
     }
     def Section(text: String)(using b: BookStyling): Macro = > {
-      // val levels = getSectionOccurencesString(contents.toList, 2)
       -SectionTitle(2)(text)
     }
     def SubSection(text: String)(using b: BookStyling): Macro = > {
-      // val levels = getSectionOccurencesString(contents.toList, 3)
       -SectionTitle(3)(text)
     }
     def Chapter(text: InlinableElements*)(using b: BookStyling): Macro = > {
@@ -107,9 +104,7 @@ object BookManuscript:
       }
 
     def Indent(i: IndentationFunc): StyledMacro = > {
-      -ParagraphStyleSetter(
-        _.copy(indentationScheme = i)
-      )
+      -ParagraphStyleSetter(p => p.copy(indentationScheme = i))
     }
     def NoIndent: StyledMacro = Indent(noIndent)
     def StartIndent(f: Float): StyledMacro = Indent(
@@ -121,25 +116,6 @@ object BookManuscript:
         _.copy(interParagraphSkip = f)
       )
     }
-
-    // def Bibliography(using cs: mutable.IndexedBuffer[Citation]): StyledMacro =
-    //   val bs = summon[BookStyling]
-
-    //   > {
-    //     -BreakElement(Float.MaxValue)
-    //     StartList {
-    //       cs.toList.zipWithIndex.foreach(ci =>
-    //         val (c, i) = ci
-    //         -ListBulletpoint(
-    //           summon[BookStyling].bibliographyLabelStyle,
-    //           List(i + 1)
-    //         )
-    //         unsrtnat_citationToFormattedStrings(c, bs.paragraphStyle.formatting)
-    //           .foreach(f => -f)
-    //         -BreakElement(0)
-    //       )
-    //     }
-    //   }
 
     def em(text: String): StyledMacro = > {
       -Emphasis(
@@ -268,7 +244,15 @@ object BookManuscript:
       (x, overall, currentParagraph) =>
         x match
           case p: ParagraphStyleSetter =>
-            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, p), writeHead)
+            (
+              overall,
+              currentParagraph,
+              writeHead.updateCodexWriteHead(
+                writeHead.getCodexWriteHead.copy(paragraphStyling =
+                  p.styleFunc(writeHead.getCodexWriteHead.paragraphStyling)
+                )
+              )
+            )
 
           // Should override PlainTextSource's behaviour
           case BreakElement(size) =>
