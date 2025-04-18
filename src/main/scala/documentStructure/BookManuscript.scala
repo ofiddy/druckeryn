@@ -85,8 +85,17 @@ object BookManuscript:
     def SubSection(text: String)(using b: BookStyling): Macro = > {
       -SectionTitle(3)(text)
     }
-    def Chapter(text: InlinableElements*)(using b: BookStyling): Macro = > {
-      -SectionTitle(1)(text.toList)
+    def Chapter(
+        text: (InlinableElements | List[InlinableElements])*
+    )(using b: BookStyling): Macro = > {
+      -SectionTitle(1)(
+        text
+          .flatMap(_ match
+            case i: InlinableElements        => List(i)
+            case is: List[InlinableElements] => is
+          )
+          .toList
+      )
     }
 
     def Justify(j: TextAlignment): StyledMacro = > {

@@ -38,7 +38,7 @@ object mastersThesis:
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
 
     val text = manuscript write {
-      Chapter("Introduction")
+      Chapter("Introduction to ", TeX)
       P {
         NoIndent
         -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights ";
