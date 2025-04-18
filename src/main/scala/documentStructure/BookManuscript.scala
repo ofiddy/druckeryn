@@ -53,6 +53,7 @@ import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.Fonts.FontWeightCommands
+import druckeryn.ListUtilities.mixFlatten
 
 object BookManuscript:
 
@@ -65,6 +66,8 @@ object BookManuscript:
     this: B =>
     type Macro = B ?=> B
     type StyledMacro = (BookStyling) ?=> Macro
+    type Inlinable = InlinableElements & (A | CombinedElements)
+    type MixedInline = Inlinable | List[Inlinable]
 
     extension (is: List[StringAwaitingFormatting])
       def unary_-(using m: B) =
@@ -174,22 +177,23 @@ object BookManuscript:
     def +(using depths: ListDepth, bs: BookStyling): Macro =
       BulletPoint
 
-    def Font(f: Font => Font): StyledMacro =
+    def ChangeFont(f: Font => Font): StyledMacro =
       > {
         -ParagraphStyleSetter(p => p.fontChange(f))
       }
 
-    def Font(f: Font => Font, s: String): StyledMacro =
-      > {
-        -StringAwaitingFormatting(s, _ -> f)
-      }
-    def Bolded(s: String): StyledMacro = Font(_ printed Bold, s)
-    def Italicised(s: String): StyledMacro = Font(_ printed Italic, s)
-    def b: String => StyledMacro = Bolded
-    def i: String => StyledMacro = Italicised
-    def Monospace(s: String): StyledMacro = Font(_ printed UnstyledMono, s)
-    def code: String => StyledMacro = Monospace
-    def SmallCaps(s: String): StyledMacro = > { -toSmallCaps(s) }
+    def Font(f: Font => Font)(
+        is: MixedInline*
+    ): WithFormatting =
+      WithFormatting(_ -> f)(mixFlatten(is).toList)
+
+    def Bolded(is: MixedInline*) = Font(_ printed Bold)(is*)
+    def Italicised(is: MixedInline*) = Font(_ printed Italic)(is*)
+    def b(is: MixedInline*) = Bolded(is*)
+    def i(is: MixedInline*) = Italicised(is*)
+    def Monospace(is: MixedInline*) = Font(_ printed UnstyledMono)(is*)
+    def SmallCaps(is: MixedInline*) =
+      WithFormatting(_.copy(smallCaps = true))(mixFlatten(is).toList)
 
     def TeX: List[StringAwaitingFormatting] = List(
       "T",
@@ -403,6 +407,13 @@ object BookManuscript:
               )
             )
 
+          case e: WithFormatting =>
+            (
+              overall,
+              currentParagraph ++ writeHead.resolve(e),
+              writeHead
+            )
+
           case e: Elements =>
             druckeryn.PlainTextSource
               .elementToHBox[A, B](e, overall, currentParagraph)
@@ -427,6 +438,17 @@ object BookManuscript:
           )
         )
         is2.flatMap(i => writeHead.resolve(i))
+
+      case w: WithFormatting =>
+        val writeHead = updateCodexWriteHead(
+          getCodexWriteHead.copy(paragraphStyling =
+            getCodexWriteHead.paragraphStyling.copy(formatting =
+              w.f(getCodexWriteHead.paragraphStyling.formatting)
+            )
+          )
+        )
+        w.is.flatMap(i => writeHead.resolve(i))
+
       case _ => manuWriteHead.resolve(i)
 
     override def getCodexWriteHead: CodexStyle[A] =

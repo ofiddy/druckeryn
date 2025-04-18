@@ -23,3 +23,8 @@ object ListUtilities:
 
   def insertBetweenElements[A](l: List[A], a: A): List[A] =
     l.flatMap(e => List(e, a)).dropRight(1)
+
+  def mixFlatten[A](xs: Seq[A | List[A]]): Seq[A] = xs.flatMap(_ match
+    case x: List[?] => x.asInstanceOf[List[A]]
+    case x          => List(x.asInstanceOf[A])
+  )

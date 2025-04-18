@@ -201,7 +201,7 @@ object BoxAndGlue:
         .getWidth()
         .toFloat * s.formatting.font.pointSize + s.formatting.kerning,
       0,
-      s
+      s.copy(text = text)
     )
 
   def intersperseHBoxesWithPenalties[A >: FormattedString](hs: List[HBox[A]])(

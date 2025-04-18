@@ -41,7 +41,7 @@ object jekyllAndHyde {
 
     val EOP: Macro = > { -BreakElement(4) }
     val Size: Int => String => StyledMacro = (size) =>
-      (text) => Font(_ withSize size, text)
+      (text) => > { -Font(_ withSize size)(text) }
 
     val eofTrack = Track()
 
@@ -60,7 +60,7 @@ object jekyllAndHyde {
       Section("Easy feats")
       StartIndent(8)
       -"No doubt the feat was easy to Mr. Utterson; for he was undemonstrative at the best, and even his friendship seemed to be founded in a similar catholicity of good-nature. It is the mark of a modest man to accept his friendly circle ready-made from the hands of opportunity; and that was the lawyer’s way. His friends were those of his own blood or those whom he had known the longest; his affections, like ivy, were the growth of time, they implied no aptness in the object. Hence, no doubt the bond that united him to ";
-      code("Mr. Richard Enfield, ");
+      -Monospace("Mr. Richard Enfield, ");
       -"his distant kinsman, the well-known man about town. It was a nut to crack for many, what these two could see in each other, or what subject they could find in common. It was reported by those who encountered them in their Sunday walks, that they said nothing, looked singularly dull and would hail with obvious relief the appearance of a friend. For all that, the two men put the greatest store by these excursions, counted them the chief jewel of each week, and not only set aside occasions of pleasure, but even resisted the calls of business, that they might enjoy them uninterrupted."
       EOP
 
@@ -84,7 +84,7 @@ object jekyllAndHyde {
 
       -"AV fi ft Vd Tv "; -"A"; -eofTrack; -"V"
       EOP
-      Font(_ withColour Color(255, 128, 0), "Reddish!"); EOP
+      -Font(_ withColour Color(255, 128, 0))("Reddish!"); EOP
       Size(24)("BIG TEXT. ");
       Size(4)("and tiny text.")
       EOP

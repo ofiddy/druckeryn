@@ -25,11 +25,14 @@ import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.BookElements.Bibliography
 import druckeryn.BookElements.Emphasis
 import druckeryn.examples.mastersCitations.practicalTypography
+import druckeryn.BookElements.WithFormatting
+import druckeryn.Fonts.FontWeightCommands
 
 object mastersThesis:
   def genBook(path: String) =
     val manuscript = new BookConcrete[Nothing]()
     import manuscript._
+    import manuscript.given_Conversion_String_List
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
@@ -112,7 +115,7 @@ object mastersThesis:
 
         -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author)."
         -"The content stage will be modular depending on the genre a writer desires: an essay, a fiction book, a theatre script, or any other kind of template. The other stages, on the other hand, must be modular depending on the medium of output: "
-        SmallCaps("pdf"); -" of a given size, HTML, "; SmallCaps("epub");
+        -SmallCaps("pdf"); -" of a given size, HTML, "; -SmallCaps("epub");
         -" or anything else. "
         -"Key to this project will be utilising Scala's extremely powerful type system to create constructs that allow for the benefits and safety of a strict type system, without sacrificing ease of use or legibility."
       }
@@ -182,13 +185,18 @@ object mastersThesis:
       P {
         -"Inlined text with separate semantic significance can also be easily distinguished with typesetting. "
         -"The author and typesetter may wish to emphasise certain text through various methods, such as ";
-        i("italic fonts, "); b("bolded fonts, ");
-        -underlined("underlining the text"); -", or doing "
-        //  {underlining the text}, or doing \textit{\textbf{\underline{any combination thereof}}}. "
+        -i("italic fonts, "); -b("bolded fonts, ");
+        -underlined("underlining the text"); -", or doing ";
+        -WithFormatting(rsf =>
+          rsf
+            .copy(underlined =
+              true
+            ) -> (_ printed FontWeightCommands.Bold printed FontWeightCommands.Italic)
+        )("any combination thereof"); -". "
         -"For emphasis in a serifed font, italic text is generally preferred ";
         Cite(practicalTypography); -" . "
-        -"Many acronyms and initialisms are set in "; SmallCaps("small caps");
-        -", such as "; SmallCaps("fortran"); -". "
+        -"Many acronyms and initialisms are set in "; -SmallCaps("small caps");
+        -", such as "; -SmallCaps("fortran"); -". "
 
       }
 
