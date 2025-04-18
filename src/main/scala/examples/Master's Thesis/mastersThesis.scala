@@ -47,8 +47,8 @@ object mastersThesis:
         -"However, among scientific and academic authors, plain text tools such as ";
         -LaTeX; -" have come to dominate "; Cite(overleafLatexUsers); -". "
         -"They allow easy composition of complex layouts of text and mathematics, and automatically handle problems such as word arrangement, font selection, and section and page numbering, allowing the author to ostensibly focus solely on the content of their writing. "
-        -"These "; em("typesetting systems");
-        -" require a user to annotate source text with "; em("markup");
+        -"These "; -em("typesetting systems");
+        -" require a user to annotate source text with "; -em("markup");
         -" instructions, telling the system how to render certain areas ";
         Cite(texbook); -".";
       }
@@ -80,7 +80,7 @@ object mastersThesis:
       }
       P {
         -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
-        em("Domain Specific Language"); -" (DSL) ";
+        -em("Domain Specific Language"); -" (DSL) ";
         Cite(domainSpecificLanguages);
         -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
       }
@@ -107,7 +107,7 @@ object mastersThesis:
       P {
         -"Instead, "; Druckeryn;
         -" seeks to advance the possibilities in a typesetting system's ";
-        em("usability"); -" and "; em("extensibility"); -"."
+        -em("usability"); -" and "; -em("extensibility"); -"."
 
         -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author)."
         -"The content stage will be modular depending on the genre a writer desires: an essay, a fiction book, a theatre script, or any other kind of template. The other stages, on the other hand, must be modular depending on the medium of output: "
@@ -130,17 +130,17 @@ object mastersThesis:
         -"There are multiple ways of arranging any given source text, and some will be considered superior to others with respect to typography. "
         -"While the principles guiding good typography can be matters of opinion in some cases, in other cases there are rules and techniques that can be used to increase the visual appeal of a work without controversy. "
         -"Many of these are covered in Robert Bringhurst's seminal ";
-        em("The Elements of Typographic Style ");
+        -em("The Elements of Typographic Style ");
         Cite(bringhurst); -", and just some of them are summarised here."
       }
 
       SubSection("Choices of Structure")
       P {
         NoIndent
-        -"One such technique is "; em("kerning");
+        -"One such technique is "; -em("kerning");
         -", the practice of tweaking the distance between certain permutations of characters for visual balance: consider the kerned ‘AV’ against the unkerned ‘A";
         -Track(); -"V’. "
-        -"Another is the use of "; em("ligatures");
+        -"Another is the use of "; -em("ligatures");
         -", specialised glyphs which outright replace certain character permutations. "
         -"In many (primarily serifed) fonts, the sequence ‘f"; -Track();
         -"i’ is frequently replaced with the ligature glyph ‘fi’."
@@ -148,13 +148,13 @@ object mastersThesis:
       P {
         -"Typesetting is also method of making typographical choices on the scale of sentences and paragraphs. "
         -"Traditional pages have a fixed area in which content can be placed (defined by the page's size and the choice of margin size), and sentences longer than this area must be ";
-        em("broken"); -". "
+        -em("broken"); -". "
         -"The typesetter must choose where to break sentences, minimising space between words and characters, avoiding sequential lines with the same starting word, and breaking individual words with hyphens in accordance with the conventions of their working language."
       }
       P {
         -"Typesetting is also method of making typographical choices on the scale of sentences and paragraphs. "
         -"Traditional pages have a fixed area in which content can be placed (defined by the page's size and the choice of margin size), and sentences longer than this area must be ";
-        em("broken. ")
+        -em("broken. ")
         -"The typesetter must choose where to break sentences, minimising space between words and characters, avoiding sequential lines with the same starting word, and breaking individual words with hyphens in accordance with the conventions of their working language."
       }
       P {
@@ -163,7 +163,7 @@ object mastersThesis:
       }
       P {
         -"Paragraphs too must be carefully arranged, page by page. ";
-        em("Widows"); -" and "; em("orphans");
+        -em("Widows"); -" and "; -em("orphans");
         -" are the terms given to paragraphs that have their first line as the final line at the bottom of a page, and their final line as the first line at the top of a page, respectively. "
         -"Paragraphs immediately following section headers and titles generally also should not be split apart from their predecessors. "
         -"Any of these splits hamper the legibility of a work, as well as affecting the overall visual appeal."
