@@ -23,6 +23,7 @@ import druckeryn.examples.mastersCitations.bringhurst
 import druckeryn.InspectionElements.Track
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.BookElements.Bibliography
+import druckeryn.BookElements.Emphasis
 
 object mastersThesis:
   def genBook(path: String) =
@@ -38,7 +39,7 @@ object mastersThesis:
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
 
     val text = manuscript write {
-      Chapter("Introduction to ", TeX)
+      Chapter("Introduction to ", em("Stuff"))
       P {
         NoIndent
         -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights ";

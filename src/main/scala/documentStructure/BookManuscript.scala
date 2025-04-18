@@ -52,6 +52,7 @@ import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.Fonts.FontWeightCommands
 
 object BookManuscript:
 
@@ -131,11 +132,7 @@ object BookManuscript:
       )
     }
 
-    def em(text: String): StyledMacro = > {
-      -Emphasis(
-        List(StringAwaitingFormatting(text, identity))
-      )
-    }
+    def em(text: String) = Emphasis(List(text))
 
     def P(init: B ?=> Unit)(using BookStyling): B ?=> ParagraphStyleSetter =
       (b: B) ?=>
@@ -237,17 +234,22 @@ object BookManuscript:
       book: BookResult[Nothing],
       startStyle: CodexStyle[CombinedElements]
   ) =
-    manuscriptToCodex[CombinedElements, ManuscriptToCodexWriteHead[
+    manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
       CombinedElements
     ]](
-      elementToHBox[CombinedElements, ManuscriptToCodexWriteHead[
+      elementToHBox[CombinedElements, BookToCodexWriteHead[
         CombinedElements
       ]]
-    )(ManuscriptToCodexWriteHead(startStyle, book.contents.toList))
+    )(
+      BookToCodexWriteHead(
+        ManuscriptToCodexWriteHead(startStyle, book.contents.toList)
+      )
+    )
 
   def elementToHBox[
       A >: CombinedElements,
-      B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A]
+      B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
+        InlinableTextElementResolverWriteHead
   ]: ElementToHBoxSetter[CombinedElements, A, B] =
     writeHead ?=>
       (x, overall, currentParagraph) =>
@@ -293,14 +295,10 @@ object BookManuscript:
               writeHead
             )
 
-          case Emphasis(text) =>
+          case e: Emphasis =>
             (
               overall,
-              text.foldLeft(currentParagraph)((c, tf) =>
-                c ++ tf.toPrimitiveElements(
-                  writeHead.getCodexWriteHead.paragraphStyling.formatting -> (_ printed Italic)
-                )
-              ),
+              currentParagraph ++ writeHead.resolve(e),
               writeHead
             )
 
@@ -406,3 +404,37 @@ object BookManuscript:
           case e: Elements =>
             druckeryn.PlainTextSource
               .elementToHBox[A, B](e, overall, currentParagraph)
+
+  case class BookToCodexWriteHead[A](
+      manuWriteHead: ManuscriptToCodexWriteHead[A],
+      emphasisFunc: RichStringFormatting => RichStringFormatting =
+        _ -> (_ printed FontWeightCommands.Italic)
+  ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
+      with ManuscriptContentsWriteHead[A]
+      with InlinableTextElementResolverWriteHead:
+
+    override def resolve[A >: FormattedString](
+        i: InlinableElements
+    ): List[HBoxElem[A]] = i match
+      case Emphasis(is2) =>
+        val writeHead = updateCodexWriteHead(
+          getCodexWriteHead.copy(paragraphStyling =
+            getCodexWriteHead.paragraphStyling.copy(formatting =
+              emphasisFunc(getCodexWriteHead.paragraphStyling.formatting)
+            )
+          )
+        )
+        is2.flatMap(i => writeHead.resolve(i))
+      case _ => manuWriteHead.resolve(i)
+
+    override def getCodexWriteHead: CodexStyle[A] =
+      manuWriteHead.getCodexWriteHead
+    override def updateCodexWriteHead(
+        cs: CodexStyle[A]
+    ): BookToCodexWriteHead[A] = BookToCodexWriteHead(
+      manuWriteHead = manuWriteHead.updateCodexWriteHead(cs),
+      emphasisFunc
+    )
+
+    override def getManuscriptContents: List[A] =
+      manuWriteHead.getManuscriptContents

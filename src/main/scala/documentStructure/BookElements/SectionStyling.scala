@@ -29,11 +29,13 @@ import druckeryn.DocumentStructure.Manuscript
 import druckeryn.RichText.awaitFormatting
 import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.InlinableTextElementResolverWriteHead
 
 type DisplayFuncType =
   [
       A >: SectionTitle | FormattedString,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+        InlinableTextElementResolverWriteHead
   ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle, A, M]
 
 final case class SectionStyling(
@@ -135,6 +137,7 @@ def singleLineDisplay[
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
 ](
     levelDisplay: List[Int] => (
+        M,
         SectionTitle,
         SectionStyling
     ) => List[HBoxElem[A]]
@@ -146,7 +149,7 @@ def singleLineDisplay[
           writeHead.getManuscriptContents,
           sectionTitle
         )
-      val cBox = levelDisplay(levels)(sectionTitle, styling)
+      val cBox = levelDisplay(levels)(writeHead, sectionTitle, styling)
       val overall2 =
         if !currentParagraph.isEmpty then
           overall enqueue Paragraph(
@@ -177,22 +180,28 @@ def singleLineDisplay[
 def DefaultSectionDisplay: DisplayFuncType =
   [
       A >: SectionTitle | FormattedString,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+        InlinableTextElementResolverWriteHead
   ] =>
     (ss: SectionStyling) =>
       val dottedSections = (levels: List[Int]) =>
-        (section: SectionTitle, styling: SectionStyling) =>
+        (writeHead: M, section: SectionTitle, styling: SectionStyling) =>
+          val writeHead2 =
+            writeHead.updateCodexWriteHead(
+              writeHead.getCodexWriteHead.copy(paragraphStyling =
+                styling.contentStyling
+              )
+            )
           section.titleBody
             .prepended((levels.mkString(".") + " - ").awaitFormatting)
-            .flatMap(i =>
-              i.toPrimitiveElements[A](styling.contentStyling.formatting)
-            )
+            .flatMap(i => writeHead2.resolve[A](i))
       singleLineDisplay[A, M](dottedSections)(ss)
 
 def TwoLineDisplay: DisplayFuncType =
   [
       A >: SectionTitle | FormattedString,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+        InlinableTextElementResolverWriteHead
   ] =>
     (ss: SectionStyling) =>
       writeHead ?=>
@@ -208,6 +217,12 @@ def TwoLineDisplay: DisplayFuncType =
             getSectionOccurencesString(writeHead.getManuscriptContents, section)
           val aboveSubTitle =
             ss.contentStyling.formatting -> (_ changeSizeBy -4)
+          val writeHead2 =
+            writeHead.updateCodexWriteHead(
+              writeHead.getCodexWriteHead.copy(paragraphStyling =
+                ss.contentStyling
+              )
+            )
           (
             overall2 enqueue Glue(ss.spaceAbove, 0, 0)
               enqueue
@@ -224,7 +239,7 @@ def TwoLineDisplay: DisplayFuncType =
               Paragraph(
                 ContainerHBox(
                   section.titleBody.flatMap(i =>
-                    i.toPrimitiveElements[A](ss.contentStyling.formatting)
+                    writeHead2.resolve[A](i)
                   ) :+ finishingGlue :+ finishingPenalty
                 ),
                 ss.contentStyling

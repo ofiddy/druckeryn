@@ -49,6 +49,8 @@ import java.awt.Color
 import druckeryn.citation.Citation
 import druckeryn.citation.citationNumber
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
+import druckeryn.RichText.StringAwaitingFormatting
+import druckeryn.BookElements.Emphasis
 
 object Codex:
   trait CodexStyleWriteHead[A, W <: CodexStyleWriteHead[A, W]]
@@ -94,15 +96,30 @@ object Codex:
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
-  case class ManuscriptToCodexWriteHead[A](
+  class ManuscriptToCodexWriteHead[A](
       codexStyle: CodexStyle[A],
       entireContents: List[A]
   ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
-      with ManuscriptContentsWriteHead[A]:
+      with ManuscriptContentsWriteHead[A]
+      with InlinableTextElementResolverWriteHead:
     def getCodexWriteHead: CodexStyle[A] = codexStyle
     def updateCodexWriteHead(cs: CodexStyle[A]) =
-      this.copy(codexStyle = cs)
+      ManuscriptToCodexWriteHead[A](
+        codexStyle = cs,
+        entireContents = entireContents
+      )
     def getManuscriptContents: List[A] = entireContents
+    def resolve[A >: FormattedString](i: InlinableElements): List[HBoxElem[A]] =
+      i match
+        case f: FormattedString =>
+          formattedStringToHBoxes[A](Nil, f.text, f.formatting)
+        case s: StringAwaitingFormatting =>
+          formattedStringToHBoxes[A](
+            Nil,
+            s.text,
+            s.transformer(getCodexWriteHead.paragraphStyling.formatting)
+          )
+        case _ => println(s"WARNING: Cannot handle element ${i}"); Nil
 
   case class Codex[A](
       pages: List[Page[A]]

@@ -13,11 +13,11 @@ import scala.annotation.tailrec
 import java.text.Normalizer.Form
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.FormattedString
+import druckeryn.DocumentStructure.WriteHead
 
-trait InlinableElements:
-  def toPrimitiveElements[A >: FormattedString](
-      formatting: RichStringFormatting
-  ): List[HBoxElem[A]]
+trait InlinableElements
+trait InlinableTextElementResolverWriteHead extends WriteHead:
+  def resolve[A >: FormattedString](i: InlinableElements): List[HBoxElem[A]]
 
 object RichText:
   case class FormattedString(text: String, formatting: RichStringFormatting)

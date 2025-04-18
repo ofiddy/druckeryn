@@ -4,6 +4,9 @@ import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.citation.Citation
 import druckeryn.RichText.FormattedString
 import druckeryn.InlinableElements
+import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.RichText.RichStringFormatting
+import druckeryn.RichText.StringAwaitingFormatting
 
 sealed trait BookElements
 class SectionTitle(val level: Int)(
@@ -15,7 +18,9 @@ case class ParagraphStyleSetter(
 ) extends BookElements
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis(text: List[InlinableElements]) extends BookElements
+case class Emphasis(text: List[InlinableElements])
+    extends BookElements
+    with InlinableElements
 
 case class ListBulletpoint(depths: List[Int]) extends BookElements
 case class ListStyleBeginning() extends BookElements
