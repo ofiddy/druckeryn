@@ -58,21 +58,21 @@ object mastersThesis:
       P {
         NoIndent
         -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights ";
-        Cite(wordBible); -". "
+        -Cite(wordBible); -". "
         -"However, among scientific and academic authors, plain text tools such as ";
-        -LaTeX; -" have come to dominate "; Cite(overleafLatexUsers); -". "
+        -LaTeX; -" have come to dominate "; -Cite(overleafLatexUsers); -". "
         -"They allow easy composition of complex layouts of text and mathematics, and automatically handle problems such as word arrangement, font selection, and section and page numbering, allowing the author to ostensibly focus solely on the content of their writing. "
         -"These "; -em("typesetting systems");
         -" require a user to annotate source text with "; -em("markup");
         -" instructions, telling the system how to render certain areas ";
-        Cite(texbook); -".";
+        -Cite(texbook); -".";
       }
       P {
         -"Initially, these systems required inputting typesetting instructions. "
         -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting, referred to as the seperation of content and presentation. "
         -LaTeX; -" achieves this with "; -TeX;
         -" macros, while HTML (and its companion CSS) is a more obvious and separate example of this split, albeit one that does not strictly qualify as a typesetting system ";
-        Cite(cssThesis); -"."
+        -Cite(cssThesis); -"."
       }
       P {
         -"All extant systems share various faults to differing degrees. "
@@ -83,20 +83,20 @@ object mastersThesis:
       }
       P {
         -"Every typesetting system is aimed at a single medium of output (frequently ";
-        SmallCaps("pdf");
+        -SmallCaps("pdf");
         -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
 
         -"However, books are very frequently printed and re-printed in different sizes, made available in digital formats such as ";
-        SmallCaps("epub"); -" or occasionally HTML"
+        -SmallCaps("epub"); -" or occasionally HTML"
         -" alongside physical releases, and turned into scripts for voice actors to use when recording audiobooks ";
-        Cite(craftingInterpreters);
+        -Cite(craftingInterpreters);
         -". Scientific writers often write papers or books in "; -LaTeX;
         -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
       }
       P {
         -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
         -em("Domain Specific Language"); -" (DSL) ";
-        Cite(domainSpecificLanguages);
+        -Cite(domainSpecificLanguages);
         -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
       }
       P {
@@ -105,7 +105,7 @@ object mastersThesis:
         -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
         -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntyax reads very naturally. "
         -"Scala is one such language, providing many syntactical features that allow for writing code with minimal extraneous characters and syntax, while also providing powerful control flow constructs and existing libraries "
-        Cite(dslsWithScala); -"."
+        -Cite(dslsWithScala); -"."
       }
       P {
         -"The plan is to create a DSL within Scala, tentatively named ";
@@ -137,16 +137,16 @@ object mastersThesis:
         NoIndent
         -"Typesetting is the process of arranging individual elements of text into words, and those words into sentences, paragraphs, and eventually full publications. "
         -"The choices made when typesetting contribute to a work’s typography, such as the choices of typeface, line spacing, and location of line and page breaks ";
-        Cite(oxfordDictionaryOfPublishing); -"."
+        -Cite(oxfordDictionaryOfPublishing); -"."
       }
       P {
         -"Typography can also be used to refer to the art of typesetting a document to aid its readability and legibility, and to enhance its message ";
-        Cite(bringhurst, Some(", p.17")); -". "
+        -Cite(bringhurst, Some(", p.17")); -". "
         -"There are multiple ways of arranging any given source text, and some will be considered superior to others with respect to typography. "
         -"While the principles guiding good typography can be matters of opinion in some cases, in other cases there are rules and techniques that can be used to increase the visual appeal of a work without controversy. "
         -"Many of these are covered in Robert Bringhurst's seminal ";
         -em("The Elements of Typographic Style ");
-        Cite(bringhurst); -", and just some of them are summarised here."
+        -Cite(bringhurst); -", and just some of them are summarised here."
       }
 
       SubSection("Choices of Structure")
@@ -202,7 +202,7 @@ object mastersThesis:
         -i(b(underlined("any combination thereof")))
         -". "
         -"For emphasis in a serifed font, italic text is generally preferred ";
-        Cite(practicalTypography); -". "
+        -Cite(practicalTypography); -". "
         -"Many acronyms and initialisms are set in "; -SmallCaps("small caps");
         -", such as "; -SmallCaps("fortran"); -". "
 
@@ -211,7 +211,7 @@ object mastersThesis:
         -"Authors and novelists can use typography to communicate artistic intent in various ways. The practice of ";
         -Font(_ withColour Color(255, 0, 0))("rubrication");
         -" (print in red font) has been used for emphasis since 1200 BC ";
-        Cite(writerImmortality); -". "
+        -Cite(writerImmortality); -". "
         -"A slightly more recent example lies in the works of Terry Pratchett: one character's dialogue is set in ";
         -SmallCaps(
           "small caps , and usually eschews speech marks while retaining other punctuation "
@@ -229,15 +229,15 @@ object mastersThesis:
         -"Using this software would be not far removed from the original practice of typesetting, moving blocks of metal type in a physical frame to a configuration suitable for printing, and that also produces appealing typography. "
         -"The "; -SmallCaps("pdf");
         -" format developed originally by Adobe is an example of such a data format ";
-        Cite(isoPdf); -". "
+        -Cite(isoPdf); -". "
       }
       P {
         -"Of far more interest is software that "; -em("produces");
         -" typesetting, but that performs more tasks than simple glyph selection and placement. "
         -"Such software can be referred to as a “typesetting system” to account for the additional responsibilities ";
-        Cite(texbook, ", p.91")
+        -Cite(texbook, ", p.91")
         -"The purpose of such systems is “to produce beautiful printed documents from raw content” ";
-        Cite(sileManual, ", p.91"); -". "
+        -Cite(sileManual, ", p.91"); -". "
         -"In other words, a typesetting system applies principles of typography to a source file, consisting of textual content and ";
         -em("markup");
         -" (typographical instructions), to produce a fully typeset document with appealing typography."
@@ -248,7 +248,7 @@ object mastersThesis:
         NoIndent
         -"While the earliest layout engine comprising of markup is up for debate, perhaps the earliest ";
         -em("influential"); -" system was "; -SmallCaps("runoff"); -" ";
-        Cite(historyOfDocumentPreparation); -", ported to Unix as ";
+        -Cite(historyOfDocumentPreparation); -", ported to Unix as ";
         -Monospace("roff"); -". "
         -"For typesetting, it was quickly superseded by its descendant, ";
         troff; Cite(linuxCommandLine, ", p.322"); -"."
@@ -299,18 +299,18 @@ object mastersThesis:
         -" engine, and its later derivatives, are reputed throughout the world of academic pulbishing. "
         -em("Overleaf"); -" a single platform for a single "; -TeX;
         -" derivative, boasts over 11 million users "
-        Cite(overleafLatexUsers); -"."
+        -Cite(overleafLatexUsers); -"."
       }
       P {
         -TeX;
         -" (as it insists on being typeset) is described by its creator as “a system intended for the creation of beautiful books – and especially for books that contain a lot of mathematics” ";
-        Cite(texbook, ", p.v"); -". "
+        -Cite(texbook, ", p.v"); -". "
         -"It is composed of two parts: a typesetting engine, and the user-facing language. "
       }
 
       P {
         -"The engine contains three enduring algorithms and models which are generally applicable ";
-        Cite(sileManual, ", p.2"); -". "
+        -Cite(sileManual, ", p.2"); -". "
         StartList {
           +;
           P {
@@ -321,13 +321,13 @@ object mastersThesis:
           +;
           P {
             -"The box-and-glue model, in which all textual elements occupy a box of fixed size. All characters occupy a box each, are arranged into a single box for a sentence, and multiple sentences are arranged into a single paragraph box. In between these boxes is glue, which has a set size but also a specified allowance for shrinking and expanding ";
-            Cite(texbook, ", p.63")
+            -Cite(texbook, ", p.63")
             -"."
           }
           +;
           P {
             -"The Knuth–Plass Line-breaking Algorithmn ";
-            Cite(breakingParagraphs)
+            -Cite(breakingParagraphs)
             -" uses both prior advances to appropriately break a source text into paragraphs fitting a specified width. The stretching of glue elements required contributes to a badness function in various potential layouts, of which the badness-minimising layout is chosen."
           }
         }
@@ -337,6 +337,7 @@ object mastersThesis:
         NoIndent
         set"The ${TeX} language, used to specify input to the ${TeX} engine, was also originally created by Knuth. "
         set"Thanks to the space and power constraints of the systems it was designed to work on, it was necessarily designed as an imperative language ${Cite(latexLegacy)}. "
+        set"Inside a ${Monospace(".tex ")} source text file, the text itself is annotated with various markup constructs to control the typography. "
       }
 
       -Bibliography()

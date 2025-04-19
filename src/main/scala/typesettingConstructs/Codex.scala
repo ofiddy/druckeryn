@@ -119,7 +119,10 @@ object Codex:
             s.text,
             s.transformer(getCodexWriteHead.paragraphStyling.formatting)
           )
-        case _ => println(s"WARNING: Cannot handle element ${i}"); Nil
+        case _ =>
+          println(
+            s"WARNING: Cannot handle element ${i}: Update WriteHead to include"
+          ); Nil
 
   case class Codex[A](
       pages: List[Page[A]]

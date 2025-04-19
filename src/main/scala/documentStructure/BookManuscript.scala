@@ -144,7 +144,7 @@ object BookManuscript:
       )
     }
 
-    def em(text: String) = Emphasis(List(text))
+    def em(text: MixedInline*) = Emphasis(mixFlatten(text).toList)
     def underlined(text: String) =
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
@@ -454,6 +454,12 @@ object BookManuscript:
           )
         )
         w.is.flatMap(i => writeHead.resolve(i))
+
+      case c: CitationElement =>
+        println(
+          "WARNING: Citations cannot be enclosed in any styling: move to body text"
+        )
+        List()
 
       case _ => manuWriteHead.resolve(i)
 
