@@ -45,6 +45,14 @@ import druckeryn.NonLatinSymbols.Pilcrow
 import druckeryn.examples.mastersCitations.pdfTex
 import druckeryn.examples.mastersCitations.latexGuide
 import druckeryn.examples.mastersCitations.memoirLatex
+import druckeryn.examples.mastersCitations.typesettingMathematics
+import druckeryn.examples.mastersCitations.sileSnakes
+import druckeryn.examples.mastersCitations.texLookingBack
+import druckeryn.examples.mastersCitations.htmlOriginal
+import druckeryn.examples.mastersCitations.sgml
+import druckeryn.examples.mastersCitations.htmlStandard
+import druckeryn.examples.mastersCitations.typstThesis
+import druckeryn.examples.mastersCitations.multipurposeWebPublishing
 
 object mastersThesis:
   def genBook(path: String) =
@@ -55,6 +63,7 @@ object mastersThesis:
     def > : manuscript.MacroFactory = manuscript.>
 
     val troff: Macro = > { -Monospace("troff") }
+    val eqn = SmallCaps("eqn")
 
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
 
@@ -415,6 +424,177 @@ object mastersThesis:
           )} class, including many more “bells and whistles” than its ancestors, such as easier customisability ${Cite(
             memoirLatex
           )}."""
+      }
+      P {
+        set"""${LaTeX} innovated not as a typesetting tool, but as a user interface to an existing tool. It considers itself less of a typesetting tool and more of a tool to aid general document preperation. For example, chapters and headings created in ${LaTeX} through the dedicated commands are automatically numbered, furthering ${TeX}'s limited folio abilities. It enables users to skip that largely rote work, and it also prevents the work being repeated should the structure of the source text change on an edit or a rewrite pass."""
+      }
+      P {
+        set"""${LaTeX}'s maturity has the side effect that there is very little that truly cannot be done in ${LaTeX}'s exosystem. Contributors have been independently developing new capabilities and features for decades. While as much a benefit as a liability, the end result is that no developments since have enabled anything entirely new. Instead, advancements in the art have staked out different opinions on what constitutes core features, and with what interface to provide them to users most easily."""
+      }
+
+      SubSection("EQN")
+      P {
+        NoIndent
+        set"""Forgoing a generalist approach is ${eqn} ${Cite(
+            typesettingMathematics
+          )}, “A System for Typesetting Mathematics”. This system of macros for ${Monospace(
+            "troff"
+          )} was designed solely for mathematical equations and formulae: a preprocessor converts it into ${Monospace(
+            "troff"
+          )} markup before compilation."""
+      }
+      P {
+        set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation"""
+      }
+      // TODO EQUATION
+
+      P {
+        set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
+        set"""The equivalent ${eqn} code is ${Monospace(
+            "sum from i=0 to infinity x sub i = pi over 2"
+          )}. The natural language syntax is significantly easier to understand than the \LaTeX\ source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting.” ${Cite(
+            typesettingMathematics
+          )}. Another feature to enable this simplicity is that, opposed to a language with markup (which assumes that text is source for the document unless it is marked as a command) ${eqn} assumes that every input string is grammatically significant unless it is wrapped in " marks."""
+      }
+      P {
+        set"""The language lives up to this ideal imperfectly. Someone transforming a handwritten copy of the equation above into ${eqn} would need to know the semantic meaning of the Σ construction, whereas someone with truly no knowledge of mathematical convention would see only a capital sigma, an infinity symbol above it, and a small equation beneath it. Input formulas must be converted to their semantics and written in ${eqn} linearly, only for ${eqn} to convert again from semantic to visual form. Neither could ${eqn} allow you to produce a symbol other than Σ to represent summation, constraining you to mathematical convention in all cases, as opposed to merely most of them."""
+      }
+      P {
+        set"""In addition, not every concept was translated perfectly to natural language. ${em(
+            "Piles"
+          )}, used to set text in a grid, are written by specifying each column in a row, writing each column top to bottom before writing all columns left to right. This is perpendicular to the English convention, which reads text left to right before moving vertically. As a result, ${eqn} piles are not as immediately understandable as the rest of the language."""
+      }
+      P {
+        set"""$eqn includes a macro language through the ${Monospace(
+            "\\define"
+          )} command. Also similarly to $TeX , it arranges glyphs into blocks when typesetting, before arranging the blocks relative to each other."""
+      }
+      P {
+        set"""Unlike $TeX , there is little control over the specifics of the final output. There is no concept of glue, decreasing control over precise symbol placement. $eqn makes no effort to improve ${Monospace(
+            "troff "
+          )}’s existing controls over margins and other structural elements, delegating responsibility to its parent."""
+      }
+
+      SubSection("SILE")
+      P {
+        NoIndent
+        set"""SILE (usually set without small caps) was created by Simon Clozen as an iteration on $LaTeX ${Cite(
+            sileManual,
+            ", p.2"
+          )}. It was designed to create typography for non-mathematical text. Clozen held that the Hyphenation Algorithm, the Line-breaking Algorithm, and the box-and-glue model were “the parts of $TeX that people actually use.” Going so far as to describe itself as a “modern rewrite of $TeX”, SILE's design differs in a number of ways."""
+      }
+      P {
+        set"""SILE does not interpret an imperative language, but operates on an XML-like object tree, despite including a $TeX-like language, called SIL. SIL is in fact parsed as an object tree before any typesetting begins. This is in contrast to $TeX, which operated on an imperative language due to the memory constraints of the systems of the time ${Cite(
+            latexLegacy
+          )}. SIL is not the only input that SILE can operate on — it is also possible to have the engine accept XML input directly."""
+      }
+      P {
+        set"""The typesetting logic is implemented in Lua, and can dynamically interpret Lua contained within input files. While SIL provides a macro language, it is recommended to perform tasks of any notable complexity by creating Lua functions, taking the opinion “that programming tasks should be done in a programming language” ${Cite(
+            sileManual,
+            ", p.77"
+          )}. With care, almost any aspect of the typesetting process can be overridden with sufficient Lua knowledge. The example of “Snake Justification” given on the SILE website shows how even fundamental operations such as inserting space between sentences and margins can be harnessed for specific effects ${Cite(
+            sileSnakes
+          )}. This ability is an important advantage for SILE as the lack of a full programming language has been noted as a weakness of $TeX when attempting to perform any “nontrivial operation” ${Cite(
+            texLookingBack
+          )}."""
+      }
+      P {
+        set"""Another innovation made by SILE is the ${em(
+            "frame"
+          )} system, a method of specifying layout. A user can define multiple areas within a page called frames, and an order between them. Text written on a page attempts to fill each frame in sequence. This system can be used to intuitively define where different elements on a page should be set without having to manually specify the location of each bit of text. However, “messing about with them dynamically seems to create more problems than it solves” ${Cite(
+            sileManual,
+            ", p.66"
+          )}, and so it is a feature that provides ease to a user seeking to define page layout, as opposed to a fundamental overhaul in typesetting processes."""
+      }
+      P {
+        set"""SILE incldues a number of packages allowing for $LaTeX-like help with document creation. The ${Monospace(
+            "book"
+          )} package includes commands for chapter and section typesetting and number generation. Other included packages help with automatic footnote setting, rotating arbitrary elements, and writing chords above lyrics."""
+      }
+      P {
+        set"""Multilingual content is touted as a large focus of SILE. Text with different directional runs is handled natively and without difficulty. Similarly, text that is written top-to-bottom or in an “ox-turning” layout is simply handled. Doing so in $LaTeX requires additional packages and markup around the counter-directional text. This example is perhaps emblematic of SILE's strenths. There is little it can do that truly cannot be done in other typesetting systems. However, it makes it much simpler to use common functionality without needing to use external packages, and simpler to define your own solutions to problems in Lua as opposed to grappling with an unfit-for-purpose macro language."""
+      }
+
+      Section("Descriptive Markup")
+      P {
+        NoIndent
+        set"""The typesetting systems covered so far use languages that can be termed ${em(
+            "procedural"
+          )} markup languages ${Cite(typstThesis)}."""
+      }
+      P {
+        -"""Procedural markup languages insert markup instructions directly alongside their source text. This is either done directly by the user, or indirectly through macro expansion. These instructions are then processed linearly by the typesetting engine."""
+      }
+      P {
+        set"""By contrast, a ${em(
+            "descriptive"
+          )} markup language annotates the source text solely with semantic meaning. This source text is processed at a separate stage to when it is read to produce the visual output. This separate stage is carried out by a ${em(
+            "styling"
+          )} system."""
+      }
+      P {
+        set"""The division is not always clear cut, as has been seen. $TeX is certainly procedural, as is ${Monospace(
+            "troff"
+          )}. $LaTeX appears in most cases to be descriptive, with its commands for structural elements such as chapters and sections: it uses $TeX's procedural language to create descriptive elements. SILE follows in similar footsteps."""
+      }
+
+      SubSection("HTML and CSS")
+      P {
+        NoIndent
+        set"""A descriptive markup language that is ubiquitous is HTML, used to describe web pages. It was developed analagously to the pre-existing language SGML ${Cite(
+            htmlOriginal
+          )}. While it has since developed a great many features independently, its overall structure has remained the same."""
+      }
+      P {
+        set"""HTML (and other SGML-derived languages) surround elements in angle-bracketed tags to imbue them with semantic meaning, ${Monospace(
+            "<p>like so<\\p>"
+          )} ${Cite(sgml)}. Tags ${Monospace("h1")} through ${Monospace(
+            "h6"
+          )} denote decreasing levels of heading, while ${Monospace(
+            "p"
+          )} tags denote body text. Elements can also be sorted into ${em(
+            "classes"
+          )} or given unique ${em("IDs")} ${Cite(htmlStandard)}. ${Monospace(
+            "div"
+          )} elements can be used to group elements as the author sees fit, arranging the whole document into a tree structure."""
+      }
+      P {
+        set"""These classes and IDs are then used by the web’s preferred styling system, CSS. CSS specifies typesetting procedures for each element, class, or ID present within an HTML document. The C, standing for ${em(
+            "cascading"
+          )}, means that styling information defined on a top-level element propagates to its children. For example, to keep all of the text elements (headers, body text, etc.) within the same ${Monospace(
+            "div"
+          )} centred, text justification would only need to be defined once, on that top level document. If a child's styling conflicts with its parent's, the child's typesetting (being more ‘specific’) takes precedence ${Cite(
+            cssThesis
+          )}. For complex styling rules, a sequence of selectors can be defined: ${Monospace(
+            "div.document > div.sidebar > .title"
+          )} is a selector that defines styling for any element with the ‘title’ class that is within a ${Monospace(
+            "div"
+          )} with the ‘sidebar’ class that is itself within a ${Monospace(
+            "div"
+          )} with the ‘document’ class."""
+      }
+      P {
+        set"""A key strength of the HTML–CSS duo is that multiple HTML documents can use the same CSS styling, allowing for visual consistency across a website. Conversely, the same HTML page can be styled with multiple different stylesheets depending on the use case: for instance, using different styling if a user is viewing a page on a constrained mobile phone screen or on a larger desktop monitor ${Cite(
+            multipurposeWebPublishing
+          )}. This is a very clear benefit only made possible by separating presentation and content."""
+      }
+      P {
+        set"""A downside of HTML is the purposefully small number of elements, limiting the possible document structures. The ability to define custom typesetting on ${Monospace(
+            "div"
+          )} elements ameliorates this issue somewhat, but this still falls short of full customisability ${Cite(
+            multipurposeWebPublishing
+          )}. In many cases, HTML's limited element set is sufficient to encode all the desired elements in a source text, but this drawback is fatal for more adventurous uses."""
+      }
+      P {
+        set"""Another is that HTML and CSS cannot insert elements, and therefore there is limited control over a documents structure and opportunity for dynamic content generation. Many creature comforts available to an author in $LaTeX, such as automatic citation generation or a table of contents, are not possible purely with the structure and stylesheet approach."""
+      }
+      P {
+        -"""It is important to note that HTML–CSS is not a full typesetting system. Typesetting tasks such as line breaking are performed by the web browser or other system interpreting the documents. These implementations can (and do) frequently differ."""
+      }
+
+      SubSection("XML and XSL")
+      P {
+        NoIndent
       }
 
       -Bibliography()

@@ -7,6 +7,8 @@ import druckeryn.citation.InProceedings
 import druckeryn.citation.TechReport
 import druckeryn.citation.Manual
 import druckeryn.citation.Article
+import druckeryn.NonLatinSymbols.nu
+import druckeryn.citation.MastersThesis
 
 object mastersCitations:
   given Conversion[String, Option[String]] with
@@ -189,4 +191,74 @@ object mastersCitations:
     journal = "The PracTeX Journal",
     year = 2006,
     volume = "3"
+  )
+
+  val typesettingMathematics = Article(
+    title = "A System for Typesetting Mathematics",
+    author = "Brian W. Kernighan and Lorina L. Cherry",
+    year = 1975,
+    journal = "Communications of the ACM",
+    volume = "18",
+    pages = "151–157"
+  )
+
+  val sileSnakes = Misc(
+    title = "Snake Justification",
+    howPublished = "https://sile-typesetter.org/examples/snakes.sil",
+    note = "Online; accessed 6-January-2025"
+  )
+
+  val texLookingBack = Article(
+    title = "25 Years of TeX and METAFONT: Looking Back and Looking Forward",
+    author = "Nelson H. F. Beebe",
+    year = 2003,
+    journal = "TUGBoat",
+    volume = "25",
+    number = "1",
+    pages = "7–30"
+  )
+
+  val htmlOriginal = Misc(
+    title = "HyperText Mark-up Language",
+    year = 1992,
+    howPublished =
+      "https://www.w3.org/History/19921103-hypertext/hypertext/WWW/MarkUp/MarkUp.html",
+    note = "Online; accessed 9-January-2025"
+  )
+
+  val sgml = TechReport(
+    title =
+      "Information processing — Text and office systems — Standard Generalized Markup Language (SGML)",
+    address = "Geneva, CH",
+    institution = "International Organization for Standardization",
+    author = "International Organization for Standardization",
+    year = 1986,
+    repType = "Standard"
+  )
+
+  val htmlStandard = Misc(
+    title = "HTML Standard",
+    year = 2025,
+    howPublished = "https://html.spec.whatwg.org/multipage/sections.html",
+    note = "Online; accessed 9-January-2025"
+  )
+
+  val typstThesis = MastersThesis(
+    title = "Typst: A Programmable Markup Language for Typesetting",
+    year = 2022,
+    month = "September",
+    author = "Laurenz Mädge",
+    school = "Technical University of Berlin"
+  )
+
+  val multipurposeWebPublishing = Article(
+    title = "Multipurpose Web publishing using HTML, XML, and CSS",
+    year = 1999,
+    volume = "42",
+    number = "10",
+    journal = "Commun. ACM",
+    month = "oct",
+    pages = "105–101",
+    author = "Lie, Håkon Wium and Saarela, Janne",
+    note = "DOI 10.1145/317665.317681"
   )
