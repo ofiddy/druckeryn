@@ -167,3 +167,26 @@ object mastersCitations:
     year = 2001,
     institution = "Open University, UK"
   )
+
+  val pdfTex = PhdThesis(
+    title = "Micro-typographic extensions to the TEX typesetting system",
+    school = "Masaryk University Brno",
+    year = 2000,
+    author = "Hàn Thế Thàn"
+  )
+
+  val latexGuide = Book(
+    author = "Leslie Lamport",
+    publisher = "Addision-Wesley",
+    title = "LaTeX, A Document Preperation System",
+    edition = "2",
+    year = 1994
+  )
+
+  val memoirLatex = Article(
+    title = "The memoir class",
+    author = "Peter Wilson",
+    journal = "The PracTeX Journal",
+    year = 2006,
+    volume = "3"
+  )

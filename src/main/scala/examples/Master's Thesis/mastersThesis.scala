@@ -40,6 +40,11 @@ import druckeryn.examples.mastersCitations.breakingParagraphs
 import druckeryn.BookElements.BulletListStyling
 import druckeryn.RichText.FormattedString
 import druckeryn.examples.mastersCitations.latexLegacy
+import druckeryn.NonLatinSymbols.pi
+import druckeryn.NonLatinSymbols.Pilcrow
+import druckeryn.examples.mastersCitations.pdfTex
+import druckeryn.examples.mastersCitations.latexGuide
+import druckeryn.examples.mastersCitations.memoirLatex
 
 object mastersThesis:
   def genBook(path: String) =
@@ -332,12 +337,84 @@ object mastersThesis:
           }
         }
       }
-
       P {
         NoIndent
         set"The ${TeX} language, used to specify input to the ${TeX} engine, was also originally created by Knuth. "
         set"Thanks to the space and power constraints of the systems it was designed to work on, it was necessarily designed as an imperative language ${Cite(latexLegacy)}. "
         set"Inside a ${Monospace(".tex ")} source text file, the text itself is annotated with various markup constructs to control the typography. "
+        -"For instance, the user can specify font size, phrase emphasis, paragraph structure and non-breaking spaces. "
+        set"It provides access to symbols not found on a keyboard, whether creating accented Latin characters (such as é with ${Monospace(
+            "\\'e"
+          )}), characters in other alphabets (such as ${pi} with ${Monospace("$pi$")}), or other obscure symbols (such as the pilcrow ${Pilcrow} using ${Monospace("\\P~")}). "
+        -"Such accessibility was especially useful pre-Unicode. "
+        set"Any features or idioms not included in ${TeX} can be added through macros, either user-defined or included from external packages. "
+      }
+      P {
+        set"In addition, ${TeX} retains has a very powerful engine for mathematical typesetting. "
+        -"Mathematical conventions for operations such as integrals or summation, or even simple fractions, resist being legibly set on a single line. "
+        set"${TeX}'s engine allows for the description of such equations on a single line, but for the operations to be rendered on multiple, as they would be by hand. "
+        -"The box-and-glue system, which allows glyphs of arbitrary size to exist anywhere, sized and positioned in relation to any other glyph or combination of glyphs, is what enables this."
+      }
+      P {
+        set"The ${TeX} engine, in addition to rearranging the given source text, also performs a limited amount of glyph substitution. "
+        -"In applicable typefaces, ligatures such as fi are automatically produced. "
+        -"However, not every possible text substitution is performed. "
+        -"The quotation mark \" is not replaced with its opening or closing counterpart automatically. "
+        set"""Where "quotes" are found in ${TeX} documents, the author usually intended to produce “quotes” by writing ``quotes''. """
+        set"This could be considered a strength of ${TeX}: in this case, the lack of automation allows for various typesetting rules outside of the English language, such as the Dutch ${em(
+            "’s-Hertogenbosch"
+          )} ${Cite(bringhurst, ", p.91")}."
+      }
+      P {
+        set"""Lastly, ${TeX} can provide a limited amount of semantically meaningful content generation through various registers – creating text where none has been written by the user, by allowing macros and code to store values and later refer to them. A visible example of this is the automatic creation of page numbers (properly called ${em(
+            "folios"
+          )}}). ${TeX}'s macro system is extremely open, granting control over many aspects of its typesetting system, though not always in intuitive ways. While powerful, it can lead to very difficult to diagnose errors. For example, if two different macros attempt to change the same functionality, or use the same registers, one or both will break, with a likely unpleasant and difficult-to-parse error message. This is a problem that ${TeX} passed on to its descendants."""
+      }
+
+      SubSection(LaTeX)
+      P {
+        NoIndent
+        set"""${TeX}'s open source nature has lead to numerous variations over time. The engine itself has been recreated for multiple purposes, such as pdf${TeX}, which outputs a ${SmallCaps(
+            "pdf"
+          )} file, more widely used than ${TeX}'s native ${SmallCaps(
+            "dvi"
+          )} format ${Cite(pdfTex)}."""
+      }
+      P {
+        set"""${TeX} can also be distributed alongside macro packages, providing no new features but convenient uses for said features. The most well known of these is ${LaTeX}, created by Leslie Lamport ${Cite(
+            latexGuide
+          )}."""
+      }
+      P {
+        set"""Lamport introduces his software by saying, “${LaTeX} is your typographic designer, and ${TeX} is its typesetter.” In other words, ${TeX} is still used to produce and arrange appropriate glyphs. ${LaTeX}'s innovation is to offer the user a more complete and convenient interface, matched up to the needs of authors, not just typesetters."""
+      }
+      P {
+        set"""A classical example relates to chapters and headers. ${TeX} provides all the facilities to mark certain text as being a chapter title or a heading. It can change to a bold font, increase the font size, increase the line spacing, and then return to default settings. However, a user must make of all these changes themselves. The ${LaTeX} user, on the other hand, simply writes ${Monospace(
+            "\\chapter{Chapter Name}"
+          )}."""
+      }
+      P {
+        set"""Many of these additional macros are provided to the user through ${em(
+            "document classes"
+          )}. ${LaTeX} comes equipped with multiple, such as ${Monospace(
+            "report"
+          )} (seen before you now), ${Monospace(
+            "beamer"
+          )} to produce presentation slides, and ${Monospace(
+            "letter"
+          )}, for writing correspondence. The ${Monospace(
+            "letter"
+          )} class provides macros for semantically specifying openings, closings, and addresses, while ${Monospace(
+            "report"
+          )} and ${Monospace(
+            "book"
+          )} provide chapter titles and pages of content, functionality not needed in all but the most loquacious letters. As with other packages, these document classes can also be externally provided. The ${Monospace(
+            "memoir"
+          )} package is a widely-used iteration of the ${Monospace(
+            "book"
+          )} class, including many more “bells and whistles” than its ancestors, such as easier customisability ${Cite(
+            memoirLatex
+          )}."""
       }
 
       -Bibliography()
