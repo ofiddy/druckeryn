@@ -70,6 +70,19 @@ object BookManuscript:
     extension (is: List[StringAwaitingFormatting])
       def unary_-(using m: B) =
         is.foreach(m.add(_))
+        ""
+
+    extension (sc: StringContext)
+      def set(args: MixedInline*): Macro =
+        val inlinableParts =
+          sc.parts.map(s => StringAwaitingFormatting(s, identity))
+        val composedList = inlinableParts.zipWithIndex
+          .dropRight(1)
+          .flatMap((s, i) => List(s) ++ mixFlatten(Seq(args(i))))
+          :+ inlinableParts.last;
+        > {
+          composedList.foreach(-_)
+        }
 
     // Encapsulated to prevent other potential ArrayBuffers being used as list depths
     case class ListDepth(ds: mutable.ArrayBuffer[Int])
@@ -85,8 +98,10 @@ object BookManuscript:
       > {
         -SectionTitle(2)(mixFlatten(text).toList)
       }
-    def SubSection(text: String): Macro = > {
-      -SectionTitle(3)(text)
+    def SubSection(
+        text: (InlinableElements | List[InlinableElements])*
+    ): Macro = > {
+      -SectionTitle(3)(mixFlatten(text).toList)
     }
     def Chapter(
         text: (InlinableElements | List[InlinableElements])*
@@ -220,10 +235,9 @@ object BookManuscript:
           )
       )
 
-    def Cite(c: Citation, annotate: Option[String] = None): Macro =
-      > {
-        -CitationElement(c, annotate)
-      }
+    def Cite(c: Citation, annotate: Option[String] = None): B ?=> Inlinable =
+      val cite = CitationElement(c, annotate);
+      cite
 
   class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]

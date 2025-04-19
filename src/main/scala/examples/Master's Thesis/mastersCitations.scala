@@ -144,3 +144,26 @@ object mastersCitations:
     title = "The Linux Command Line, 2nd Edition: A Complete Introduction",
     year = 2019
   )
+
+  val liangHyphenation = PhdThesis(
+    author = "Franklin Mark Liang",
+    title = "Word Hy-phen-a-tion by Com-put-er",
+    school = "Stanford University",
+    year = 1983
+  )
+
+  val breakingParagraphs = Article(
+    author = "Donald Knuth and Michael Plass",
+    title = "Breaking paragraphs into lines",
+    year = 1981,
+    journal = "Software: Practice and Experience",
+    volume = "11",
+    pages = "1119–1184"
+  )
+
+  val latexLegacy = TechReport(
+    author = "Chris Rowley",
+    title = "The LaTeX Legacy",
+    year = 2001,
+    institution = "Open University, UK"
+  )

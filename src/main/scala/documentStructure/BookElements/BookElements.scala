@@ -36,6 +36,7 @@ class CitationElement(
     val citation: Citation,
     val annotation: Option[String] = None
 ) extends BookElements
+    with InlinableElements
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)

@@ -35,6 +35,11 @@ import druckeryn.examples.mastersCitations.given_Conversion_String_Option
 import druckeryn.examples.mastersCitations.sileManual
 import druckeryn.examples.mastersCitations.historyOfDocumentPreparation
 import druckeryn.examples.mastersCitations.linuxCommandLine
+import druckeryn.examples.mastersCitations.liangHyphenation
+import druckeryn.examples.mastersCitations.breakingParagraphs
+import druckeryn.BookElements.BulletListStyling
+import druckeryn.RichText.FormattedString
+import druckeryn.examples.mastersCitations.latexLegacy
 
 object mastersThesis:
   def genBook(path: String) =
@@ -238,7 +243,7 @@ object mastersThesis:
         -" (typographical instructions), to produce a fully typeset document with appealing typography."
       }
 
-      Section("Early typesetting systems – ", Monospace("roff, troff"))
+      SubSection("Early typesetting systems – ", Monospace("roff, troff"))
       P {
         NoIndent
         -"While the earliest layout engine comprising of markup is up for debate, perhaps the earliest ";
@@ -270,7 +275,7 @@ object mastersThesis:
       P {
         -"There are several idiosyncracies in "; troff; -". "
         -"For instance, the "; -Monospace(".B ");
-        -"command to bold text sets all text afterwards to be in a bold typeface, unless there is text on the same line, but only if that text is just a single word. "
+        -" command to bold text sets all text afterwards to be in a bold typeface, unless there is text on the same line, but only if that text is just a single word. "
         -"In addition, there is no closure or ‘undoing’ of a formatting command: bold cannot be un-set, but instead the style previously must be manually set. "
         -"This can lead to issues re-using macros if a macro makes an incorrect assumption about the context it is used in. "
       }
@@ -281,11 +286,59 @@ object mastersThesis:
       }
       P {
         -"The macro packages are capable of automating some content generation tasks. "
-        -"For instance, the "; Monospace(".NH");
+        -"For instance, the "; -Monospace(".NH ");
         -" command automatically generates heading numbers. "
         -"However, once again the utility is limited by the interface's poor legibility. "
         -"That command, rather than defining a notion of chapters, headings, sections and subsections, leaves the user to input an arbitrary number for the ‘depth’ of the section."
       }
+
+      SubSection(TeX)
+      P {
+        -"Donald Knuth's original "
+        -TeX
+        -" engine, and its later derivatives, are reputed throughout the world of academic pulbishing. "
+        -em("Overleaf"); -" a single platform for a single "; -TeX;
+        -" derivative, boasts over 11 million users "
+        Cite(overleafLatexUsers); -"."
+      }
+      P {
+        -TeX;
+        -" (as it insists on being typeset) is described by its creator as “a system intended for the creation of beautiful books – and especially for books that contain a lot of mathematics” ";
+        Cite(texbook, ", p.v"); -". "
+        -"It is composed of two parts: a typesetting engine, and the user-facing language. "
+      }
+
+      P {
+        -"The engine contains three enduring algorithms and models which are generally applicable ";
+        Cite(sileManual, ", p.2"); -". "
+        StartList {
+          +;
+          P {
+            -"The Knuth–Liang Hyphenation Algorithm ";
+            Cite(liangHyphenation)
+            -" determines (for the English language) appropriate points at which a hyphen can be inserted into words, and thereby preventing the typesetter from having to make this judgement manually."
+          }
+          +;
+          P {
+            -"The box-and-glue model, in which all textual elements occupy a box of fixed size. All characters occupy a box each, are arranged into a single box for a sentence, and multiple sentences are arranged into a single paragraph box. In between these boxes is glue, which has a set size but also a specified allowance for shrinking and expanding ";
+            Cite(texbook, ", p.63")
+            -"."
+          }
+          +;
+          P {
+            -"The Knuth–Plass Line-breaking Algorithmn ";
+            Cite(breakingParagraphs)
+            -" uses both prior advances to appropriately break a source text into paragraphs fitting a specified width. The stretching of glue elements required contributes to a badness function in various potential layouts, of which the badness-minimising layout is chosen."
+          }
+        }
+      }
+
+      P {
+        NoIndent
+        set"The ${TeX} language, used to specify input to the ${TeX} engine, was also originally created by Knuth. "
+        set"Thanks to the space and power constraints of the systems it was designed to work on, it was necessarily designed as an imperative language ${Cite(latexLegacy)}. "
+      }
+
       -Bibliography()
     }
 
@@ -294,7 +347,12 @@ object mastersThesis:
         pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
           List(ContentTemplate((50, 30), (495, 730)))
         ),
-        paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8)
+        paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8),
+        listBulletStyling = BulletListStyling(
+          bulletTextSpacing = 40,
+          bulletFunc =
+            (_, _) => List(FormattedString("•", ParagraphStyling().formatting))
+        )
       )
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
