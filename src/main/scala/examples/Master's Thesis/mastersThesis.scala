@@ -53,6 +53,9 @@ import druckeryn.examples.mastersCitations.sgml
 import druckeryn.examples.mastersCitations.htmlStandard
 import druckeryn.examples.mastersCitations.typstThesis
 import druckeryn.examples.mastersCitations.multipurposeWebPublishing
+import druckeryn.examples.mastersCitations.typstGithub
+import druckeryn.examples.mastersCitations.typstLatex
+import druckeryn.NonLatinSymbols.delta
 
 object mastersThesis:
   def genBook(path: String) =
@@ -595,6 +598,55 @@ object mastersThesis:
       SubSection("XML and XSL")
       P {
         NoIndent
+        set"""XML is also a descendant of SGML, different mostly from HTML in its ability to allow authors to define new elements ${Cite(
+            multipurposeWebPublishing
+          )}. In general structure and approach it is similar, using an angle-bracketed tag system to define a document as a tree of tagged elements."""
+      }
+      P {
+        set"""The favoured style system of XML is a family of technologies called XSL: a format called XSL-FO, and a format called XSLT for describing document transformation. XSLT can be used to produce structures such as tables of contents, or automatically produce chapter numbers. While frequently used for XSL-FO output, it can be used to transform XML documents into any form, including other HTML pages. XSL-FO itself is a particular XML format containing both typesetting and content that targets a specific format, such as ${SmallCaps(
+            "pdf"
+          )}. A later processing stage produces this desired output document. For instance, XML can define instances of a custom data type. XSL can transform those instances into typeset elements ready for physical printing that have no relation to each other on a logical level but are typographically consistent."""
+      }
+      P {
+        set"""This overcomes HTML's lack of customisability. However, XML is not without fault either. The bargain in XML’s design is that “keeping the encoding simple will make metadata easy to read with decreased expressivity whereas a more complex encoding will allow for more expressive semantics” ${Cite(
+            multipurposeWebPublishing
+          )}. HTML can already be unwieldy to manually author, especially if ${Monospace(
+            "div"
+          )} tags are used to build up layouts or adventurous typesetting effects. XML's increased complexity naturally exacerbates this issue. External authoring applications reduce complexity, but impose their own limitations: an author can only interact with an XML document through an external application in the way's that application's creator anticipates and provides. In other words, XML's verbosity removes the user from the typesetting system itself, and encourages them to use an external application: one that could then impose its own limitations."""
+      }
+
+      SubSection("Typst")
+      P {
+        NoIndent
+        set"""Perhaps the simplest to use typesetting engine is Typst ${Cite(
+            typstGithub
+          )}. “Designed to be as powerful as $LaTeX while being simpler to use”, Typst's syntax is inspired by the markup language Markdown ${Cite(
+            typstLatex
+          )}. To produce a heading equivalent to the one above, a simple ${Monospace(
+            "=== Typst"
+          )} is required, as opposed to $LaTeX’s ${Monospace(
+            "\\subsection(Typst)"
+          )}. Source text is both easier to write and also to understand at a glance. While this markup (and others, such as the use of ${Monospace(
+            "-"
+          )} or ${Monospace(
+            "+"
+          )} for bulleted or enumerated lists) is only syntactic sugar around core Typst functions, the ease of use these shortcuts present is remarkable. Many functions that $LaTeX outsources to other packages are provided natively in Typst, such as bibliographies or drawing vector images."""
+      }
+      P {
+        set"The textual typesetting abilities of Typst owe much to $TeX, as it implements the Knuth–Plass line breaking algorithm, and the same box-and-glue model that is now familiar."
+      }
+      P {
+        set"""The mathematical typesetting Typst provides is not dissimilar to $eqn. Within the dedicated “maths mode”, declared similarly to $TeX, all natural language is assumed to be syntactically significant unless encapsulated within " characters. As a result, characters such as $delta can be written without the need for a slash, as in $LaTeX. Characters such as ≤ are also substituted for automatically from ${Monospace(
+            "<="
+          )}. The $LaTeX equivalent is ${Monospace(
+            "\\leq"
+          )}, which is significantly less obvious to the newcomer and, again, less readable at a glance. The syntax is updated somewhat from $eqn's, however, such as using ${Monospace(
+            "\\^"
+          )} and ${Monospace(
+            "\\_"
+          )} for super- and sub-scripts, instead of the more verbose ${Monospace(
+            "sup"
+          )} and ${Monospace("sub")} instructions."""
       }
 
       -Bibliography()

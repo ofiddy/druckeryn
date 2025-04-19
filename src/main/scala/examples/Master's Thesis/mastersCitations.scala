@@ -262,3 +262,17 @@ object mastersCitations:
     author = "Lie, Håkon Wium and Saarela, Janne",
     note = "DOI 10.1145/317665.317681"
   )
+
+  val typstGithub = Misc(
+    author = "Typst",
+    title = "Typst",
+    howPublished = "https://github.com/typst/typst",
+    note = "Online; accessed 6-January-2025"
+  )
+
+  val typstLatex = Misc(
+    author = "Typst",
+    title = "Guide for LaTeX Users",
+    howPublished = "https://typst.app/docs/guides/guide-for-latex-users/",
+    note = "Online; accessed 6-January-2025"
+  )
