@@ -9,6 +9,7 @@ import druckeryn.citation.Manual
 import druckeryn.citation.Article
 import druckeryn.NonLatinSymbols.nu
 import druckeryn.citation.MastersThesis
+import druckeryn.citation.InBook
 
 object mastersCitations:
   given Conversion[String, Option[String]] with
@@ -291,4 +292,53 @@ object mastersCitations:
     edition = "4",
     isbn = "0191884278",
     publisher = "Oxford University Press"
+  )
+
+  val pathfinderplayercore = Book(
+    title = "Pathfinder: Player Core",
+    year = 2023,
+    publisher = "Paizo Inc.",
+    author =
+      "Logan Bonner and Jason Bulmahn and Stephen Radney-MacFarland and Mark Seifter et al."
+  )
+
+  val northernCaves = Book(
+    author = "nostalgebraist",
+    title = "The Northern Caves",
+    year = 2015,
+    publisher = "(n.p.)",
+    note =
+      "https://archiveofourown.org/works/3659997/chapters/8088522, Online; accessed 7-January-2025"
+  )
+
+  val gameprogrammingpatternsbook = Book(
+    author = "Robert Nystrom",
+    title = "Game Programming Patterns",
+    year = 2014,
+    publisher = "Self-published",
+    note = "Online ver. at http://gameprogrammingpatterns.com/"
+  )
+
+  val playersHandbookDnd = Book(
+    title = "Dungeons & Dragons: Player’s Handbook: 5th Edition",
+    year = 2014,
+    publisher = "Wizards of the Coast",
+    author = "James Wyatt and Robert J. Schwalb and Bruce R. Cordell"
+  )
+
+  val dndBeyond = Misc(
+    author = "Wizards of the Coast",
+    title = "D&D Beyond",
+    year = 2014,
+    howPublished = "https://www.dndbeyond.com/",
+    note = "Online; accessed 7-January-2025"
+  )
+
+  val cardelliTypeSystems = InBook(
+    title = "Type Systems",
+    bookTitle = "CRC Handbook of Computer Science and Engineering",
+    year = 2004,
+    publisher = "CRC Press",
+    chapter = "97",
+    author = "Luca Cardelli"
   )

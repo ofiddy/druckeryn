@@ -58,6 +58,12 @@ import druckeryn.examples.mastersCitations.typstLatex
 import druckeryn.NonLatinSymbols.delta
 import druckeryn.examples.mastersCitations.typstCodeMode
 import druckeryn.examples.mastersCitations.oxfordDictionaryofInternet
+import druckeryn.examples.mastersCitations.pathfinderplayercore
+import druckeryn.examples.mastersCitations.northernCaves
+import druckeryn.examples.mastersCitations.gameprogrammingpatternsbook
+import druckeryn.examples.mastersCitations.playersHandbookDnd
+import druckeryn.examples.mastersCitations.dndBeyond
+import druckeryn.examples.mastersCitations.cardelliTypeSystems
 
 object mastersThesis:
   def genBook(path: String) =
@@ -762,6 +768,144 @@ object mastersThesis:
       }
       P {
         set"""Certain markup instructions may make a document more brittle to change. As seen with Microsoft Word, manually inserted page breaks can cause issues when page sizes change. This issue would be mitigated if these markup instructions were only processed if the relevant page size was known to be the target. However, too many of these conditional instructions in a row could easily bloat the source text, making it more difficult to change, and simply shifting the brittle nature of the changes to a different part of the process."""
+      }
+
+      SubSection("Consistency of Repeated Data and Content")
+      P {
+        NoIndent
+        set"""The tabletop role-playing game book ${em(
+            "Pathfinder: Player Core"
+          )} describes the arithmetic to be performed on a dice roll once one is thrown for various types of situation ${Cite(
+            pathfinderplayercore
+          )}. Each description is written with a formula: ${Monospace(
+            em("Roll type "),
+            " = ",
+            em("dice "),
+            " + ",
+            em("source "),
+            " + proficiency bonus + other bonuses + penalties"
+          )}. This exact description appears eight times from pages 403 to 405 alone, with only the italicised parts changing (and the ${Monospace(
+            "dice "
+          )} value only taking the values ‘10’ or ‘d20 roll’). Programmers are well versed in the dangers of repetition. A decision to change the wording of this arithmetic would necessitate eight rewrites in these three pages alone. Inconsistencies in the final published product could lead to costly reissues or confusion in the final product. These repeated phrases could easily be automated in the functions or macros that a typesetting system allows."""
+      }
+      P {
+        set"""It is not just repeated content that can be automated in this way, but also typography. Keeping the appearance of chapter headings consistent is a simple task compared to the challenge of transcribing ${em(
+            "eight hundred and fifty three"
+          )} (853) ‘feats’ which all share the same structure, format, and typesetting. The title must be bolded, a line must separate the title from the prerequisites section, and another from the description, and any tags applied from a set list must have a coloured background applied to them. Such a task would be prohibitively expensive without automation of styling. In a typesetting system, a single macro or function would be sufficient to handle all of these would need to be required to handle all of these."""
+      }
+      P {
+        set"""An extreme example of this utility is seen in ${em(
+            "The Northern Caves"
+          )}, a web-published novella ${Cite(
+            northernCaves
+          )}. From Chapter 3 onwards, the text is frequently set in the style of an early-2000s forum chain. Characters’ writings are annotated not only with their identifier, but also a ‘signature’ at the bottom of their dialogue, and several repeating bits of information. In addition, each message is marked with a timestamp, which increments at uneven rates with each post. Automation would clearly be helpful here: each character's unique formatting could be specified once in a macro or function, which would then be called for each of their dialogue lines."""
+      }
+
+      SubSection("Multiple Output Formats")
+      P {
+        NoIndent
+        set"""The above two opportunities converge when the author desires their work to be published into multiple different mediums. Increasingly, books are being published in paper but also in e-book formats (such as the ${SmallCaps(
+            "epub"
+          )} format). In addition, some books are published online in ${SmallCaps(
+            "html"
+          )} format, such as ${em(
+            "Game Programming Patterns"
+          )} ${Cite(gameprogrammingpatternsbook)}. This book's ${SmallCaps(
+            "html"
+          )} output mimics closely the formatting of the print book, with the exception of any page breaks, and therefore headers or footers. """
+      }
+      P {
+        set"""Different mediums impose different constraints on their content. The process of moving from a medium with more constraints and markup to one with less is called “down-translation” ${Cite(
+            multipurposeWebPublishing
+          )}. For instance, moving from a $LaTeX document to a book is down-translation: the distinction between breaking and non-breaking spaces is lost in the typesetting process, among other losses. Moving from a book to a single web page with equally-sized columns for text (to ensure consistency in e.g. linebreaking) is also down-translation: the distinction between pages is lost, as are elements such as page numbers. Similarly, moving from a source text to one with more markup is called up-translation. The up-translated document can selectively ignore the additional markup to be down-translated to a wider range of formats as well as the original."""
+      }
+      P {
+        set"""Another example of this from the world of fantasy gaming is the ‘Dungeons & Dragons: Player’s Handbook: 5th Edition’ ${Cite(
+            playersHandbookDnd
+          )}, a game rulebook which is also published online on the service ${em(
+            "D&D Beyond"
+          )} ${Cite(
+            dndBeyond
+          )}. Both published versions of this book feature the same text and images, but the layout differs vastly between the two. The physical book has its text set in two columns in serif and coloured fonts, with the images either occupying a full page, nestled in the corners, or breaking the text columns. Online, the text is in a single column with monochrome, sans-serif fonts and images either wrapping text around them on the sides of the column or breaking the text entirely – all set in a single continuous “page.” These formats are vastly different. The ability to write them both in a single source and then have multiple ‘compilation targets’ would ensure absolute consistency between these two mediums."""
+      }
+      P {
+        set"""Separate from the ${SmallCaps(
+            "html"
+          )} version of the book, D&D Beyond also provides the ability to search and individually view small parts of the rules. This is done by storing individual rule fragments in a database. The ability to generate a source text in online and paper form from this database would ensure that there was a single source of truth for the information within every published version."""
+      }
+
+      SubSection("Audience-tailored Output")
+      P {
+        NoIndent
+        set"""It is useful in many situations to generate different documents intended for different audiences and purposes from a single source text. An example would be generating an exam and its mark scheme from a single file. As with the other instances of reuse in the above points, the advantages are the consistency of information between multiple outputs as they all share the same source. Another example is generating lyrics for a song, optionally with the chords or music staves displayed alongside it. A third is generating a script or screenplay with multiple characters, and being able to create cut down versions with single characters for actors wishing to learn lines — or expanded versions with additional directorial details for lighting and sound designers."""
+      }
+
+      SubSection("Structural Consistency")
+      P {
+        NoIndent
+        set""""As seen with $LaTeX, typesetting software can automatically generate chapter and heading numbers and references in different styles. When this task is handled automatically, it makes the source text more flexible to change, allowing chapters and headings to be rearranged without worrying about consistency in numbering, for example."""
+      }
+
+      Section("DSLs")
+      P {
+        NoIndent
+        set"""Every typesetting system seen has been used either with a graphical interface, or its own input language. These can safely be described as “Domain-specific Languages”, which are languages designed to aid in one particular domain (markup of source text) as opposed to generalist use. They eschew general expressiveness in exchange for utility in their chosen aspect ${Cite(
+            domainSpecificLanguages
+          )}."""
+      }
+
+      SubSection("Existing Typesetting DSLs")
+      P {
+        NoIndent
+        set"""$TeX / $LaTeX, Typst, $eqn, and SILE all provide DSLs for their use. These are termed ${em(
+            "external"
+          )} DSLs, as they are “represented in a separate language” to the engines that operate on them ${Cite(
+            domainSpecificLanguages
+          )}. Put more simply, they are written in languages intended to be operated on by programs written in other languages, as opposed to being, say, libraries of those other languages."""
+      }
+      P {
+        set"""SILE's DSL, SIL has an explicitly similar syntax to $LaTeX ${Cite(
+            sileManual,
+            ", p.15"
+          )}. Typst, while being different in its markup, was similarly created as a response to $LaTeX's popularity ${Cite(
+            typstThesis
+          )}. However, all of these languages share similar attributes."""
+      }
+      P {
+        set"""$LaTeX, SIL, and ${Monospace(
+            "troff"
+          )} share a macro language. As noted, this is best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
+            texLookingBack
+          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst's DSL contains its own almost-generalist programming language, here called Code Mode. All of these languages share common problems, beyond those already individually described."""
+      }
+      P {
+        set"""None of these macro or programming languages feature a static type system. Static type systems “prevent unsafe and ill behaved programs from ever running”  ${Cite(
+            cardelliTypeSystems
+          )}. As a result, all of these typesetting engines leave themselves open to undesirable and unpredictable behaviour. This can lead to one of two outcomes for the user."""
+      }
+      P {
+        set"""The first is that produced error messages are unhelpful to diagnosing the problem. Using the $LaTeX ${Monospace(
+            "fp "
+          )} package to dynamically but mistakenly add an integer to a macro (e.g. ${Monospace(
+            " 1 + \\eqn "
+          )}) results in over 40 error messages attributed to the correct line, with none suggesting that an incorrect macro that does not produce a number was used."""
+      }
+      P {
+        set"""The second is that the program ${em(
+            "does"
+          )} execute, producing undesired output. Typst makes no differentiation between a file's name and its content through its type system. As a result, it is very possible that a user will try to generate source text based off an external file's content, but succeed only in processing the file's name. The only way to catch such errors is with manual checking. While it is unlikely any software could be used with no manual oversight of the output, it is desirable to reduce the class of errors that must be caught."""
+      }
+      P {
+        set"""In addition, a type system in the language can easily avoid various semantic errors. To use the ${em(
+            "Pathfinder"
+          )} example once again, each written ‘feat’ has various required fields (name, level, description) and some that are not (requirements, class). As a result, it would be possible to write an ‘invalid’ feat through author error (such as forgetting to assign a level). While a $LaTeX macro or a Typst function ${em(
+            "could"
+          )} be made that would forbid such illegal constructions, it is a complex task, made much more complex if helpful error messages were desired. Strongly typed languages, especially those with strictly defined constructors for data types, are well used to dealing with such cases simply, however."""
+      }
+      P {
+        set"""Every language except $eqn assumes syntactic insignificance of the source text unless specified otherwise with a command character. This can lead to errors where a user infringes on a command character in their source text. Wordy workarounds for the DSL’s syntax can reduce the legibility of the source text, and therefore the ability of the user to write and edit content inside it. For instance, every visible instance of a backslash in this document required the command ${Monospace(
+            "\\backslash"
+          )}. $eqn instead uses " characters to wrap text in which everything is syntactically insignificant, and outside of those sections, everything is assumed to be significant, improving legibility and reducing ambiguity about how commands interact with portions of the source text."""
       }
 
       -Bibliography()
