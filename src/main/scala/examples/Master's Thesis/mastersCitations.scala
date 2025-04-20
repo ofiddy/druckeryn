@@ -342,3 +342,18 @@ object mastersCitations:
     chapter = "97",
     author = "Luca Cardelli"
   )
+
+  val logFire = Misc(
+    title = "LogFire",
+    author = "Klaus Havelund",
+    year = 2021,
+    howPublished = "https://github.com/havelund/logfire",
+    note = "Online; accessed 7-January-2025"
+  )
+
+  val openPdf = Misc(
+    title = "OpenPDF version 2.0.3",
+    year = 2024,
+    howPublished = "https://github.com/LibrePDF/OpenPDF",
+    note = "Online; accessed 9-January-2025"
+  )

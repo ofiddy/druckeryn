@@ -103,6 +103,9 @@ object BookManuscript:
     ): Macro = > {
       -SectionTitle(3)(mixFlatten(text).toList)
     }
+    def SubSubSection(text: (MixedInline)*): Macro = > {
+      -SectionTitle(4)(mixFlatten(text).toList)
+    }
     def Chapter(
         text: (InlinableElements | List[InlinableElements])*
     ): Macro = > {

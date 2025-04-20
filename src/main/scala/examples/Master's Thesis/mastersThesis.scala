@@ -64,6 +64,8 @@ import druckeryn.examples.mastersCitations.gameprogrammingpatternsbook
 import druckeryn.examples.mastersCitations.playersHandbookDnd
 import druckeryn.examples.mastersCitations.dndBeyond
 import druckeryn.examples.mastersCitations.cardelliTypeSystems
+import druckeryn.examples.mastersCitations.logFire
+import druckeryn.examples.mastersCitations.openPdf
 
 object mastersThesis:
   def genBook(path: String) =
@@ -906,6 +908,89 @@ object mastersThesis:
         set"""Every language except $eqn assumes syntactic insignificance of the source text unless specified otherwise with a command character. This can lead to errors where a user infringes on a command character in their source text. Wordy workarounds for the DSL’s syntax can reduce the legibility of the source text, and therefore the ability of the user to write and edit content inside it. For instance, every visible instance of a backslash in this document required the command ${Monospace(
             "\\backslash"
           )}. $eqn instead uses " characters to wrap text in which everything is syntactically insignificant, and outside of those sections, everything is assumed to be significant, improving legibility and reducing ambiguity about how commands interact with portions of the source text."""
+      }
+
+      SubSection("Internal DSLs")
+      P {
+        NoIndent
+        set"""The other type of DSL is the ${em(
+            "internal"
+          )} DSL (referred to here as IDSL). An IDSL is “represented within the syntax of a general-purpose language” and “a stylized use of that language for a domain-specific purpose”. They can also be referred to as ${em(
+            "embedded"
+          )} DSLs ${Cite(
+            domainSpecificLanguages
+          )}. There are two approaches to IDSL creation: ${em(
+            "shallow"
+          )} or ${em(
+            "deep"
+          )} DSLs. Rather than being clearly-cut definitions, IDSL designs can borrow from both schools for different aspects of the problems they seek to solve ${Cite(
+            dslsWithScala
+          )}."""
+      }
+      SubSubSection("Shallow DSLs")
+      P {
+        NoIndent
+        set"""A shallow DSL makes use of its host language’s features directly. The distinction between these DSLs and an API can be fuzzy ${Cite(
+            domainSpecificLanguages
+          )}. The main distinction is that DSLs are designed for language fluency, and “fluent interfaces follow a different set of rules” to regular API design, such as breaking the command-query distinction where it is appropriate for the language. However, they are similar in that a shallow DSL is ${em(
+            "directly executable"
+          )} by the host language. Host language features that can be borrowed for use in the DSL include control flow and functions. Therefore, languages that feature a minimal syntax for these tasks, such as function application with no brackets, are more suited to producing a more legible DSL syntax."""
+      }
+
+      SubSubSection("Deep DSLs")
+      P {
+        NoIndent
+        set"""A deep DSL uses the host language to define an AST’s structure. A program written in the DSL defines a particular tree structure. The host language then operates on that tree. Because programs are assembled into a tree structure, they can be analysed and operated on before they are ‘run’. For instance, code optimisations can be carried out. As with shallow DSLs, a host that allows for creating such structures with minimal syntax is ideal for creating a legible language. For instance, if the AST is declared in an OOP language, then a language which allows the creation of objects without brackets or keywords would greatly increase legibility."""
+      }
+      SubSubSection("A spectrum of approaches")
+      P {
+        NoIndent
+        set"""Alternatively, libraries and DSLs can be designed with aspects of both. An example is LogFire’s DSL ${Cite(
+            logFire
+          )}, using Scala as a host language. The majority of its structure is deep, with its user-defined rules for monitoring events interpreted by the compiler as an AST. When run, the AST is traversed to find and match specific conditions to events. However, the actions to be taken in response to those events are functions which are executed directly, a hallmark of a shallow embedding ${Cite(
+            dslsWithScala
+          )}."""
+      }
+
+      SubSection("Scala DSLs")
+      P {
+        set"The programming language Scala has a variety of features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
+      }
+      StartList {
+        +;
+        P {
+          -"Scala allows for function calls without using parentheses, and method calls without periods or other syntax, reducing the amount of visual clutter around natural-language instructions."
+        }
+        +;
+        P {
+          set"${em("Case Classes")} allow an AST to be easily and quickly defined and operated on. Building on the above point, their automatically-generated ${Monospace("apply")} functions allow them to be used in a DSL without obvious parentheses or syntax."
+        }
+        +;
+        P {
+          -"Most operators in Scala are functions that can be redefined for specific uses, including basic arithmetic operators and most single symbols. This greatly expands the possible language that a DSL can use. There are few ideas that are impossible because they contain symbols reserved by the host language."
+        }
+        +;
+        P {
+          -"Implicit type conversions can be easily defined, meaning that the benefits of a static type system can be obtained without also requiring large amounts of boilerplate to ensure correct typing."
+        }
+        +;
+        P {
+          -"Scala supports both imperative and functional programming paradigms. Therefore, a DSL that provides some access to its host language's constructs opens up a lot of power for the people writing in that DSL."
+        }
+        +;
+        P {
+          set"""${em(
+              "Context functions"
+            )} and the system of implicit arguments to functions allow for very expressive constructs to be used, reused, and composed with minimal ‘plumbing’. Functions can use information about the context they are being used inside without the user needing to explitly specify that information being passed in as a variable."""
+        }
+        +;
+        P {
+          set"""As a JVM language, Scala benefits from a plethora of cross-platform libraries written either for Scala, or in other JVM languages such as Kotlin or Java. The user of a DSL will be able to fall back to one of these libraries if Scala itself cannot provide a certain feature. One example is the powerful ${em(
+              "OpenPDF"
+            )} library for Java, enabling ${SmallCaps("pdf")} output ${Cite(
+              openPdf
+            )}."""
+        }
       }
 
       -Bibliography()
