@@ -276,3 +276,19 @@ object mastersCitations:
     howPublished = "https://typst.app/docs/guides/guide-for-latex-users/",
     note = "Online; accessed 6-January-2025"
   )
+
+  val typstCodeMode = Misc(
+    author = "Justin Pombrio",
+    title = "Typst as a Language",
+    howPublished = "https://justinpombrio.net/2024/11/30/typst.html",
+    note = "Online; accessed 6-January-2025"
+  )
+
+  val oxfordDictionaryofInternet = Book(
+    title = "A Dictionary of the Internet",
+    year = 2019,
+    author = "Darrel Ince",
+    edition = "4",
+    isbn = "0191884278",
+    publisher = "Oxford University Press"
+  )

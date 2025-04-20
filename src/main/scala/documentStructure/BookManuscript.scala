@@ -206,7 +206,12 @@ object BookManuscript:
       "T",
       StringAwaitingFormatting(
         "E",
-        rsf => rsf.copy(yPointOffset = rsf.font.pointSize * 0.225f)
+        rsf =>
+          rsf.copy(
+            yPointOffset = rsf.font.pointSize * 0.175f,
+            kerning = -rsf.font.pointSize * 0.15f,
+            xPointOffset = -rsf.font.pointSize * 0.15f
+          )
         // RichStringFormatting(font, 0, 0.225f * font.pointSize)
       ),
       "X"

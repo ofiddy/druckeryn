@@ -56,6 +56,8 @@ import druckeryn.examples.mastersCitations.multipurposeWebPublishing
 import druckeryn.examples.mastersCitations.typstGithub
 import druckeryn.examples.mastersCitations.typstLatex
 import druckeryn.NonLatinSymbols.delta
+import druckeryn.examples.mastersCitations.typstCodeMode
+import druckeryn.examples.mastersCitations.oxfordDictionaryofInternet
 
 object mastersThesis:
   def genBook(path: String) =
@@ -647,6 +649,119 @@ object mastersThesis:
           )} for super- and sub-scripts, instead of the more verbose ${Monospace(
             "sup"
           )} and ${Monospace("sub")} instructions."""
+      }
+      P {
+        set"""As well as a Content Mode and a Maths Mode, Typst features a full programming language in ${em(
+            "Code Mode"
+          )}. This language “parallels” Python ${Cite(
+            typstLatex
+          )}, especially in its dynamic type system with inference, and features many hints from Functional Programming approaches, such as first-class citizen functions, lambdas, and function composability ${Cite(
+            typstCodeMode
+          )}. Through a labelling system, Code Mode can interact with information from multiple locations in a source text file, as well as a limited amount of interaction with the final typeset product (such as creating page numbers only after the pages have been determined). Through Code Mode, dynamic content generation can be made simple, such as generating a table from an array or mathematical sequence, or repeating data consistently throughout a document in different formats. However, it is short of some conveniences of a modern programming language, with a somewhat limited scope. One notable omission is the lack of user-defined data structures, such as classes, structs or enums."""
+      }
+      P {
+        set"""Code Mode is also used for the “show and set” function combination from which Typst derives much of its automated layout power. Show rules define or override functionality to generate new content from source text. An example of this is adding numbers to chapter titles, or automatically appending a trademark symbol to brand names. Set rules then govern the familiar typesetting that applies to that element, such as setting headings in a larger and bolded font. These rules offer an extremely open interface to a user to style their documents however they wish, using the same Code Mode constructs as anywhere else in the source text (including control flow for very complex rules-based typesetting). The split between Show rule (determining additional content) and Set rule (determining only typesetting), removes any ambiguity about which parts of a program handle typesetting and which handle text creation, an ambiguity that, as seen, is present $TeX and its derivatives. This model of typesetting allows for a separation of concerns that other systems do not match, making it easy to create content in."""
+      }
+      P {
+        set"""The design objective of keeping Typst simple and Markdown-adjacent does lead to limitations in the standard feature set, under the presumption that a user will find it simple to plug any gaps themselves with Code Mode. An example of this repeated enough that it appears to be a principle is the insistence, in the default feature set, of labelling content with semantic meaning as opposed to specific typographic instructions. Typst includes two styles of emphasis by default: ${Monospace(
+            "_first_"
+          )} and ${Monospace(
+            "*second*"
+          )}. Respectively, these will default to being typeset as italic and bolded text. However, if a user desires specifically italic text, there is no way to encode this in the markup in the source without creating a new function. This issue is exacerbated by the fact that either italic or bolded text is suited for emphasis in different situations ${Cite(
+            practicalTypography
+          )}. The provided constructs are sufficient for most use cases, but not all."""
+      }
+      P {
+        set"""The set and show paradigm also does not offer a fully clean break along conceptual lines. The format in which headings display their numbers is determined inside of a set rule, despite the fact the numbering function could produce a significant amount of content (as it is fully determinable by the user). There is no way to recursively call previously defined show or set functions, either. If a user wants to modify a header's show function, they must take care to include numbering information the same way the original show function does, or to ensure they are only altering the show function of the body of the header and not the header itself. In addition, there is no way to define set functions for user-defined functions. This limits the extensibility of the language, reducing the data structures that can be mimicked (and thus legibly expressed) by Typst."""
+      }
+      P {
+        set"""These issues can be written off as Typst designing itself for ease of use in the majority case, as opposed to being conceptually “pure” or providing a large suite of functions by default. A more visible limitation in Typst is the lack of layout control. Typst lacks any analogue to SILE's frame system. A user can mark a page as having a certain number of columns, or set content in a rigid grid, but there is no facility for arbitrary layout, or to have content cleanly flow into sections without manually specifying which words go into which frame section."""
+      }
+
+      Section("WYSIWYG Editors")
+      P {
+        NoIndent
+        -"The typsetting systems covered so far require the user to manually insert markup alongside source text content to allow the typesetting engine to create intelligent typography."
+      }
+      P {
+        set"""WYSIWYG (“What you see is what you get”) editors necessarily feature a strong graphical component, allowing the user to view the text and its typography as the work is being edited ${Cite(
+            oxfordDictionaryofInternet
+          )}. In such systems, while the user manually specifies at least some of the typesetting instructions, the specifics of it are hidden from them. Rather than seeing a ${Monospace(
+            "\\textbf "
+          )} command, as they would in $LaTeX, the user sees just ${Bolded(
+            "bold text"
+          )}. To produce this result, the user either uses a keyboard shortcut or presses the ‘Bold’ button on a ribbon or toolbar, instead of contending with specific syntax and markup instructions."""
+      }
+
+      SubSection("Microsoft Word")
+      P {
+        NoIndent
+        set"""The archetypical WYSIWYG editor is Microsoft Word, which has spawned many sufficiently-similar variants, such as Google Docs or LibreOffice Write. It is used by tens of millions of users around the world, far outstripping the users of $TeX or its descendants ${Cite(
+            wordBible
+          )}."""
+      }
+      P {
+        set"""The main advantage in such systems is accessibility. Immediate feedback between keyboard and button input means that the inner workings of these systems can be understood easily. The most common operations (such as changing fonts, breaking paragraphs, or breaking pages) are made as simple as possible. Typographical decisions can be easily iterated on thanks to the ease of editing and the speed of feedback. This graphical ease has led to Word and its ilk being adopted en masse in the world of business, and they are even frequently taught in schools, underlining the paradigm's ubiquity."""
+      }
+      P {
+        set"""As well as typesetting abilities, Word allows the user to imbue words with semantic meaning. Its “style” system allows designating chapter headings, regular content, titles, or subheadings. The user can also create their own styles for whatever purpose they want. And, similarly to $LaTeX, Word comes prepackaged with various styles fit for common usages, such as books or internal business memos."""
+      }
+      P {
+        set"""Arguably this accessibility works to Word's detriment. It easy enough to increase the space between a heading and the following content that many users are tempted to insert newlines until the size looks right, instead of adjusting the heading style. Similarly, if a widow has occurred at the end of a page, a user might attempt to insert newlines until the entire paragraph is on the next page. Users may not even know that the style system exists, creating headings by changing the font by size and boldness, and then copy-and-pasting the resultant formatting wherever it is needed to save time. Improperly created Word documents, therefore, are ${em(
+            "extremely"
+          )} brittle to change. If a user wants to change how headings are set, they must change each heading individually. If the page size changes, or edits to earlier content moves the resultant position of later content, then there can be glaring whitespace resulting from quick fixes that should have instead used more sophisticated typesetting tools. Such issues can cause “an uneven and unprofessional appearance” in output ${Cite(
+            wordBible
+          )}."""
+      }
+      P {
+        set"""Word also lacks any strong layout capability. It assumes that the text the user wants can fit within a certain number of columns, with room for headers and footers. Any other attempts at layout, such as footnotes to the side of the text they refer to, will be resisted. Since the actual data and logical information Word processes to produce its visual output is obscured from the user, it can be difficult to diagnose and solve layout problems, such as those resulting from image and text wrapping. Changes that seem logical to a user can result in damage to the formatting of their whole document."""
+      }
+
+      SubSection("InDesign")
+      P {
+        NoIndent
+        set"""Adobe InDesign, on the other hand, is explictly designed for its layout capability. It allows users to define frames and a relation between them, as well as other visual elements such as images. It is this frame system that inspired SILE's similar approach. ‘Master’ pages can be defined for a style to be repeated multiple times, and then individually overriden for stylistic exceptions. InDesign is frequently used for book publishing and other publications with a strong visual element."""
+      }
+      P {
+        set"""InDesign is not suited for most simple source text creation. Without changing or repeated layouts, much of its toolset would go unusued. It performs very little typography by itself, but provides a user with a tool to visually and precisely specify what they intend, speeding up the creation of works where typography is a heavy element. It ${em(
+            "can"
+          )} interpret XML input, but the ability to automate any process is limited, and human intervention is almost always required ${Cite(
+            craftingInterpreters
+          )}."""
+      }
+
+      Section("Digital Creation")
+      P {
+        NoIndent
+        set"""We have seen that the uses of digital typesetting systems stretch beyond merely the generation of good typography for a given source text. As a result, it is often efficient to not typeset existing work in these systems, but to ${em(
+            "create"
+          )} textual works in them in the first place. This section will explore the opportunities that good typesetting systems and software can offer authors, over traditional software for creating documents."""
+      }
+      SubSection("Editing and Version Control")
+      P {
+        NoIndent
+        set"""One of the greatest advantages of digital content creation, as opposed to creation on physical media, is the ability to edit and revise freely pre-existing content. For a typesetting system specifically, this advantage is plainly stronger if iteration is fast, and the time from making a change, to viewing a result, and then to making another change, is short. This period will depend on processing time, and the intuitiveness of a system's interface. WYSIWYG editors have no time between making a change and seeing the result, and typically a small time to making another change (assuming it is simple). Similarly, if a user can immediately understand how to produce a certain effect, they will iterate faster, whereas if they need to look up unintuitive commands, iteration will be slower."""
+      }
+      P {
+        set"""For typesetting systems specifically, which ingest human-readable source text files, the editing process is aided by interoperability with version control software such as Git. Source text files can easily be compared with previous iterations, and changes can be made without fear of losing any previous progress. Comparatively, Microsoft Word saves its files to a compressed archive, which Git ${em(
+            "can"
+          )} basically use, but without many of its most useful features, such as the ability to see line-by-line changes. """
+      }
+      SubSection("Output Transformation")
+      P {
+        NoIndent
+        set"""Most typesetting is done with physical output media in mind: paper, in plain speech. There are a variety of “standard” paper sizes, such as the ISO 216 standard (where A4 paper and derivatives are defined). However, books are published in effectively any paper size that can be held in two hands. Some sizes differ by millimetres, and some by inches."""
+      }
+      P {
+        set"""Good typesetting systems can not only deal with output media of arbitrary size, but will be able to output the same source text and markup to this size. Typesetting systems providing only definition in absolute measurements (whether inches, millimetres, or the 4.22 mm ${em(
+            "pica"
+          )} ${Cite(
+            bringhurst,
+            ", p.328"
+          )} will not be able to provide this, leaving large spaces where the page's size expands. Only proportional measurements, too, are insufficient, causing unwanted stretching of font sizes in proportion to each other and objective measurement. A good typesetting system, therefore, must provide a mix of both."""
+      }
+      P {
+        set"""Certain markup instructions may make a document more brittle to change. As seen with Microsoft Word, manually inserted page breaks can cause issues when page sizes change. This issue would be mitigated if these markup instructions were only processed if the relevant page size was known to be the target. However, too many of these conditional instructions in a row could easily bloat the source text, making it more difficult to change, and simply shifting the brittle nature of the changes to a different part of the process."""
       }
 
       -Bibliography()
