@@ -6,6 +6,11 @@ import matchers._
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.BoxAndGlue.Penalty
+import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.BoxAndGlue.totalWidth
+import druckeryn.BoxAndGlue.totalStretch
+import druckeryn.BoxAndGlue.totalShrink
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -119,4 +124,92 @@ class HBoxElemsAndContainersSpec extends AnyFlatSpec with should.Matchers:
         ContainerHBox(List(PrimitiveHBox(3, 0, 3, "test3")))
       )
     ).overallHeightNeeded shouldBe 14
+  }
+
+  "ContainerHBox flattenContents" should "return an empty list if the container is empty" in {
+    ContainerHBox(List()).flattenedContents shouldBe Nil
+  }
+  it should "return itself when all contents are non-divisible" in {
+    val list: List[HBoxElem[String]] =
+      List(PrimitiveHBox(15, 6, 9, "Hi!"), Penalty(8, false), Glue(1, 2, 3))
+    ContainerHBox(list).flattenedContents shouldBe list
+  }
+  it should "recursively explore containers and sub-containers" in {
+    ContainerHBox(
+      List(
+        ContainerHBox(List(PrimitiveHBox(1, 1, 1, "Hey"))),
+        ContainerHBox(
+          List(
+            ContainerHBox(List(Glue(1, 1, 1), PrimitiveHBox(1, 1, 1, "There")))
+          )
+        )
+      )
+    ).flattenedContents shouldBe List(
+      PrimitiveHBox(1, 1, 1, "Hey"),
+      Glue(1, 1, 1),
+      PrimitiveHBox(1, 1, 1, "There")
+    )
+  }
+
+class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
+  "totalWidth" should "return 0 for an empty list" in {
+    totalWidth(Nil) shouldBe 0
+  }
+  it should "sum widths of indivisible elements" in {
+    totalWidth(List(PrimitiveHBox(11, 9, 6, "Hey"), Glue(8, 4, 5))) shouldBe 17
+  }
+  it should "explore containers and subcontainers" in {
+    totalWidth(
+      List(
+        Glue(4, 3, 2),
+        ContainerHBox(
+          List(
+            PrimitiveHBox(8, 6, 4, "Hey"),
+            ContainerHBox(List(PrimitiveHBox(11, 2, 6, "Longg")))
+          )
+        )
+      )
+    ) shouldBe 12
+  }
+  "totalStretch" should "return 0 for an empty list" in {
+    totalStretch(Nil) shouldBe 0
+  }
+  it should "sum stretch of glue elements" in {
+    totalStretch(
+      List(Glue(2, 2, 2), PrimitiveHBox(11, 9, 6, "Hey"), Glue(8, 4, 5))
+    ) shouldBe 7
+  }
+  it should "explore containers and subcontainers" in {
+    totalStretch(
+      List(
+        Glue(4, 3, 2),
+        ContainerHBox(
+          List(
+            PrimitiveHBox(8, 6, 4, "Hey"),
+            ContainerHBox(List(Glue(11, 2, 6)))
+          )
+        )
+      )
+    ) shouldBe 8
+  }
+  "totalShrink" should "be 0 for an empty list" in {
+    totalShrink(Nil) shouldBe 0
+  }
+  it should "sum shrink of glue elements" in {
+    totalShrink(
+      List(Glue(2, 2, 2), PrimitiveHBox(11, 9, 6, "Hey"), Glue(8, 4, 5))
+    ) shouldBe 6
+  }
+  it should "explore containers and subcontainers" in {
+    totalShrink(
+      List(
+        Glue(4, 3, 2),
+        ContainerHBox(
+          List(
+            PrimitiveHBox(8, 6, 4, "Hey"),
+            ContainerHBox(List(Glue(11, 2, 6)))
+          )
+        )
+      )
+    ) shouldBe 5
   }
