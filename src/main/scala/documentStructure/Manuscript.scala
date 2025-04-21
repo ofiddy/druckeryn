@@ -93,7 +93,6 @@ object DocumentStructure:
               currentParagraph: List[HBoxElem[A]],
               writeHead: M
           ): List[VBoxElem[A]] =
-            // TODO illegal var
             xs match
               case Nil if !currentParagraph.isEmpty =>
                 (overall enqueue Paragraph(

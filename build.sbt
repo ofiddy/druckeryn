@@ -10,5 +10,7 @@ lazy val root = project
     libraryDependencies += "com.github.librepdf" % "openpdf" % "2.0.3",
     libraryDependencies += "org.apache.xmlgraphics" % "fop" % "2.9",
     libraryDependencies += "org.apache.xmlgraphics" % "xmlgraphics-commons" % "2.9",
-    libraryDependencies += "org.jbibtex" % "jbibtex" % "1.0.20"
+    libraryDependencies += "org.jbibtex" % "jbibtex" % "1.0.20",
+    libraryDependencies += "org.scalactic" %% "scalactic" % "3.2.19",
+    libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test"
   )
