@@ -167,18 +167,6 @@ object BoxAndGlue:
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
     (ContainerHBox(penaltiesApplied), w.last)
 
-  // Adds the appropriate glue to the HBox based on its final character
-  def addFinalCharGlue[A >: FormattedString](
-      h: HBox[A],
-      c: Character,
-      glueMap: (Character => Glue[A])
-  ): HBox[A] =
-    val glue = glueMap(c)
-    h match
-      case PrimitiveHBox(height, width, depth, contents) =>
-        ContainerHBox(List(h, glue))
-      case ContainerHBox(contents) => ContainerHBox(contents :+ glue)
-
   def wordFragmentToHBox[A >: FormattedString](s: FormattedString): HBox[A] =
     val awtFont = s.formatting.font.getAwtFont
     val ctx = new FontRenderContext(new AffineTransform(), true, true)

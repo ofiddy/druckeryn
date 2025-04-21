@@ -3,7 +3,6 @@ package druckeryn
 import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.wordToHBox
-import druckeryn.BoxAndGlue.addFinalCharGlue
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.Glue
