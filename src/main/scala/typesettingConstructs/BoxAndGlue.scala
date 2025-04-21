@@ -51,8 +51,8 @@ object BoxAndGlue:
       value: Int,
       consequentTag: Boolean,
       insertionHBox: Option[PrimitiveHBox[A]] = None
-  ) extends HBoxElem[A]:
-    override def toString(): String = "--"
+  ) extends HBoxElem[A]
+  // override def toString(): String = "--"
 
   case class ContainerHBox[A](contents: List[HBoxElem[A]]) extends HBox[A]:
     override def height: Float =
@@ -138,10 +138,9 @@ object BoxAndGlue:
     case _             => false
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
-  // Returns (HBox‚ Final character in the word)
   def wordToHBox[A >: FormattedString](
       s: FormattedString
-  ): (HBox[A], Character) =
+  ): HBox[A] =
     Hyphenator.setHyphenDir("hyphendir")
     val FormattedString(w, f) = s
     given Font = f.font
@@ -161,7 +160,7 @@ object BoxAndGlue:
     val subBoxes =
       wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
-    (ContainerHBox(penaltiesApplied), w.last)
+    ContainerHBox(if w.isEmpty then Nil else penaltiesApplied)
 
   def wordFragmentToHBox[A >: FormattedString](
       s: FormattedString

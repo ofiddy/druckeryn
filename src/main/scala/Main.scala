@@ -10,9 +10,10 @@ import druckeryn.examples.CitationsExample
 import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.<#
+import druckeryn.BoxAndGlue.wordToHBox
 
 @main def basicPress(): Unit =
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
   mastersThesis.genBook("Master's Thesis.pdf")
   // CitationsExample.genBook("Citation Example.pdf")
-  println(wordFragmentToHBox("app" <# RichStringFormatting(smallCaps = true)))
+  println(wordToHBox("Excellent" <# RichStringFormatting()))

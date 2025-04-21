@@ -20,6 +20,7 @@ import druckeryn.presetFonts.Computer_Modern_Typewriter.interlineDistance
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.intersperseHBoxesWithPenalties
+import druckeryn.BoxAndGlue.wordToHBox
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -313,4 +314,53 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
             PrimitiveHBox(2, 2, 2, _)
           ) =>
     }
+  }
+
+  "wordToHBox" should "translate a short word into a single HBox" in {
+    wordToHBox("h" <# formatting) should matchPattern {
+      case ContainerHBox(
+            List(PrimitiveHBox(_, _, _, FormattedString("h", _)))
+          ) =>
+    }
+  }
+  it should "break a hyphenable word into multiple boxes separated by penalty" in {
+    wordToHBox("Stanhope" <# formatting) should matchPattern {
+      case ContainerHBox(
+            List(
+              PrimitiveHBox(_, _, _, _),
+              Penalty(_, _, _),
+              PrimitiveHBox(_, _, _, _)
+            )
+          ) =>
+    }
+  }
+  it should "break a word containing a hyphen into two parts" in {
+    wordToHBox("sub-zero" <# formatting) should matchPattern {
+      case ContainerHBox(
+            List(_: PrimitiveHBox[?], _: Penalty[?], _: PrimitiveHBox[?])
+          ) =>
+    }
+  }
+  it should "break a word containing a forward slash into two parts" in {
+    wordToHBox("sub/zero" <# formatting) should matchPattern {
+      case ContainerHBox(
+            List(_: PrimitiveHBox[?], _: Penalty[?], _: PrimitiveHBox[?])
+          ) =>
+    }
+  }
+  it should "insert multiple penalties into longer words" in {
+    wordToHBox("excellent" <# formatting) should matchPattern {
+      case ContainerHBox(
+            List(
+              _: PrimitiveHBox[?],
+              _: Penalty[?],
+              _: PrimitiveHBox[?],
+              _: Penalty[?],
+              _: PrimitiveHBox[?]
+            )
+          ) =>
+    }
+  }
+  it should "return an empty HBox if input is empty" in {
+    wordToHBox("" <# formatting) shouldBe ContainerHBox(Nil)
   }

@@ -66,7 +66,7 @@ object RichText:
     val (word, remainder) = unspanned.span(_ != ' ')
     val acc2 = word match
       case "" => acc
-      case w  => acc :+ wordToHBox[A](FormattedString(w, formatting))._1
+      case w  => acc :+ wordToHBox[A](FormattedString(w, formatting))
 
     remainder.headOption match
       case None => acc2
