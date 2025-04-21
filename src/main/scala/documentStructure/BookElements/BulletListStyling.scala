@@ -20,7 +20,7 @@ def numberedListFunc(
     depth: List[Int],
     f: RichStringFormatting
 ): List[FormattedString] =
-  List(FormattedString(depth.mkString("."), f))
+  if depth.isEmpty then Nil else List(FormattedString(depth.mkString("."), f))
 
 def bulletToGlues[A >: FormattedString](
     style: BulletListStyling,
