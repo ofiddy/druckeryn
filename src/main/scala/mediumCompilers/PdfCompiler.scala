@@ -25,6 +25,7 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import java.awt.font.FontRenderContext
 import java.io.FileOutputStream
 import druckeryn.RichText.FormattedString
+import druckeryn.SmallCaps.toSmallCaps
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -66,6 +67,7 @@ object PdfCompiler:
     outputDoc.close()
 
   def paginatedToPdf[A](document: Paginated[A], filepath: String) =
+    println("Begun output")
     val outputDoc = Document()
     if !LayoutProcessor.isEnabled then LayoutProcessor.enableKernLiga()
     val instance =
@@ -110,7 +112,13 @@ object PdfCompiler:
                 val xOffset = contents.formatting.xPointOffset
                 val yOffset = contents.formatting.yPointOffset
                 cb.setTextMatrix(x + xOffset, y - yOffset)
-                cb.showText(contents.text)
+
+                val text =
+                  if contents.formatting.smallCaps then
+                    toSmallCaps(contents.text)
+                  else contents.text
+
+                cb.showText(text)
 
                 // Add underline
                 underlining = contents.formatting.underlined

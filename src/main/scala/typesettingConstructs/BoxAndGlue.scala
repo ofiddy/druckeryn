@@ -137,10 +137,6 @@ object BoxAndGlue:
     case _: Penalty[?] => true
     case _             => false
 
-  def isPenalty(b: HBoxElem[?]): Boolean = b match
-    case _: Penalty[?] => true
-    case _             => false
-
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   // Returns (HBox‚ Final character in the word)
   def wordToHBox[A >: FormattedString](
@@ -189,7 +185,7 @@ object BoxAndGlue:
         .getWidth()
         .toFloat * s.formatting.font.pointSize + s.formatting.kerning,
       0,
-      s.copy(text = text)
+      s.copy(text = s.text)
     )
 
   def intersperseHBoxesWithPenalties[A >: FormattedString](hs: List[HBox[A]])(

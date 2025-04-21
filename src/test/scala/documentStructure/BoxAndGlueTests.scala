@@ -11,6 +11,11 @@ import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.totalWidth
 import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.BoxAndGlue.totalShrink
+import druckeryn.RichText.RichStringFormatting
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.BoxAndGlue.wordFragmentToHBox
+import druckeryn.RichText.FormattedString
+import druckeryn.RichText.<#
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -212,4 +217,20 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
         )
       )
     ) shouldBe 5
+  }
+
+  val formatting = RichStringFormatting(font = eb_garamond_regular)
+  "WordFragmentToHBox" should "render a single contiguous fragment with correct bounds" in {
+    wordFragmentToHBox("app" <# formatting) shouldBe PrimitiveHBox(
+      13.0,
+      16.452759,
+      0.0,
+      FormattedString("app", formatting)
+    )
+  }
+  it should "render a phrase in small caps with different dimensions while retaining original characters" in {
+    val sc = formatting.copy(smallCaps = true)
+    wordFragmentToHBox(
+      "app" <# sc
+    ) shouldBe PrimitiveHBox(13.0, 15.957825, 0.0, FormattedString("app", sc))
   }

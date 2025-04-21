@@ -390,7 +390,7 @@ object mastersThesis:
       P {
         set"""Lastly, ${TeX} can provide a limited amount of semantically meaningful content generation through various registers – creating text where none has been written by the user, by allowing macros and code to store values and later refer to them. A visible example of this is the automatic creation of page numbers (properly called ${em(
             "folios"
-          )}}). ${TeX}'s macro system is extremely open, granting control over many aspects of its typesetting system, though not always in intuitive ways. While powerful, it can lead to very difficult to diagnose errors. For example, if two different macros attempt to change the same functionality, or use the same registers, one or both will break, with a likely unpleasant and difficult-to-parse error message. This is a problem that ${TeX} passed on to its descendants."""
+          )}). ${TeX}'s macro system is extremely open, granting control over many aspects of its typesetting system, though not always in intuitive ways. While powerful, it can lead to very difficult to diagnose errors. For example, if two different macros attempt to change the same functionality, or use the same registers, one or both will break, with a likely unpleasant and difficult-to-parse error message. This is a problem that ${TeX} passed on to its descendants."""
       }
 
       SubSection(LaTeX)

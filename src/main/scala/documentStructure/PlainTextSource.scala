@@ -13,7 +13,6 @@ import druckeryn.BoxAndGlue.PrimitiveHBox
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.BoxAndGlue.isBreakpoint
-import druckeryn.BoxAndGlue.isPenalty
 import druckeryn.BoxAndGlue.lineAdjustmentRatio
 import druckeryn.BoxAndGlue.lineBadness
 import druckeryn.BoxAndGlue.normalizeHboxes
