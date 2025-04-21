@@ -1086,7 +1086,7 @@ object mastersThesis:
         set"""Once these are completed and refined, the heart of $Druckeryn is complete, and other desired features can be completed. A SILE-like layout system will be attempted, followed by image setting and vector creation."""
       }
 
-      Chapter("Evaluation Plan")
+      Chapter(Druckeryn, " Evaluation Plan")
       P {
         NoIndent
         set"""The first and most visible criteria of success is that the final report should be written in $Druckeryn, similar to the concept of a ‘self-hosting’ language."""

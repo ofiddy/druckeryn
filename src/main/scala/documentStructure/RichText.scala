@@ -74,11 +74,8 @@ object RichText:
       case Some(c) => // c is always " " here
         acc2 match
           case (PrimitiveHBox(_, _, _, FormattedString(s, _))) :: _ =>
-            assert(!s.isEmpty())
             val acc3 = acc2 ++ formatting.font.glueMap(s.last)
             formattedStringToHBoxes(acc3, remainder.stripLeading(), formatting)
-          case Nil =>
-            formattedStringToHBoxes(acc2, remainder.stripLeading(), formatting)
           case _ =>
             val acc3 =
               acc2 ++ formatting.font.glueMap('x')
