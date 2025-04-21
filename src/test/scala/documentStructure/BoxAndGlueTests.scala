@@ -19,6 +19,7 @@ import druckeryn.RichText.<#
 import druckeryn.presetFonts.Computer_Modern_Typewriter.interlineDistance
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.Font
+import druckeryn.BoxAndGlue.intersperseHBoxesWithPenalties
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -270,4 +271,46 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
     val fakeFace = eb_garamond_regular_face.copy(size12InterlineDistance = 1)
     val format2 = formatting -> (_ => Font(fakeFace, 12))
     wordFragmentToHBox("app" <# format2).height should be > interlineDistance
+  }
+
+  "intersperseHBoxWithPenalties" should "not affect single inputs" in {
+    val list = List(PrimitiveHBox(1, 1, 1, "hey" <# formatting))
+    intersperseHBoxesWithPenalties(list)(using formatting.font) shouldBe list
+  }
+  it should "insert single penalty into two-element list" in {
+    intersperseHBoxesWithPenalties(
+      List(
+        PrimitiveHBox(1, 1, 1, "1" <# formatting),
+        PrimitiveHBox(2, 2, 2, "2" <# formatting)
+      )
+    )(using formatting.font) should matchPattern {
+      case List(
+            PrimitiveHBox(1, 1, 1, _),
+            Penalty(_, true, _),
+            PrimitiveHBox(2, 2, 2, _)
+          ) =>
+    }
+  }
+  it should "not effect empty inputs" in {
+    intersperseHBoxesWithPenalties(Nil)(using formatting.font) shouldBe Nil
+  }
+  it should "insert penalities into complex lists correctly" in {
+    intersperseHBoxesWithPenalties(
+      List(
+        PrimitiveHBox(1, 1, 1, "1" <# formatting),
+        PrimitiveHBox(2, 2, 2, "2" <# formatting),
+        PrimitiveHBox(2, 2, 2, "3" <# formatting),
+        PrimitiveHBox(2, 2, 2, "4" <# formatting)
+      )
+    )(using formatting.font) should matchPattern {
+      case List(
+            PrimitiveHBox(1, 1, 1, _),
+            Penalty(_, true, _),
+            PrimitiveHBox(2, 2, 2, _),
+            Penalty(_, true, _),
+            PrimitiveHBox(2, 2, 2, _),
+            Penalty(_, true, _),
+            PrimitiveHBox(2, 2, 2, _)
+          ) =>
+    }
   }
