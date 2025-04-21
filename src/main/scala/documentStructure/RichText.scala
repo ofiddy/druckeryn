@@ -24,7 +24,7 @@ object RichText:
     // Concatenates two formatted strings, overwriting the formatting of the second with the first's
     def +(f: FormattedString): FormattedString =
       FormattedString(text + f.text, formatting)
-    override def toString(): String = text
+    // override def toString(): String = text
     def toPrimitiveElements[A >: FormattedString](_f: RichStringFormatting) =
       formattedStringToHBoxes[A](Nil, text, formatting)
 

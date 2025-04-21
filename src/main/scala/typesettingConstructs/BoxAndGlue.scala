@@ -163,7 +163,9 @@ object BoxAndGlue:
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
     (ContainerHBox(penaltiesApplied), w.last)
 
-  def wordFragmentToHBox[A >: FormattedString](s: FormattedString): HBox[A] =
+  def wordFragmentToHBox[A >: FormattedString](
+      s: FormattedString
+  ): PrimitiveHBox[A] =
     val awtFont = s.formatting.font.getAwtFont
     val ctx = new FontRenderContext(new AffineTransform(), true, true)
     val text = if s.formatting.smallCaps then toSmallCaps(s.text) else s.text

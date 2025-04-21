@@ -16,6 +16,9 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.<#
+import druckeryn.presetFonts.Computer_Modern_Typewriter.interlineDistance
+import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.Fonts.Font
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -233,4 +236,38 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
     wordFragmentToHBox(
       "app" <# sc
     ) shouldBe PrimitiveHBox(13.0, 15.957825, 0.0, FormattedString("app", sc))
+  }
+  it should "return an empty primitive with empty input" in {
+    wordFragmentToHBox(
+      "" <# formatting
+    ) should matchPattern {
+      case PrimitiveHBox(
+            _,
+            0,
+            _,
+            FormattedString(
+              "",
+              formatting
+            )
+          ) =>
+    }
+  }
+  it should "return a larger box than normal when kerning is applied" in {
+    val PrimitiveHBox(_, width, _, FormattedString(content, _)) =
+      wordFragmentToHBox(
+        "app" <# formatting
+      )
+    val kerningAmount = 3
+    val PrimitiveHBox(_, width2, _, FormattedString(content2, _)) =
+      wordFragmentToHBox(
+        "app" <# formatting.copy(kerning = kerningAmount)
+      )
+    width2 - width shouldBe kerningAmount
+    content shouldBe content2
+  }
+  it should "use word height for height when interline distance is low" in {
+    val interlineDistance = 1f
+    val fakeFace = eb_garamond_regular_face.copy(size12InterlineDistance = 1)
+    val format2 = formatting -> (_ => Font(fakeFace, 12))
+    wordFragmentToHBox("app" <# format2).height should be > interlineDistance
   }
