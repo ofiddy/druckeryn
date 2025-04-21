@@ -44,7 +44,7 @@ object BoxAndGlue:
     def +(g: Glue[A]): Glue[A] = Glue(
       this.ideal + g.ideal,
       this.shrink + g.shrink,
-      this.shrink + g.stretch
+      this.stretch + g.stretch
     )
 
   case class Penalty[A](
