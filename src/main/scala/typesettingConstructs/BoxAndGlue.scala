@@ -80,8 +80,8 @@ object BoxAndGlue:
       }
       .maxOption
       .getOrElse(0)
-    override def toString(): String =
-      contents.flatMap(c => c.toString()).mkString
+    // override def toString(): String =
+    //   contents.flatMap(c => c.toString()).mkString
 
     def overallHeightNeeded = height + depth
 

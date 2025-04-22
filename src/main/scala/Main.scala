@@ -12,8 +12,16 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.<#
 import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.RichText.formattedStringToHBoxes
+import druckeryn.Codex.ManuscriptToCodexWriteHead
+import druckeryn.Codex.CodexStyle
+import druckeryn.RichText.FormattedString
+import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 
 @main def basicPress(): Unit =
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
   mastersThesis.genBook("Master's Thesis.pdf")
   // CitationsExample.genBook("Citation Example.pdf")
+  println(
+    ManuscriptToCodexWriteHead(CodexStyle[FormattedString](), Nil)
+      .resolve("Test")
+  )
