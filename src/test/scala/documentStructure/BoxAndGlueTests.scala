@@ -21,6 +21,8 @@ import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.Fonts.Font
 import druckeryn.BoxAndGlue.intersperseHBoxesWithPenalties
 import druckeryn.BoxAndGlue.wordToHBox
+import druckeryn.BoxAndGlue.lineAdjustmentRatio
+import druckeryn.BoxAndGlue.lineBadness
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -363,4 +365,39 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "return an empty HBox if input is empty" in {
     wordToHBox("" <# formatting) shouldBe ContainerHBox(Nil)
+  }
+
+class LineBreakingSpec extends AnyFlatSpec with should.Matchers:
+  "lineAdjustmentRatio" should "return zero when width and desired width align" in {
+    lineAdjustmentRatio(
+      List(PrimitiveHBox(8, 4, 2, "Hey"), Glue(3, 2, 1)),
+      7
+    ) shouldBe 0
+  }
+  it should "return a positive value when line width is greater than desired" in {
+    lineAdjustmentRatio(
+      List(PrimitiveHBox(8, 4, 2, "Hey"), Glue(3, 2, 1)),
+      5
+    ) should be < 0f
+  }
+  it should "return a negative value when line width is lesser than desired" in {
+    lineAdjustmentRatio(
+      List(PrimitiveHBox(8, 4, 2, "Hey"), Glue(3, 2, 1)),
+      9
+    ) should be > 0f
+  }
+
+  "lineBadness" should "return Infinity if the LAR is < -1" in {
+    lineBadness(-1.1) shouldBe Integer.MAX_VALUE
+  }
+  it should "be >0 if -1 < LAR < 0" in {
+    lineBadness(-0.5) should be > 0f
+    lineBadness(-0.5) should be < Float.MaxValue
+  }
+  it should "be 0 if the LAR is 0" in {
+    lineBadness(0) shouldBe 0
+  }
+  it should "be >0 if the LAR is >0" in {
+    lineBadness(1) should be > 0f
+    lineBadness(1) should be < Float.MaxValue
   }
