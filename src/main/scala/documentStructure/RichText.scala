@@ -25,8 +25,6 @@ object RichText:
     def +(f: FormattedString): FormattedString =
       FormattedString(text + f.text, formatting)
     // override def toString(): String = text
-    def toPrimitiveElements[A >: FormattedString](_f: RichStringFormatting) =
-      formattedStringToHBoxes[A](Nil, text, formatting)
 
   case class RichStringFormatting(
       font: Font = eb_garamond_regular,
@@ -43,11 +41,7 @@ object RichText:
   case class StringAwaitingFormatting(
       text: String,
       transformer: RichStringFormatting => RichStringFormatting
-  ) extends InlinableElements:
-    def toPrimitiveElements[A >: FormattedString](using
-        f: RichStringFormatting
-    ): List[HBoxElem[A]] =
-      FormattedString(text, transformer(f)).toPrimitiveElements(f)
+  ) extends InlinableElements
 
   given Conversion[String, StringAwaitingFormatting] with
     def apply(s: String) = StringAwaitingFormatting(s, identity)
