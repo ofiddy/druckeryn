@@ -23,6 +23,15 @@ import druckeryn.BoxAndGlue.intersperseHBoxesWithPenalties
 import druckeryn.BoxAndGlue.wordToHBox
 import druckeryn.BoxAndGlue.lineAdjustmentRatio
 import druckeryn.BoxAndGlue.lineBadness
+import druckeryn.BoxAndGlue.normalizeHboxes
+import druckeryn.RichText.formattedStringToHBoxes
+import druckeryn.BoxAndGlue.breakIntoLines
+import druckeryn.paragraphStyling.ParagraphDefaultStyling
+import druckeryn.paragraphStyling.CommonIndents.noIndent
+import druckeryn.BoxAndGlue.finishingGlue
+import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import druckeryn.paragraphStyling.TextAlignment
 
 class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
   "Glue addition" should "combine all attributes of two glues" in {
@@ -367,7 +376,7 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
     wordToHBox("" <# formatting) shouldBe ContainerHBox(Nil)
   }
 
-class LineBreakingSpec extends AnyFlatSpec with should.Matchers:
+class LineBreakingHelpersSpec extends AnyFlatSpec with should.Matchers:
   "lineAdjustmentRatio" should "return zero when width and desired width align" in {
     lineAdjustmentRatio(
       List(PrimitiveHBox(8, 4, 2, "Hey"), Glue(3, 2, 1)),
@@ -400,4 +409,183 @@ class LineBreakingSpec extends AnyFlatSpec with should.Matchers:
   it should "be >0 if the LAR is >0" in {
     lineBadness(1) should be > 0f
     lineBadness(1) should be < Float.MaxValue
+  }
+
+  "normalizeHBoxes" should "combine two adjacent glues" in {
+    normalizeHboxes(
+      List(
+        PrimitiveHBox(1, 1, 1, 1),
+        Glue(2, 2, 2),
+        Glue(3, 3, 3),
+        PrimitiveHBox(4, 4, 4, 4)
+      )
+    ) shouldBe List(
+      PrimitiveHBox(1, 1, 1, 1),
+      Glue(5, 5, 5),
+      PrimitiveHBox(4, 4, 4, 4)
+    )
+  }
+  it should "remove inter-box penalties" in {
+    normalizeHboxes(
+      List(
+        PrimitiveHBox(1, 1, 1, 1),
+        Penalty(2, false),
+        PrimitiveHBox(3, 3, 3, 3)
+      )
+    ) shouldBe List(
+      PrimitiveHBox(1, 1, 1, 1),
+      PrimitiveHBox(3, 3, 3, 3)
+    )
+  }
+  it should "collapse final hyphen-penalties into primitive boxes" in {
+    normalizeHboxes(
+      List(
+        PrimitiveHBox(1, 1, 1, 1),
+        Penalty(2, true, Some(PrimitiveHBox(2, 2, 2, 2)))
+      )
+    ) shouldBe List(PrimitiveHBox(1, 1, 1, 1), PrimitiveHBox(2, 2, 2, 2))
+  }
+  it should "return empty output for empty input" in {
+    normalizeHboxes(Nil) shouldBe Nil
+  }
+  it should "not affect adjacent primitives" in {
+    val list = List[PrimitiveHBox[Int | FormattedString]](
+      PrimitiveHBox(1, 1, 1, 2),
+      PrimitiveHBox(2, 2, 2, 2),
+      PrimitiveHBox(3, 3, 3, 3)
+    )
+    normalizeHboxes(list) shouldBe list
+  }
+
+class LineBreakingSpec extends AnyFlatSpec with should.Matchers:
+  val defaultParagraphStyle =
+    ParagraphDefaultStyling.copy(indentationScheme = noIndent)
+  val formatting = RichStringFormatting()
+
+  val luckysMonologue =
+    "Given the existence as uttered forth in the public works of Puncher and Wattmann of a personal God with white beard outside time without extension who from the heights of divine apathia divine athambia divine aphasia loves us dearly with some exceptions for reasons unknown but time will tell and"
+  val hboxes = ContainerHBox(
+    formattedStringToHBoxes(
+      Nil,
+      luckysMonologue,
+      formatting
+    ) :+ finishingGlue :+ finishingPenalty
+  )
+
+  "breakIntoLines" should "reject a line without finishing glue" in {
+    breakIntoLines(
+      ContainerHBox(List(PrimitiveHBox(8, 7, 6, "test1" <# formatting))),
+      lineLengths = (_, _) => 1000,
+      paragraphStyle = defaultParagraphStyle
+    ) shouldBe List(List())
+  }
+  it should "return a single easily fitting line without finishing penalty" in {
+    breakIntoLines(
+      ContainerHBox(
+        List(
+          PrimitiveHBox(8, 7, 6, "test1" <# formatting),
+          finishingGlue,
+          finishingPenalty
+        )
+      ),
+      lineLengths = (_, _) => 1000,
+      paragraphStyle = defaultParagraphStyle
+    ) shouldBe List(
+      List(PrimitiveHBox(8, 7, 6, "test1" <# formatting), finishingGlue)
+    )
+  }
+  it should "return empty output on empty input" in {
+    breakIntoLines(
+      ContainerHBox(Nil),
+      lineLengths = (_, _) => 1000,
+      paragraphStyle = defaultParagraphStyle
+    ) shouldBe List(Nil)
+  }
+  it should "break longer input across multiple lines" in {
+    val broken = breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 300,
+      paragraphStyle = defaultParagraphStyle
+    )
+    println(broken)
+    broken.length should be > 1
+    broken
+      .dropRight(1)
+      .foreach(line =>
+        line.last should matchPattern { case PrimitiveHBox(_, _, _, _) => }
+      )
+    broken.last.last shouldBe finishingGlue
+  }
+  it should "produce different breaks for different line lengths" in {
+    val broken1 = breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 200,
+      paragraphStyle = defaultParagraphStyle
+    )
+    val broken2 = breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 100,
+      paragraphStyle = defaultParagraphStyle
+    )
+    broken2.length should be > broken1.length
+  }
+  it should "apply indents where appropriate" in {
+    val indentAmount = 12
+    val style =
+      defaultParagraphStyle.copy(indentationScheme =
+        firstLineLeftIndent(indentAmount)
+      )
+    val broken = breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 200,
+      paragraphStyle = style
+    )
+    broken.head.head should matchPattern { case Glue(indentAmount, _, _) => }
+    broken.drop(1).head.head should matchPattern {
+      case PrimitiveHBox(_, _, _, _) =>
+    }
+  }
+  it should "produce lines with an LAR below threshold and above -1" in {
+    val threshold = 1.26
+    val constantLineLength = 200
+    breakIntoLines(
+      hboxes,
+      threshold = 1.26,
+      lineLengths = (_, _) => constantLineLength,
+      paragraphStyle = defaultParagraphStyle
+    ).foreach(l =>
+      val lar = lineAdjustmentRatio(l, constantLineLength)
+      lar should be > -1f
+      lar should be < threshold.toFloat
+    )
+  }
+  it should "append glue to the start of left-ragged lines" in {
+    val style =
+      defaultParagraphStyle.copy(justification = TextAlignment.LeftRagged)
+    breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 200,
+      paragraphStyle = style
+    ).foreach(_.head should matchPattern { case Glue(_, _, _) => })
+  }
+  it should "append glue to the end of right-ragged lines" in {
+    val style =
+      defaultParagraphStyle.copy(justification = TextAlignment.RightRagged)
+    breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 200,
+      paragraphStyle = style
+    ).foreach(_.last should matchPattern { case Glue(_, _, _) => })
+  }
+  it should "append glue to the start and end of centre-justified lines" in {
+    val style =
+      defaultParagraphStyle.copy(justification = TextAlignment.CentreAligned)
+    breakIntoLines(
+      hboxes,
+      lineLengths = (_, _) => 200,
+      paragraphStyle = style
+    ).foreach(l =>
+      l.last should matchPattern { case Glue(_, _, _) => }
+      l.head should matchPattern { case Glue(_, _, _) => }
+    )
   }

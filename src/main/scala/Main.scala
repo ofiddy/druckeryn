@@ -11,9 +11,9 @@ import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.<#
 import druckeryn.BoxAndGlue.wordToHBox
+import druckeryn.RichText.formattedStringToHBoxes
 
 @main def basicPress(): Unit =
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
   mastersThesis.genBook("Master's Thesis.pdf")
   // CitationsExample.genBook("Citation Example.pdf")
-  println(wordToHBox("Excellent" <# RichStringFormatting()))
