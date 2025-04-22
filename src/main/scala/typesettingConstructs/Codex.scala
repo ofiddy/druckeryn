@@ -259,7 +259,7 @@ object Codex:
                 )
                 newPos.addVerticalSpace(space)
 
-    override def toString(): String = currentContent.mkString("\n")
+    // override def toString(): String = currentContent.mkString("\n")
 
     def generateSuccessor: Page[A] = CodexPage.apply(successorTemplate)
 
