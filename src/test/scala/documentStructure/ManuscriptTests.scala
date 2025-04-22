@@ -1,0 +1,200 @@
+package druckeryn.test.documentStructure
+
+import org.scalatest._
+import flatspec._
+import matchers._
+import druckeryn.DocumentStructure.Manuscript
+import druckeryn.DocumentStructure.recombineSpaceSeperated
+import druckeryn.RichText.FormattedString
+import druckeryn.RichText.RichStringFormatting
+import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.BoxAndGlue.Glue
+import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.Page.PageTemplate
+import druckeryn.typesettingConstructs.Page.ContentTemplate
+import druckeryn.DocumentStructure.fillPagesFromLines
+import druckeryn.BoxAndGlue.breakIntoLines
+import druckeryn.BoxAndGlue.ContainerHBox
+import druckeryn.BoxAndGlue.finishingGlue
+import druckeryn.Codex.CodexPage
+
+class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
+  class StringManuscript extends Manuscript[String, StringManuscript]
+
+  "Manuscript Write and unary_-" should "add specified elements" in {
+    val manu = StringManuscript()
+    import manu._
+    import manu.unary_-
+    manu write {
+      -"1"; -"2"; -"3"
+    }
+    manu.contents.toList shouldBe List("1", "2", "3")
+  }
+  "Manuscript >" should "define a macro" in {
+    val manu = StringManuscript()
+    import manu._
+    import manu.unary_-
+    val > : MacroFactory = manu.>
+    val intWrite: Macro = > {
+      -"1"; -"2"; -"3"
+    }
+    manu write { intWrite }
+    manu.contents.toList shouldBe List("1", "2", "3")
+  }
+  it should "produce macros that execute in the correct order" in {
+    val manu = StringManuscript()
+    import manu._
+    import manu.unary_-
+    val > : MacroFactory = manu.>
+    val definedFirst: Macro = > {
+      -"1"; -"2"; -"3"
+    }
+    val definedSecond: Macro = > {
+      -"6"; -"7"; -"8"
+    }
+    manu write { definedSecond; definedFirst }
+    manu.contents.toList shouldBe List("6", "7", "8", "1", "2", "3")
+  }
+
+  "manuscript recombineSpaceSeperated" should "combine two formattedstrings with same formatting" in {
+    val fmt = RichStringFormatting()
+    val list = List(
+      PrimitiveHBox(2, 2, 2, FormattedString("1", fmt)),
+      PrimitiveHBox(1, 1, 1, FormattedString("2", fmt))
+    )
+    recombineSpaceSeperated(list) should matchPattern {
+      case List(PrimitiveHBox(_, _, _, FormattedString("12", f))) if f == fmt =>
+    }
+  }
+  it should "not combine two formattedStrings with different formatting" in {
+    val fmt1 = RichStringFormatting()
+    val fmt2 = RichStringFormatting() -> (_ withSize 512)
+    val list = List(
+      PrimitiveHBox(2, 2, 2, FormattedString("1", fmt2)),
+      PrimitiveHBox(1, 1, 1, FormattedString("2", fmt1))
+    )
+    recombineSpaceSeperated(list) shouldBe list
+  }
+  it should "combine multiple formattedStrings in a chain" in {
+    val fmt = RichStringFormatting()
+    val list = List(
+      PrimitiveHBox(2, 2, 2, FormattedString("1", fmt)),
+      PrimitiveHBox(1, 1, 1, FormattedString("2", fmt)),
+      PrimitiveHBox(1, 1, 1, FormattedString("3", fmt)),
+      PrimitiveHBox(1, 1, 1, FormattedString("4", fmt))
+    )
+    recombineSpaceSeperated(list) should matchPattern {
+      case List(PrimitiveHBox(_, _, _, FormattedString("1234", f)))
+          if f == fmt =>
+    }
+  }
+
+  it should "not combine formattedStrings separated by Glue" in {
+    val fmt = RichStringFormatting()
+    val list = List[HBoxElem[FormattedString]](
+      PrimitiveHBox(2, 2, 2, FormattedString("1", fmt)),
+      Glue(1, 1, 1),
+      PrimitiveHBox(1, 1, 1, FormattedString("2", fmt))
+    )
+    recombineSpaceSeperated(list) shouldBe list
+  }
+
+  val singleLine = ContainerHBox(
+    List(
+      PrimitiveHBox(10, 3, 0, FormattedString("heyhey", RichStringFormatting()))
+    ) :+ finishingGlue
+  )
+
+  "fillPagesFromLines" should "return nothing from empty input" in {
+    val pageTemplate = PageTemplate(List(ContentTemplate((0, 0), (50, 50))))
+    fillPagesFromLines(Nil, Nil)(using None, pageTemplate) shouldBe Nil
+  }
+  it should "generate a page if no initial page is supplied" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](List(ContentTemplate((0, 0), (50, 50))))
+
+    fillPagesFromLines(List(singleLine), Nil)(using
+      None,
+      pageTemplate
+    ) should matchPattern { case List(c: CodexPage[?]) => }
+
+  }
+  it should "add a line to a page if there is room" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](List(ContentTemplate((0, 0), (50, 50))))
+    val page = CodexPage(pageTemplate)
+    val prevheadY = page.writeHead._2
+
+    fillPagesFromLines(List(singleLine), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._2 > prevheadY =>
+    }
+  }
+  it should "add text to a new section if there remains a section to add to" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 10)),
+          ContentTemplate((100, 0), (50, 100))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(singleLine, singleLine), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._1 == 100 =>
+    }
+  }
+  it should "add text to a new page if there are no free sections left" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 20))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(singleLine, singleLine, singleLine), List(page))(
+      using
+      None,
+      pageTemplate
+    ) should matchPattern { case List(_: CodexPage[?], _: CodexPage[?]) =>
+    }
+  }
+  it should "add space to the current section if there is room" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 20))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(Glue(5, 0, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._2 == 5 =>
+    }
+  }
+  it should "skip to the top of the next section if there is no room" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 10)),
+          ContentTemplate((100, 0), (50, 100))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(Glue(10000, 0, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
+    }
+  }

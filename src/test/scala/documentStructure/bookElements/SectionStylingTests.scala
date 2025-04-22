@@ -6,7 +6,7 @@ import matchers._
 import druckeryn.BookElements.getSectionOccurencesString
 import druckeryn.BookElements.SectionTitle
 
-class SectionStylingTests extends AnyFlatSpec with should.Matchers:
+class SectionStylingSpec extends AnyFlatSpec with should.Matchers:
   "getSectionOccurencesString" should "produce 1 when only this element is present" in {
     getSectionOccurencesString(Nil, SectionTitle(1)(Nil)) shouldBe List(1)
   }

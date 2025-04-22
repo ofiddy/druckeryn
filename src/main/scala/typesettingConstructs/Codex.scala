@@ -249,15 +249,16 @@ object Codex:
             ts match
               case Nil => Right(Error("No space remaining to add line on Page"))
               case ContentTemplate(pos, size) :: ts2 =>
-                val newPos = CodexPage(
-                  pos,
-                  currentContent,
-                  ts,
-                  sizeInPoints,
-                  pageContentFunc,
-                  successorTemplate
+                Left(
+                  CodexPage(
+                    pos,
+                    currentContent,
+                    ts,
+                    sizeInPoints,
+                    pageContentFunc,
+                    successorTemplate
+                  )
                 )
-                newPos.addVerticalSpace(space)
 
     // override def toString(): String = currentContent.mkString("\n")
 

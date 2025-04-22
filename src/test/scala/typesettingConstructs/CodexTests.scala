@@ -298,22 +298,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       )
     )
     val page = CodexPage(template)
-    page.addVerticalSpace(30) should matchPattern {
-      case Left(c: CodexPage[?]) if c.writeHead == (40, 40) =>
-    }
-  }
-  it should "error if there is no space" in {
-    val template = PageTemplate[FormattedString](
-      List(
-        ContentTemplate((10, 10), (30, 30)),
-        ContentTemplate((10, 50), (30, 30))
-      )
-    )
-    val page = CodexPage(template).copy(
-      remainingAreas = List(ContentTemplate((10, 50), (30, 30))),
-      writeHead = (10, 70)
-    )
-    page.addVerticalSpace(20) should matchPattern { case Right(_) =>
+    page.addVerticalSpace(40) should matchPattern {
+      case Left(c: CodexPage[?]) if c.writeHead == (40, 10) =>
     }
   }
 
