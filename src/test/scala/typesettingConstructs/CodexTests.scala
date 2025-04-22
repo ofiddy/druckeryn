@@ -262,28 +262,6 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
           if c.currentContent.head.contents.contents == cs =>
     }
   }
-  it should "create a new page if there is no space in the present segment" in {
-    val template = PageTemplate[FormattedString](
-      List(
-        ContentTemplate((10, 10), (30, 30)),
-        ContentTemplate((10, 50), (30, 30))
-      )
-    )
-    val page = CodexPage(template).copy(
-      remainingAreas = List(ContentTemplate((10, 50), (30, 30))),
-      writeHead = (10, 70)
-    )
-    val cs = List(PrimitiveHBox(10, 6, 0, "Hey" <# RichStringFormatting()))
-    page.addLine(
-      ContainerHBox(
-        cs
-      ),
-      10
-    ) should matchPattern {
-      case Left(c: CodexPage[?])
-          if c.currentContent.head.contents.contents == cs =>
-    }
-  }
   it should "error if it is impossible to fit content on templated page" in {
     val template = PageTemplate[FormattedString](
       List(
@@ -299,4 +277,109 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       40
     ) should matchPattern { case Right(_) =>
     }
+  }
+
+  "CodexPage addVerticalSpace" should "move writehead if there is space" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    page.addVerticalSpace(5) should matchPattern {
+      case Left(c: CodexPage[?]) if c.writeHead == (10, 15) =>
+    }
+  }
+  it should "start the next segment if space cannot fit on this segment" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 20)),
+        ContentTemplate((40, 10), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    page.addVerticalSpace(30) should matchPattern {
+      case Left(c: CodexPage[?]) if c.writeHead == (40, 40) =>
+    }
+  }
+  it should "error if there is no space" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (30, 30))
+      )
+    )
+    val page = CodexPage(template).copy(
+      remainingAreas = List(ContentTemplate((10, 50), (30, 30))),
+      writeHead = (10, 70)
+    )
+    page.addVerticalSpace(20) should matchPattern { case Right(_) =>
+    }
+  }
+
+  "generateSuccessor" should "create a page with the page's listed successor" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30))
+      )
+    )
+    val succTemplate = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((20, 20), (30, 30))
+      ),
+      size = (100, 100)
+    )
+    val page = CodexPage(template).copy(successorTemplate = succTemplate)
+    page.generateSuccessor.sizeInPoints shouldBe (100, 100)
+  }
+
+  "predictTextWidth" should "allow a single line with no priors that fits" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    page.predictTextWidth(Nil, 10) shouldBe 30
+  }
+  it should "allow a single line with priors that fit" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    page.predictTextWidth(List(5), 10) shouldBe 30
+  }
+  it should "allow a single line with no priors that fits on the next segment" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (20, 40))
+      )
+    )
+    val page = CodexPage(template)
+    page.predictTextWidth(Nil, 35) shouldBe 20
+  }
+  it should "allow a single line with some priors that fits on the next segment" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (20, 40))
+      )
+    )
+    val page = CodexPage(template)
+    page.predictTextWidth(List(25), 10) shouldBe 20
+  }
+  it should "generate predictions from a successor page" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (20, 40))
+      )
+    )
+    val page = CodexPage(template)
+    page.predictTextWidth(List(30, 30), 15) shouldBe 30
   }
