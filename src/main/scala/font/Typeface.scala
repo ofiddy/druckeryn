@@ -21,9 +21,9 @@ case class Typeface(
     BaseFont.EMBEDDED
   )
 
-  val toggleBoldedFace: SettableOnce[Typeface] = SettableOnce()
-  val toggleItalicFace: SettableOnce[Typeface] = SettableOnce()
-  val unstyledFace: SettableOnce[Typeface] = SettableOnce()
+  private val toggleBoldedFace: SettableOnce[Typeface] = SettableOnce()
+  private val toggleItalicFace: SettableOnce[Typeface] = SettableOnce()
+  private val unstyledFace: SettableOnce[Typeface] = SettableOnce()
 
   infix def styleOf(t: Typeface) =
     unstyledFace.set(t)
