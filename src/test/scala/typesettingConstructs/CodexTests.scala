@@ -175,3 +175,128 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
           ) =>
     }
   }
+  "CodexPage canFit" should "correctly predict a single line being able to fit" in {
+    val template =
+      PageTemplate[FormattedString](List(ContentTemplate((10, 10), (30, 30))))
+    val page = CodexPage(template)
+    page.canFit(15) shouldBe true
+  }
+  it should "correctly disqualify a line that cannot fit" in {
+    val template =
+      PageTemplate[FormattedString](List(ContentTemplate((10, 10), (30, 30))))
+    val page = CodexPage(template)
+    page.canFit(35) shouldBe false
+  }
+  it should "correctly fit a line that can overflow to the next section" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 5)),
+        ContentTemplate((40, 40), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    page.canFit(10) shouldBe true
+  }
+  it should "disqualify an overflowable line if overflow is not allowed" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 5)),
+        ContentTemplate((40, 40), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    page.canFit(10, true) shouldBe false
+  }
+  "CodexPage addLine" should "add a line when there is space" in {
+    val template =
+      PageTemplate[FormattedString](List(ContentTemplate((10, 10), (30, 30))))
+    val page = CodexPage(template)
+    val cs = List(PrimitiveHBox(5, 6, 0, "Hey" <# RichStringFormatting()))
+    page.addLine(
+      ContainerHBox(
+        cs
+      ),
+      5
+    ) should matchPattern {
+      case Left(c: CodexPage[?])
+          if c.currentContent.head.contents.contents == cs =>
+    }
+  }
+  it should "chain to add multiple lines where there is space" in {
+    val template =
+      PageTemplate[FormattedString](List(ContentTemplate((10, 10), (30, 30))))
+    val page = CodexPage(template)
+    val cs1 = List(PrimitiveHBox(5, 6, 0, "Hey" <# RichStringFormatting()))
+    val cs2 = List(PrimitiveHBox(6, 5, 0, "Buddy" <# RichStringFormatting()))
+    page
+      .addLine(
+        ContainerHBox(
+          cs1
+        ),
+        5
+      )
+      .left
+      .get
+      .addLine(ContainerHBox(cs2), 6) should matchPattern {
+      case Left(c: CodexPage[?])
+          if c.currentContent.map(_.contents.contents) == Queue(cs1, cs2) =>
+    }
+  }
+  it should "add a line to a new segment if there us no space in the present segment" in {
+    val template =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((10, 10), (30, 5)),
+          ContentTemplate((10, 50), (30, 30))
+        )
+      )
+    val page = CodexPage(template)
+    val cs = List(PrimitiveHBox(5, 6, 0, "Hey" <# RichStringFormatting()))
+    page.addLine(
+      ContainerHBox(
+        cs
+      ),
+      5
+    ) should matchPattern {
+      case Left(c: CodexPage[?])
+          if c.currentContent.head.contents.contents == cs =>
+    }
+  }
+  it should "create a new page if there is no space in the present segment" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30)),
+        ContentTemplate((10, 50), (30, 30))
+      )
+    )
+    val page = CodexPage(template).copy(
+      remainingAreas = List(ContentTemplate((10, 50), (30, 30))),
+      writeHead = (10, 70)
+    )
+    val cs = List(PrimitiveHBox(10, 6, 0, "Hey" <# RichStringFormatting()))
+    page.addLine(
+      ContainerHBox(
+        cs
+      ),
+      10
+    ) should matchPattern {
+      case Left(c: CodexPage[?])
+          if c.currentContent.head.contents.contents == cs =>
+    }
+  }
+  it should "error if it is impossible to fit content on templated page" in {
+    val template = PageTemplate[FormattedString](
+      List(
+        ContentTemplate((10, 10), (30, 30))
+      )
+    )
+    val page = CodexPage(template)
+    val cs = List(PrimitiveHBox(40, 6, 0, "Hey" <# RichStringFormatting()))
+    page.addLine(
+      ContainerHBox(
+        cs
+      ),
+      40
+    ) should matchPattern { case Right(_) =>
+    }
+  }
