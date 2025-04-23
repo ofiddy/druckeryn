@@ -25,6 +25,8 @@ import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.Fonts.Font
 import druckeryn.Fonts.FontWeightCommands
+import druckeryn.InspectionElements.Track
+import druckeryn.RichText.StringAwaitingFormatting
 
 class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
   "elementToHBox" should "split a paragraph on a BreakElem" in {
@@ -85,5 +87,54 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
             ),
             _
           ) if e == elem && f == formatting =>
+    }
+  }
+  it should "add a track directly" in {
+    val overall = Queue[VBoxElem[Elements]]()
+    val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
+
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
+      writeHead
+    )(Track(), overall, Nil) should matchPattern {
+      case (
+            Nil,
+            List(PrimitiveHBox(0, 0, 0, Track())),
+            writeHead
+          ) =>
+    }
+  }
+  it should "add a formattedString directly" in {
+    val overall = Queue[VBoxElem[Elements]]()
+    val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
+    val rsf = RichStringFormatting() -> (_ withSize 24)
+    val fString = FormattedString("text", rsf)
+
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
+      writeHead
+    )(fString, overall, Nil) should matchPattern {
+      case (
+            Nil,
+            List(ContainerHBox(List(PrimitiveHBox(_, _, _, f)))),
+            writeHead
+          ) if f == fString =>
+    }
+  }
+  it should "apply transformation when encountering stringAwaitingFormatting" in {
+    val overall = Queue[VBoxElem[Elements]]()
+    val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
+    val aString = StringAwaitingFormatting("text", _ -> (_ withSize 24))
+
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
+      writeHead
+    )(aString, overall, Nil) should matchPattern {
+      case (
+            Nil,
+            List(
+              ContainerHBox(
+                List(PrimitiveHBox(_, _, _, FormattedString(t, rsf)))
+              )
+            ),
+            writeHead
+          ) if t == aString.text && rsf.font.pointSize == 24 =>
     }
   }
