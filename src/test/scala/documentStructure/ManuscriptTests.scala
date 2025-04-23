@@ -17,6 +17,20 @@ import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.Codex.CodexPage
+import druckeryn.DocumentStructure.manuscriptToCodex
+import druckeryn.DocumentStructure.ElementToHBoxSetter
+import druckeryn.DocumentStructure.BreakElement
+import druckeryn.InspectionElements.FormattedStringInspector
+import druckeryn.InspectionElements.Track
+import druckeryn.RichText.formattedStringToHBoxes
+import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.BoxAndGlue.Paragraph
+import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.Codex.CodexStyle
+import druckeryn.Codex.Codex
+import druckeryn.InspectionElements.PageNumberOf
 
 class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   class StringManuscript extends Manuscript[String, StringManuscript]
@@ -196,5 +210,105 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       pageTemplate
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
+    }
+  }
+
+  type TestManContents = FormattedString | BreakElement |
+    FormattedStringInspector | Track
+  class TestComplexManuscript
+      extends Manuscript[TestManContents, TestComplexManuscript]
+  class TestWriteHead(man: TestComplexManuscript)
+      extends ManuscriptContentsWriteHead[TestManContents]
+      with CodexStyleWriteHead[TestManContents, TestWriteHead] {
+
+    override def getCodexWriteHead: CodexStyle[TestManContents] = CodexStyle()
+
+    override def updateCodexWriteHead(
+        cs: CodexStyle[TestManContents]
+    ): TestWriteHead = this
+
+    override def getManuscriptContents: List[TestManContents] =
+      man.contents.toList
+
+  }
+
+  def externalSetter: ElementToHBoxSetter[
+    TestManContents,
+    TestManContents,
+    TestWriteHead
+  ] = (m) ?=>
+    (elem, overall, currentPara) =>
+      elem match
+        case Track() =>
+          (overall, currentPara :+ PrimitiveHBox(0, 0, 0, elem), m)
+        case FormattedStringInspector(
+              e,
+              _,
+              _
+            ) =>
+          (
+            overall,
+            if e.isDefined then
+              formattedStringToHBoxes(
+                currentPara,
+                e.get.text,
+                e.get.formatting
+              )
+            else currentPara,
+            m
+          )
+
+        case FormattedString(text, formatting) =>
+          (overall, formattedStringToHBoxes(currentPara, text, formatting), m)
+        case BreakElement(f) =>
+          (
+            overall enqueue Paragraph(
+              ContainerHBox(
+                (currentPara :+ PrimitiveHBox(
+                  0,
+                  0,
+                  0,
+                  elem
+                ) :+ finishingGlue :+ finishingPenalty)
+              ),
+              ParagraphStyling()
+            ),
+            Nil,
+            m
+          )
+
+  // TODO Many more tests
+  "manuscriptToCodex" should "use an external setter to produce contents" in {
+    val head = TestWriteHead(TestComplexManuscript())
+    manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(
+      head
+    ) should matchPattern { case c: Codex[?] => }
+  }
+  it should "set a pageOf element to the location of its track" in {
+    val man = TestComplexManuscript()
+    import man._
+    import man.unary_-
+    val track = Track()
+    val text = man write {
+      -PageNumberOf(track, RichStringFormatting())
+      -track
+    }
+    val head = TestWriteHead(text)
+    val set =
+      manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(head)
+
+    atLeast(
+      1,
+      set.getPages.head.getOrderedAndPositionedContent.head.contents.contents
+    ) should matchPattern {
+      case PrimitiveHBox(
+            _,
+            _,
+            _,
+            FormattedString(
+              "0",
+              _
+            )
+          ) =>
     }
   }
