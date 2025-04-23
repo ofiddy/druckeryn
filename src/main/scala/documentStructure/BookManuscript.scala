@@ -194,7 +194,7 @@ object BookManuscript:
 
     def Font(f: Font => Font)(
         is: MixedInline*
-    ): WithFormatting =
+    ): WithFormatting[A | CombinedElements] =
       WithFormatting(_ -> f)(mixFlatten(is).toList)
 
     def Bolded(is: MixedInline*) = Font(_ printed Bold)(is*)
@@ -315,14 +315,14 @@ object BookManuscript:
               writeHead
             )
 
-          case e: Emphasis =>
+          case e: Emphasis[?] =>
             (
               overall,
               currentParagraph ++ writeHead.resolve(e),
               writeHead
             )
 
-          case s: SectionTitle =>
+          case s: SectionTitle[?] =>
             val styling =
               writeHead.getCodexWriteHead.sectionStyleMap
                 .getOrElse(s.level, SubSubSectionDefaultStyle)
@@ -421,7 +421,7 @@ object BookManuscript:
               )
             )
 
-          case e: WithFormatting =>
+          case e: WithFormatting[?] =>
             (
               overall,
               currentParagraph ++ writeHead.resolve(e),
@@ -453,7 +453,7 @@ object BookManuscript:
         )
         is2.flatMap(i => writeHead.resolve(i))
 
-      case w: WithFormatting =>
+      case w: WithFormatting[?] =>
         val writeHead = updateCodexWriteHead(
           getCodexWriteHead.copy(paragraphStyling =
             getCodexWriteHead.paragraphStyling.copy(formatting =

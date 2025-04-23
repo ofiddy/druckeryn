@@ -33,10 +33,10 @@ import druckeryn.InlinableTextElementResolverWriteHead
 
 type DisplayFuncType =
   [
-      A >: SectionTitle | FormattedString,
+      A >: SectionTitle[?] | FormattedString,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead
-  ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle, A, M]
+  ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[?], A, M]
 
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
@@ -108,9 +108,9 @@ val SubSubSectionDefaultStyle = SectionStyling(
 def onlyText(_x: Any, t: String) = t
 def numeralsFirst(xs: List[Int], t: String) = xs.mkString(".") + " - " + t
 
-def getSectionOccurencesString[A >: SectionTitle](
+def getSectionOccurencesString[A >: SectionTitle[?]](
     prevElems: List[A],
-    thisElement: SectionTitle
+    thisElement: SectionTitle[?]
 ): List[Int] =
   val emptyMap = Map[Int, Int]()
   val levelMap = prevElems
@@ -119,7 +119,7 @@ def getSectionOccurencesString[A >: SectionTitle](
     .appended(thisElement)
     .foldLeft(Map[Int, Int]())((m, e) =>
       e match
-        case s: SectionTitle =>
+        case s: SectionTitle[?] =>
           val l = s.level
           (m + ((l, m.getOrElse(l, 0) + 1))).filterKeys(_ <= l).toMap
         case _ => m
@@ -133,15 +133,15 @@ def getSectionOccurencesString[A >: SectionTitle](
     .reverse
 
 def singleLineDisplay[
-    A >: SectionTitle,
+    A >: SectionTitle[?],
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
 ](
     levelDisplay: List[Int] => (
         M,
-        SectionTitle,
+        SectionTitle[?],
         SectionStyling
     ) => List[HBoxElem[A]]
-)(styling: SectionStyling): ElementToHBoxSetter[SectionTitle, A, M] =
+)(styling: SectionStyling): ElementToHBoxSetter[SectionTitle[?], A, M] =
   writeHead ?=>
     (sectionTitle, overall, currentParagraph) =>
       val levels =
@@ -179,13 +179,13 @@ def singleLineDisplay[
 
 def DefaultSectionDisplay: DisplayFuncType =
   [
-      A >: SectionTitle | FormattedString,
+      A >: SectionTitle[?] | FormattedString,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead
   ] =>
     (ss: SectionStyling) =>
       val dottedSections = (levels: List[Int]) =>
-        (writeHead: M, section: SectionTitle, styling: SectionStyling) =>
+        (writeHead: M, section: SectionTitle[?], styling: SectionStyling) =>
           val writeHead2 =
             writeHead.updateCodexWriteHead(
               writeHead.getCodexWriteHead.copy(paragraphStyling =
@@ -199,7 +199,7 @@ def DefaultSectionDisplay: DisplayFuncType =
 
 def TwoLineDisplay: DisplayFuncType =
   [
-      A >: SectionTitle | FormattedString,
+      A >: SectionTitle[?] | FormattedString,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead
   ] =>

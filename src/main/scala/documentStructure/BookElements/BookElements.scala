@@ -10,8 +10,8 @@ import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookManuscript.Book
 
 sealed trait BookElements
-class SectionTitle(val level: Int)(
-    val titleBody: List[InlinableElements]
+class SectionTitle[A](val level: Int)(
+    val titleBody: List[InlinableElements & A]
 ) extends BookElements
 
 case class ParagraphStyleSetter(
@@ -19,12 +19,12 @@ case class ParagraphStyleSetter(
 ) extends BookElements
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis(text: List[InlinableElements])
+case class Emphasis[A](text: List[InlinableElements & A])
     extends BookElements
     with InlinableElements
 
-case class WithFormatting(f: RichStringFormatting => RichStringFormatting)(
-    val is: List[InlinableElements]
+case class WithFormatting[A](f: RichStringFormatting => RichStringFormatting)(
+    val is: List[InlinableElements & A]
 ) extends BookElements
     with InlinableElements
 

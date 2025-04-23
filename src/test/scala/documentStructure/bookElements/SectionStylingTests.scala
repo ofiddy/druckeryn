@@ -8,7 +8,10 @@ import druckeryn.BookElements.SectionTitle
 
 class SectionStylingSpec extends AnyFlatSpec with should.Matchers:
   "getSectionOccurencesString" should "produce 1 when only this element is present" in {
-    getSectionOccurencesString(Nil, SectionTitle(1)(Nil)) shouldBe List(1)
+    getSectionOccurencesString(
+      Nil,
+      SectionTitle[Any](1)(Nil)
+    ) shouldBe List(1)
   }
   it should "produce non-1 when previous titles at the same level are present" in {
     getSectionOccurencesString(
