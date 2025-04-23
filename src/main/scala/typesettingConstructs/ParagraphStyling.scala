@@ -29,7 +29,7 @@ case class ParagraphStyling(
     ),
     indentationScheme: IndentationFunc = firstLineLeftIndent(12)
 ):
-  def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
+  infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
 object CommonIndents:
   val noIndent: IndentationFunc = [A] => (n, e) => e
