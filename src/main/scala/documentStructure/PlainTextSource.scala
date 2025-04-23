@@ -106,7 +106,7 @@ object PlainTextSource:
               formattedStringToHBoxes[A](
                 currentParagraph,
                 s,
-                pts.getCodexWriteHead.defaultFormatting
+                pts.getCodexWriteHead.paragraphStyling.formatting
               ),
               pts
             )

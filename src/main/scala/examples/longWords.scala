@@ -12,7 +12,6 @@ object longWords {
     val manuscript = new PlainTextConcrete[Nothing]()
     import manuscript.unary_-
     val style = manuscript.defaultStyle
-    import style.defaultFormatting
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 

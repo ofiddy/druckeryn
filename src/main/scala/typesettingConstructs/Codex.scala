@@ -91,8 +91,7 @@ object Codex:
       citationStyle: (Citation, RichStringFormatting) => List[FormattedString] =
         unsrtnat_citationToFormattedStrings,
       listTextIndent: Float = 48
-  ):
-    def defaultFormatting = RichStringFormatting(font = defaultFont)
+  )
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
