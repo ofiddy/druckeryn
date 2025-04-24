@@ -507,7 +507,6 @@ class LineBreakingSpec extends AnyFlatSpec with should.Matchers:
       lineLengths = (_, _) => 300,
       paragraphStyle = defaultParagraphStyle
     )
-    println(broken)
     broken.length should be > 1
     broken
       .dropRight(1)
