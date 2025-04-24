@@ -432,46 +432,17 @@ object BookManuscript:
               .elementToHBox[A, B](e, overall, currentParagraph)
 
           case t: TableOfContents =>
+            val style = writeHead.getCodexWriteHead.tableOfContentsStyling
             val sections = writeHead.getManuscriptContents.collect {
               case s: SectionTitle[?] => s.asInstanceOf[SectionTitle[A]]
             }
-            val overall2 =
-              if currentParagraph.isEmpty then overall
-              else
-                overall enqueue Paragraph(
-                  ContainerHBox(
-                    currentParagraph :+ finishingGlue :+ finishingPenalty
-                  ),
-                  writeHead.getCodexWriteHead.paragraphStyling
-                )
-            val withToc = overall2 enqueueAll sections.map(s =>
-              val title = s.titleBody.flatMap(writeHead.resolve(_))
-              val locator =
-                for
-                  c <- writeHead.previousCodexSetting
-                  x <- PageNumberOf(s).generateEstimate(c)
-                yield x
-              val pageNumConstruction: List[HBoxElem[A]] = locator match
-                case None => Nil
-                case Some(s) =>
-                  formattedStringToHBoxes[A](
-                    Nil,
-                    s,
-                    writeHead.getCodexWriteHead.paragraphStyling.formatting
-                  )
-
-              Paragraph[A](
-                ContainerHBox[A](
-                  (title :+ Glue(
-                    0,
-                    0,
-                    Integer.MAX_VALUE
-                  )) ++ pageNumConstruction :+ finishingPenalty
-                ),
-                writeHead.getCodexWriteHead.paragraphStyling
-              )
+            val (withToc, last, wh) = sections.foldLeft(
+              (overall, currentParagraph, writeHead)
+            )((o_cp_wh, section) =>
+              val (o, cp, wh) = o_cp_wh
+              style.stylingFunc(wh, section, o, cp)
             )
-            (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), Nil, writeHead)
+            (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), last, writeHead)
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],

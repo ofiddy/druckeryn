@@ -51,6 +51,7 @@ import druckeryn.citation.citationNumber
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
 import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookElements.Emphasis
+import documentStructure.BookElements.TableOfContentsStyling
 
 object Codex:
   trait CodexStyleWriteHead[A <: AnyRef, W <: CodexStyleWriteHead[A, W]]
@@ -92,7 +93,8 @@ object Codex:
       ) => List[FormattedString] = citationNumber,
       citationStyle: (Citation, RichStringFormatting) => List[FormattedString] =
         unsrtnat_citationToFormattedStrings,
-      listTextIndent: Float = 48
+      listTextIndent: Float = 48,
+      tableOfContentsStyling: TableOfContentsStyling = TableOfContentsStyling()
   )
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
