@@ -446,8 +446,28 @@ object BookManuscript:
                 )
             val withToc = overall2 enqueueAll sections.map(s =>
               val title = s.titleBody.flatMap(writeHead.resolve(_))
+              val locator =
+                for
+                  c <- writeHead.previousCodexSetting
+                  x <- PageNumberOf(s).generateEstimate(c)
+                yield x
+              val pageNumConstruction: List[HBoxElem[A]] = locator match
+                case None => Nil
+                case Some(s) =>
+                  formattedStringToHBoxes[A](
+                    Nil,
+                    s,
+                    writeHead.getCodexWriteHead.paragraphStyling.formatting
+                  )
+
               Paragraph[A](
-                ContainerHBox[A](title :+ finishingGlue :+ finishingPenalty),
+                ContainerHBox[A](
+                  (title :+ Glue(
+                    0,
+                    0,
+                    Integer.MAX_VALUE
+                  )) ++ pageNumConstruction :+ finishingPenalty
+                ),
                 writeHead.getCodexWriteHead.paragraphStyling
               )
             )

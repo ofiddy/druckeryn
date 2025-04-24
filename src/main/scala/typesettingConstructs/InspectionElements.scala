@@ -13,16 +13,16 @@ object InspectionElements {
 
   // Element that allows inspection of another location within the document's final structure
   trait InspectionElement[A]:
-    def anchorTrack: Track
+    def anchorTrack: AnyRef
     def generateEstimate: SemanticChannel => Option[A]
 
   case class StringInspector(
-      anchorTrack: Track,
+      anchorTrack: AnyRef,
       generateEstimate: SemanticChannel => Option[String]
   ) extends InspectionElement[String]
 
   val PageNumberOf: (
-      Track
+      AnyRef
   ) => StringInspector = (t) =>
     val getPageNumberOfTracked: SemanticChannel => Option[String] =
       _ match
