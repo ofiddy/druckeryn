@@ -98,7 +98,7 @@ object mastersThesis:
         -"These "; -em("typesetting systems");
         -" require a user to annotate source text with "; -em("markup");
         -" instructions, telling the system how to render certain areas ";
-        -Cite(texbook); -"."; -PageNumberOf(track)
+        -Cite(texbook); -".";
       }
       P {
         -"Initially, these systems required inputting typesetting instructions. "
@@ -614,7 +614,6 @@ object mastersThesis:
       SubSection("XML and XSL")
       P {
         NoIndent
-        -track
         set"""XML is also a descendant of SGML, different mostly from HTML in its ability to allow authors to define new elements ${Cite(
             multipurposeWebPublishing
           )}. In general structure and approach it is similar, using an angle-bracketed tag system to define a document as a tree of tagged elements."""

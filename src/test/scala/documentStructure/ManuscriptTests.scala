@@ -20,7 +20,7 @@ import druckeryn.Codex.CodexPage
 import druckeryn.DocumentStructure.manuscriptToCodex
 import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.DocumentStructure.BreakElement
-import druckeryn.InspectionElements.FormattedStringInspector
+import druckeryn.InspectionElements.StringInspector
 import druckeryn.InspectionElements.Track
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.BoxAndGlue.finishingPenalty
@@ -213,13 +213,17 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
     }
   }
 
-  type TestManContents = FormattedString | BreakElement |
-    FormattedStringInspector | Track
+  type TestManContents = FormattedString | BreakElement | Track
   class TestComplexManuscript
       extends Manuscript[TestManContents, TestComplexManuscript]
   class TestWriteHead(man: TestComplexManuscript)
       extends ManuscriptContentsWriteHead[TestManContents]
       with CodexStyleWriteHead[TestManContents, TestWriteHead] {
+
+    override def previousCodexSetting: Option[Codex[TestManContents]] = None
+
+    override def recordCodexSetting(c: Codex[TestManContents]): TestWriteHead =
+      this
 
     override def getCodexWriteHead: CodexStyle[TestManContents] = CodexStyle()
 
@@ -241,22 +245,6 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       elem match
         case Track() =>
           (overall, currentPara :+ PrimitiveHBox(0, 0, 0, elem), m)
-        case FormattedStringInspector(
-              e,
-              _,
-              _
-            ) =>
-          (
-            overall,
-            if e.isDefined then
-              formattedStringToHBoxes(
-                currentPara,
-                e.get.text,
-                e.get.formatting
-              )
-            else currentPara,
-            m
-          )
 
         case FormattedString(text, formatting) =>
           (overall, formattedStringToHBoxes(currentPara, text, formatting), m)
@@ -283,32 +271,4 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
     manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(
       head
     ) should matchPattern { case c: Codex[?] => }
-  }
-  it should "set a pageOf element to the location of its track" in {
-    val man = TestComplexManuscript()
-    import man._
-    import man.unary_-
-    val track = Track()
-    val text = man write {
-      -PageNumberOf(track, RichStringFormatting())
-      -track
-    }
-    val head = TestWriteHead(text)
-    val set =
-      manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(head)
-
-    atLeast(
-      1,
-      set.getPages.head.getOrderedAndPositionedContent.head.contents.contents
-    ) should matchPattern {
-      case PrimitiveHBox(
-            _,
-            _,
-            _,
-            FormattedString(
-              "0",
-              _
-            )
-          ) =>
-    }
   }

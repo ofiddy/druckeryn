@@ -36,9 +36,9 @@ class InspectionElementsSpec extends AnyFlatSpec with should.Matchers:
         )
     }
 
-    PageNumberOf(track, formatting).generateEstimate(
+    PageNumberOf(track).generateEstimate(
       CodexPageContainer()
-    ) shouldBe Some(FormattedString("0", formatting))
+    ) shouldBe Some("0")
   }
   it should "evaluate to the correct second page reference" in {
     val track = Track()
@@ -56,9 +56,9 @@ class InspectionElementsSpec extends AnyFlatSpec with should.Matchers:
         )
     }
 
-    PageNumberOf(track, formatting).generateEstimate(
+    PageNumberOf(track).generateEstimate(
       CodexPageContainer()
-    ) shouldBe Some(FormattedString("1", formatting))
+    ) shouldBe Some("1")
   }
   it should "evaluate to nothing if it is not located" in {
     class CodexPageContainer extends Paginated[String | Track] {
@@ -70,7 +70,7 @@ class InspectionElementsSpec extends AnyFlatSpec with should.Matchers:
         )
     }
     val track = Track()
-    PageNumberOf(track, formatting).generateEstimate(
+    PageNumberOf(track).generateEstimate(
       CodexPageContainer()
     ) shouldBe None
   }
@@ -86,7 +86,7 @@ class InspectionElementsSpec extends AnyFlatSpec with should.Matchers:
         )
     }
 
-    PageNumberOf(track, formatting).generateEstimate(
+    PageNumberOf(track).generateEstimate(
       CodexPageContainer()
     ) shouldBe None
   }
