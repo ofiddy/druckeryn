@@ -76,7 +76,7 @@ object PlainTextSource:
     )
 
   def elementToHBox[
-      A >: Elements,
+      A >: Elements <: AnyRef,
       P <: CodexStyleWriteHead[A, P] & ManuscriptContentsWriteHead[A]
   ]: ElementToHBoxSetter[Elements, A, P] =
     pts ?=>

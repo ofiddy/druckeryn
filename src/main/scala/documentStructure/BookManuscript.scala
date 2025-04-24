@@ -54,6 +54,7 @@ import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.ListUtilities.mixFlatten
 import druckeryn.InspectionElements.PageNumberOf
+import druckeryn.Codex.Codex
 
 object BookManuscript:
 
@@ -265,9 +266,9 @@ object BookManuscript:
     )
 
   def elementToHBox[
-      A >: CombinedElements,
+      A >: CombinedElements <: AnyRef,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead
+        InlinableTextElementResolverWriteHead[A]
   ]: ElementToHBoxSetter[CombinedElements, A, B] =
     writeHead ?=>
       (x, overall, currentParagraph) =>
@@ -444,7 +445,7 @@ object BookManuscript:
                   writeHead.getCodexWriteHead.paragraphStyling
                 )
             val withToc = overall2 enqueueAll sections.map(s =>
-              val title = s.titleBody.flatMap(writeHead.resolve[A](_))
+              val title = s.titleBody.flatMap(writeHead.resolve(_))
               Paragraph[A](
                 ContainerHBox[A](title :+ finishingGlue :+ finishingPenalty),
                 writeHead.getCodexWriteHead.paragraphStyling
@@ -452,15 +453,15 @@ object BookManuscript:
             )
             (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), Nil, writeHead)
 
-  case class BookToCodexWriteHead[A](
+  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic)
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
-      with InlinableTextElementResolverWriteHead:
+      with InlinableTextElementResolverWriteHead[A]:
 
-    override def resolve[A >: FormattedString](
+    override def resolve(
         i: InlinableElements
     ): List[HBoxElem[A]] = i match
       case Emphasis(is2) =>
@@ -499,6 +500,10 @@ object BookManuscript:
       manuWriteHead = manuWriteHead.updateCodexWriteHead(cs),
       emphasisFunc
     )
+    override def previousCodexSetting: Option[Codex[A]] =
+      manuWriteHead.previousCodexSetting
+    override def recordCodexSetting(c: Codex[A]): BookToCodexWriteHead[A] =
+      copy(manuWriteHead = manuWriteHead.recordCodexSetting(c))
 
     override def getManuscriptContents: List[A] =
       manuWriteHead.getManuscriptContents

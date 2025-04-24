@@ -53,11 +53,13 @@ import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookElements.Emphasis
 
 object Codex:
-  trait CodexStyleWriteHead[A, W <: CodexStyleWriteHead[A, W]]
+  trait CodexStyleWriteHead[A <: AnyRef, W <: CodexStyleWriteHead[A, W]]
       extends WriteHead:
     this: W =>
     def getCodexWriteHead: CodexStyle[A]
     def updateCodexWriteHead(cs: CodexStyle[A]): W
+    def previousCodexSetting: Option[Codex[A]]
+    def recordCodexSetting(c: Codex[A]): W
 
   case class CodexStyle[A](
       pageTemplate: PageTemplate[A] = PageTemplate[A](
@@ -95,20 +97,30 @@ object Codex:
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
-  class ManuscriptToCodexWriteHead[A](
+  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef](
       codexStyle: CodexStyle[A],
-      entireContents: List[A]
+      entireContents: List[A],
+      prevAttempt: Option[Codex[A]] = None
   ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
-      with InlinableTextElementResolverWriteHead:
+      with InlinableTextElementResolverWriteHead[A]:
+
+    override def previousCodexSetting: Option[Codex[A]] = prevAttempt
+
+    override def recordCodexSetting(
+        c: Codex[A]
+    ): ManuscriptToCodexWriteHead[A] =
+      copy(prevAttempt = Some(c))
+
     def getCodexWriteHead: CodexStyle[A] = codexStyle
     def updateCodexWriteHead(cs: CodexStyle[A]) =
-      ManuscriptToCodexWriteHead[A](
+      copy(
         codexStyle = cs,
-        entireContents = entireContents
+        entireContents = entireContents,
+        prevAttempt
       )
     def getManuscriptContents: List[A] = entireContents
-    def resolve[A >: FormattedString](i: InlinableElements): List[HBoxElem[A]] =
+    def resolve(i: InlinableElements): List[HBoxElem[A]] =
       i match
         case f: FormattedString =>
           formattedStringToHBoxes[A](Nil, f.text, f.formatting)

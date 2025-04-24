@@ -33,9 +33,9 @@ import druckeryn.InlinableTextElementResolverWriteHead
 
 type DisplayFuncType =
   [
-      A >: SectionTitle[?] | FormattedString,
+      A >: SectionTitle[?] | FormattedString <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead
+        InlinableTextElementResolverWriteHead[A]
   ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[?], A, M]
 
 final case class SectionStyling(
@@ -133,7 +133,7 @@ def getSectionOccurencesString[A >: SectionTitle[?]](
     .reverse
 
 def singleLineDisplay[
-    A >: SectionTitle[?],
+    A >: SectionTitle[?] <: AnyRef,
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
 ](
     levelDisplay: List[Int] => (
@@ -183,9 +183,9 @@ def singleLineDisplay[
 
 def DefaultSectionDisplay: DisplayFuncType =
   [
-      A >: SectionTitle[?] | FormattedString,
+      A >: SectionTitle[?] | FormattedString <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead
+        InlinableTextElementResolverWriteHead[A]
   ] =>
     (ss: SectionStyling) =>
       val dottedSections = (levels: List[Int]) =>
@@ -198,14 +198,14 @@ def DefaultSectionDisplay: DisplayFuncType =
             )
           section.titleBody
             .prepended((levels.mkString(".") + " - ").awaitFormatting)
-            .flatMap(i => writeHead2.resolve[A](i))
+            .flatMap(i => writeHead2.resolve(i))
       singleLineDisplay[A, M](dottedSections)(ss)
 
 def TwoLineDisplay: DisplayFuncType =
   [
-      A >: SectionTitle[?] | FormattedString,
+      A >: SectionTitle[?] | FormattedString <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead
+        InlinableTextElementResolverWriteHead[A]
   ] =>
     (ss: SectionStyling) =>
       writeHead ?=>
@@ -244,7 +244,7 @@ def TwoLineDisplay: DisplayFuncType =
               Paragraph(
                 ContainerHBox(
                   section.titleBody.flatMap(i =>
-                    writeHead2.resolve[A](i)
+                    writeHead2.resolve(i)
                   ) :+ finishingGlue :+ finishingPenalty
                 ),
                 ss.contentStyling
