@@ -19,7 +19,6 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.PlainTextSource.Elements
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.InspectionElements.InspectionElement
-import druckeryn.InspectionElements.FormattedStringInspector
 import scala.collection.immutable.Queue
 import druckeryn.BoxAndGlue.finishingGlue
 import druckeryn.BoxAndGlue.finishingPenalty
@@ -78,7 +77,7 @@ object DocumentStructure:
 
   val manuscriptToCodex =
     [
-        A >: (FormattedString | FormattedStringInspector) <: AnyRef,
+        A >: FormattedString <: AnyRef,
         M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M]
     ] =>
       (

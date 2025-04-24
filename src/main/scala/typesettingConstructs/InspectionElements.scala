@@ -13,23 +13,20 @@ object InspectionElements {
 
   // Element that allows inspection of another location within the document's final structure
   trait InspectionElement[A]:
-    def estimatedValue: Option[A]
-    def anchorTrack: AnyRef
+    def anchorTrack: Track
     def generateEstimate: SemanticChannel => Option[A]
 
-  case class FormattedStringInspector(
-      estimatedValue: Option[FormattedString],
-      anchorTrack: AnyRef,
-      generateEstimate: SemanticChannel => Option[FormattedString]
-  ) extends InspectionElement[FormattedString]
+  case class StringInspector(
+      anchorTrack: Track,
+      generateEstimate: SemanticChannel => Option[String]
+  ) extends InspectionElement[String]
 
   val PageNumberOf: (
-      AnyRef,
-      RichStringFormatting
-  ) => FormattedStringInspector = (t, f) =>
-    val getPageNumberOfTracked: SemanticChannel => Option[FormattedString] =
+      Track
+  ) => StringInspector = (t) =>
+    val getPageNumberOfTracked: SemanticChannel => Option[String] =
       _ match
-        case p: Paginated[? <: AnyRef] =>
+        case p: Paginated[?] =>
           val page = p.getPages.find(page =>
             page.getOrderedAndPositionedContent.exists(pb =>
               pb.contents.flattenedContents.exists(_ match
@@ -42,9 +39,10 @@ object InspectionElements {
           page match
             case None => None
             case Some(page) =>
-              Some(FormattedString(p.getPages.indexOf(page).toString(), f))
+              println(s"Found Page ${p.getPages.indexOf(page)}")
+              Some(p.getPages.indexOf(page).toString())
 
         case _ => None
-    FormattedStringInspector(None, t, getPageNumberOfTracked)
+    StringInspector(t, getPageNumberOfTracked)
 
 }

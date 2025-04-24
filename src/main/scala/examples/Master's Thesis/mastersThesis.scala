@@ -98,7 +98,7 @@ object mastersThesis:
         -"These "; -em("typesetting systems");
         -" require a user to annotate source text with "; -em("markup");
         -" instructions, telling the system how to render certain areas ";
-        -Cite(texbook); -"."; -PageNumberOf(track, RichStringFormatting())
+        -Cite(texbook); -"."; -PageNumberOf(track)
       }
       P {
         -"Initially, these systems required inputting typesetting instructions. "

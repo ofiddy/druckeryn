@@ -42,7 +42,7 @@ import scala.collection.mutable.ArrayBuffer
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.RichText.RichStringFormatting
-import druckeryn.InspectionElements.FormattedStringInspector
+import druckeryn.InspectionElements.StringInspector
 import druckeryn.InspectionElements.Track
 import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.DocumentStructure.manuscriptToCharacterStream
@@ -58,9 +58,10 @@ import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.RichText.StringAwaitingFormatting
+import druckeryn.InspectionElements.StringInspector
 
 object PlainTextSource:
-  type Elements = BreakElement | String | FormattedStringInspector | Track |
+  type Elements = BreakElement | String | StringInspector | Track |
     FormattedString | StringAwaitingFormatting
   class PlainTextSource[A, P <: PlainTextSource[A, P]]
       extends Manuscript[A | Elements, P]:
@@ -111,7 +112,7 @@ object PlainTextSource:
               pts
             )
 
-          case (FormattedStringInspector(e, t, f)) =>
+          case StringInspector(t, f) =>
             val locationString = for
               c <- pts.previousCodexSetting
               s <- f(c)
@@ -121,8 +122,8 @@ object PlainTextSource:
               if locationString.isDefined then
                 formattedStringToHBoxes[A](
                   currentParagraph,
-                  locationString.get.text,
-                  locationString.get.formatting
+                  locationString.get,
+                  pts.getCodexWriteHead.paragraphStyling.formatting
                 )
               else currentParagraph,
               pts
@@ -154,11 +155,11 @@ object PlainTextSource:
 
   val ptsElementsToContentElements = (e: Elements) =>
     e match
-      case b: BreakElement                   => List(b)
-      case s: String                         => List(s)
-      case FormattedString(s, _)             => List(s)
-      case FormattedStringInspector(_, _, _) => List("")
-      case Track()                           => List("")
-      case StringAwaitingFormatting(s, _)    => List(s)
+      case b: BreakElement                => List(b)
+      case s: String                      => List(s)
+      case FormattedString(s, _)          => List(s)
+      case StringInspector(_, _)          => List("")
+      case Track()                        => List("")
+      case StringAwaitingFormatting(s, _) => List(s)
 
   val defaultTextPress = printToTxt compose defaultCharacterStreamSet
