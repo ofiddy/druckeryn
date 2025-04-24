@@ -38,6 +38,8 @@ class CitationElement(
 ) extends BookElements
     with InlinableElements
 
+class TableOfContents() extends BookElements
+
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)
   case _                       => None

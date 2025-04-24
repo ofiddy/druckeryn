@@ -53,6 +53,7 @@ import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.ListUtilities.mixFlatten
+import druckeryn.InspectionElements.PageNumberOf
 
 object BookManuscript:
 
@@ -428,6 +429,28 @@ object BookManuscript:
           case e: Elements =>
             druckeryn.PlainTextSource
               .elementToHBox[A, B](e, overall, currentParagraph)
+
+          case t: TableOfContents =>
+            val sections = writeHead.getManuscriptContents.collect {
+              case s: SectionTitle[?] => s.asInstanceOf[SectionTitle[A]]
+            }
+            val overall2 =
+              if currentParagraph.isEmpty then overall
+              else
+                overall enqueue Paragraph(
+                  ContainerHBox(
+                    currentParagraph :+ finishingGlue :+ finishingPenalty
+                  ),
+                  writeHead.getCodexWriteHead.paragraphStyling
+                )
+            val withToc = overall2 enqueueAll sections.map(s =>
+              val title = s.titleBody.flatMap(writeHead.resolve[A](_))
+              Paragraph[A](
+                ContainerHBox[A](title :+ finishingGlue :+ finishingPenalty),
+                writeHead.getCodexWriteHead.paragraphStyling
+              )
+            )
+            (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), Nil, writeHead)
 
   case class BookToCodexWriteHead[A](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
