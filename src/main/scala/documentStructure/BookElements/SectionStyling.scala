@@ -149,7 +149,11 @@ def singleLineDisplay[
           writeHead.getManuscriptContents,
           sectionTitle
         )
-      val cBox = levelDisplay(levels)(writeHead, sectionTitle, styling)
+      val cBox = levelDisplay(levels)(
+        writeHead,
+        sectionTitle,
+        styling
+      ) :+ PrimitiveHBox(0, 0, 0, sectionTitle)
       val overall2 =
         if !currentParagraph.isEmpty then
           overall enqueue Paragraph(
@@ -228,11 +232,12 @@ def TwoLineDisplay: DisplayFuncType =
               enqueue
               Paragraph(
                 ContainerHBox(
-                  formattedStringToHBoxes(
-                    Nil,
-                    "Chapter " + levels.mkString("."),
-                    aboveSubTitle
-                  ) :+ finishingGlue :+ finishingPenalty
+                  PrimitiveHBox(0, 0, 0, section) +:
+                    formattedStringToHBoxes(
+                      Nil,
+                      "Chapter " + levels.mkString("."),
+                      aboveSubTitle
+                    ) :+ finishingGlue :+ finishingPenalty
                 ),
                 ss.contentStyling.copy(formatting = aboveSubTitle)
               ) enqueue

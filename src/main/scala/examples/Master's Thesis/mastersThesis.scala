@@ -66,6 +66,8 @@ import druckeryn.examples.mastersCitations.dndBeyond
 import druckeryn.examples.mastersCitations.cardelliTypeSystems
 import druckeryn.examples.mastersCitations.logFire
 import druckeryn.examples.mastersCitations.openPdf
+import druckeryn.InspectionElements.PageNumberOf
+import druckeryn.RichText.RichStringFormatting
 
 object mastersThesis:
   def genBook(path: String) =
@@ -270,7 +272,8 @@ object mastersThesis:
         -" (typographical instructions), to produce a fully typeset document with appealing typography."
       }
 
-      SubSection("Early typesetting systems – ", Monospace("roff, troff"))
+      val test =
+        SubSection("Early typesetting systems – ", Monospace("roff, troff"))
       P {
         NoIndent
         -"While the earliest layout engine comprising of markup is up for debate, perhaps the earliest ";
@@ -770,6 +773,9 @@ object mastersThesis:
       }
       P {
         set"""Certain markup instructions may make a document more brittle to change. As seen with Microsoft Word, manually inserted page breaks can cause issues when page sizes change. This issue would be mitigated if these markup instructions were only processed if the relevant page size was known to be the target. However, too many of these conditional instructions in a row could easily bloat the source text, making it more difficult to change, and simply shifting the brittle nature of the changes to a different part of the process."""
+      }
+      P {
+        set"By the way, test is: "; -PageNumberOf(test, RichStringFormatting())
       }
 
       SubSection("Consistency of Repeated Data and Content")
