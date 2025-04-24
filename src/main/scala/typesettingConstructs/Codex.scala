@@ -95,7 +95,11 @@ object Codex:
         unsrtnat_citationToFormattedStrings,
       listTextIndent: Float = 48,
       tableOfContentsStyling: TableOfContentsStyling = TableOfContentsStyling()
-  )
+  ):
+    def changeWorkingStyle(f: RichStringFormatting => RichStringFormatting) =
+      copy(paragraphStyling =
+        paragraphStyling.copy(formatting = f(paragraphStyling.formatting))
+      )
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 

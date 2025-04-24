@@ -15,6 +15,8 @@ import druckeryn.BoxAndGlue.finishingPenalty
 import druckeryn.InspectionElements.PageNumberOf
 import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.RichText.RichStringFormatting
+import druckeryn.Fonts.FontWeightCommands
 
 type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
   A,
@@ -27,13 +29,29 @@ type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
 ) => (Queue[VBoxElem[A]], List[HBoxElem[A]], M)
 
 final case class TableOfContentsStyling(
-    stylingFunc: TOCStyleFunc = UniformElementSetter(0),
+    stylingFunc: TOCStyleFunc = DefaultTableOfContentsStyle,
     forceNewPage: Boolean = true // Unimplemented
 )
 
-def DefaultTableOfContentsStyle: TOCStyleFunc = ???
+def DefaultTableOfContentsStyle: TOCStyleFunc =
+  [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
+    A,
+    M
+  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A]] =>
+    (wh, section, overall, currentParagraph) =>
+      val style: RichStringFormatting => RichStringFormatting =
+        section.level match
+          case 1 =>
+            _ -> (_ printed FontWeightCommands.Bold)
+          case 3 => _ -> (_ printed FontWeightCommands.Italic)
+          case _ => identity
+      uniformElementSetter(5, style)(wh, section, overall, currentParagraph)
 
-def UniformElementSetter: Float => TOCStyleFunc = (afterLineSkip: Float) =>
+def uniformElementSetter
+    : (Float, RichStringFormatting => RichStringFormatting) => TOCStyleFunc = (
+    afterLineSkip,
+    format
+) =>
   [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
     A,
     M
@@ -59,9 +77,12 @@ def UniformElementSetter: Float => TOCStyleFunc = (afterLineSkip: Float) =>
           formattedStringToHBoxes[A](
             Nil,
             s,
-            wh.getCodexWriteHead.paragraphStyling.formatting
+            format(wh.getCodexWriteHead.paragraphStyling.formatting)
           )
-      val title = section.titleBody.flatMap(wh.resolve(_))
+      val title = section.titleBody.flatMap(
+        wh.updateCodexWriteHead(wh.getCodexWriteHead.changeWorkingStyle(format))
+          .resolve(_)
+      )
       val p = Paragraph[A](
         ContainerHBox[A](
           (title :+ Glue(
