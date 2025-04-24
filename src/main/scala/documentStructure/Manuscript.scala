@@ -78,7 +78,7 @@ object DocumentStructure:
 
   val manuscriptToCodex =
     [
-        A >: (FormattedString | FormattedStringInspector),
+        A >: (FormattedString | FormattedStringInspector) <: AnyRef,
         M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M]
     ] =>
       (
@@ -149,7 +149,7 @@ object DocumentStructure:
             paragraphsToCodex(paragraphs)
         )
 
-  def paragraphsToCodex[A >: FormattedString](
+  def paragraphsToCodex[A >: FormattedString <: AnyRef](
       paragraphs: List[VBoxElem[A]]
   )(using cs: CodexStyle[A]): Codex[A] =
     given t: PageTemplate[A] = cs.pageTemplate

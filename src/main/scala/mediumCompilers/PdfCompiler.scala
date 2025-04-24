@@ -66,7 +66,7 @@ object PdfCompiler:
 
     outputDoc.close()
 
-  def paginatedToPdf[A](document: Paginated[A], filepath: String) =
+  def paginatedToPdf[A <: AnyRef](document: Paginated[A], filepath: String) =
     println("Begun output")
     val outputDoc = Document()
     if !LayoutProcessor.isEnabled then LayoutProcessor.enableKernLiga()

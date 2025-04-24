@@ -14,26 +14,26 @@ object InspectionElements {
   // Element that allows inspection of another location within the document's final structure
   trait InspectionElement[A]:
     def estimatedValue: Option[A]
-    def anchorTrack: Track
+    def anchorTrack: AnyRef
     def generateEstimate: SemanticChannel => Option[A]
 
   case class FormattedStringInspector(
       estimatedValue: Option[FormattedString],
-      anchorTrack: Track,
+      anchorTrack: AnyRef,
       generateEstimate: SemanticChannel => Option[FormattedString]
   ) extends InspectionElement[FormattedString]
 
   val PageNumberOf: (
-      Track,
+      AnyRef,
       RichStringFormatting
   ) => FormattedStringInspector = (t, f) =>
     val getPageNumberOfTracked: SemanticChannel => Option[FormattedString] =
       _ match
-        case p: Paginated[?] =>
+        case p: Paginated[? <: AnyRef] =>
           val page = p.getPages.find(page =>
             page.getOrderedAndPositionedContent.exists(pb =>
               pb.contents.flattenedContents.exists(_ match
-                case PrimitiveHBox(_, _, _, c) if c == t => true
+                case PrimitiveHBox(_, _, _, c) if c eq t => true
                 case _                                   => false
               )
             )

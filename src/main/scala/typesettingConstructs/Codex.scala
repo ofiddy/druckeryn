@@ -123,7 +123,7 @@ object Codex:
             s"WARNING: Cannot handle element ${i}: Update WriteHead to include"
           ); Nil
 
-  case class Codex[A](
+  case class Codex[A <: AnyRef](
       pages: List[Page[A]]
   )(factory: CodexStyle[A] = CodexStyle())
       extends Paginated[A]

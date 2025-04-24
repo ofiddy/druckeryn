@@ -10,7 +10,7 @@ object SemanticChannels:
   trait TextualContent extends SemanticChannel:
     def getSourcePlainText: String
 
-  trait Paginated[A] extends SemanticChannel:
+  trait Paginated[A <: AnyRef] extends SemanticChannel:
     def getPages: List[Page[A]]
 
   trait Paragraphed[A] extends SemanticChannel:

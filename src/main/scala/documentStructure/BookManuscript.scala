@@ -87,32 +87,29 @@ object BookManuscript:
     // Encapsulated to prevent other potential ArrayBuffers being used as list depths
     case class ListDepth(ds: mutable.ArrayBuffer[Int])
 
-    given Conversion[String, List[InlinableElements]] with
-      def apply(s: String) = List(StringAwaitingFormatting(s, identity))
+    given stringToInline: Conversion[String, MixedInline] with
+      def apply(s: String) = StringAwaitingFormatting(s, identity)
 
+    type SectionTitlingFunc =
+      B ?=> SectionTitle[A | CombinedElements]
+
+    def SectionTitleFactory(level: Int)(
+        text: MixedInline*
+    ): B ?=> SectionTitle[A | CombinedElements] =
+      (b: B) ?=>
+        val s =
+          SectionTitle[A | CombinedElements](level)(mixFlatten(text).toList);
+        b.add(s)
+        s
     // Section Presets
-    def Chapter(text: String): Macro = > {
-      -SectionTitle(1)(text)
-    }
-    def Section(text: (InlinableElements | List[InlinableElements])*): Macro =
-      > {
-        -SectionTitle(2)(mixFlatten(text).toList)
-      }
-    def SubSection(
-        text: (InlinableElements | List[InlinableElements])*
-    ): Macro = > {
-      -SectionTitle(3)(mixFlatten(text).toList)
-    }
-    def SubSubSection(text: (MixedInline)*): Macro = > {
-      -SectionTitle(4)(mixFlatten(text).toList)
-    }
-    def Chapter(
-        text: (InlinableElements | List[InlinableElements])*
-    ): Macro = > {
-      -SectionTitle(1)(
-        mixFlatten(text).toList
-      )
-    }
+    def Chapter(t: MixedInline*): SectionTitlingFunc =
+      SectionTitleFactory(1)(t*)
+    def Section(t: MixedInline*): SectionTitlingFunc =
+      SectionTitleFactory(2)(t*)
+    def SubSection(t: MixedInline*): SectionTitlingFunc =
+      SectionTitleFactory(3)(t*)
+    def SubSubSection(t: MixedInline*): SectionTitlingFunc =
+      SectionTitleFactory(4)(t*)
 
     def Justify(j: TextAlignment): Macro = > {
       -ParagraphStyleSetter(_.copy(justification = j))
