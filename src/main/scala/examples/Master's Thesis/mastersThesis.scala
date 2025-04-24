@@ -67,6 +67,8 @@ import druckeryn.examples.mastersCitations.cardelliTypeSystems
 import druckeryn.examples.mastersCitations.logFire
 import druckeryn.examples.mastersCitations.openPdf
 import druckeryn.BookElements.TableOfContents
+import druckeryn.InspectionElements.PageNumberOf
+import druckeryn.RichText.RichStringFormatting
 
 object mastersThesis:
   def genBook(path: String) =
@@ -80,6 +82,7 @@ object mastersThesis:
     val eqn = SmallCaps("eqn")
 
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
+    val track = Track()
 
     val text = manuscript write {
       -TableOfContents()
@@ -95,7 +98,7 @@ object mastersThesis:
         -"These "; -em("typesetting systems");
         -" require a user to annotate source text with "; -em("markup");
         -" instructions, telling the system how to render certain areas ";
-        -Cite(texbook); -".";
+        -Cite(texbook); -"."; -PageNumberOf(track, RichStringFormatting())
       }
       P {
         -"Initially, these systems required inputting typesetting instructions. "
@@ -611,6 +614,7 @@ object mastersThesis:
       SubSection("XML and XSL")
       P {
         NoIndent
+        -track
         set"""XML is also a descendant of SGML, different mostly from HTML in its ability to allow authors to define new elements ${Cite(
             multipurposeWebPublishing
           )}. In general structure and approach it is similar, using an angle-bracketed tag system to define a document as a tree of tagged elements."""

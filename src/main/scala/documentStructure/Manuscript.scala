@@ -110,7 +110,8 @@ object DocumentStructure:
                 contentsToHBoxes(xs2, overall2, currentParagraph2, newWriteHead)
 
           def paragraphsToVBoxes(
-              ps: List[A]
+              ps: List[A],
+              writeHead: M
           ): List[VBoxElem[A]] = contentsToHBoxes(
             ps,
             Queue(),
@@ -119,7 +120,8 @@ object DocumentStructure:
           )
 
           val paragraphs = paragraphsToVBoxes(
-            writeHead.getManuscriptContents.toList
+            writeHead.getManuscriptContents,
+            writeHead
           )
 
           val ATTEMPT_LIMIT = 5
@@ -129,24 +131,20 @@ object DocumentStructure:
           @tailrec
           def attemptFilledGeneration(
               attemptsLeft: Int,
-              latestCodex: Codex[A]
+              latestCodex: Codex[A],
+              writeHead: M
           ): Codex[A] =
-            val filledInSource =
-              writeHead.getManuscriptContents.map(e =>
-                e match
-                  // TODO: Genericise this better (somehow)
-                  case FormattedStringInspector(e, t, f) =>
-                    FormattedStringInspector(f(latestCodex), t, f)
-                  case e => e
-              )
+            val writeHead2 = writeHead.recordCodexSetting(latestCodex)
             val newCodex = paragraphsToCodex(
-              paragraphsToVBoxes(filledInSource.toList)
+              paragraphsToVBoxes(writeHead2.getManuscriptContents, writeHead2)
             )
             if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
-            else attemptFilledGeneration(attemptsLeft - 1, newCodex)
+            else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
+
           attemptFilledGeneration(
             ATTEMPT_LIMIT,
-            paragraphsToCodex(paragraphs)
+            paragraphsToCodex(paragraphs),
+            writeHead
         )
 
   def paragraphsToCodex[A >: FormattedString <: AnyRef](

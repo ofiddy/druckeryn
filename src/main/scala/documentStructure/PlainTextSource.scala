@@ -111,14 +111,18 @@ object PlainTextSource:
               pts
             )
 
-          case (f @ FormattedStringInspector(e, _, _)) =>
+          case (FormattedStringInspector(e, t, f)) =>
+            val locationString = for
+              c <- pts.previousCodexSetting
+              s <- f(c)
+            yield s
             (
               overall,
-              if e.isDefined then
+              if locationString.isDefined then
                 formattedStringToHBoxes[A](
                   currentParagraph,
-                  e.get.text,
-                  e.get.formatting
+                  locationString.get.text,
+                  locationString.get.formatting
                 )
               else currentParagraph,
               pts
