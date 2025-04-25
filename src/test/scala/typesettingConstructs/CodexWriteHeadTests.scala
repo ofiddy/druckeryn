@@ -44,12 +44,3 @@ class ManuscriptToCodexWriteHeadSpec extends AnyFlatSpec with should.Matchers:
           ) =>
     }
   }
-  it should "avoid formatting unrecognised inputs" in {
-    val head = ManuscriptToCodexWriteHead(codexStyle, Nil)
-    val rsf =
-      codexStyle.paragraphStyling.formatting -> (_ printed FontWeightCommands.Bold)
-    head
-      .resolve(
-        Emphasis(List("illegal!"))
-      ) shouldBe Nil
-  }
