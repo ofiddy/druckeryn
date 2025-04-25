@@ -253,7 +253,9 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
         using wh
       )(
-        Emphasis[CombinedElements](List("test")),
+        Emphasis[CombinedElements](List("test"))(
+          summon[izumi.reflect.Tag[CombinedElements]]
+        ),
         Queue[VBoxElem[CombinedElements]](),
         Nil
       )

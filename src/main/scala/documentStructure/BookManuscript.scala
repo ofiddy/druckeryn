@@ -149,7 +149,7 @@ object BookManuscript:
     }
 
     def em(text: MixedInline*) =
-      Emphasis[CombinedElements | A](mixFlatten(text).toList)
+      Emphasis(mixFlatten(text).toList)(summon[Tag[CombinedElements | A]])
     def underlined(text: String) =
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
@@ -197,7 +197,9 @@ object BookManuscript:
     def Font(f: Font => Font)(
         is: MixedInline*
     ): WithFormatting[A | CombinedElements] =
-      WithFormatting(_ -> f)(mixFlatten(is).toList)
+      WithFormatting(_ -> f)(mixFlatten(is).toList)(
+        summon[Tag[A | CombinedElements]]
+      )
 
     def Bolded(is: MixedInline*) = Font(_ printed Bold)(is*)
     def Italicised(is: MixedInline*) = Font(_ printed Italic)(is*)
@@ -205,9 +207,9 @@ object BookManuscript:
     def i(is: MixedInline*) = Italicised(is*)
     def Monospace(is: MixedInline*) = Font(_ printed UnstyledMono)(is*)
     def SmallCaps(is: MixedInline*) =
-      WithFormatting[A | CombinedElements](_.copy(smallCaps = true))(
+      WithFormatting(_.copy(smallCaps = true))(
         mixFlatten(is).toList
-      )
+      )(summon[Tag[A | CombinedElements]])
 
     def TeX: List[StringAwaitingFormatting] = List(
       "T",

@@ -20,18 +20,17 @@ case class ParagraphStyleSetter(
 ) extends BookElements
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis[A: Tag](text: List[InlinableElements & A])
+case class Emphasis[A](text: List[InlinableElements & A])(val tag: Tag[A])
     extends BookElements
-    with InlinableElements:
-  val tag = Tag[A]
+    with InlinableElements
 
-case class WithFormatting[A: Tag](
+case class WithFormatting[A](
     f: RichStringFormatting => RichStringFormatting
 )(
     val is: List[InlinableElements & A]
-) extends BookElements
-    with InlinableElements:
-  val tag = Tag[A]
+)(val tag: Tag[A])
+    extends BookElements
+    with InlinableElements
 
 case class ListBulletpoint(depths: List[Int]) extends BookElements
 case class ListStyleBeginning() extends BookElements
