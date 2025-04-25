@@ -138,7 +138,7 @@ object Codex:
             s.transformer(getCodexWriteHead.paragraphStyling.formatting)
           )
         case _ =>
-          println(
+          logError(
             s"WARNING: Cannot handle element ${i}: Update WriteHead to include ${summon[Tag[A]]}"
           ); Nil
 

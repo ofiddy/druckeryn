@@ -458,10 +458,17 @@ object BookManuscript:
             (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), last, writeHead)
 
           case _: druckeryn.BookElements.SectionTitle[?] =>
-            (overall, currentParagraph, writeHead) // Error case
+            writeHead.logError("Cross-type pollution")
+            (
+              overall,
+              currentParagraph,
+              writeHead
+            ) // Error case
           case druckeryn.BookElements.Emphasis(_) =>
+            writeHead.logError("Cross-type pollution")
             (overall, currentParagraph, writeHead)
           case druckeryn.BookElements.WithFormatting(_) =>
+            writeHead.logError("Cross-type pollution")
             (overall, currentParagraph, writeHead)
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Tag](
@@ -498,7 +505,7 @@ object BookManuscript:
       case w: Emphasis[?] => println(w.tag); Nil
 
       case c: CitationElement =>
-        println(
+        manuWriteHead.logError(
           "WARNING: Citations cannot be enclosed in any styling: move to body text"
         )
         List()
