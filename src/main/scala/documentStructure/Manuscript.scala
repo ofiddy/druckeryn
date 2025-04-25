@@ -32,7 +32,10 @@ import druckeryn.Codex.CodexStyleWriteHead
 object DocumentStructure:
   trait WriteHead
   trait ManuscriptContentsWriteHead[A] extends WriteHead:
+    val log =
+      collection.mutable.ArrayBuffer[String]()
     def getManuscriptContents: List[A]
+    def logError(s: String): Unit = log.addOne(s)
 
   case class BreakElement(size: Float):
     override def toString(): String = ""
@@ -136,19 +139,22 @@ object DocumentStructure:
             val writeHead2 = writeHead.recordCodexSetting(latestCodex)
             val newCodex = paragraphsToCodex(
               paragraphsToVBoxes(writeHead2.getManuscriptContents, writeHead2)
-            )
+            )(using writeHead2.getCodexWriteHead, writeHead2.logError)
             if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
             else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
 
           attemptFilledGeneration(
             ATTEMPT_LIMIT,
-            paragraphsToCodex(paragraphs),
+            paragraphsToCodex(paragraphs)(using
+              writeHead.getCodexWriteHead,
+              writeHead.logError
+            ),
             writeHead
         )
 
   def paragraphsToCodex[A >: FormattedString <: AnyRef](
       paragraphs: List[VBoxElem[A]]
-  )(using cs: CodexStyle[A]): Codex[A] =
+  )(using cs: CodexStyle[A], errorLogger: String => Unit): Codex[A] =
     given t: PageTemplate[A] = cs.pageTemplate
     val initialPages: List[Page[A]] = List(CodexPage(t))
     val setPages = paragraphs
@@ -200,7 +206,8 @@ object DocumentStructure:
       pages: List[Page[A]]
   )(using
       style: Option[ParagraphStyling],
-      initialPageTemplate: PageTemplate[A]
+      initialPageTemplate: PageTemplate[A],
+      errorLogger: String => Unit
   ): List[Page[A]] =
     lines match
       case Nil => pages
@@ -222,7 +229,8 @@ object DocumentStructure:
               case Some(s) => (s.marginLeft, s.marginRight)
             p.addLine(l, l.overallHeightNeeded, leftMargin, rightMargin) match
               case Right(_) =>
-                println(s"TODO Handle these better! ${l}")
+                // println(s"TODO Handle these better! ${l}")
+                errorLogger(s"Failed to set line ${l}")
                 fillPagesFromLines(
                   l :: ls,
                   p.generateSuccessor :: p :: ps
@@ -246,6 +254,6 @@ object DocumentStructure:
           // And if it does, just add a spacing
           case p :: ps =>
             p.addVerticalSpace(i) match
-              case Right(_) => println("TODO Handle these better! 2"); Nil
+              case Right(_) => errorLogger(s"Failed to insert space ${i}"); Nil
               case Left(p) =>
                 fillPagesFromLines(ls, p :: ps)

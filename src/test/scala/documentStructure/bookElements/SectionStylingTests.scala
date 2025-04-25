@@ -5,12 +5,13 @@ import flatspec._
 import matchers._
 import druckeryn.BookElements.getSectionOccurencesString
 import druckeryn.BookElements.SectionTitle
+import izumi.reflect.Tag
 
 class SectionStylingSpec extends AnyFlatSpec with should.Matchers:
   "getSectionOccurencesString" should "produce 1 when only this element is present" in {
     getSectionOccurencesString(
       Nil,
-      SectionTitle[Any](1)(Nil)
+      SectionTitle[Any](1)(Nil)(summon[Tag[Any]])
     ) shouldBe List(1)
   }
   it should "produce non-1 when previous titles at the same level are present" in {
