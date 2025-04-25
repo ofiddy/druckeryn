@@ -13,7 +13,8 @@ import izumi.reflect.Tag
 sealed trait BookElements
 class SectionTitle[A](val level: Int)(
     val titleBody: List[InlinableElements & A]
-) extends BookElements
+)(val tag: Tag[A])
+    extends BookElements
 
 case class ParagraphStyleSetter(
     styleFunc: ParagraphStyling => ParagraphStyling

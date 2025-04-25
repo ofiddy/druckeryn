@@ -102,7 +102,9 @@ object BookManuscript:
     ): B ?=> SectionTitle[A | CombinedElements] =
       (b: B) ?=>
         val s =
-          SectionTitle[A | CombinedElements](level)(mixFlatten(text).toList);
+          SectionTitle(level)(mixFlatten(text).toList)(
+            summon[Tag[A | CombinedElements]]
+          );
         b.add(s)
         s
     // Section Presets
@@ -273,7 +275,7 @@ object BookManuscript:
     )
 
   def elementToHBox[
-      A >: CombinedElements <: AnyRef,
+      A >: CombinedElements <: AnyRef: Tag,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A]
   ]: ElementToHBoxSetter[CombinedElements, A, B] =
@@ -321,15 +323,14 @@ object BookManuscript:
               writeHead
             )
 
-          case e: Emphasis[?] =>
+          case e: Emphasis[A @unchecked] if e.tag =:= summon[Tag[A]] =>
             (
               overall,
               currentParagraph ++ writeHead.resolve(e),
               writeHead
             )
 
-          case s2: SectionTitle[?] =>
-            val s = s2.asInstanceOf[SectionTitle[A]]
+          case s: SectionTitle[A @unchecked] if s.tag =:= summon[Tag[A]] =>
             val styling =
               writeHead.getCodexWriteHead.sectionStyleMap
                 .getOrElse(s.level, SubSubSectionDefaultStyle)
@@ -389,7 +390,11 @@ object BookManuscript:
             )((q_p, elem) =>
               val (overall, para) = q_p
               val (overall2, para2, _) =
-                elementToHBox(using writeHead2)(elem, overall, para)
+                elementToHBox(using summon[Tag[A]])(using writeHead2)(
+                  elem,
+                  overall,
+                  para
+                )
               (overall2, para2)
             )
             (finalOverall, finalPara, writeHead)
@@ -428,7 +433,7 @@ object BookManuscript:
               )
             )
 
-          case e: WithFormatting[?] =>
+          case e: WithFormatting[A @unchecked] if e.tag =:= summon[Tag[A]] =>
             (
               overall,
               currentParagraph ++ writeHead.resolve(e),
@@ -451,6 +456,13 @@ object BookManuscript:
               style.stylingFunc(wh, section, o, cp)
             )
             (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), last, writeHead)
+
+          case _: druckeryn.BookElements.SectionTitle[?] =>
+            (overall, currentParagraph, writeHead) // Error case
+          case druckeryn.BookElements.Emphasis(_) =>
+            (overall, currentParagraph, writeHead)
+          case druckeryn.BookElements.WithFormatting(_) =>
+            (overall, currentParagraph, writeHead)
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Tag](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
