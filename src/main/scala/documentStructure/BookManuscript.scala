@@ -55,6 +55,8 @@ import druckeryn.Fonts.FontWeightCommands
 import druckeryn.ListUtilities.mixFlatten
 import druckeryn.InspectionElements.PageNumberOf
 import druckeryn.Codex.Codex
+import izumi.reflect.Tag
+import izumi.reflect.macrortti.LightTypeTag
 
 object BookManuscript:
 
@@ -62,7 +64,7 @@ object BookManuscript:
 
   type CombinedElements = BookElements | Elements
 
-  class Book[A, B <: Book[A, B]]
+  class Book[A: Tag, B <: Book[A, B]]
       extends PlainTextSource[A | CombinedElements, B]:
     this: B =>
     type Macro = B ?=> B
@@ -146,7 +148,8 @@ object BookManuscript:
       )
     }
 
-    def em(text: MixedInline*) = Emphasis(mixFlatten(text).toList)
+    def em(text: MixedInline*) =
+      Emphasis[CombinedElements | A](mixFlatten(text).toList)
     def underlined(text: String) =
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
@@ -202,7 +205,9 @@ object BookManuscript:
     def i(is: MixedInline*) = Italicised(is*)
     def Monospace(is: MixedInline*) = Font(_ printed UnstyledMono)(is*)
     def SmallCaps(is: MixedInline*) =
-      WithFormatting(_.copy(smallCaps = true))(mixFlatten(is).toList)
+      WithFormatting[A | CombinedElements](_.copy(smallCaps = true))(
+        mixFlatten(is).toList
+      )
 
     def TeX: List[StringAwaitingFormatting] = List(
       "T",
@@ -246,7 +251,7 @@ object BookManuscript:
       val cite = CitationElement(c, annotate);
       cite
 
-  class BookConcrete[A] extends Book[A, BookConcrete[A]]
+  class BookConcrete[A: Tag] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
   def defaultCodexSet(
@@ -321,7 +326,8 @@ object BookManuscript:
               writeHead
             )
 
-          case s: SectionTitle[?] =>
+          case s2: SectionTitle[?] =>
+            val s = s2.asInstanceOf[SectionTitle[A]]
             val styling =
               writeHead.getCodexWriteHead.sectionStyleMap
                 .getOrElse(s.level, SubSubSectionDefaultStyle)
@@ -444,7 +450,7 @@ object BookManuscript:
             )
             (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), last, writeHead)
 
-  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
+  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Tag](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic)
@@ -452,10 +458,10 @@ object BookManuscript:
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]:
 
-    override def resolve(
-        i: InlinableElements
+    def resolve(
+        i: InlinableElements & A
     ): List[HBoxElem[A]] = i match
-      case Emphasis(is2) =>
+      case e @ Emphasis[A @unchecked](is2) if e.tag =:= summon[Tag[A]] =>
         val writeHead = updateCodexWriteHead(
           getCodexWriteHead.copy(paragraphStyling =
             getCodexWriteHead.paragraphStyling.copy(formatting =
@@ -465,7 +471,7 @@ object BookManuscript:
         )
         is2.flatMap(i => writeHead.resolve(i))
 
-      case w: WithFormatting[?] =>
+      case w: WithFormatting[A @unchecked] if w.tag =:= summon[Tag[A]] =>
         val writeHead = updateCodexWriteHead(
           getCodexWriteHead.copy(paragraphStyling =
             getCodexWriteHead.paragraphStyling.copy(formatting =
@@ -474,6 +480,8 @@ object BookManuscript:
           )
         )
         w.is.flatMap(i => writeHead.resolve(i))
+
+      case w: Emphasis[?] => println(w.tag); Nil
 
       case c: CitationElement =>
         println(

@@ -12,5 +12,6 @@ lazy val root = project
     libraryDependencies += "org.apache.xmlgraphics" % "xmlgraphics-commons" % "2.9",
     libraryDependencies += "org.jbibtex" % "jbibtex" % "1.0.20",
     libraryDependencies += "org.scalactic" %% "scalactic" % "3.2.19",
-    libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test"
+    libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test",
+    libraryDependencies += "dev.zio" %% "izumi-reflect" % "3.0.2"
   )

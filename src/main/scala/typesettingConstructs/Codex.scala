@@ -52,6 +52,7 @@ import druckeryn.citation.unsrtnat_citationToFormattedStrings
 import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookElements.Emphasis
 import documentStructure.BookElements.TableOfContentsStyling
+import izumi.reflect.Tag
 
 object Codex:
   trait CodexStyleWriteHead[A <: AnyRef, W <: CodexStyleWriteHead[A, W]]
@@ -103,7 +104,7 @@ object Codex:
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
-  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef](
+  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef: Tag](
       codexStyle: CodexStyle[A],
       entireContents: List[A],
       prevAttempt: Option[Codex[A]] = None
@@ -126,7 +127,7 @@ object Codex:
         prevAttempt
       )
     def getManuscriptContents: List[A] = entireContents
-    def resolve(i: InlinableElements): List[HBoxElem[A]] =
+    def resolve(i: InlinableElements & A): List[HBoxElem[A]] =
       i match
         case f: FormattedString =>
           formattedStringToHBoxes[A](Nil, f.text, f.formatting)
@@ -138,7 +139,7 @@ object Codex:
           )
         case _ =>
           println(
-            s"WARNING: Cannot handle element ${i}: Update WriteHead to include"
+            s"WARNING: Cannot handle element ${i}: Update WriteHead to include ${summon[Tag[A]]}"
           ); Nil
 
   case class Codex[A <: AnyRef](

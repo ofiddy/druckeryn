@@ -30,13 +30,14 @@ import druckeryn.RichText.awaitFormatting
 import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.InlinableTextElementResolverWriteHead
+import druckeryn.RichText.StringAwaitingFormatting
 
 type DisplayFuncType =
   [
-      A >: SectionTitle[?] | FormattedString <: AnyRef,
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A]
-  ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[?], A, M]
+  ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[A], A, M]
 
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
@@ -133,15 +134,15 @@ def getSectionOccurencesString[A >: SectionTitle[?]](
     .reverse
 
 def singleLineDisplay[
-    A >: SectionTitle[?] <: AnyRef,
+    A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
 ](
     levelDisplay: List[Int] => (
         M,
-        SectionTitle[?],
+        SectionTitle[A],
         SectionStyling
     ) => List[HBoxElem[A]]
-)(styling: SectionStyling): ElementToHBoxSetter[SectionTitle[?], A, M] =
+)(styling: SectionStyling): ElementToHBoxSetter[SectionTitle[A], A, M] =
   writeHead ?=>
     (sectionTitle, overall, currentParagraph) =>
       val levels =
@@ -183,13 +184,13 @@ def singleLineDisplay[
 
 def DefaultSectionDisplay: DisplayFuncType =
   [
-      A >: SectionTitle[?] | FormattedString <: AnyRef,
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A]
   ] =>
     (ss: SectionStyling) =>
       val dottedSections = (levels: List[Int]) =>
-        (writeHead: M, section: SectionTitle[?], styling: SectionStyling) =>
+        (writeHead: M, section: SectionTitle[A], styling: SectionStyling) =>
           val writeHead2 =
             writeHead.updateCodexWriteHead(
               writeHead.getCodexWriteHead.copy(paragraphStyling =
@@ -203,7 +204,7 @@ def DefaultSectionDisplay: DisplayFuncType =
 
 def TwoLineDisplay: DisplayFuncType =
   [
-      A >: SectionTitle[?] | FormattedString <: AnyRef,
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A]
   ] =>

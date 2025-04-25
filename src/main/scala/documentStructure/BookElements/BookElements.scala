@@ -8,6 +8,7 @@ import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookManuscript.Book
+import izumi.reflect.Tag
 
 sealed trait BookElements
 class SectionTitle[A](val level: Int)(
@@ -19,14 +20,18 @@ case class ParagraphStyleSetter(
 ) extends BookElements
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis[A](text: List[InlinableElements & A])
+case class Emphasis[A: Tag](text: List[InlinableElements & A])
     extends BookElements
-    with InlinableElements
+    with InlinableElements:
+  val tag = Tag[A]
 
-case class WithFormatting[A](f: RichStringFormatting => RichStringFormatting)(
+case class WithFormatting[A: Tag](
+    f: RichStringFormatting => RichStringFormatting
+)(
     val is: List[InlinableElements & A]
 ) extends BookElements
-    with InlinableElements
+    with InlinableElements:
+  val tag = Tag[A]
 
 case class ListBulletpoint(depths: List[Int]) extends BookElements
 case class ListStyleBeginning() extends BookElements

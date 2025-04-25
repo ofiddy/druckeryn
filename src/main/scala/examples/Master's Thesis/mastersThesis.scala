@@ -77,7 +77,7 @@ import druckeryn.DocumentStructure.BreakElement
 
 object mastersThesis:
   def genBook(path: String) =
-    val manuscript = new BookConcrete[Nothing]()
+    val manuscript: BookConcrete[Nothing] = BookConcrete()
     import manuscript._
     import manuscript.stringToInline
     type Macro = manuscript.Macro

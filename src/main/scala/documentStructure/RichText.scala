@@ -13,11 +13,12 @@ import java.text.Normalizer.Form
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.FormattedString
 import druckeryn.DocumentStructure.WriteHead
+import izumi.reflect.Tag
 
 trait InlinableElements
-trait InlinableTextElementResolverWriteHead[A >: FormattedString]
+trait InlinableTextElementResolverWriteHead[A >: FormattedString: Tag]
     extends WriteHead:
-  def resolve(i: InlinableElements): List[HBoxElem[A]]
+  def resolve(i: InlinableElements & A): List[HBoxElem[A]]
 
 object RichText:
   case class FormattedString(text: String, formatting: RichStringFormatting)
