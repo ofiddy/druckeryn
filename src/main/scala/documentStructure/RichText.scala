@@ -16,7 +16,7 @@ import druckeryn.DocumentStructure.WriteHead
 import izumi.reflect.Tag
 
 trait InlinableElements
-trait InlinableTextElementResolverWriteHead[A >: FormattedString: Tag]
+trait InlinableTextElementResolverWriteHead[A >: FormattedString]
     extends WriteHead:
   def resolve(i: InlinableElements & A): List[HBoxElem[A]]
 

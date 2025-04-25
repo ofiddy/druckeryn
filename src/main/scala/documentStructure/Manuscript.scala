@@ -143,14 +143,15 @@ object DocumentStructure:
             if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
             else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
 
-          attemptFilledGeneration(
+          val codex = attemptFilledGeneration(
             ATTEMPT_LIMIT,
             paragraphsToCodex(paragraphs)(using
               writeHead.getCodexWriteHead,
               writeHead.logError
             ),
             writeHead
-        )
+          )
+          println(writeHead.log.mkString("\n")); codex
 
   def paragraphsToCodex[A >: FormattedString <: AnyRef](
       paragraphs: List[VBoxElem[A]]

@@ -13,15 +13,14 @@ import izumi.reflect.Tag
 sealed trait BookElements
 class SectionTitle[A](val level: Int)(
     val titleBody: List[InlinableElements & A]
-)(val tag: Tag[A])
-    extends BookElements
+) extends BookElements
 
 case class ParagraphStyleSetter(
     styleFunc: ParagraphStyling => ParagraphStyling
 ) extends BookElements
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis[A](text: List[InlinableElements & A])(val tag: Tag[A])
+case class Emphasis[A](text: List[InlinableElements & A])
     extends BookElements
     with InlinableElements
 
@@ -29,8 +28,7 @@ case class WithFormatting[A](
     f: RichStringFormatting => RichStringFormatting
 )(
     val is: List[InlinableElements & A]
-)(val tag: Tag[A])
-    extends BookElements
+) extends BookElements
     with InlinableElements
 
 case class ListBulletpoint(depths: List[Int]) extends BookElements

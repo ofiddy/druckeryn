@@ -64,7 +64,7 @@ object BookManuscript:
 
   type CombinedElements = BookElements | Elements
 
-  class Book[A: Tag, B <: Book[A, B]]
+  class Book[A, B <: Book[A, B]]
       extends PlainTextSource[A | CombinedElements, B]:
     this: B =>
     type Macro = B ?=> B
@@ -102,9 +102,7 @@ object BookManuscript:
     ): B ?=> SectionTitle[A | CombinedElements] =
       (b: B) ?=>
         val s =
-          SectionTitle(level)(mixFlatten(text).toList)(
-            summon[Tag[A | CombinedElements]]
-          );
+          SectionTitle[A | CombinedElements](level)(mixFlatten(text).toList)
         b.add(s)
         s
     // Section Presets
@@ -151,7 +149,7 @@ object BookManuscript:
     }
 
     def em(text: MixedInline*) =
-      Emphasis(mixFlatten(text).toList)(summon[Tag[CombinedElements | A]])
+      Emphasis(mixFlatten(text).toList)
     def underlined(text: String) =
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
@@ -199,9 +197,7 @@ object BookManuscript:
     def Font(f: Font => Font)(
         is: MixedInline*
     ): WithFormatting[A | CombinedElements] =
-      WithFormatting(_ -> f)(mixFlatten(is).toList)(
-        summon[Tag[A | CombinedElements]]
-      )
+      WithFormatting(_ -> f)(mixFlatten(is).toList)
 
     def Bolded(is: MixedInline*) = Font(_ printed Bold)(is*)
     def Italicised(is: MixedInline*) = Font(_ printed Italic)(is*)
@@ -211,7 +207,7 @@ object BookManuscript:
     def SmallCaps(is: MixedInline*) =
       WithFormatting(_.copy(smallCaps = true))(
         mixFlatten(is).toList
-      )(summon[Tag[A | CombinedElements]])
+      )
 
     def TeX: List[StringAwaitingFormatting] = List(
       "T",
@@ -255,7 +251,7 @@ object BookManuscript:
       val cite = CitationElement(c, annotate);
       cite
 
-  class BookConcrete[A: Tag] extends Book[A, BookConcrete[A]]
+  class BookConcrete[A] extends Book[A, BookConcrete[A]]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
   def defaultCodexSet(
@@ -275,7 +271,7 @@ object BookManuscript:
     )
 
   def elementToHBox[
-      A >: CombinedElements <: AnyRef: Tag,
+      A >: CombinedElements <: AnyRef,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A]
   ]: ElementToHBoxSetter[CombinedElements, A, B] =
@@ -323,14 +319,15 @@ object BookManuscript:
               writeHead
             )
 
-          case e: Emphasis[A @unchecked] if e.tag =:= summon[Tag[A]] =>
+          case e: Emphasis[?] =>
             (
               overall,
               currentParagraph ++ writeHead.resolve(e),
               writeHead
             )
 
-          case s: SectionTitle[A @unchecked] if s.tag =:= summon[Tag[A]] =>
+          case s2: SectionTitle[?] =>
+            val s = s2.asInstanceOf[SectionTitle[A]]
             val styling =
               writeHead.getCodexWriteHead.sectionStyleMap
                 .getOrElse(s.level, SubSubSectionDefaultStyle)
@@ -390,7 +387,7 @@ object BookManuscript:
             )((q_p, elem) =>
               val (overall, para) = q_p
               val (overall2, para2, _) =
-                elementToHBox(using summon[Tag[A]])(using writeHead2)(
+                elementToHBox(using writeHead2)(
                   elem,
                   overall,
                   para
@@ -433,7 +430,7 @@ object BookManuscript:
               )
             )
 
-          case e: WithFormatting[A @unchecked] if e.tag =:= summon[Tag[A]] =>
+          case e: WithFormatting[?] =>
             (
               overall,
               currentParagraph ++ writeHead.resolve(e),
@@ -457,21 +454,7 @@ object BookManuscript:
             )
             (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), last, writeHead)
 
-          case _: druckeryn.BookElements.SectionTitle[?] =>
-            writeHead.logError("Cross-type pollution")
-            (
-              overall,
-              currentParagraph,
-              writeHead
-            ) // Error case
-          case druckeryn.BookElements.Emphasis(_) =>
-            writeHead.logError("Cross-type pollution")
-            (overall, currentParagraph, writeHead)
-          case druckeryn.BookElements.WithFormatting(_) =>
-            writeHead.logError("Cross-type pollution")
-            (overall, currentParagraph, writeHead)
-
-  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Tag](
+  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic)
@@ -482,7 +465,8 @@ object BookManuscript:
     def resolve(
         i: InlinableElements & A
     ): List[HBoxElem[A]] = i match
-      case e @ Emphasis[A @unchecked](is2) if e.tag =:= summon[Tag[A]] =>
+      case e @ Emphasis(is) =>
+        val is2 = is.asInstanceOf[List[InlinableElements & A]]
         val writeHead = updateCodexWriteHead(
           getCodexWriteHead.copy(paragraphStyling =
             getCodexWriteHead.paragraphStyling.copy(formatting =
@@ -492,7 +476,8 @@ object BookManuscript:
         )
         is2.flatMap(i => writeHead.resolve(i))
 
-      case w: WithFormatting[A @unchecked] if w.tag =:= summon[Tag[A]] =>
+      case w2: WithFormatting[?] =>
+        val w = w2.asInstanceOf[WithFormatting[A & InlinableElements]]
         val writeHead = updateCodexWriteHead(
           getCodexWriteHead.copy(paragraphStyling =
             getCodexWriteHead.paragraphStyling.copy(formatting =
@@ -501,8 +486,6 @@ object BookManuscript:
           )
         )
         w.is.flatMap(i => writeHead.resolve(i))
-
-      case w: Emphasis[?] => println(w.tag); Nil
 
       case c: CitationElement =>
         manuWriteHead.logError(

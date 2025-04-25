@@ -34,6 +34,7 @@ import druckeryn.InspectionElements.PageNumberOf
 
 class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   class StringManuscript extends Manuscript[String, StringManuscript]
+  given (String => Unit) = (s: String) => ()
 
   "Manuscript Write and unary_-" should "add specified elements" in {
     val manu = StringManuscript()

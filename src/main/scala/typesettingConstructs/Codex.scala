@@ -104,7 +104,7 @@ object Codex:
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
-  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef: Tag](
+  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef](
       codexStyle: CodexStyle[A],
       entireContents: List[A],
       prevAttempt: Option[Codex[A]] = None
@@ -139,7 +139,7 @@ object Codex:
           )
         case _ =>
           logError(
-            s"WARNING: Cannot handle element ${i}: Update WriteHead to include ${summon[Tag[A]]}"
+            s"WARNING: Cannot handle element ${i}: Update WriteHead to include"
           ); Nil
 
   case class Codex[A <: AnyRef](
