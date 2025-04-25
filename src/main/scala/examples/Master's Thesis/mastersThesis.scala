@@ -69,6 +69,11 @@ import druckeryn.examples.mastersCitations.openPdf
 import druckeryn.BookElements.TableOfContents
 import druckeryn.InspectionElements.PageNumberOf
 import druckeryn.RichText.RichStringFormatting
+import druckeryn.BookElements.ParagraphStyleSetter
+import druckeryn.BookElements.SectionTitle
+import druckeryn.paragraphStyling.CommonIndents.noIndent
+import druckeryn.SettableOnce
+import druckeryn.DocumentStructure.BreakElement
 
 object mastersThesis:
   def genBook(path: String) =
@@ -83,6 +88,26 @@ object mastersThesis:
 
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
     val track = Track()
+
+    def P(
+        init: (BookConcrete[Nothing] ?=> ?)
+    ): BookConcrete[Nothing] ?=> ParagraphStyleSetter =
+      (b: BookConcrete[Nothing]) ?=>
+        val mostRecent = b.contents.toList.lastOption
+        val style: ParagraphStyling => ParagraphStyling =
+          if mostRecent.isDefined && mostRecent.get
+              .isInstanceOf[SectionTitle[?]]
+          then ((ps: ParagraphStyling) => ps.copy(indentationScheme = noIndent))
+          else identity
+
+        val savedStyle = SettableOnce[ParagraphStyling]()
+        b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
+        val styleHook = ParagraphStyleSetter(style)
+        b.add(styleHook)
+        init
+        b.add(BreakElement(0))
+        b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
+        styleHook
 
     val text = manuscript write {
       -TableOfContents()
