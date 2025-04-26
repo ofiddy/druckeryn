@@ -239,7 +239,7 @@ object DocumentStructure:
               case Left(p) =>
                 fillPagesFromLines(ls, p :: ps)
 
-      case (Glue(i, _, _)) :: ls =>
+      case (Glue(i, _, k)) :: ls =>
         pages match
           // If current glue won't fit on a page template area, start the next area
           case Nil =>
@@ -254,7 +254,7 @@ object DocumentStructure:
             )
           // And if it does, just add a spacing
           case p :: ps =>
-            p.addVerticalSpace(i) match
+            p.addVerticalSpace(i + k) match
               case Right(_) => errorLogger(s"Failed to insert space ${i}"); Nil
               case Left(p) =>
                 fillPagesFromLines(ls, p :: ps)
