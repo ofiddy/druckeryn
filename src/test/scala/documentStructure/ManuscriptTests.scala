@@ -246,6 +246,71 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
     }
   }
+  it should "insert shrinkable glue as-is if there is no prior space" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 20))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(Glue(5, 10, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._2 == 5 =>
+    }
+  }
+  it should "have no effect if the prior space encompasses the shrinkable area" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 20))
+        )
+      )
+    val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
+
+    fillPagesFromLines(List(Glue(5, 5, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._2 == 7 =>
+    }
+  }
+  it should "insert some glue if the prior space encompasses some of the shrinkable area" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 20))
+        )
+      )
+    val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
+
+    fillPagesFromLines(List(Glue(5, 2, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._2 == 10 =>
+    }
+  }
+  it should "begin the next section with an offset if the remaining space is smaller than the shrinkable area" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 30)),
+          ContentTemplate((100, 0), (50, 100))
+        )
+      )
+    val page = CodexPage(pageTemplate).copy(writeHead = (0, 25))
+
+    fillPagesFromLines(List(Glue(12, 12, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead == (100, 12) =>
+    }
+  }
 
   type TestManContents = FormattedString | BreakElement | Track
   class TestComplexManuscript
