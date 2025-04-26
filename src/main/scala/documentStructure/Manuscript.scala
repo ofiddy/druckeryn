@@ -252,7 +252,7 @@ object DocumentStructure:
                 !p.canFit(i - usedShrink + stretch)
               } =>
             fillPagesFromLines(
-              ls,
+              Glue(i, 0, 0) +: ls,
               p.generateSuccessor :: p :: ps
             )
           // And if it does, just add a spacing
@@ -262,6 +262,6 @@ object DocumentStructure:
               case Right(_) => errorLogger(s"Failed to insert space ${i}"); Nil
               case Left(p) =>
                 if p.getCurrentSpacing == 0 && i != 0
-                then // Indicating a section break
+                then // Indicating a new section has been started
                   fillPagesFromLines(Glue(i, 0, 0) +: ls, p :: ps)
                 else fillPagesFromLines(ls, p :: ps)

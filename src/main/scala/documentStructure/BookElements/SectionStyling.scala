@@ -31,6 +31,8 @@ import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.InlinableTextElementResolverWriteHead
 import druckeryn.RichText.StringAwaitingFormatting
+import druckeryn.BoxAndGlue.GuaranteedVerticalSpaceAbove
+import druckeryn.BoxAndGlue.PageBreak
 
 type DisplayFuncType =
   [
@@ -167,10 +169,16 @@ def singleLineDisplay[
           )
         else overall
       if styling.inlined then
-        (overall2 enqueue Glue(styling.spaceAbove, 0, 0), cBox, writeHead)
+        (
+          overall2 enqueue GuaranteedVerticalSpaceAbove(styling.spaceAbove),
+          cBox,
+          writeHead
+        )
       else
         (
-          overall2 enqueue Glue(styling.spaceAbove, 0, 0) enqueue Paragraph(
+          overall2 enqueue GuaranteedVerticalSpaceAbove(
+            styling.spaceAbove
+          ) enqueue Paragraph(
             ContainerHBox(
               (
                 cBox :+ finishingGlue :+ finishingPenalty
@@ -229,7 +237,9 @@ def TwoLineDisplay: DisplayFuncType =
               )
             )
           (
-            overall2 enqueue Glue(ss.spaceAbove, 0, 0)
+            overall2 enqueue (PageBreak + GuaranteedVerticalSpaceAbove(
+              ss.spaceAbove
+            ))
               enqueue
               Paragraph(
                 ContainerHBox(

@@ -57,6 +57,7 @@ import druckeryn.InspectionElements.PageNumberOf
 import druckeryn.Codex.Codex
 import izumi.reflect.Tag
 import izumi.reflect.macrortti.LightTypeTag
+import druckeryn.BoxAndGlue.PageBreak
 
 object BookManuscript:
 
@@ -383,7 +384,7 @@ object BookManuscript:
                 ) :+ BreakElement(0)
               )
             val (finalOverall, finalPara) = bibList.foldLeft(
-              (overall enqueue Glue(Integer.MAX_VALUE, 0, 0), currentParagraph)
+              (overall enqueue PageBreak, currentParagraph)
             )((q_p, elem) =>
               val (overall, para) = q_p
               val (overall2, para2, _) =
@@ -452,7 +453,7 @@ object BookManuscript:
               val (o, cp, wh) = o_cp_wh
               style.stylingFunc(wh, section, o, cp)
             )
-            (withToc enqueue Glue(Integer.MAX_VALUE, 0, 0), last, writeHead)
+            (withToc enqueue PageBreak, last, writeHead)
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
