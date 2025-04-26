@@ -178,6 +178,18 @@ object Codex:
       pageContentFunc: CompletePageInspection[A],
       successorTemplate: PageTemplate[A]
   ) extends Page[A]:
+
+    override def getCurrentSpacing: Float = remainingAreas match
+      case Nil => 0
+      case ContentTemplate((_, ty), (_, height)) :: ts =>
+        val (_, y) = writeHead
+        val mostRecentElemY =
+          currentContent.lastOption.map(p => p.pos._2).getOrElse(ty)
+        return Math.max(
+          0,
+          y - mostRecentElemY
+        ) // If mostRecentElemY > y, we can assume that a new section has been started, and so the space already set aside is 0
+
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.toList
     def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]] =

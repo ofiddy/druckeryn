@@ -18,6 +18,7 @@ object Page:
         rightMargin: Float = 0
     ): Either[Page[A], Error]
     def addVerticalSpace(space: Float): Either[Page[A], Error]
+    def getCurrentSpacing: Float
     def sizeInPoints: (Float, Float)
     def generateSuccessor: Page[A]
     def predictTextWidth(

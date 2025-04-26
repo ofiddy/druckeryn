@@ -206,7 +206,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(10000, 0, 0)), List(page))(using
+    fillPagesFromLines(List(Glue(0, 0, 100000)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -298,11 +298,11 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
     val pageTemplate =
       PageTemplate[FormattedString](
         List(
-          ContentTemplate((0, 0), (50, 30)),
+          ContentTemplate((0, 0), (50, 10)),
           ContentTemplate((100, 0), (50, 100))
         )
       )
-    val page = CodexPage(pageTemplate).copy(writeHead = (0, 25))
+    val page = CodexPage(pageTemplate)
 
     fillPagesFromLines(List(Glue(12, 12, 0)), List(page))(using
       None,

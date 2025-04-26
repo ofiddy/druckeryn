@@ -239,22 +239,29 @@ object DocumentStructure:
               case Left(p) =>
                 fillPagesFromLines(ls, p :: ps)
 
-      case (Glue(i, _, k)) :: ls =>
+      case (g @ (Glue(i, shrink, stretch))) :: ls =>
         pages match
           // If current glue won't fit on a page template area, start the next area
           case Nil =>
             fillPagesFromLines(
-              ls,
+              g :: ls,
               List(CodexPage(initialPageTemplate))
             )
-          case p :: ps if !p.canFit(i) =>
+          case p :: ps if {
+                val usedShrink = Math.min(p.getCurrentSpacing, shrink)
+                !p.canFit(i - usedShrink + stretch)
+              } =>
             fillPagesFromLines(
               ls,
               p.generateSuccessor :: p :: ps
             )
           // And if it does, just add a spacing
           case p :: ps =>
-            p.addVerticalSpace(i + k) match
+            val usedShrink = Math.min(p.getCurrentSpacing, shrink)
+            p.addVerticalSpace(i - usedShrink + stretch) match
               case Right(_) => errorLogger(s"Failed to insert space ${i}"); Nil
               case Left(p) =>
-                fillPagesFromLines(ls, p :: ps)
+                if p.getCurrentSpacing == 0 && i != 0
+                then // Indicating a section break
+                  fillPagesFromLines(Glue(i, 0, 0) +: ls, p :: ps)
+                else fillPagesFromLines(ls, p :: ps)
