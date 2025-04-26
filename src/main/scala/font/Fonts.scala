@@ -18,6 +18,7 @@ import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
 import com.lowagie.text.pdf.PdfColor
 import java.awt.Color
+import java.awt.geom.Rectangle2D
 
 object Fonts:
   enum FontWeightCommands:
@@ -42,16 +43,20 @@ object Fonts:
       )
 
     def getAwtFont = face.getAwtFont
+    val hyphenHBox = SettableOnce[Rectangle2D](None)
 
     // TODO restore optimisation
     def getHyphenHBox[A >: FormattedString]: PrimitiveHBox[A] =
-      val awtFont = getAwtFont
-      val sizedTransform = new AffineTransform()
-      sizedTransform.setToScale(pointSize, pointSize)
-      val ctx = new FontRenderContext(sizedTransform, true, true)
-      val glyphs =
-        awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
-      val bounds = glyphs.getVisualBounds()
+      if !hyphenHBox.get.isDefined then
+        val awtFont = getAwtFont
+        val sizedTransform = new AffineTransform()
+        sizedTransform.setToScale(pointSize, pointSize)
+        val ctx = new FontRenderContext(sizedTransform, true, true)
+        val glyphs =
+          awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
+        val bounds = glyphs.getVisualBounds()
+        hyphenHBox.set(bounds)
+      val bounds = hyphenHBox.get.get
       PrimitiveHBox[A](
         bounds.getHeight().toFloat,
         bounds.getWidth().toFloat,
