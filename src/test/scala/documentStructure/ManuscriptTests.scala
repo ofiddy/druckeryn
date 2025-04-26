@@ -213,6 +213,39 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
     }
   }
+  it should "insert glue with stretchability to its full length if there is space" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 20))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(Glue(5, 0, 5)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead._2 == 10 =>
+    }
+  }
+  it should "break to the next segment if there is no space for the stretchability in" in {
+    val pageTemplate =
+      PageTemplate[FormattedString](
+        List(
+          ContentTemplate((0, 0), (50, 10)),
+          ContentTemplate((100, 0), (50, 100))
+        )
+      )
+    val page = CodexPage(pageTemplate)
+
+    fillPagesFromLines(List(Glue(0, 10000000, 0)), List(page))(using
+      None,
+      pageTemplate
+    ) should matchPattern {
+      case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
+    }
+  }
 
   type TestManContents = FormattedString | BreakElement | Track
   class TestComplexManuscript
