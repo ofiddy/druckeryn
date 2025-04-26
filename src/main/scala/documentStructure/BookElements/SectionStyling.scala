@@ -66,7 +66,7 @@ val ChapterDefaultStyle = SectionStyling(
   spaceBelow = 16,
   inlined = false,
   displayFunc = TwoLineDisplay,
-  sectionBreakBefore = true
+  sectionBreakBefore = false
 )
 
 val SectionDefaultStyle = SectionStyling(

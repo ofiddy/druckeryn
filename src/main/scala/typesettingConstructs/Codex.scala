@@ -1,7 +1,6 @@
 package druckeryn
 
 import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.ContainerVBox
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBox
 import druckeryn.BoxAndGlue.HBoxElem
@@ -178,6 +177,11 @@ object Codex:
       pageContentFunc: CompletePageInspection[A],
       successorTemplate: PageTemplate[A]
   ) extends Page[A]:
+
+    override def isBrokenPostPageOf(p: Page[A]): Boolean = p match
+      case p @ CodexPage(_, _, _, _, _, _) =>
+        p.remainingAreas.size < this.remainingAreas.size
+      case _ => false
 
     override def getCurrentSpacing: Float = remainingAreas match
       case Nil => 0

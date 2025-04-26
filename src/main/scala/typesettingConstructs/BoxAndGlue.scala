@@ -99,7 +99,7 @@ object BoxAndGlue:
   case class Paragraph[A](contents: ContainerHBox[A], styling: ParagraphStyling)
       extends VBoxElem[A]
 
-  case class ContainerVBox[A](contents: List[VBoxElem[A]])
+  case class KeepWith[A]() extends VBoxElem[A]
 
   def finishingGlue[A]: Glue[A] = Glue(0, 0, 100000)
 

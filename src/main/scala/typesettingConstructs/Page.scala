@@ -26,6 +26,7 @@ object Page:
         consideredHeight: Float
     ): Float
     def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]]
+    infix def isBrokenPostPageOf(p: Page[A]): Boolean
 
   type CompletePageInspection[A] = List[Page[A]] => Page[A] => List[
     PositionedHBox[A]

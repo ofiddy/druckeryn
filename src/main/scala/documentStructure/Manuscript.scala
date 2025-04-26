@@ -28,6 +28,8 @@ import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.TextAlignment._
 import druckeryn.Codex.CodexStyle
 import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.BoxAndGlue.KeepWith
+import druckeryn.BoxAndGlue.SectionBreak
 
 object DocumentStructure:
   trait WriteHead
@@ -126,7 +128,7 @@ object DocumentStructure:
             writeHead
           )
 
-          val ATTEMPT_LIMIT = 5
+          val LOCATION_ATTEMPT_LIMIT = 5
           given PageTemplate[A] = writeHead.getCodexWriteHead.pageTemplate
           given CodexStyle[A] = writeHead.getCodexWriteHead
 
@@ -144,7 +146,7 @@ object DocumentStructure:
             else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
 
           val codex = attemptFilledGeneration(
-            ATTEMPT_LIMIT,
+            LOCATION_ATTEMPT_LIMIT,
             paragraphsToCodex(paragraphs)(using
               writeHead.getCodexWriteHead,
               writeHead.logError
@@ -158,30 +160,96 @@ object DocumentStructure:
   )(using cs: CodexStyle[A], errorLogger: String => Unit): Codex[A] =
     given t: PageTemplate[A] = cs.pageTemplate
     val initialPages: List[Page[A]] = List(CodexPage(t))
-    val setPages = paragraphs
-      .foldLeft(initialPages)((pages, vbox) =>
-        val (brokenElements, style) = vbox match
-          case p: Paragraph[A] if p.contents.hasPrimitiveContent =>
+
+    def alternatingKeepWithAndParagraph(
+        cs: List[VBoxElem[A]]
+    ): List[VBoxElem[A]] = cs match
+      case (k @ KeepWith()) :: (p @ Paragraph(_, _)) :: cs2 =>
+        k :: p :: alternatingKeepWithAndParagraph(cs2)
+      case _ => Nil
+
+    def setParagraph(
+        pagesAcc: List[Page[A]],
+        vs: List[VBoxElem[A]],
+        keepWithLookahead: Int
+    ): List[Page[A]] = vs match
+      case Nil => pagesAcc
+      case e :: vs2 => {
+        val plainSet = e match
+
+          case g @ Glue(ideal, shrink, stretch) =>
+            fillPagesFromLines(List(g), pagesAcc)(using None)
+
+          case Paragraph(contents, styling) if contents.hasPrimitiveContent =>
             val getLineWidth =
-              pages.head.predictTextWidth
+              pagesAcc.head.predictTextWidth
 
             val lines = breakIntoLines(
-              p.contents,
+              contents,
               lineLengths = getLineWidth,
-              paragraphStyle = p.styling
+              paragraphStyle = styling
+            ).map(l =>
+              // Normalize for final content generation
+              val normal = normalizeHboxes(l)
+              ContainerHBox(recombineSpaceSeperated(normal))
             )
-            (
-              lines.map(l =>
-                // Normalize for final content generation
-                val normal = normalizeHboxes(l)
-                ContainerHBox(recombineSpaceSeperated(normal))
-              ),
-              Some(p.styling)
-            )
-          case g: Glue[A] => (List(g), None)
-          case _          => (List(), None)
-        fillPagesFromLines(brokenElements, pages)(using style)
-      )
+            fillPagesFromLines(lines, pagesAcc)(using Some(styling))
+
+          case KeepWith() =>
+            // Generally encountered after processing a maximal keepWithLookahead
+            pagesAcc
+          case Paragraph(contents, styling) => pagesAcc
+
+        val nextConcrete = vs2.collect {
+          case k @ KeepWith()      => k
+          case p @ Paragraph(_, _) => p
+        }
+        nextConcrete.headOption match
+          case Some(KeepWith()) if keepWithLookahead > 0 =>
+            val finalElemInChain = alternatingKeepWithAndParagraph(
+              nextConcrete.take(keepWithLookahead)
+            ).last
+            val (searchChain, remainder) = vs2.span(_ ne finalElemInChain)
+            val exploratoryFutureSet =
+              setParagraph(plainSet, searchChain, keepWithLookahead)
+            if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
+              // KeepWith promise is broken, so break preemptively
+              setParagraph(
+                pagesAcc,
+                SectionBreak :: e :: vs2.drop(1),
+                keepWithLookahead
+              )
+            else
+              setParagraph(exploratoryFutureSet, remainder, keepWithLookahead)
+
+          case _ => setParagraph(plainSet, vs2, keepWithLookahead)
+      }
+
+    val setPages = setParagraph(initialPages, paragraphs, 5)
+    // paragraphs
+    // .foldLeft(initialPages)((pages, vbox) =>
+    //   val (brokenElements, style) = vbox match
+    //     case p: Paragraph[A] if p.contents.hasPrimitiveContent =>
+    //       val getLineWidth =
+    //         pages.head.predictTextWidth
+
+    //       val lines = breakIntoLines(
+    //         p.contents,
+    //         lineLengths = getLineWidth,
+    //         paragraphStyle = p.styling
+    //       )
+    //       (
+    //         lines.map(l =>
+    //           // Normalize for final content generation
+    //           val normal = normalizeHboxes(l)
+    //           ContainerHBox(recombineSpaceSeperated(normal))
+    //         ),
+    //         Some(p.styling)
+    //       )
+    //     case g: Glue[A] => (List(g), None)
+    //     case _          => (List(), None)
+    //   fillPagesFromLines(brokenElements, pages)(using style)
+    // )
     Codex[A](setPages.reverse)(cs)
 
   def recombineSpaceSeperated[A >: FormattedString](

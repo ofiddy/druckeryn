@@ -12,7 +12,7 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.DocumentStructure.fillPagesFromLines
+import druckeryn.DocumentStructure.fillCodexPagesFromLines
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.finishingGlue
@@ -122,13 +122,13 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
 
   "fillPagesFromLines" should "return nothing from empty input" in {
     val pageTemplate = PageTemplate(List(ContentTemplate((0, 0), (50, 50))))
-    fillPagesFromLines(Nil, Nil)(using None, pageTemplate) shouldBe Nil
+    fillCodexPagesFromLines(Nil, Nil)(using None, pageTemplate) shouldBe Nil
   }
   it should "generate a page if no initial page is supplied" in {
     val pageTemplate =
       PageTemplate[FormattedString](List(ContentTemplate((0, 0), (50, 50))))
 
-    fillPagesFromLines(List(singleLine), Nil)(using
+    fillCodexPagesFromLines(List(singleLine), Nil)(using
       None,
       pageTemplate
     ) should matchPattern { case List(c: CodexPage[?]) => }
@@ -140,7 +140,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
     val page = CodexPage(pageTemplate)
     val prevheadY = page.writeHead._2
 
-    fillPagesFromLines(List(singleLine), List(page))(using
+    fillCodexPagesFromLines(List(singleLine), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -157,7 +157,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(singleLine, singleLine), List(page))(using
+    fillCodexPagesFromLines(List(singleLine, singleLine), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -173,8 +173,10 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(singleLine, singleLine, singleLine), List(page))(
-      using
+    fillCodexPagesFromLines(
+      List(singleLine, singleLine, singleLine),
+      List(page)
+    )(using
       None,
       pageTemplate
     ) should matchPattern { case List(_: CodexPage[?], _: CodexPage[?]) =>
@@ -189,7 +191,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(5, 0, 0)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(5, 0, 0)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -206,7 +208,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(0, 0, 100000)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(0, 0, 100000)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -222,7 +224,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(5, 0, 5)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(5, 0, 5)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -239,7 +241,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(0, 0, 10000000)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(0, 0, 10000000)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -255,7 +257,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(5, 10, 0)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(5, 10, 0)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -271,7 +273,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
 
-    fillPagesFromLines(List(Glue(5, 5, 0)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(5, 5, 0)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -287,7 +289,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
 
-    fillPagesFromLines(List(Glue(5, 2, 0)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(5, 2, 0)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
@@ -304,7 +306,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(12, 12, 0)), List(page))(using
+    fillCodexPagesFromLines(List(Glue(12, 12, 0)), List(page))(using
       None,
       pageTemplate
     ) should matchPattern {
