@@ -45,7 +45,6 @@ object Fonts:
     def getAwtFont = face.getAwtFont
     val hyphenHBox = SettableOnce[Rectangle2D](None)
 
-    // TODO restore optimisation
     def getHyphenHBox[A >: FormattedString]: PrimitiveHBox[A] =
       if !hyphenHBox.get.isDefined then
         val awtFont = getAwtFont
