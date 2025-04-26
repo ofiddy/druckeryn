@@ -180,7 +180,12 @@ object Codex:
 
     override def isBrokenPostPageOf(p: Page[A]): Boolean = p match
       case p @ CodexPage(_, _, _, _, _, _) =>
-        p.remainingAreas.size < this.remainingAreas.size
+        p.remainingAreas.exists(
+          !this.remainingAreas.contains(_)
+        ) // Section Breaks
+        || p.currentContent.exists(
+          !this.currentContent.contains(_)
+        )
       case _ => false
 
     override def getCurrentSpacing: Float = remainingAreas match

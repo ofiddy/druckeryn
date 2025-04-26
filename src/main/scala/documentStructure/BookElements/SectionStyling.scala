@@ -35,6 +35,7 @@ import druckeryn.BoxAndGlue.GuaranteedVerticalSpaceAbove
 import druckeryn.BoxAndGlue.SectionBreak
 import scala.compiletime.ops.boolean
 import druckeryn.BoxAndGlue.EmptyGlue
+import druckeryn.BoxAndGlue.KeepWith
 
 type DisplayFuncType =
   [
@@ -194,7 +195,8 @@ def singleLineDisplay[
               )
             ),
             styling.contentStyling
-          ) enqueue Glue(styling.spaceBelow, 0, 0),
+          ) enqueueAll (if styling.keepWithAfter then List(KeepWith())
+                        else Nil) enqueue Glue(styling.spaceBelow, 0, 0),
           Nil,
           writeHead
         )

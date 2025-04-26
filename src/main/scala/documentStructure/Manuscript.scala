@@ -209,7 +209,15 @@ object DocumentStructure:
             val finalElemInChain = alternatingKeepWithAndParagraph(
               nextConcrete.take(keepWithLookahead)
             ).last
-            val (searchChain, remainder) = vs2.span(_ ne finalElemInChain)
+            val (searchChainRough, remainderRough) =
+              vs2.span(_ ne finalElemInChain)
+            val (searchChain, remainder) =
+              if !remainderRough.isEmpty then
+                (
+                  searchChainRough :+ remainderRough.head,
+                  remainderRough.drop(1)
+                )
+              else (searchChainRough, remainderRough)
             val exploratoryFutureSet =
               setParagraph(plainSet, searchChain, keepWithLookahead)
             if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
