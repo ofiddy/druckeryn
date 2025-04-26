@@ -138,7 +138,8 @@ object BoxAndGlue:
     case _             => false
 
   def GuaranteedVerticalSpaceAbove[A](space: Float) = Glue[A](space, space, 0)
-  def PageBreak[A] = Glue[A](0, 0, Integer.MAX_VALUE)
+  def SectionBreak[A] = Glue[A](0, 0, Integer.MAX_VALUE)
+  def EmptyGlue[A] = Glue[A](0, 0, 0)
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   def wordToHBox[A >: FormattedString](

@@ -32,7 +32,9 @@ import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.InlinableTextElementResolverWriteHead
 import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BoxAndGlue.GuaranteedVerticalSpaceAbove
-import druckeryn.BoxAndGlue.PageBreak
+import druckeryn.BoxAndGlue.SectionBreak
+import scala.compiletime.ops.boolean
+import druckeryn.BoxAndGlue.EmptyGlue
 
 type DisplayFuncType =
   [
@@ -47,7 +49,9 @@ final case class SectionStyling(
     spaceAbove: Float = 8, // Unimplemented
     spaceBelow: Float = 18, // Unimplemented
     inlined: Boolean = false,
-    displayFunc: DisplayFuncType
+    displayFunc: DisplayFuncType,
+    sectionBreakBefore: Boolean = false,
+    keepWithAfter: Boolean = true // Unimplemented
 )
 
 val ChapterDefaultStyle = SectionStyling(
@@ -61,7 +65,8 @@ val ChapterDefaultStyle = SectionStyling(
   spaceAbove = 30,
   spaceBelow = 16,
   inlined = false,
-  displayFunc = TwoLineDisplay
+  displayFunc = TwoLineDisplay,
+  sectionBreakBefore = true
 )
 
 val SectionDefaultStyle = SectionStyling(
@@ -170,15 +175,19 @@ def singleLineDisplay[
         else overall
       if styling.inlined then
         (
-          overall2 enqueue GuaranteedVerticalSpaceAbove(styling.spaceAbove),
+          overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
+                             else EmptyGlue) + GuaranteedVerticalSpaceAbove(
+            styling.spaceAbove
+          )),
           cBox,
           writeHead
         )
       else
         (
-          overall2 enqueue GuaranteedVerticalSpaceAbove(
+          overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
+                             else EmptyGlue) + GuaranteedVerticalSpaceAbove(
             styling.spaceAbove
-          ) enqueue Paragraph(
+          )) enqueue Paragraph(
             ContainerHBox(
               (
                 cBox :+ finishingGlue :+ finishingPenalty
@@ -237,7 +246,8 @@ def TwoLineDisplay: DisplayFuncType =
               )
             )
           (
-            overall2 enqueue (PageBreak + GuaranteedVerticalSpaceAbove(
+            overall2 enqueue ((if ss.sectionBreakBefore then SectionBreak
+                               else EmptyGlue) + GuaranteedVerticalSpaceAbove(
               ss.spaceAbove
             ))
               enqueue
