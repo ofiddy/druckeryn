@@ -27,7 +27,9 @@ case class ParagraphStyling(
     formatting: RichStringFormatting = RichStringFormatting(
       font = Font(eb_garamond_regular_face, 11)
     ),
-    indentationScheme: IndentationFunc = firstLineLeftIndent(12)
+    indentationScheme: IndentationFunc = firstLineLeftIndent(12),
+    preventWidows: Boolean = true,
+    preventOrphans: Boolean = true
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 

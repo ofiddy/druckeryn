@@ -30,6 +30,7 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.BoxAndGlue.KeepWith
 import druckeryn.BoxAndGlue.SectionBreak
+import java.awt.Container
 
 object DocumentStructure:
   trait WriteHead
@@ -194,7 +195,64 @@ object DocumentStructure:
               val normal = normalizeHboxes(l)
               ContainerHBox(recombineSpaceSeperated(normal))
             )
-            (fillPagesFromLines(lines, pagesAcc)(using Some(styling)), true)
+
+            lines match
+              case l1 :: l2 :: Nil
+                  if styling.preventOrphans || styling.preventWidows =>
+                val firstResult =
+                  fillPagesFromLines(List(l1), pagesAcc)(using Some(styling))
+                val secondResult =
+                  fillPagesFromLines(List(l2), firstResult)(using Some(styling))
+                if secondResult.head isBrokenPostPageOf firstResult.head then
+                  errorLogger(s"Widow Prevented: ${l2}")
+                  (
+                    setParagraph(
+                      lastState._1,
+                      (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                      keepWithLookahead,
+                      (lastState._1, SectionBreak :: lastState._2)
+                    ),
+                    true
+                  )
+                else (secondResult, true)
+
+              case _ :: _ :: _ :: Nil
+                  if styling.preventOrphans || styling.preventWidows =>
+                val firstResult =
+                  fillPagesFromLines(List(lines.head), pagesAcc)(using
+                    Some(styling)
+                  )
+                val secondResult =
+                  fillPagesFromLines(List(lines(1)), firstResult)(using
+                    Some(styling)
+                  )
+                val intermediateResults =
+                  fillPagesFromLines(lines.drop(2).dropRight(1), secondResult)(
+                    using Some(styling)
+                  )
+                val lastResult =
+                  fillPagesFromLines(List(lines.last), intermediateResults)(
+                    using Some(styling)
+                  )
+
+                if (secondResult.head isBrokenPostPageOf firstResult.head) || (lastResult.head isBrokenPostPageOf intermediateResults.head)
+                then
+                  errorLogger(
+                    s"Widow/Orphan Prevented: ${lines.head} ... ${lines.last}"
+                  )
+                  (
+                    setParagraph(
+                      lastState._1,
+                      (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                      keepWithLookahead,
+                      (lastState._1, SectionBreak :: lastState._2)
+                    ),
+                    true
+                  )
+                else (lastResult, true)
+
+              case _ =>
+                (fillPagesFromLines(lines, pagesAcc)(using Some(styling)), true)
 
           case KeepWith() =>
             // Generally encountered after processing a maximal keepWithLookahead
