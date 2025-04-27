@@ -216,7 +216,7 @@ object DocumentStructure:
                   )
                 else (secondResult, true)
 
-              case _ :: _ :: _ :: Nil
+              case _ :: _ :: _ :: _ // At least 3 elements
                   if styling.preventOrphans || styling.preventWidows =>
                 val firstResult =
                   fillPagesFromLines(List(lines.head), pagesAcc)(using
@@ -235,7 +235,7 @@ object DocumentStructure:
                     using Some(styling)
                   )
 
-                if (secondResult.head isBrokenPostPageOf firstResult.head) || (lastResult.head isBrokenPostPageOf intermediateResults.head)
+                if ((secondResult.head isBrokenPostPageOf firstResult.head) && styling.preventOrphans) || ((lastResult.head isBrokenPostPageOf intermediateResults.head) && styling.preventWidows)
                 then
                   errorLogger(
                     s"Widow/Orphan Prevented: ${lines.head} ... ${lines.last}"
