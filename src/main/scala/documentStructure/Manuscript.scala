@@ -250,7 +250,10 @@ object DocumentStructure:
                     Some(styling)
                   )
                 val secondResult =
-                  fillPagesFromLines(List(lines(1)), firstResult)(using
+                  fillPagesFromLines(
+                    if styling.preventOrphans then List(lines(1)) else Nil,
+                    firstResult
+                  )(using
                     Some(styling)
                   )
 
@@ -266,16 +269,17 @@ object DocumentStructure:
                     )
                   else secondResult
 
+                val startConsidered = if styling.preventOrphans then 2 else 1
                 val intermediateResults =
                   fillPagesFromLines(
-                    lines.drop(2).dropRight(2),
+                    lines.drop(startConsidered).dropRight(2),
                     orphanPreventedSetting
                   )(using
                     Some(styling)
                   )
                 val penultimateResult = fillPagesFromLines(
                   lines
-                    .drop(2)
+                    .drop(startConsidered)
                     .dropRight(1)
                     .lastOption
                     .map(h => List(h))
