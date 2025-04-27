@@ -197,7 +197,6 @@ object DocumentStructure:
               val normal = normalizeHboxes(l)
               ContainerHBox(recombineSpaceSeperated(normal))
             )
-            println(lines)
 
             lines match
               case l1 :: l2 :: Nil
@@ -207,7 +206,7 @@ object DocumentStructure:
                 val secondResult =
                   fillPagesFromLines(List(l2), firstResult)(using Some(styling))
                 if secondResult.head isBrokenPostPageOf firstResult.head then
-                  errorLogger(s"Widow Prevented: ${l2}")
+                  errorLogger(s"Widow+Orphan Prevented: ${l2}")
                   (
                     setParagraph(
                       lastState._1,

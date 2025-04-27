@@ -135,5 +135,3 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
       p.pos._1 shouldBe 40
     )
   }
-
-//class ManuscriptWidowsAndOrphansSpec
