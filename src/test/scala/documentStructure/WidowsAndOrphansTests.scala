@@ -234,7 +234,67 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
   }
 
-  "Four-line paragraphs" should "allow orphans without orphan prevention" in {}
-  it should "allow widows without widow prevention" in {}
-  it should "prevent orphans with orphan prevention" in {}
-  it should "prevent widows with widow prevention" in {}
+  "Four-line paragraphs" should "allow orphans without orphan prevention" in {
+    val ps = lines(4, preventOnlyWidows)
+    given CodexStyle[FormattedString] =
+      CodexStyle().copy(
+        paragraphStyling = preventOnlyWidows,
+        pageTemplate = pageTemplate
+      )
+    given (String => Unit) = logger
+    val page = paragraphsToCodex(
+      List(fillingParagraph(1), ps)
+    ).getPages.head
+    page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
+    page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+  }
+  it should "allow widows without widow prevention" in {
+    val ps = lines(4, preventOnlyOrphans)
+    given CodexStyle[FormattedString] =
+      CodexStyle().copy(
+        paragraphStyling = preventOnlyOrphans,
+        pageTemplate = pageTemplate
+      )
+    given (String => Unit) = logger
+    val page = paragraphsToCodex(
+      List(fillingParagraph(3), ps)
+    ).getPages.head
+    page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
+    page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
+    page.getOrderedAndPositionedContent(3).pos._1 shouldBe 0
+    page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+  }
+  it should "prevent orphans with orphan prevention" in {
+    val ps = lines(4, preventOnlyOrphans)
+    given CodexStyle[FormattedString] =
+      CodexStyle().copy(
+        paragraphStyling = preventOnlyOrphans,
+        pageTemplate = pageTemplate
+      )
+    given (String => Unit) = logger
+    val page = paragraphsToCodex(
+      List(fillingParagraph(1), ps)
+    ).getPages.head
+    page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+  }
+  it should "prevent widows with widow prevention" in {
+    val ps = lines(4, preventOnlyWidows)
+    given CodexStyle[FormattedString] =
+      CodexStyle().copy(
+        paragraphStyling = preventOnlyWidows,
+        pageTemplate = pageTemplate
+      )
+    given (String => Unit) = logger
+    val page = paragraphsToCodex(
+      List(fillingParagraph(3), ps)
+    ).getPages.head
+    page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
+    page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
+    page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+  }
