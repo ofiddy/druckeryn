@@ -263,7 +263,7 @@ def TwoLineDisplay: DisplayFuncType =
                     ) :+ finishingGlue :+ finishingPenalty
                 ),
                 ss.contentStyling.copy(formatting = aboveSubTitle)
-              ) enqueue
+              ) enqueue KeepWith() enqueue
               Paragraph(
                 ContainerHBox(
                   section.titleBody.flatMap(i =>
