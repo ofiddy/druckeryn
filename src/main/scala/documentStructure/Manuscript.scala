@@ -238,10 +238,10 @@ object DocumentStructure:
               )
             else
               setParagraph(
-                plainSet,
-                vs2,
+                exploratoryFutureSet,
+                remainder,
                 keepWithLookahead,
-                nextSavedState
+                (exploratoryFutureSet, remainder)
               )
 
           case _ =>
