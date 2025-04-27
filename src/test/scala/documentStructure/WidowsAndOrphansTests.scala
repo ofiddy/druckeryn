@@ -293,6 +293,9 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     val page = paragraphsToCodex(
       List(fillingParagraph(3), ps)
     ).getPages.head
+
+    println(page.getOrderedAndPositionedContent.mkString("\n\n"))
+
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START

@@ -304,8 +304,8 @@ object DocumentStructure:
                             lines
                               .takeRight(2)
                               .flatMap(
-                                _.flattenedContents :+ EmptyGlue // Reinsert glue so original breakpoints can be used
-                              ) :+ finishingPenalty
+                                _.flattenedContents :+ finishingPenalty // Reinsert glue so original breakpoints can be used
+                              )
                           ),
                           styling.copy(indentationScheme = noIndent)
                         )
