@@ -222,7 +222,7 @@ object DocumentStructure:
                   fillPagesFromLines(List(l1), pagesAcc)(using Some(styling))
                 val secondResult =
                   fillPagesFromLines(List(l2), firstResult)(using Some(styling))
-                val thirdResult = fillPagesFromLines(List(l2), secondResult)(
+                val thirdResult = fillPagesFromLines(List(l3), secondResult)(
                   using Some(styling)
                 )
                 if (thirdResult.head isBrokenPostPageOf secondResult.head) || (secondResult.head isBrokenPostPageOf firstResult.head)
@@ -272,7 +272,12 @@ object DocumentStructure:
                     Some(styling)
                   )
                 val penultimateResult = fillPagesFromLines(
-                  List(lines.dropRight(1).last),
+                  lines
+                    .drop(2)
+                    .dropRight(1)
+                    .lastOption
+                    .map(h => List(h))
+                    .getOrElse(Nil),
                   intermediateResults
                 )(using
                   Some(styling)
