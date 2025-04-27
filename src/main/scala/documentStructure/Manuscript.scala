@@ -216,6 +216,31 @@ object DocumentStructure:
                   )
                 else (secondResult, true)
 
+              case l1 :: l2 :: l3 :: Nil
+                  if styling.preventOrphans && styling.preventWidows =>
+                val firstResult =
+                  fillPagesFromLines(List(l1), pagesAcc)(using Some(styling))
+                val secondResult =
+                  fillPagesFromLines(List(l2), firstResult)(using Some(styling))
+                val thirdResult = fillPagesFromLines(List(l2), secondResult)(
+                  using Some(styling)
+                )
+                if (thirdResult.head isBrokenPostPageOf secondResult.head) || (secondResult.head isBrokenPostPageOf firstResult.head)
+                then
+                  errorLogger(
+                    s"Threeline Widow/Orphan Prevented: ${lines.head} ... ${lines.last}"
+                  )
+                  (
+                    setParagraph(
+                      lastState._1,
+                      (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                      keepWithLookahead,
+                      (lastState._1, SectionBreak :: lastState._2)
+                    ),
+                    true
+                  )
+                else (thirdResult, true)
+
               case _ :: _ :: _ :: _ // At least 3 elements
                   if styling.preventOrphans || styling.preventWidows =>
                 val firstResult =
