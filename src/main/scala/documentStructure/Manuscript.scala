@@ -241,7 +241,7 @@ object DocumentStructure:
                   )
                 else (thirdResult, true)
 
-              case _ :: _ :: _ :: _ // At least 3 elements
+              case _ :: _ :: _ :: _ // 4 or more elements
                   if styling.preventOrphans || styling.preventWidows =>
                 val firstResult =
                   fillPagesFromLines(List(lines.head), pagesAcc)(using
@@ -251,30 +251,58 @@ object DocumentStructure:
                   fillPagesFromLines(List(lines(1)), firstResult)(using
                     Some(styling)
                   )
-                val intermediateResults =
-                  fillPagesFromLines(lines.drop(2).dropRight(1), secondResult)(
-                    using Some(styling)
-                  )
-                val lastResult =
-                  fillPagesFromLines(List(lines.last), intermediateResults)(
-                    using Some(styling)
-                  )
 
-                if ((secondResult.head isBrokenPostPageOf firstResult.head) && styling.preventOrphans) || ((lastResult.head isBrokenPostPageOf intermediateResults.head) && styling.preventWidows)
-                then
-                  errorLogger(
-                    s"Widow/Orphan Prevented: ${lines.head} ... ${lines.last}"
-                  )
-                  (
+                val orphanPreventedSetting =
+                  if (secondResult.head isBrokenPostPageOf firstResult.head) && styling.preventOrphans
+                  then
+                    errorLogger(s"Prevented Orphan ${lines.head}")
                     setParagraph(
                       lastState._1,
                       (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
                       keepWithLookahead,
                       (lastState._1, SectionBreak :: lastState._2)
-                    ),
-                    true
+                    )
+                  else secondResult
+
+                val intermediateResults =
+                  fillPagesFromLines(
+                    lines.drop(2).dropRight(2),
+                    orphanPreventedSetting
+                  )(using
+                    Some(styling)
                   )
-                else (lastResult, true)
+                val penultimateResult = fillPagesFromLines(
+                  List(lines.dropRight(1).last),
+                  intermediateResults
+                )(using
+                  Some(styling)
+                )
+                val lastResult =
+                  fillPagesFromLines(List(lines.last), penultimateResult)(using
+                    Some(styling)
+                  )
+
+                val widowPreventedSetting =
+                  if (lastResult.head isBrokenPostPageOf penultimateResult.head) && styling.preventWidows
+                  then
+                    errorLogger(
+                      s"Prevented Widow ${lines.takeRight(2).flatMap(_.flattenedContents)}"
+                    )
+                    setParagraph(
+                      intermediateResults,
+                      List(
+                        Paragraph(
+                          ContainerHBox(
+                            lines.takeRight(2).flatMap(_.flattenedContents)
+                          ),
+                          styling
+                        )
+                      ),
+                      keepWithLookahead,
+                      lastState
+                    )
+                  else lastResult
+                (lastResult, true)
 
               case _ =>
                 (fillPagesFromLines(lines, pagesAcc)(using Some(styling)), true)
