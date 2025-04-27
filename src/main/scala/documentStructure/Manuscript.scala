@@ -171,14 +171,15 @@ object DocumentStructure:
     def setParagraph(
         pagesAcc: List[Page[A]],
         vs: List[VBoxElem[A]],
-        keepWithLookahead: Int
+        keepWithLookahead: Int,
+        lastState: (List[Page[A]], List[VBoxElem[A]])
     ): List[Page[A]] = vs match
       case Nil => pagesAcc
       case e :: vs2 => {
-        val plainSet = e match
+        val (plainSet, overwriteLastState) = e match
 
           case g @ Glue(ideal, shrink, stretch) =>
-            fillPagesFromLines(List(g), pagesAcc)(using None)
+            (fillPagesFromLines(List(g), pagesAcc)(using None), false)
 
           case Paragraph(contents, styling) if contents.hasPrimitiveContent =>
             val getLineWidth =
@@ -193,19 +194,21 @@ object DocumentStructure:
               val normal = normalizeHboxes(l)
               ContainerHBox(recombineSpaceSeperated(normal))
             )
-            fillPagesFromLines(lines, pagesAcc)(using Some(styling))
+            (fillPagesFromLines(lines, pagesAcc)(using Some(styling)), true)
 
           case KeepWith() =>
             // Generally encountered after processing a maximal keepWithLookahead
-            pagesAcc
-          case Paragraph(contents, styling) => pagesAcc
+            (pagesAcc, false)
+          case Paragraph(contents, styling) => (pagesAcc, false)
 
         val nextConcrete = vs2.collect {
           case k @ KeepWith()      => k
           case p @ Paragraph(_, _) => p
         }
+        val nextSavedState =
+          if overwriteLastState then (plainSet, vs2) else lastState
         nextConcrete.headOption match
-          case Some(KeepWith()) if keepWithLookahead > 0 =>
+          case Some(KeepWith()) =>
             val finalElemInChain = alternatingKeepWithAndParagraph(
               nextConcrete.take(keepWithLookahead)
             ).last
@@ -219,45 +222,43 @@ object DocumentStructure:
                 )
               else (searchChainRough, remainderRough)
             val exploratoryFutureSet =
-              setParagraph(plainSet, searchChain, keepWithLookahead)
+              setParagraph(
+                plainSet,
+                searchChain,
+                keepWithLookahead,
+                nextSavedState
+              )
             if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
               // KeepWith promise is broken, so break preemptively
               setParagraph(
-                pagesAcc,
-                SectionBreak :: e :: vs2.drop(1),
-                keepWithLookahead
+                lastState._1,
+                SectionBreak :: lastState._2,
+                keepWithLookahead,
+                (lastState._1, SectionBreak :: lastState._2)
               )
             else
-              setParagraph(exploratoryFutureSet, remainder, keepWithLookahead)
+              setParagraph(
+                plainSet,
+                vs2,
+                keepWithLookahead,
+                nextSavedState
+              )
 
-          case _ => setParagraph(plainSet, vs2, keepWithLookahead)
+          case _ =>
+            setParagraph(
+              plainSet,
+              vs2,
+              keepWithLookahead,
+              nextSavedState
+            )
       }
 
-    val setPages = setParagraph(initialPages, paragraphs, 5)
-    // paragraphs
-    // .foldLeft(initialPages)((pages, vbox) =>
-    //   val (brokenElements, style) = vbox match
-    //     case p: Paragraph[A] if p.contents.hasPrimitiveContent =>
-    //       val getLineWidth =
-    //         pages.head.predictTextWidth
-
-    //       val lines = breakIntoLines(
-    //         p.contents,
-    //         lineLengths = getLineWidth,
-    //         paragraphStyle = p.styling
-    //       )
-    //       (
-    //         lines.map(l =>
-    //           // Normalize for final content generation
-    //           val normal = normalizeHboxes(l)
-    //           ContainerHBox(recombineSpaceSeperated(normal))
-    //         ),
-    //         Some(p.styling)
-    //       )
-    //     case g: Glue[A] => (List(g), None)
-    //     case _          => (List(), None)
-    //   fillPagesFromLines(brokenElements, pages)(using style)
-    // )
+    val setPages = setParagraph(
+      initialPages,
+      paragraphs,
+      5,
+      (initialPages, paragraphs)
+    )
     Codex[A](setPages.reverse)(cs)
 
   def recombineSpaceSeperated[A >: FormattedString](
