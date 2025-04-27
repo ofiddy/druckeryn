@@ -31,6 +31,8 @@ import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.BoxAndGlue.KeepWith
 import druckeryn.BoxAndGlue.SectionBreak
 import java.awt.Container
+import druckeryn.paragraphStyling.CommonIndents.noIndent
+import druckeryn.BoxAndGlue.EmptyGlue
 
 object DocumentStructure:
   trait WriteHead
@@ -296,18 +298,23 @@ object DocumentStructure:
                     setParagraph(
                       intermediateResults,
                       List(
+                        SectionBreak,
                         Paragraph(
                           ContainerHBox(
-                            lines.takeRight(2).flatMap(_.flattenedContents)
+                            lines
+                              .takeRight(2)
+                              .flatMap(
+                                _.flattenedContents :+ EmptyGlue // Reinsert glue so original breakpoints can be used
+                              ) :+ finishingPenalty
                           ),
-                          styling
+                          styling.copy(indentationScheme = noIndent)
                         )
                       ),
                       keepWithLookahead,
                       lastState
                     )
                   else lastResult
-                (lastResult, true)
+                (widowPreventedSetting, true)
 
               case _ =>
                 (fillPagesFromLines(lines, pagesAcc)(using Some(styling)), true)
