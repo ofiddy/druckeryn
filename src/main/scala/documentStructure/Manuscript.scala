@@ -197,6 +197,7 @@ object DocumentStructure:
               val normal = normalizeHboxes(l)
               ContainerHBox(recombineSpaceSeperated(normal))
             )
+            println(lines)
 
             lines match
               case l1 :: l2 :: Nil
