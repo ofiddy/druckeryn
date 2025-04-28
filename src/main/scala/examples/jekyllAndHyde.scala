@@ -30,6 +30,17 @@ import druckeryn.Fonts.FontWeightCommands
 import druckeryn.BookManuscript.CombinedElements
 import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.DocumentStructure.manuscriptToCodex
+import druckeryn.BookManuscript.BookToCodexWriteHead
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.InlinableTextElementResolverWriteHead
+import druckeryn.DocumentStructure.ElementToHBoxSetter
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.SettableOnce
+import documentStructure.BookElements.EnforceHeight
+import documentStructure.BookElements.AbsoluteSize
+import druckeryn.BookManuscript.elementToHBox
+import druckeryn.Codex.ManuscriptToCodexWriteHead
 
 object jekyllAndHyde {
   def genBook(path: String) =
@@ -44,6 +55,7 @@ object jekyllAndHyde {
       (text) => > { -Font(_ withSize size)(text) }
 
     val eofTrack = Track()
+    var imgHandle: Option[Image[CombinedElements]] = None
 
     val text = manuscript write {
       Chapter("Story of the Door")
@@ -104,7 +116,7 @@ object jekyllAndHyde {
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }
-      ImageFromSource("images/jekyll_and_hyde.jpg")
+      imgHandle = Some(ImageFromSource("images/jekyll_and_hyde.jpg"))
       P {
         set"But I have some more to say! I did everything right, and they indicted me!"
       }
@@ -113,8 +125,40 @@ object jekyllAndHyde {
 
     val press =
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
-    val codex =
-      druckeryn.BookManuscript.defaultCodexSet(text, CodexStyle())
+
+    def setFunc[
+        A >: CombinedElements <: AnyRef,
+        B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
+          InlinableTextElementResolverWriteHead[A]
+    ]: ElementToHBoxSetter[CombinedElements, A, B] = wh ?=>
+      (e, overall, currentParagraph) =>
+        e match
+          case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
+            val ia = i.asInstanceOf[Image[CombinedElements]]
+            val newWh = wh.updateCodexWriteHead(
+              wh.getCodexWriteHead.copy(imageStyle =
+                wh.getCodexWriteHead.imageStyle
+                  .copy(size = EnforceHeight(AbsoluteSize(20)))
+              )
+            )
+            elementToHBox(using newWh)(ia, overall, currentParagraph)
+          case _ => elementToHBox(e, overall, currentParagraph)
+
+    val codex = manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
+      CombinedElements
+    ]](
+      setFunc[CombinedElements, BookToCodexWriteHead[
+        CombinedElements
+      ]]
+    )(
+      BookToCodexWriteHead(
+        ManuscriptToCodexWriteHead(CodexStyle(), text.contents.toList)
+      )
+    )
+
+    // val codex =
+    //   druckeryn.BookManuscript.defaultCodexSet(text, CodexStyle())
+
     // println(codex.getSourcePlainText)
     paginatedToPdf(codex, path)
     // press(text)
