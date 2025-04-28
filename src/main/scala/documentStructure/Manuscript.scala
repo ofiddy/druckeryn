@@ -206,7 +206,6 @@ object DocumentStructure:
                 val secondResult =
                   fillPagesFromLines(List(l2), firstResult)(using Some(styling))
                 if secondResult.head isBrokenPostPageOf firstResult.head then
-                  errorLogger(s"Widow+Orphan Prevented: ${l2}")
                   (
                     setParagraph(
                       lastState._1,
@@ -229,9 +228,6 @@ object DocumentStructure:
                 )
                 if (thirdResult.head isBrokenPostPageOf secondResult.head) || (secondResult.head isBrokenPostPageOf firstResult.head)
                 then
-                  errorLogger(
-                    s"Threeline Widow/Orphan Prevented: ${lines.head} ... ${lines.last}"
-                  )
                   (
                     setParagraph(
                       lastState._1,
@@ -260,7 +256,6 @@ object DocumentStructure:
                 val orphanPreventedSetting =
                   if (secondResult.head isBrokenPostPageOf firstResult.head) && styling.preventOrphans
                   then
-                    errorLogger(s"Prevented Orphan ${lines.head}")
                     setParagraph(
                       lastState._1,
                       (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
@@ -296,9 +291,6 @@ object DocumentStructure:
                 val widowPreventedSetting =
                   if (lastResult.head isBrokenPostPageOf penultimateResult.head) && styling.preventWidows
                   then
-                    errorLogger(
-                      s"Prevented Widow ${lines.takeRight(2).flatMap(_.flattenedContents)}"
-                    )
                     setParagraph(
                       intermediateResults,
                       List(

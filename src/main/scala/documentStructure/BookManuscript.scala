@@ -320,13 +320,6 @@ object BookManuscript:
               writeHead
             )
 
-          case e: Emphasis[?] =>
-            (
-              overall,
-              currentParagraph ++ writeHead.resolve(e),
-              writeHead
-            )
-
           case s2: SectionTitle[?] =>
             val s = s2.asInstanceOf[SectionTitle[A]]
             val styling =
@@ -431,10 +424,10 @@ object BookManuscript:
               )
             )
 
-          case e: WithFormatting[?] =>
+          case i: InlinableElements =>
             (
               overall,
-              currentParagraph ++ writeHead.resolve(e),
+              currentParagraph ++ writeHead.resolve(i),
               writeHead
             )
 
