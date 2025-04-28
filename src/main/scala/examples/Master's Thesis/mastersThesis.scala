@@ -74,6 +74,19 @@ import druckeryn.BookElements.SectionTitle
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.SettableOnce
 import druckeryn.DocumentStructure.BreakElement
+import druckeryn.BookElements.Image
+import druckeryn.BookManuscript.BookToCodexWriteHead
+import druckeryn.DocumentStructure.manuscriptToCodex
+import druckeryn.Codex.ManuscriptToCodexWriteHead
+import druckeryn.BookManuscript.elementToHBox
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.InlinableTextElementResolverWriteHead
+import druckeryn.DocumentStructure.ElementToHBoxSetter
+import documentStructure.BookElements.EnforceWidth
+import documentStructure.BookElements.RatioOfInitialPage
+import documentStructure.BookElements.EnforceHeight
+import documentStructure.BookElements.AbsoluteSize
 
 object mastersThesis:
   def genBook(path: String) =
@@ -88,6 +101,8 @@ object mastersThesis:
 
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
     val track = Track()
+
+    var imgHandle: Option[Image[CombinedElements]] = None
 
     def P(
         init: (BookConcrete[Nothing] ?=> ?)
@@ -482,7 +497,7 @@ object mastersThesis:
       P {
         set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation"""
       }
-      // TODO EQUATION
+      imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
@@ -1176,6 +1191,37 @@ object mastersThesis:
             (_, _) => List(FormattedString("•", ParagraphStyling().formatting))
         )
       )
-    val codex =
-      druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
+
+    def setFunc[
+        A >: CombinedElements <: AnyRef,
+        B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
+          InlinableTextElementResolverWriteHead[A]
+    ]: ElementToHBoxSetter[CombinedElements, A, B] = wh ?=>
+      (e, overall, currentParagraph) =>
+        e match
+          case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
+            val ia = i.asInstanceOf[Image[CombinedElements]]
+            val newWh = wh.updateCodexWriteHead(
+              wh.getCodexWriteHead.copy(imageStyle =
+                wh.getCodexWriteHead.imageStyle
+                  .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
+              )
+            )
+            elementToHBox(using newWh)(ia, overall, currentParagraph)
+          case _ => elementToHBox(e, overall, currentParagraph)
+
+    val codex = manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
+      CombinedElements
+    ]](
+      setFunc[CombinedElements, BookToCodexWriteHead[
+        CombinedElements
+      ]]
+    )(
+      BookToCodexWriteHead(
+        ManuscriptToCodexWriteHead(codexStyle, text.contents.toList)
+      )
+    )
+
+    // val codex =
+    //   druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, path)
