@@ -104,7 +104,10 @@ object jekyllAndHyde {
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }
-      // +; -"And something illegal too!"
+      ImageFromSource("images/jekyll_and_hyde.jpg")
+      P {
+        set"But I have some more to say! I did everything right, and they indicted me!"
+      }
 
     }
 

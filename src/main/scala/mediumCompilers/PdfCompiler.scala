@@ -21,6 +21,7 @@ import druckeryn.BoxAndGlue.totalStretch
 import druckeryn.SemanticChannels.Paginated
 import druckeryn.SemanticChannels.Paragraphed
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.BookElements.Image
 
 import java.awt.font.FontRenderContext
 import java.io.FileOutputStream
@@ -141,6 +142,13 @@ object PdfCompiler:
                   cb.lineTo(x + ideal + glueDiff, y - 0.5f)
                   cb.stroke()
                 cb.setTextMatrix(x + ideal + glueDiff, y)
+
+              case PrimitiveHBox(height, width, depth, Image(src, caption)) =>
+                val x = cb.getXTLM()
+                val y = cb.getYTLM()
+                src.setAbsolutePosition(x, y)
+                src.scaleAbsolute(width, height)
+                outputDoc.add(src)
 
               case a =>
           )

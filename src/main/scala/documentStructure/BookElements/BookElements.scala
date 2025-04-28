@@ -43,10 +43,10 @@ class CitationElement(
 
 class TableOfContents() extends BookElements
 
-// case class Image[A](
-//     img: com.lowagie.text.Image,
-//     caption: List[InlinableElements & A]
-// ) extends BookElements
+case class Image[A](
+    img: com.lowagie.text.Image,
+    caption: List[InlinableElements & A]
+) extends BookElements
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)

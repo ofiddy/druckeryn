@@ -27,7 +27,7 @@ object DslAdditions:
           true
         )
 
-  def directElement[A](a: A) = PrimitiveHBox[A](0, 0, 0, a)
+  def ghostElement[A](a: A) = PrimitiveHBox[A](0, 0, 0, a)
 
   case class ParagraphRequiringSkip[A](
       internalQueue: Queue[VBoxElem[A]],

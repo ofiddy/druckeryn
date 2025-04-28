@@ -211,6 +211,14 @@ object BookManuscript:
         mixFlatten(is).toList
       )
 
+    def ImageFromSource(filepath: String): B ?=> Image[A | CombinedElements] =
+      val img = Image[A | CombinedElements](
+        com.lowagie.text.Image.getInstance(filepath),
+        Nil
+      );
+      > { -img }
+      img
+
     def TeX: List[StringAwaitingFormatting] = List(
       "T",
       StringAwaitingFormatting(
@@ -297,7 +305,7 @@ object BookManuscript:
               writeHead.getCodexWriteHead.paragraphStyling
             val ps =
               if currentParagraph.isEmpty then Nil
-              else currentParagraph :+ directElement(BreakElement(size))
+              else currentParagraph :+ ghostElement(BreakElement(size))
             (
               overall addingParagraph ps withSpaceAfter style.interParagraphSkip,
               List(),
@@ -419,8 +427,23 @@ object BookManuscript:
               writeHead
             )
 
-          // case Image(src, caption) =>
-          //   (overall, currentParagraph)
+          case Image(src, caption) =>
+            given ParagraphStyling =
+              writeHead.getCodexWriteHead.paragraphStyling
+            (
+              overall addingParagraph currentParagraph withSpaceAfter 0 enqueue Paragraph(
+                ContainerHBox(
+                  List(
+                    PrimitiveHBox(100, 100, 0, Image(src, caption)),
+                    finishingGlue,
+                    finishingPenalty
+                  )
+                ),
+                summon[ParagraphStyling]
+              ),
+              Nil,
+              writeHead
+            )
 
           case e: Elements =>
             druckeryn.PlainTextSource
