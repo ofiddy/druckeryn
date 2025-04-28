@@ -60,6 +60,10 @@ import izumi.reflect.macrortti.LightTypeTag
 import druckeryn.BoxAndGlue.SectionBreak
 import druckeryn.typesettingConstructs.DslAdditions._
 import documentStructure.BookElements.getImageWidthAndHeight
+import documentStructure.BookElements.SvgImageHelpers.ImageFromSVG
+import java.awt.Graphics2D
+import java.awt.image.BufferedImage
+import com.github.weisj.jsvg.SVGDocument
 
 object BookManuscript:
 
@@ -212,11 +216,20 @@ object BookManuscript:
         mixFlatten(is).toList
       )
 
-    def ImageFromSource(filepath: String): B ?=> Image[A | CombinedElements] =
+    def BitmapImageFromSource(
+        filepath: String
+    ): B ?=> Image[A | CombinedElements] =
       val img = Image[A | CombinedElements](
         com.lowagie.text.Image.getInstance(filepath),
         Nil
       );
+      > { -img }
+      img
+
+    def VectorImageFromSource(
+        filepath: String
+    ): B ?=> Image[A | CombinedElements] =
+      val img = ImageFromSVG[A | CombinedElements](filepath);
       > { -img }
       img
 
@@ -432,8 +445,15 @@ object BookManuscript:
             given pStyle: ParagraphStyling =
               writeHead.getCodexWriteHead.paragraphStyling
             val imgStyle = writeHead.getCodexWriteHead.imageStyle
+
+            val dims = src match
+              case i: com.lowagie.text.Image =>
+                (i.getPlainWidth(), i.getPlainHeight())
+              case g: SVGDocument =>
+                (g.size().width, g.size().height)
+
             val (width, height) = getImageWidthAndHeight(
-              src,
+              dims,
               imgStyle.size,
               writeHead.getCodexWriteHead.pageTemplate
             )

@@ -19,5 +19,5 @@ import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 
 @main def basicPress(): Unit =
   jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  mastersThesis.genBook("Master's Thesis.pdf")
+  // mastersThesis.genBook("Master's Thesis.pdf")
   // CitationsExample.genBook("Citation Example.pdf")

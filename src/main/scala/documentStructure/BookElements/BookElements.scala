@@ -9,6 +9,8 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookManuscript.Book
 import izumi.reflect.Tag
+import java.awt.Graphics2D
+import com.github.weisj.jsvg.SVGDocument
 
 sealed trait BookElements
 class SectionTitle[A](val level: Int)(
@@ -44,7 +46,7 @@ class CitationElement(
 class TableOfContents() extends BookElements
 
 case class Image[A](
-    img: com.lowagie.text.Image,
+    img: com.lowagie.text.Image | SVGDocument,
     caption: List[InlinableElements & A]
 ) extends BookElements
 

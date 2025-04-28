@@ -41,6 +41,8 @@ import documentStructure.BookElements.EnforceHeight
 import documentStructure.BookElements.AbsoluteSize
 import druckeryn.BookManuscript.elementToHBox
 import druckeryn.Codex.ManuscriptToCodexWriteHead
+import documentStructure.BookElements.EnforceWidth
+import documentStructure.BookElements.RatioOfInitialPage
 
 object jekyllAndHyde {
   def genBook(path: String) =
@@ -116,7 +118,7 @@ object jekyllAndHyde {
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }
-      imgHandle = Some(ImageFromSource("images/jekyll_and_hyde.jpg"))
+      imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
       P {
         set"But I have some more to say! I did everything right, and they indicted me!"
       }
@@ -138,7 +140,7 @@ object jekyllAndHyde {
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =
                 wh.getCodexWriteHead.imageStyle
-                  .copy(size = EnforceHeight(AbsoluteSize(20)))
+                  .copy(size = EnforceWidth(RatioOfInitialPage(0.4)))
               )
             )
             elementToHBox(using newWh)(ia, overall, currentParagraph)

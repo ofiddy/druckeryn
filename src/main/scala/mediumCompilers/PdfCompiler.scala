@@ -27,6 +27,8 @@ import java.awt.font.FontRenderContext
 import java.io.FileOutputStream
 import druckeryn.RichText.FormattedString
 import druckeryn.SmallCaps.toSmallCaps
+import com.github.weisj.jsvg.SVGDocument
+import com.github.weisj.jsvg.view.ViewBox
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -143,12 +145,36 @@ object PdfCompiler:
                   cb.stroke()
                 cb.setTextMatrix(x + ideal + glueDiff, y)
 
-              case PrimitiveHBox(height, width, depth, Image(src, caption)) =>
+              case PrimitiveHBox(
+                    height,
+                    width,
+                    depth,
+                    Image(src: com.lowagie.text.Image, caption)
+                  ) =>
                 val x = cb.getXTLM()
                 val y = cb.getYTLM()
                 src.setAbsolutePosition(x, y)
                 src.scaleAbsolute(width, height)
                 outputDoc.add(src)
+                cb.setTextMatrix(x + width, y)
+
+              case PrimitiveHBox(
+                    height,
+                    width,
+                    depth,
+                    Image(src: SVGDocument, caption)
+                  ) =>
+                val x = cb.getXTLM()
+                val y = cb.getYTLM()
+                val tp = cb.createTemplate(width, height)
+                val g2d = tp.createGraphics(width, height)
+                src.render(
+                  null,
+                  g2d,
+                  ViewBox(0, 0, width, height)
+                ) // , ViewBox(0, 0, x + width, y + height))
+                g2d.dispose()
+                cb.addTemplate(tp, x, y)
 
               case a =>
           )

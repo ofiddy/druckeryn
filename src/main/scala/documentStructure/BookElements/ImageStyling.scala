@@ -33,7 +33,7 @@ val DefaultImageStyling = ImageStyling()
 
 val getImageWidthAndHeight =
   (
-      srcImage: com.lowagie.text.Image,
+      dims: (Float, Float),
       imageSize: ImageSizeEnforcer,
       consideredPage: PageTemplate[?]
   ) =>
@@ -41,13 +41,13 @@ val getImageWidthAndHeight =
       case EnforceWidth(width) =>
         val absWidth = getWidth(width, consideredPage)
         val absHeight =
-          srcImage.getPlainHeight() * (absWidth / srcImage.getPlainWidth())
+          dims._2 * (absWidth / dims._1)
         (absWidth, absHeight)
 
       case EnforceHeight(height) =>
         val absHeight = getHeight(height, consideredPage)
         val absWidth =
-          srcImage.getPlainWidth() * (absHeight / srcImage.getPlainHeight())
+          dims._1 * (absHeight / dims._2)
         (absWidth, absHeight)
 
       case EnforceBothDimensions(width, height) =>
