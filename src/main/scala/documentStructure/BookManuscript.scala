@@ -58,6 +58,8 @@ import druckeryn.Codex.Codex
 import izumi.reflect.Tag
 import izumi.reflect.macrortti.LightTypeTag
 import druckeryn.BoxAndGlue.SectionBreak
+import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
+import druckeryn.typesettingConstructs.DslAdditions.directElement
 
 object BookManuscript:
 
@@ -292,19 +294,23 @@ object BookManuscript:
 
           // Should override PlainTextSource's behaviour
           case BreakElement(size) =>
-            val style = writeHead.getCodexWriteHead.paragraphStyling
+            given style: ParagraphStyling =
+              writeHead.getCodexWriteHead.paragraphStyling
             (
-              overall enqueue Paragraph(
-                ContainerHBox(
-                  currentParagraph :+ PrimitiveHBox(
-                    0,
-                    0,
-                    0,
-                    BreakElement(size)
-                  ) :+ finishingGlue :+ finishingPenalty
-                ),
-                style
-              ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
+              // overall enqueue Paragraph(
+              //   ContainerHBox(
+              //     currentParagraph :+ PrimitiveHBox(
+              //       0,
+              //       0,
+              //       0,
+              //       BreakElement(size)
+              //     ) :+ finishingGlue :+ finishingPenalty
+              //   ),
+              //   style
+              // ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
+              overall addingParagraph (currentParagraph :+ directElement(
+                BreakElement(size)
+              )) withSpaceAfter style.interParagraphSkip,
               List(),
               writeHead
             )
@@ -430,6 +436,9 @@ object BookManuscript:
               currentParagraph ++ writeHead.resolve(i),
               writeHead
             )
+
+          // case Image(src, caption) =>
+          //   (overall, currentParagraph)
 
           case e: Elements =>
             druckeryn.PlainTextSource
