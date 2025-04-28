@@ -17,6 +17,8 @@ import druckeryn.RichText.formattedStringToHBoxes
 import druckeryn.BoxAndGlue.Glue
 import druckeryn.RichText.RichStringFormatting
 import druckeryn.Fonts.FontWeightCommands
+import druckeryn.typesettingConstructs.DslAdditions._
+import druckeryn.paragraphStyling.ParagraphStyling
 
 type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
   A,
@@ -57,15 +59,9 @@ def uniformElementSetter
     M
   ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A]] =>
     (wh, section, overall, currentParagraph) =>
+      given ParagraphStyling = wh.getCodexWriteHead.paragraphStyling
       val overall2 =
-        if currentParagraph.isEmpty then overall
-        else
-          overall enqueue Paragraph(
-            ContainerHBox(
-              currentParagraph :+ finishingGlue :+ finishingPenalty
-            ),
-            wh.getCodexWriteHead.paragraphStyling
-          )
+        overall addingParagraph currentParagraph withSpaceAfter 0
       val locator =
         for
           c <- wh.previousCodexSetting

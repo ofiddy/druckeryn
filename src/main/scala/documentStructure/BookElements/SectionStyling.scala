@@ -36,6 +36,8 @@ import druckeryn.BoxAndGlue.SectionBreak
 import scala.compiletime.ops.boolean
 import druckeryn.BoxAndGlue.EmptyGlue
 import druckeryn.BoxAndGlue.KeepWith
+import druckeryn.typesettingConstructs.DslAdditions._
+import language.postfixOps
 
 type DisplayFuncType =
   [
@@ -163,17 +165,8 @@ def singleLineDisplay[
         sectionTitle,
         styling
       ) :+ PrimitiveHBox(0, 0, 0, sectionTitle)
-      val overall2 =
-        if !currentParagraph.isEmpty then
-          overall enqueue Paragraph(
-            ContainerHBox(
-              (
-                currentParagraph :+ finishingGlue :+ finishingPenalty
-              )
-            ),
-            writeHead.getCodexWriteHead.paragraphStyling
-          )
-        else overall
+      given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
+      val overall2 = overall addingParagraph currentParagraph withSpaceAfter 0
       if styling.inlined then
         (
           overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
@@ -230,13 +223,9 @@ def TwoLineDisplay: DisplayFuncType =
     (ss: SectionStyling) =>
       writeHead ?=>
         (section, overall, currentParagraph) =>
+          given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
           val overall2 =
-            if currentParagraph.isEmpty then overall
-            else
-              overall enqueue Paragraph(
-                ContainerHBox(currentParagraph),
-                writeHead.getCodexWriteHead.paragraphStyling
-              )
+            overall addingParagraph currentParagraph withSpaceAfter 0
           val levels =
             getSectionOccurencesString(writeHead.getManuscriptContents, section)
           val aboveSubTitle =

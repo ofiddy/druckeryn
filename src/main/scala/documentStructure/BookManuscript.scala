@@ -58,8 +58,7 @@ import druckeryn.Codex.Codex
 import izumi.reflect.Tag
 import izumi.reflect.macrortti.LightTypeTag
 import druckeryn.BoxAndGlue.SectionBreak
-import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
-import druckeryn.typesettingConstructs.DslAdditions.directElement
+import druckeryn.typesettingConstructs.DslAdditions._
 
 object BookManuscript:
 
@@ -296,21 +295,11 @@ object BookManuscript:
           case BreakElement(size) =>
             given style: ParagraphStyling =
               writeHead.getCodexWriteHead.paragraphStyling
+            val ps =
+              if currentParagraph.isEmpty then Nil
+              else currentParagraph :+ directElement(BreakElement(size))
             (
-              // overall enqueue Paragraph(
-              //   ContainerHBox(
-              //     currentParagraph :+ PrimitiveHBox(
-              //       0,
-              //       0,
-              //       0,
-              //       BreakElement(size)
-              //     ) :+ finishingGlue :+ finishingPenalty
-              //   ),
-              //   style
-              // ) enqueue Glue(style.interParagraphSkip + size, 0, 0),
-              overall addingParagraph (currentParagraph :+ directElement(
-                BreakElement(size)
-              )) withSpaceAfter style.interParagraphSkip,
+              overall addingParagraph ps withSpaceAfter style.interParagraphSkip,
               List(),
               writeHead
             )
@@ -338,26 +327,19 @@ object BookManuscript:
             )
 
           case lb: ListBulletpoint =>
-            val style = writeHead.getCodexWriteHead.paragraphStyling
+            given style: ParagraphStyling =
+              writeHead.getCodexWriteHead.paragraphStyling
             val bulletAndGlues =
               bulletToGlues[A](
                 writeHead.getCodexWriteHead.listBulletStyling,
                 lb.depths,
                 style.formatting
               )
-            if currentParagraph.isEmpty then
-              (overall, List(bulletAndGlues), writeHead)
-            else
-              (
-                overall enqueue Paragraph(
-                  ContainerHBox(
-                    currentParagraph :+ finishingGlue :+ finishingPenalty
-                  ),
-                  style
-                ),
-                List(bulletAndGlues),
-                writeHead
-              )
+            (
+              overall addingParagraph currentParagraph withSpaceAfter style.interParagraphSkip,
+              List(bulletAndGlues),
+              writeHead
+            )
 
           case bib: Bibliography =>
             val citations: List[Citation] =
