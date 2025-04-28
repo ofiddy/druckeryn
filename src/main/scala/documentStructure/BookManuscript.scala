@@ -428,19 +428,22 @@ object BookManuscript:
             )
 
           case Image(src, caption) =>
-            given ParagraphStyling =
+            given pStyle: ParagraphStyling =
               writeHead.getCodexWriteHead.paragraphStyling
+            val imgStyle = writeHead.getCodexWriteHead.imageStyle
             (
-              overall addingParagraph currentParagraph withSpaceAfter 0 enqueue Paragraph(
+              overall addingParagraph currentParagraph withSpaceAfter 0 enqueue imgStyle
+                .spaceBefore() enqueue Paragraph(
                 ContainerHBox(
                   List(
+                    imgStyle.spacingLeft(),
                     PrimitiveHBox(100, 100, 0, Image(src, caption)),
-                    finishingGlue,
+                    imgStyle.spacingRight(),
                     finishingPenalty
                   )
                 ),
                 summon[ParagraphStyling]
-              ),
+              ) enqueue imgStyle.spaceAfter(),
               Nil,
               writeHead
             )

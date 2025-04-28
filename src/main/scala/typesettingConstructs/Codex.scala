@@ -52,6 +52,8 @@ import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.BookElements.Emphasis
 import documentStructure.BookElements.TableOfContentsStyling
 import izumi.reflect.Tag
+import documentStructure.BookElements.ImageStyling
+import documentStructure.BookElements.DefaultImageStyling
 
 object Codex:
   trait CodexStyleWriteHead[A <: AnyRef, W <: CodexStyleWriteHead[A, W]]
@@ -94,7 +96,8 @@ object Codex:
       citationStyle: (Citation, RichStringFormatting) => List[FormattedString] =
         unsrtnat_citationToFormattedStrings,
       listTextIndent: Float = 48,
-      tableOfContentsStyling: TableOfContentsStyling = TableOfContentsStyling()
+      tableOfContentsStyling: TableOfContentsStyling = TableOfContentsStyling(),
+      imageStyle: ImageStyling = DefaultImageStyling
   ):
     def changeWorkingStyle(f: RichStringFormatting => RichStringFormatting) =
       copy(paragraphStyling =
