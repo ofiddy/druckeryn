@@ -43,6 +43,7 @@ import druckeryn.BookManuscript.elementToHBox
 import druckeryn.Codex.ManuscriptToCodexWriteHead
 import documentStructure.BookElements.EnforceWidth
 import documentStructure.BookElements.RatioOfInitialPage
+import com.whitemagicsoftware.keentype.lib.KeenType;
 
 object jekyllAndHyde {
   def genBook(path: String) =
@@ -58,6 +59,10 @@ object jekyllAndHyde {
 
     val eofTrack = Track()
     var imgHandle: Option[Image[CombinedElements]] = None
+
+    val formula = "$$\\sigma=\\sqrt{\\sum\\limits_{i=1}^{k} p_i(x_i-\\mu)^2}$$"
+    val typesetter = new KeenType()
+    val svg = typesetter.toSvg(formula)
 
     val text = manuscript write {
       Chapter("Story of the Door")
@@ -162,6 +167,7 @@ object jekyllAndHyde {
     //   druckeryn.BookManuscript.defaultCodexSet(text, CodexStyle())
 
     // println(codex.getSourcePlainText)
+    println(svg)
     paginatedToPdf(codex, path)
     // press(text)
 }

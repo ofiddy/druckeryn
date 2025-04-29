@@ -42,6 +42,13 @@ object EB_Garamond_Font:
     eb_garamond_interlineDistance
   ) styleOf eb_garamond_regular_face
 
+  val eb_garamond_maths_face: Typeface = Typeface(
+    fp + "Garamond-Math.otf",
+    eb_garamond_gluemap,
+    eb_garamond_interwordGlue,
+    eb_garamond_interlineDistance
+  ) mathsOf eb_garamond_regular_face
+
   eb_garamond_italic_face italicOf eb_garamond_regular_face
   eb_garamond_bold_face boldOf eb_garamond_regular_face
   eb_garamond_boldItalic_face italicOf eb_garamond_bold_face
