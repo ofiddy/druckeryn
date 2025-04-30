@@ -10,7 +10,7 @@ final case class ImageStyling(
       () => Glue[A](0, 0, Integer.MAX_VALUE),
     spacingRight: [A] => () => Glue[A] = [A] =>
       () => Glue[A](0, 0, Integer.MAX_VALUE),
-    size: ImageSizeEnforcer = EnforceWidth(RatioOfInitialPage(0.8)),
+    size: ImageSizeEnforcer = EnforceWidth(RatioOfInitialPage(0.4)),
     spaceBefore: [A] => () => Glue[A] = [A] =>
       () => GuaranteedVerticalSpaceAbove(20),
     spaceAfter: [A] => () => Glue[A] = [A] => () => VerticalSpace[A](20)

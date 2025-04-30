@@ -60,7 +60,7 @@ object jekyllAndHyde {
     val eofTrack = Track()
     var imgHandle: Option[Image[CombinedElements]] = None
 
-    val formula = "$$\\sigma=\\sqrt{\\sum\\limits_{i=1}^{k} p_i(x_i-\\mu)^2}$$"
+    val formula = "$\\sigma=\\sqrt{\\sum\\limits_{i=1}^{k} p_i(x_i-\\mu)^2}$"
     val typesetter = new KeenType(false)
     val svg = typesetter.toSvg(formula)
 

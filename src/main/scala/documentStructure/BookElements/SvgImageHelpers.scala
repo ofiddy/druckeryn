@@ -12,6 +12,7 @@ object SvgImageHelpers:
     val loader = SVGLoader()
     val svgDoc = loader.load(File(filepath).toURI().toURL())
     Image[A](svgDoc, Nil)
+
   def ImageFromSVGString[A](str: String): Image[A] =
     val loader = SVGLoader()
     val stream = new ByteArrayInputStream(
