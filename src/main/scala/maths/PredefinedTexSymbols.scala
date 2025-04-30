@@ -3,8 +3,47 @@ package druckeryn.maths
 import druckeryn.NonLatinSymbols.lambda
 import druckeryn.NonLatinSymbols.Lambda
 
-trait UsesTexExpressionsAndPredefinedSymbols extends UsesTexExpressions:
-  extension (s: String) def unary_+ = TexControlCodeExp(s)
+trait UsesTexExpressionsAndPredefinedSymbols:
+  extension (s: String)
+    def unary_+ = TexAtomExp(s)
+    def unary_! = (e: DruckerynMathsExp) => UnaryOperationExp(s, e)
+
+  extension (e: DruckerynMathsExp)
+    infix def <(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("<", e, e2)
+    infix def lt(e2: DruckerynMathsExp): DruckerynMathsExp = e.<(e2)
+
+    infix def </(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("\\nless", e, e2)
+    infix def nlt(e2: DruckerynMathsExp): DruckerynMathsExp = e </ e2
+
+    infix def lte(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("\\leq", e, e2)
+    infix def ≤(e2: DruckerynMathsExp): DruckerynMathsExp = e lte e2
+    infix def <=(e2: DruckerynMathsExp): DruckerynMathsExp = e lte e2
+    infix def leq(e2: DruckerynMathsExp): DruckerynMathsExp = e lte e2
+    infix def lte2(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("\\leqslant", e, e2)
+
+    infix def nlte(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("\\nleq", e, e2)
+    infix def <=/(e2: DruckerynMathsExp): DruckerynMathsExp = e nlte e2
+    infix def ≤/(e2: DruckerynMathsExp): DruckerynMathsExp = e nlte e2
+    infix def nleq(e2: DruckerynMathsExp): DruckerynMathsExp = e nlte e2
+    infix def nleq2(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("\\nleqslant", e, e2)
+
+    infix def >(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp(">", e, e2)
+    infix def gt(e2: DruckerynMathsExp): DruckerynMathsExp = e > e2
+
+    infix def >/(e2: DruckerynMathsExp): DruckerynMathsExp =
+      BinaryOperationExp("", e, e2)
+
+  // An argument could be made that this method of providing a
+  // preset library ties the implementation too closely to TeX
+  // In practice, any pattern match for other functionality could
+  // easily match on specific variables (e.g. to translate varkappa to kappa)
 
   val alpha = +"alpha"
   val Alpha = +"Alpha"
@@ -120,3 +159,11 @@ trait UsesTexExpressionsAndPredefinedSymbols extends UsesTexExpressions:
   val Ψ = Psi
   val ω = omega
   val Ω = Omega
+
+  val + = !"+"
+  val - = !"-"
+  val not = !"\\neg"
+  val ¬ = not
+  val ! = !"!" // I love programming
+  val `#` = "\\#"
+  val primorial = `#`

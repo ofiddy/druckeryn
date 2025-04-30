@@ -87,13 +87,14 @@ import documentStructure.BookElements.EnforceWidth
 import documentStructure.BookElements.RatioOfInitialPage
 import documentStructure.BookElements.EnforceHeight
 import documentStructure.BookElements.AbsoluteSize
-import druckeryn.maths.UsesTexExpressions
 import com.whitemagicsoftware.keentype.lib.KeenType
 import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
+import druckeryn.maths.ManualExpression
+import druckeryn.maths.TexRenderer.toTex
 
-object mastersThesis extends UsesTexExpressions:
+object mastersThesis:
   def genBook(path: String) =
-    type MastersAddedElements = super.Exp
+    type MastersAddedElements = ManualExpression
 
     val manuscript: BookConcrete[MastersAddedElements] = BookConcrete()
     import manuscript._
@@ -1222,8 +1223,8 @@ object mastersThesis extends UsesTexExpressions:
             (finalQ, finalCurrent, wh)
 
           // Interpret as an SVG image
-          case e: Exp =>
-            val str = typesetter.toSvg("$" + e.toTex + "$")
+          case e: ManualExpression =>
+            val str = typesetter.toSvg("$" + toTex(e) + "$")
             val i = ImageFromSVGString[CombinedElements](str)
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =

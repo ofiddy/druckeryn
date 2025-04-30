@@ -1,27 +1,39 @@
 package druckeryn.maths
 
-trait UsesTexExpressions:
-  type exp <: Exp;
-  trait Exp:
-    def toTex: String
+trait DruckerynMathsExp
 
-  case class ManualExpression(
-      s: String,
-      superscript: Option[Exp] = None,
-      subscript: Option[Exp] = None
-  ) extends Exp:
-    def toTex = s
+trait CanBeAtom:
+  def superscript: Option[DruckerynMathsExp]
+  def subscript: Option[DruckerynMathsExp]
 
-  case class NumberExp(
-      n: Number,
-      superscript: Option[Exp] = None,
-      subscript: Option[Exp] = None
-  ) extends Exp:
-    def toTex = n.toString()
+case class ManualExpression(
+    s: String,
+    superscript: Option[DruckerynMathsExp] = None,
+    subscript: Option[DruckerynMathsExp] = None
+) extends DruckerynMathsExp
+    with CanBeAtom
 
-  case class TexControlCodeExp(
-      s: String,
-      superscript: Option[Exp] = None,
-      subscript: Option[Exp] = None
-  ) extends Exp:
-    def toTex = "\\" + s
+case class NumberExp(
+    n: Number,
+    superscript: Option[DruckerynMathsExp] = None,
+    subscript: Option[DruckerynMathsExp] = None
+) extends DruckerynMathsExp
+    with CanBeAtom
+
+case class TexAtomExp(
+    s: String,
+    superscript: Option[DruckerynMathsExp] = None,
+    subscript: Option[DruckerynMathsExp] = None
+) extends DruckerynMathsExp
+    with CanBeAtom
+
+case class UnaryOperationExp(
+    opString: String,
+    exp: DruckerynMathsExp
+) extends DruckerynMathsExp
+
+case class BinaryOperationExp(
+    opString: String,
+    lExp: DruckerynMathsExp,
+    rExp: DruckerynMathsExp
+) extends DruckerynMathsExp
