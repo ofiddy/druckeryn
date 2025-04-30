@@ -5,5 +5,23 @@ trait UsesTexExpressions:
   trait Exp:
     def toTex: String
 
-  class ManualExpression(s: String) extends Exp:
-    def toTex: String = s
+  case class ManualExpression(
+      s: String,
+      superscript: Option[Exp] = None,
+      subscript: Option[Exp] = None
+  ) extends Exp:
+    def toTex = s
+
+  case class NumberExp(
+      n: Number,
+      superscript: Option[Exp] = None,
+      subscript: Option[Exp] = None
+  ) extends Exp:
+    def toTex = n.toString()
+
+  case class TexControlCodeExp(
+      s: String,
+      superscript: Option[Exp] = None,
+      subscript: Option[Exp] = None
+  ) extends Exp:
+    def toTex = "\\" + s
