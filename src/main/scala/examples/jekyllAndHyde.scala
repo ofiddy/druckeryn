@@ -61,7 +61,7 @@ object jekyllAndHyde {
     var imgHandle: Option[Image[CombinedElements]] = None
 
     val formula = "$$\\sigma=\\sqrt{\\sum\\limits_{i=1}^{k} p_i(x_i-\\mu)^2}$$"
-    val typesetter = new KeenType()
+    val typesetter = new KeenType(false)
     val svg = typesetter.toSvg(formula)
 
     val text = manuscript write {
@@ -123,7 +123,8 @@ object jekyllAndHyde {
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }
-      imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
+      // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
+      VectorImageFromString(svg)
       P {
         set"But I have some more to say! I did everything right, and they indicted me!"
       }
@@ -167,7 +168,6 @@ object jekyllAndHyde {
     //   druckeryn.BookManuscript.defaultCodexSet(text, CodexStyle())
 
     // println(codex.getSourcePlainText)
-    println(svg)
     paginatedToPdf(codex, path)
     // press(text)
 }

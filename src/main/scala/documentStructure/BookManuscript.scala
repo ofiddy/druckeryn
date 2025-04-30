@@ -64,6 +64,7 @@ import documentStructure.BookElements.SvgImageHelpers.ImageFromSVG
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import com.github.weisj.jsvg.SVGDocument
+import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
 
 object BookManuscript:
 
@@ -233,6 +234,11 @@ object BookManuscript:
       > { -img }
       img
 
+    def VectorImageFromString(str: String): B ?=> Image[A | CombinedElements] =
+      val img = ImageFromSVGString[A | CombinedElements](str);
+      > { -img }
+      img
+
     def TeX: List[StringAwaitingFormatting] = List(
       "T",
       StringAwaitingFormatting(
@@ -243,7 +249,6 @@ object BookManuscript:
             kerning = -rsf.font.pointSize * 0.15f,
             xPointOffset = -rsf.font.pointSize * 0.15f
           )
-        // RichStringFormatting(font, 0, 0.225f * font.pointSize)
       ),
       "X"
     )
