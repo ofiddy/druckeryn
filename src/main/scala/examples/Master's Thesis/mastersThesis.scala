@@ -87,10 +87,15 @@ import documentStructure.BookElements.EnforceWidth
 import documentStructure.BookElements.RatioOfInitialPage
 import documentStructure.BookElements.EnforceHeight
 import documentStructure.BookElements.AbsoluteSize
+import druckeryn.maths.UsesTexExpressions
+import com.whitemagicsoftware.keentype.lib.KeenType
+import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
 
-object mastersThesis:
+object mastersThesis extends UsesTexExpressions:
   def genBook(path: String) =
-    val manuscript: BookConcrete[Nothing] = BookConcrete()
+    type MastersAddedElements = super.Exp
+
+    val manuscript: BookConcrete[MastersAddedElements] = BookConcrete()
     import manuscript._
     import manuscript.stringToInline
     type Macro = manuscript.Macro
@@ -102,12 +107,14 @@ object mastersThesis:
     given citations: mutable.IndexedBuffer[Citation] = mutable.IndexedBuffer()
     val track = Track()
 
-    var imgHandle: Option[Image[CombinedElements]] = None
+    var imgHandle: Option[Image[CombinedElements | MastersAddedElements]] = None
+
+    val typesetter = new KeenType(false)
 
     def P(
-        init: (BookConcrete[Nothing] ?=> ?)
-    ): BookConcrete[Nothing] ?=> ParagraphStyleSetter =
-      (b: BookConcrete[Nothing]) ?=>
+        init: (BookConcrete[MastersAddedElements] ?=> ?)
+    ): BookConcrete[MastersAddedElements] ?=> ParagraphStyleSetter =
+      (b: BookConcrete[MastersAddedElements]) ?=>
         val mostRecent = b.contents.toList.lastOption
         manuscript.P {
           if mostRecent.isDefined && mostRecent.get
@@ -497,7 +504,8 @@ object mastersThesis:
       P {
         set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation"""
       }
-      imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
+      // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
+      -ManualExpression("\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}")
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
@@ -1179,7 +1187,9 @@ object mastersThesis:
       -Bibliography()
     }
 
-    val codexStyle: CodexStyle[CombinedElements] =
+    type TotalElements = CombinedElements | MastersAddedElements
+
+    val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
         pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
           List(ContentTemplate((50, 30), (495, 730)))
@@ -1193,28 +1203,46 @@ object mastersThesis:
       )
 
     def setFunc[
-        A >: CombinedElements <: AnyRef,
+        A >: TotalElements <: AnyRef,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
           InlinableTextElementResolverWriteHead[A]
-    ]: ElementToHBoxSetter[CombinedElements, A, B] = wh ?=>
+    ]: ElementToHBoxSetter[TotalElements, A, B] = wh ?=>
       (e, overall, currentParagraph) =>
         e match
           case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
-            val ia = i.asInstanceOf[Image[CombinedElements]]
+            val ia = i.asInstanceOf[Image[TotalElements]]
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =
                 wh.getCodexWriteHead.imageStyle
                   .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
               )
             )
-            elementToHBox(using newWh)(ia, overall, currentParagraph)
-          case _ => elementToHBox(e, overall, currentParagraph)
+            val (finalQ, finalCurrent, wh2) =
+              elementToHBox(using newWh)(ia, overall, currentParagraph)
+            (finalQ, finalCurrent, wh)
 
-    val codex = manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
-      CombinedElements
+          // Interpret as an SVG image
+          case e: Exp =>
+            val str = typesetter.toSvg("$" + e.toTex + "$")
+            val i = ImageFromSVGString[CombinedElements](str)
+            val newWh = wh.updateCodexWriteHead(
+              wh.getCodexWriteHead.copy(imageStyle =
+                wh.getCodexWriteHead.imageStyle
+                  .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
+              )
+            )
+            val (finalQ, finalCurrent, _) =
+              setFunc(using newWh)(i, overall, currentParagraph)
+            (finalQ, finalCurrent, wh)
+
+          case e: CombinedElements =>
+            elementToHBox(e, overall, currentParagraph)
+
+    val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
+      TotalElements
     ]](
-      setFunc[CombinedElements, BookToCodexWriteHead[
-        CombinedElements
+      setFunc[TotalElements, BookToCodexWriteHead[
+        TotalElements
       ]]
     )(
       BookToCodexWriteHead(
