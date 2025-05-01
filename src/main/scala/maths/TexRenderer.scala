@@ -1,33 +1,67 @@
 package druckeryn.maths
 
 object TexRenderer:
-  def toTexPartial(f: DruckerynMathsExp => String): PartialFunction[
-    DruckerynMathsExp,
-    String
-  ] =
-    case m: ManualExpression =>
-      m.s + texSuperAndSubscripts(m, f)
-    case n: NumberExp         => n.n.toString() + texSuperAndSubscripts(n, f)
-    case t: TexAtomExp        => "\\" + t.s + texSuperAndSubscripts(t, f)
-    case u: UnaryOperationExp => u.opString + s"{${f(u.exp)}}"
-    case b: BinaryOperationExp =>
-      s"{${f(b.lExp)}} ${b.opString} {${f(b.rExp)}}"
+  def symbolToTexMap(original: String): String = original match
+    case "α" => "\\alpha"
+    case "Α" => "\\Alpha"
+    case "β" => "\\beta"
+    case "Β" => "\\Beta"
+    case "γ" => "\\gamma"
+    case "Γ" => "\\Gamma"
+    case "δ" => "\\delta"
+    case "Δ" => "\\Delta"
+    case "ε" => "\\epsilon"
+    case "ϵ" => "\\varepsilon"
+    case "Ε" => "\\Epsilon"
+    case "ζ" => "\\zeta"
+    case "Ζ" => "\\Zeta"
+    case "η" => "\\eta"
+    case "Η" => "\\Eta"
+    case "θ" => "\\theta"
+    case "Θ" => "\\Theta"
+    case "ϑ" => "\\vartheta"
+    case "ι" => "\\iota"
+    case "Ι" => "\\Iota"
+    case "κ" => "\\kappa"
+    case "Κ" => "\\Kappa"
+    case "ϰ" => "\\varkappa"
+    case "λ" => "\\lambda"
+    case "Λ" => "\\Lambda"
+    case "μ" => "\\mu"
+    case "Μ" => "\\Mu"
+    case "ν" => "\\nu"
+    case "Ν" => "\\Nu"
+    case "ξ" => "\\xi"
+    case "Ξ" => "\\Xi"
+    case "ο" => "\\omicron"
+    case "Ο" => "\\Omicron"
+    case "π" => "\\pi"
+    case "Π" => "\\Pi"
+    case "ϖ" => "\\varpi"
+    case "ρ" => "\\rho"
+    case "Ρ" => "\\Rho"
+    case "ϱ" => "\\varrho"
+    case "σ" => "\\sigma"
+    case "Σ" => "\\Sigma"
+    case "ς" => "\\varsigma"
+    case "τ" => "\\tau"
+    case "Τ" => "\\Tau"
+    case "υ" => "\\upsilon"
+    case "Υ" => "\\Upsilon"
+    case "ϕ" => "\\phi"
+    case "Φ" => "\\Phi"
+    case "φ" => "\\varphi"
+    case "χ" => "\\chi"
+    case "Χ" => "\\Chi"
+    case "ψ" => "\\psi"
+    case "Ψ" => "\\Psi"
+    case "ω" => "\\omega"
+    case "Ω" => "\\Omega"
 
-  def toTex(e: DruckerynMathsExp): String =
-    (toTexPartial(toTex) orElse { (e) =>
-      throw RuntimeException(
-        s"Enountered an Expression inside toTex not covered by the provided setting functions\n${e}"
-      )
-    })(e)
+    case "ϝ" => "\\digamma"
+    case "Ϝ" => "\\Digamma"
 
-  def texSuperAndSubscripts(
-      e: DruckerynMathsExp,
-      f: DruckerynMathsExp => String
-  ): String =
-    val (superscript, subscript) = e match
-      case a: CanBeAtom => (a.superscript, a.subscript)
-      case _            => (None, None)
+    case "¬" => "\\neg"
+    case "#" => "\\#"
 
-    "" + superscript.map(e => f(e)).getOrElse("") + subscript
-      .map(e => f(e))
-      .getOrElse("")
+    case _ => original
