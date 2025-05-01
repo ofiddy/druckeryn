@@ -126,4 +126,21 @@ object TexRenderer:
     case "∉" => "\\notin"
     case "|" => "\\mid"
 
+    case "±" => "\\pm"
+    case "∓" => "\\mp"
+    case "×" => "\\times"
+    case "÷" => "\\div"
+    case "*" => "\\ast"
+    case "★" => "\\star"
+    case "†" => "\\dagger"
+    case "‡" => "\\ddagger"
+    case "∩" => "\\cap"
+    case "∪" => "\\cup"
+    case "⊎" => "\\uplus"
+    case "⊓" => "\\sqcap"
+    case "⊔" => "\\sqcup"
+    case "∨" => "\\vee"
+    case "∧" => "\\wedge"
+    case "·" => "\\cdot"
+
     case _ => original

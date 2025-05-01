@@ -4,7 +4,7 @@ trait TexPredefinedExpressions:
   import druckeryn.maths.TexPredefinedSymbols.*
 
   extension [E: RegnellExp](e: E)
-    def !() = UnaryOpExpression(e, TexPredefinedSymbols.!)
+    def !() = UnaryOpExpression(e, `(!)`)
     def `#`() = UnaryOpExpression(e, primorial)
 
     infix def <[E2: RegnellExp](e2: E2) =
@@ -176,6 +176,52 @@ trait TexPredefinedExpressions:
     infix def mid[E2: RegnellExp](e2: E2) = e | e2
     infix def divides[E2: RegnellExp](e2: E2) = e | e2
 
+    infix def +[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(+)`, e, e2)
+    infix def -[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(-)`, e, e2)
+    infix def *[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(x)`, e, e2)
+    infix def asterisk[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(*)`, e, e2)
+    infix def /[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(/)`, e, e2)
+    
+    infix def +-[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(+-)`, e, e2)
+    infix def plusMinus[E2: RegnellExp](e2: E2) = e +- e2
+    infix def ±[E2: RegnellExp](e2: E2) = e +- e2
+    infix def -+[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(-+)`, e, e2)
+    infix def minusPlus[E2: RegnellExp](e2: E2) = e -+ e2
+    infix def ∓[E2: RegnellExp](e2: E2) = e -+ e2
+    
+    infix def star[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(star)`, e, e2)
+    infix def ★[E2: RegnellExp](e2: E2) = e star e2
+    infix def dagger[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(dagger)`, e, e2)
+    infix def doubleDagger[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(doubleDagger)`, e, e2)
+    infix def dDagger[E2: RegnellExp](e2: E2) = e doubleDagger e2
+
+    infix def intersection[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(intersection)`, e, e2)
+    infix def cap[E2: RegnellExp](e2: E2) = e intersection e2
+    infix def ∩[E2: RegnellExp](e2: E2) = e cap e2
+    infix def union[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(union)`, e, e2)
+    infix def cup[E2: RegnellExp](e2: E2) = e union e2
+    infix def ∪[E2: RegnellExp](e2: E2) = e union e2
+    infix def unionPlus[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(unionPlus)`, e, e2)
+    infix def ⊎[E2: RegnellExp](e2: E2) = e unionPlus e2
+    infix def multisetAddition[E2: RegnellExp](e2: E2) = e unionPlus e2
+
+    infix def squareCap[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(squareCap)`, e, e2)
+    infix def ⊓[E2: RegnellExp](e2: E2) = e squareCap e2
+    infix def squareCup[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(squareCup)`, e, e2)
+    infix def ⊔[E2: RegnellExp](e2: E2) = e squareCup e2
+
+    infix def \/[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(\\/)`, e, e2)
+    infix def ∨[E2: RegnellExp](e2: E2) = e \/ e2
+    infix def logicOr[E2: RegnellExp](e2: E2) = e \/ e2
+    infix def vee[E2: RegnellExp](e2: E2) = e \/ e2
+    infix def /\[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(/\\)`, e, e2)
+    infix def ∧[E2: RegnellExp](e2: E2) = e /\ e2
+    infix def logicAnd[E2: RegnellExp](e2: E2) = e /\ e2
+    infix def wedge[E2: RegnellExp](e2: E2) = e /\ e2
+
+    infix def dot[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(dot)`, e, e2)
+
+
 object TexPredefinedSymbols:
   extension (s: String)
     def unary_+ = SymbolExpression(s)
@@ -297,18 +343,15 @@ object TexPredefinedSymbols:
   val ω = omega
   val Ω = Omega
 
-  val + = +"+"
-  val plus = +
-  val - = +"-"
-  val minus = -
+  val `(+)` = +"+"
+  val `(-)` = +"-"
 
-  val ¬ = +"¬"
-  val notSym = ¬
-  val ! = +"!"
+  val `(¬)` = +"¬"
+  val `(!)` = +"!"
 
-  val positive = !(+)
-  val negative = !(-)
-  val not = !(notSym)
+  val positive = !(`(+)`)
+  val negative = !(`(-)`)
+  val not = !(`(¬)`)
   val `#` = +"#"
   val primorial = `#`
 
@@ -378,3 +421,20 @@ object TexPredefinedSymbols:
   val `(frown)` = +"⌢"
   val `(!in)` = +"∉"
   val `(|)` = +"|"
+
+  val `(+-)` = +"±"
+  val `(-+)` = +"∓"
+  val `(x)` = +"×"
+  val `(/)` = +"÷"
+  val `(*)` = +"*"
+  val `(star)` = +"★"
+  val `(dagger)` = +"†"
+  val `(doubleDagger)` = +"‡"
+  val `(intersection)` = +"∩"
+  val `(union)` = +"∪"
+  val `(unionPlus)` = +"⊎"
+  val `(squareCap)` = +"⊓"
+  val `(squareCup)` = +"⊔"
+  val `(\\/)` = +"∨"
+  val `(/\\)` = +"∧"
+  val `(dot)` = +"·"
