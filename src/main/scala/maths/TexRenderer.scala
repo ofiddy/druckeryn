@@ -143,4 +143,20 @@ object TexRenderer:
     case "∧" => "\\wedge"
     case "·" => "\\cdot"
 
+    case "♢"  => "\\diamond"
+    case "△"  => "\\bigtriangleup"
+    case "▽"  => "\\bigtriangledown"
+    case "◁"  => "\\triangleleft"
+    case "▷"  => "\\triangleright"
+    case "○"  => "\\bigcirc"
+    case "∙"  => "\\bullet"
+    case "⊕"  => "\\oplus"
+    case "⊖"  => "\\ominus"
+    case "⊗"  => "\\otimes"
+    case "⊘"  => "\\oslash"
+    case "⊙"  => "\\odot"
+    case "∘"  => "\\circ"
+    case "\\" => "\\setminus"
+    case "∐"  => "\\amalg"
+
     case _ => original

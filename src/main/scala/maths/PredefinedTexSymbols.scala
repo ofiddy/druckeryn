@@ -221,6 +221,47 @@ trait TexPredefinedExpressions:
 
     infix def dot[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(dot)`, e, e2)
 
+    infix def diamond[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(diamond)`, e, e2)
+    infix def ♢[E2: RegnellExp](e2: E2) = e diamond e2
+    infix def lozenge[E2: RegnellExp](e2: E2) = e ♢ e2
+    
+    infix def triangleUp[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(bigTriangleUp)`, e, e2)
+    infix def triangleDown[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(bigTriangleDown)`, e, e2)
+    infix def triangleLeft[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(triangleLeft)`, e, e2)
+    infix def triangleRight[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(triangleRight)`, e, e2)
+    infix def △[E2: RegnellExp](e2: E2) = e triangleUp e2
+    infix def ▽[E2: RegnellExp](e2: E2) = e triangleDown e2 
+    infix def ◁[E2: RegnellExp](e2: E2) = e triangleLeft e2
+    infix def ▷[E2: RegnellExp](e2: E2) = e triangleRight e2
+
+    infix def bigCircle[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(bigCircle)`, e, e2)
+    infix def ○[E2: RegnellExp](e2: E2) = e bigCircle e2
+    infix def bullet[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(bullet)`, e, e2)
+    infix def ∙[E2: RegnellExp](e2: E2) = e bullet e2
+    
+    infix def circlePlus[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(circlePlus)`, e, e2)
+    infix def ⊕[E2: RegnellExp](e2: E2) = e circlePlus e2
+    infix def oPlus[E2: RegnellExp](e2: E2) = e ⊕ e2
+    infix def circleMinus[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(circleMinus)`, e, e2)
+    infix def ⊖[E2: RegnellExp](e2: E2) = e circleMinus e2
+    infix def oMinus[E2: RegnellExp](e2: E2) = e ⊖ e2
+    infix def circleTimes[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(circleTimes)`, e, e2)
+    infix def ⊗[E2: RegnellExp](e2: E2) = e circleTimes e2
+    infix def oTimes[E2: RegnellExp](e2: E2) = e ⊗ e2
+    infix def circleSlash[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(circleSlash)`, e, e2)
+    infix def ⊘[E2: RegnellExp](e2: E2) = e circleSlash e2
+    infix def oSlash[E2: RegnellExp](e2: E2) = e ⊘ e2
+    infix def circleDot[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(circleDot)`, e, e2)
+    infix def ⊙[E2: RegnellExp](e2: E2) = e circleDot e2
+    infix def oDot[E2: RegnellExp](e2: E2) = e ⊙ e2
+
+    infix def circle[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(smallCircle)`, e, e2)
+    infix def ∘[E2: RegnellExp](e2: E2) = e circle e2
+    infix def \[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(setDifference)`, e, e2)
+    infix def setMinus[E2: RegnellExp](e2: E2) = e \ e2
+    infix def amalg[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(amalgamation)`, e, e2)
+    infix def ∐[E2: RegnellExp](e2: E2) = e amalg e2
+
 
 object TexPredefinedSymbols:
   extension (s: String)
@@ -438,3 +479,19 @@ object TexPredefinedSymbols:
   val `(\\/)` = +"∨"
   val `(/\\)` = +"∧"
   val `(dot)` = +"·"
+
+  val `(diamond)` = +"♢"
+  val `(bigTriangleUp)` = +"△"
+  val `(bigTriangleDown)` = +"▽"
+  val `(triangleLeft)` = +"◁"
+  val `(triangleRight)` = +"▷"
+  val `(bigCircle)` = +"○"
+  val `(bullet)` = +"∙"
+  val `(circlePlus)` = +"⊕"
+  val `(circleMinus)` = +"⊖"
+  val `(circleTimes)` = +"⊗"
+  val `(circleSlash)` = +"⊘"
+  val `(circleDot)` = +"⊙"
+  val `(smallCircle)` = +"∘"
+  val `(setDifference)` = +"\\"
+  val `(amalgamation)` = +"∐"
