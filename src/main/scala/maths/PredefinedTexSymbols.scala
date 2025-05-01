@@ -262,6 +262,22 @@ trait TexPredefinedExpressions:
     infix def amalg[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(amalgamation)`, e, e2)
     infix def ∐[E2: RegnellExp](e2: E2) = e amalg e2
 
+    infix def implies[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(rightArrowLong)`, e, e2)
+    infix def ==>[E2: RegnellExp](e2: E2) = e implies e2
+    infix def rightArrowLong[E2: RegnellExp](e2: E2) = e ==> e2
+    infix def longRightArrow[E2: RegnellExp](e2: E2) = e ==> e2
+    infix def rightArrow[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(rightArrow)`, e, e2)
+    
+    infix def leftArrowLong[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(leftArrowLong)`, e, e2)
+    infix def <==[E2: RegnellExp](e2: E2) = e leftArrowLong e2
+    infix def longLeftArrow[E2: RegnellExp](e2: E2) = e leftArrowLong e2
+    infix def leftArrow[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(leftArrow)`, e, e2)
+
+    infix def iff[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(leftRightArrowLong)`, e, e2)
+    infix def <==>[E2: RegnellExp](e2: E2) = e iff e2
+    infix def leftRightArrowLong[E2: RegnellExp](e2: E2) = e iff e2
+    infix def leftRightArrow[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(leftRightArrow)`, e, e2)
+    infix def <=>[E2: RegnellExp](e2: E2) = e leftRightArrow e2
 
 object TexPredefinedSymbols:
   extension (s: String)
@@ -464,7 +480,7 @@ object TexPredefinedSymbols:
   val `(in)` = +"∈"
   val `(smile)` = +"⌣"
   val `(|=)` = +"⊨"
-  val `(_|_)` = +"⊥"
+  val `(_|_)` = +"_|_"
   val `(||/)` = +"∦"
   val `(|><|)` = +"⋈"
   val `(-|)` = +"⊣"
@@ -505,3 +521,25 @@ object TexPredefinedSymbols:
   val `(smallCircle)` = +"∘"
   val `(setDifference)` = +"\\"
   val `(amalgamation)` = +"∐"
+
+  val `(exists)` = +"∃"
+  val `(!exists)` = +"∄"
+  val `(forall)` = +"∀"
+  val `(rightArrowLong)` = +"=⇒"
+  val `(rightArrow)` = +"⇒"
+  val `(leftArrowLong)` = +"⇐="
+  val `(leftArrow)` = +"⇐"
+  val `(leftRightArrowLong)` = +"⇐=⇒"
+  val `(leftRightArrow)` = +"⇔"
+  val `(top)` = +"⊤"
+  val `(bottom)` = +"⊥"
+  val `(notTurnstile)` = +"⊬"
+  val `(notDoubleTurnstile)` = +"⊭"
+  val `(.)` = +"."
+
+  val exists = [E1: RegnellExp, E2: RegnellExp] => (e1: E1) => (e2: E2) => 
+    BinaryOpExpression(`(.)`, UnaryOpExpression(`(exists)`, e1), e2)
+  val notExists = [E1: RegnellExp, E2: RegnellExp] => (e1: E1) => (e2: E2) => 
+    BinaryOpExpression(`(.)`, UnaryOpExpression(`(!exists)`, e1), e2)
+  val forall = [E1: RegnellExp, E2: RegnellExp] => (e1: E1) => (e2: E2) => 
+    BinaryOpExpression(`(.)`, UnaryOpExpression(`(forall)`, e1), e2)
