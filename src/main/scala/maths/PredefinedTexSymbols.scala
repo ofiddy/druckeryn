@@ -384,6 +384,16 @@ object TexPredefinedSymbols:
   val ω = omega
   val Ω = Omega
 
+  val emptySet = +"∅"
+  val setNatural = +"ℕ"
+  val setIntegers = +"ℤ"
+  val setRational = +"ℚ"
+  val setreal = +"ℝ"
+  val setComplex = +"ℂ"
+  val partialDerivative = +"𝜕"
+  val l2 = +"ℓ"
+  val del = +"∇"
+
   val `(+)` = +"+"
   val `(-)` = +"-"
 

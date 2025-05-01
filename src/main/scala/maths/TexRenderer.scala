@@ -159,4 +159,14 @@ object TexRenderer:
     case "\\" => "\\setminus"
     case "∐"  => "\\amalg"
 
+    case "∅"  => "\\emptyset"
+    case "ℕ"  => "\\N"
+    case "ℤ"  => "\\Z"
+    case "ℚ"  => "\\Q"
+    case "ℝ"  => "\\R"
+    case "ℂ"  => "\\C"
+    case "𝜕" => "\\partial"
+    case "ℓ"  => "\\ell"
+    case "∇"  => "\\nabla"
+
     case _ => original
