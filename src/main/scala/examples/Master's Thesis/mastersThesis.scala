@@ -89,12 +89,19 @@ import documentStructure.BookElements.EnforceHeight
 import documentStructure.BookElements.AbsoluteSize
 import com.whitemagicsoftware.keentype.lib.KeenType
 import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
-import druckeryn.maths.ManualExpression
-import druckeryn.maths.TexRenderer.toTex
+import druckeryn.maths.ManualTexExpression
+import druckeryn.maths.toTex
+import druckeryn.maths.given_RegnellExp_ManualTexExpression
+import druckeryn.maths.NumberExpression
+import druckeryn.maths.TexPredefinedExpressionsAndSymbols.alpha
+import druckeryn.maths.TexPredefinedExpressionsAndSymbols.<
+import druckeryn.maths.given_RegnellExp_NumberExpression
+import druckeryn.maths.given_RegnellExp_SymbolExpression
+import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 
 object mastersThesis:
   def genBook(path: String) =
-    type MastersAddedElements = ManualExpression
+    type MastersAddedElements = ManualTexExpression
 
     val manuscript: BookConcrete[MastersAddedElements] = BookConcrete()
     import manuscript._
@@ -506,7 +513,9 @@ object mastersThesis:
         set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation"""
       }
       // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
-      -ManualExpression("\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}")
+      -ManualTexExpression(
+        "\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}"
+      )
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
@@ -1223,8 +1232,8 @@ object mastersThesis:
             (finalQ, finalCurrent, wh)
 
           // Interpret as an SVG image
-          case e: ManualExpression =>
-            val str = typesetter.toSvg("$" + toTex(e) + "$")
+          case e: ManualTexExpression =>
+            val str = typesetter.toSvg("$" + e.toTex + "$")
             val i = ImageFromSVGString[CombinedElements](str)
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =
@@ -1238,6 +1247,8 @@ object mastersThesis:
 
           case e: CombinedElements =>
             elementToHBox(e, overall, currentParagraph)
+
+    println((NumberExpression(8) < alpha).toTex)
 
     val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
       TotalElements

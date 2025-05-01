@@ -64,4 +64,23 @@ object TexRenderer:
     case "¬" => "\\neg"
     case "#" => "\\#"
 
+    case "</"    => "\\nless"
+    case "<="    => "\\leq"
+    case "\\<"   => "\\leqslant"
+    case "<=/"   => "\\nleq"
+    case "\\<=/" => "\\nleqslant"
+
+    case ">/"    => "\\ngtr"
+    case ">="    => "\\geq"
+    case "/>"    => "\\geqslant"
+    case "\\>=/" => "\\ngeqslant"
+    case "≺"     => "\\prec"
+    case "≻"     => "\\succ"
+    case "⊀"     => "\\nprec"
+    case "⊁"     => "\nsucc"
+    case "≼"     => "\\preceq"
+    case "≽"     => "\\succeq"
+    case "⋠"     => "\\npreceq"
+    case "⋡"     => "\\nsucceq"
+
     case _ => original

@@ -3,47 +3,75 @@ package druckeryn.maths
 import druckeryn.NonLatinSymbols.lambda
 import druckeryn.NonLatinSymbols.Lambda
 
-trait UsesTexExpressionsAndPredefinedSymbols:
+object TexPredefinedExpressionsAndSymbols:
   extension (s: String)
     def unary_+ = SymbolExpression(s)
     def unary_! = [E: RegnellExp] => (e: E) => UnaryOpExpression(s, e)
 
-  // extension (e: DruckerynMathsExp)
-  //   infix def <(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("<", e, e2)
-  //   infix def lt(e2: DruckerynMathsExp): DruckerynMathsExp = e.<(e2)
+    
+  extension [E: RegnellExp](e: E)
+    infix def <[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2]("<", e, e2)
+    infix def lt[E2: RegnellExp](e2: E2) = e.<(e2)
 
-  //   infix def </(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("\\nless", e, e2)
-  //   infix def nlt(e2: DruckerynMathsExp): DruckerynMathsExp = e </ e2
+    infix def </[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2]("</", e, e2)
+    infix def nlt[E2: RegnellExp](e2: E2) = e </ e2
 
-  //   infix def lte(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("\\leq", e, e2)
-  //   infix def ≤(e2: DruckerynMathsExp): DruckerynMathsExp = e lte e2
-  //   infix def <=(e2: DruckerynMathsExp): DruckerynMathsExp = e lte e2
-  //   infix def leq(e2: DruckerynMathsExp): DruckerynMathsExp = e lte e2
-  //   infix def lte2(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("\\leqslant", e, e2)
+    infix def lte[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2]("<=", e, e2)
+    infix def ≤[E2: RegnellExp](e2: E2) = e lte e2
+    infix def <=[E2: RegnellExp](e2: E2) = e lte e2
+    infix def leq[E2: RegnellExp](e2: E2) = e lte e2
+    infix def lte2[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2]("\\<", e, e2)
 
-  //   infix def nlte(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("\\nleq", e, e2)
-  //   infix def <=/(e2: DruckerynMathsExp): DruckerynMathsExp = e nlte e2
-  //   infix def ≤/(e2: DruckerynMathsExp): DruckerynMathsExp = e nlte e2
-  //   infix def nleq(e2: DruckerynMathsExp): DruckerynMathsExp = e nlte e2
-  //   infix def nleq2(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("\\nleqslant", e, e2)
+    infix def nlte[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2]("<=/", e, e2)
+    infix def <=/[E2: RegnellExp](e2: E2) = e nlte e2
+    infix def ≤/[E2: RegnellExp](e2: E2) = e nlte e2
+    infix def nleq[E2: RegnellExp](e2: E2) = e nlte e2
+    infix def nlte2[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2]("\\<=/", e, e2)
 
-  //   infix def >(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp(">", e, e2)
-  //   infix def gt(e2: DruckerynMathsExp): DruckerynMathsExp = e > e2
+    infix def >[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2](">", e, e2)
+    infix def gt[E2: RegnellExp](e2: E2) = e > e2
 
-  //   infix def >/(e2: DruckerynMathsExp): DruckerynMathsExp =
-  //     BinaryOperationExp("", e, e2)
+    infix def >/[E2: RegnellExp](e2: E2) =
+      BinaryOpExpression[E, E2](">/", e, e2)
+    infix def ngt[E2: RegnellExp](e2: E2) = e >/ e2
 
-  // An argument could be made that this method of providing a
-  // preset library ties the implementation too closely to TeX
-  // In practice, any pattern match for other functionality could
-  // easily match on specific variables (e.g. to translate varkappa to kappa)
+    infix def gte[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2](">=", e, e2)
+    infix def >=[E2: RegnellExp](e2: E2) = e gte e2
+    infix def ≥[E2: RegnellExp](e2: E2) = e gte e2
+    infix def geq[E2: RegnellExp](e2: E2) = e gte e2
+    infix def gte2[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("/>", e, e2)
+
+    infix def ngte[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2](">=/", e, e2)
+    infix def >=/[E2: RegnellExp](e2: E2) = e ngte e2
+    infix def ≥/[E2: RegnellExp](e2: E2) = e ngte e2
+    infix def ngeq[E2: RegnellExp](e2: E2) = e ngte e2
+    infix def ngte2[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("\\>=/", e, e2)
+
+    infix def precedes[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("≺", e, e2)
+    infix def ≺[E2: RegnellExp](e2: E2) = e precedes e2
+    infix def succeeds[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("≻", e, e2)
+    infix def ≻[E2: RegnellExp](e2: E2) = e succeeds e2
+    infix def notPrecedes[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("⊀", e, e2)
+    infix def ⊀[E2: RegnellExp](e2: E2) = e notPrecedes e2
+    infix def notSucceeds[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("⊁", e, e2)
+    infix def ⊁[E2: RegnellExp](e2: E2) = e notPrecedes e2
+    infix def precedesEq [E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("≼", e, e2)
+    infix def ≼[E2: RegnellExp](e2: E2) = e precedesEq e2
+    infix def succeedsEq[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("≽", e, e2)
+    infix def ≽[E2: RegnellExp](e2: E2) = e succeedsEq e2
+    infix def notPrecedesEq[E2: RegnellExp](e2: E2) = BinaryOpExpression[E, E2]("⋠", e, e2)
+    infix def ⋠[E2: RegnellExp](e2: E2) = e notPrecedesEq e2
+    infix def notSucceedsEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("⋡", e, e2)
+    infix def ⋡[E2: RegnellExp](e2: E2) = e notSucceedsEq e2
+
+
 
   val alpha = +"α"
   val Alpha = +"Α"

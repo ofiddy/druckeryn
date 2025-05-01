@@ -50,3 +50,13 @@ case class UnaryOpExpression[E: RegnellExp](symbol: String, exp: E)
 given [E: RegnellExp]: RegnellExp[UnaryOpExpression[E]] with
   def toTex(e: UnaryOpExpression[E]): String =
     symbolToTexMap(e.symbol) + e.exp.toTex
+
+case class BinaryOpExpression[A: RegnellExp, B: RegnellExp](
+    symbol: String,
+    left: A,
+    right: B
+)
+
+given [A: RegnellExp, B: RegnellExp]: RegnellExp[BinaryOpExpression[A, B]] with
+  def toTex(e: BinaryOpExpression[A, B]): String =
+    e.left.toTex + " " + symbolToTexMap(e.symbol) + " " + e.right.toTex
