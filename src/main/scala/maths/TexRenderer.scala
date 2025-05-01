@@ -83,4 +83,23 @@ object TexRenderer:
     case "⋠"     => "\\npreceq"
     case "⋡"     => "\\nsucceq"
 
+    case "≪" => "\\ll"
+    case "⋘" => "\\lll"
+    case "≫" => "\\gg"
+    case "⋙" => "\\ggg"
+
+    case "⊂" => "\\subset"
+    case "⊄" => "\\not\\subset"
+    case "⊆" => "\\subseteq"
+    case "⊈" => "\\nsubseteq"
+    case "⊃" => "\\supset"
+    case "⊅" => "\\not\\supset"
+    case "⊇" => "\\supseteq"
+    case "⊉" => "\\nsupseteq"
+
+    case "⊏" => "\\sqsubset"
+    case "⊑" => "\\sqsubseteq"
+    case "⊐" => "\\sqsupset"
+    case "⊒" => "\\sqsupseteq"
+
     case _ => original

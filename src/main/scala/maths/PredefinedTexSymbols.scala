@@ -71,6 +71,54 @@ object TexPredefinedExpressionsAndSymbols:
     infix def notSucceedsEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("⋡", e, e2)
     infix def ⋡[E2: RegnellExp](e2: E2) = e notSucceedsEq e2
 
+    infix def lessLessThan[E2: RegnellExp](e2: E2) = BinaryOpExpression("≪", e, e2)
+    infix def <<[E2: RegnellExp](e2: E2) = e lessLessThan e2
+    infix def ≪[E2: RegnellExp](e2: E2) = e lessLessThan e2
+    infix def ltLt[E2: RegnellExp](e2: E2) = e lessLessThan e2
+    infix def muchLessThan[E2: RegnellExp](e2: E2) = e << e2
+    infix def lessLessLessThan[E2: RegnellExp](e2: E2) = BinaryOpExpression("⋘", e, e2)
+    infix def <<<[E2: RegnellExp](e2: E2) = e lessLessLessThan e2
+    infix def ⋘[E2: RegnellExp](e2: E2) = e <<< e2
+    infix def ltLtLt[E2: RegnellExp](e2: E2) = e <<< e2
+    infix def extremelyLessThan[E2: RegnellExp](e2: E2) = e <<< e2
+
+    infix def greaterGreaterThan[E2: RegnellExp](e2: E2) = BinaryOpExpression("≫", e, e2)
+    infix def >>[E2: RegnellExp](e2: E2) = e greaterGreaterThan e2
+    infix def ≫[E2: RegnellExp](e2: E2) = e greaterGreaterThan e2
+    infix def gtGt[E2: RegnellExp](e2: E2) = e >> e2
+    infix def muchGreaterThan[E2: RegnellExp](e2: E2) = e >> e2
+    infix def greaterGreaterGreaterThan[E2: RegnellExp](e2: E2) = BinaryOpExpression("⋙", e, e2)
+    infix def >>>[E2: RegnellExp](e2: E2) = e greaterGreaterGreaterThan e2
+    infix def ⋙[E2: RegnellExp](e2: E2) = e >>> e2
+    infix def gtGtGT[E2: RegnellExp](e2: E2) = e >>> e2
+    infix def extremelyGreaterThan[E2: RegnellExp](e2: E2) = e >>> e2
+
+    infix def properSubset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊂", e, e2)
+    infix def ⊂[E2: RegnellExp](e2: E2) = e properSubset e2
+    infix def notProperSubset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊄", e, e2)
+    infix def ⊄[E2: RegnellExp](e2: E2) = e notProperSubset e2
+    infix def subset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊆", e, e2)
+    infix def ⊆[E2: RegnellExp](e2: E2) = e subset e2
+    infix def notSubset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊈", e, e2)
+    infix def ⊈[E2: RegnellExp](e2: E2) = e notSubset e2
+
+    infix def properSuperset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊃", e, e2)
+    infix def ⊃[E2: RegnellExp](e2: E2) = e properSuperset e2
+    infix def notProperSuperset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊅", e, e2)
+    infix def ⊅[E2: RegnellExp](e2: E2) = e notProperSuperset e2
+    infix def superset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊇", e, e2)
+    infix def ⊇[E2: RegnellExp](e2: E2) = e superset e2
+    infix def notSuperset[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊉", e, e2)
+    infix def ⊉[E2: RegnellExp](e2: E2) = e notSuperset e2
+
+    infix def squareSub[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊏", e, e2)
+    infix def ⊏[E2: RegnellExp](e2: E2) = e squareSub e2
+    infix def squareSubEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊑", e, e2)
+    infix def ⊑[E2: RegnellExp](e2: E2) = e squareSubEq e2
+    infix def squareSuper[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊐", e, e2)
+    infix def ⊐[E2: RegnellExp](e2: E2) = e squareSuper e2
+    infix def squareSuperEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊒", e, e2)
+    infix def ⊒[E2: RegnellExp](e2: E2) = e squareSuperEq e2
 
 
   val alpha = +"α"
