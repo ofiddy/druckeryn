@@ -1,14 +1,6 @@
 package druckeryn.maths
 
-import druckeryn.NonLatinSymbols.lambda
-import druckeryn.NonLatinSymbols.Lambda
-
-object TexPredefinedExpressionsAndSymbols:
-  extension (s: String)
-    def unary_+ = SymbolExpression(s)
-    def unary_! = [E: RegnellExp] => (e: E) => UnaryOpExpression(s, e)
-
-    
+trait TexPredefinedExpressions:
   extension [E: RegnellExp](e: E)
     infix def <[E2: RegnellExp](e2: E2) =
       BinaryOpExpression[E, E2]("<", e, e2)
@@ -142,6 +134,10 @@ object TexPredefinedExpressionsAndSymbols:
     infix def =![E2: RegnellExp](e2: E2) = e notEq e2
     infix def ≠[E2: RegnellExp](e2: E2) = e notEq e2
 
+object TexPredefinedSymbols:
+  extension (s: String)
+    def unary_+ = SymbolExpression(s)
+    def unary_! = [E: RegnellExp] => (e: E) => UnaryOpExpression(s, e)
 
   val alpha = +"α"
   val Alpha = +"Α"

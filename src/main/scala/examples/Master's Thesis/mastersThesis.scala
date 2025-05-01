@@ -91,15 +91,15 @@ import com.whitemagicsoftware.keentype.lib.KeenType
 import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
 import druckeryn.maths.ManualTexExpression
 import druckeryn.maths.toTex
+import druckeryn.maths.TexPredefinedExpressions
 import druckeryn.maths.given_RegnellExp_ManualTexExpression
-import druckeryn.maths.NumberExpression
-import druckeryn.maths.TexPredefinedExpressionsAndSymbols.alpha
-import druckeryn.maths.TexPredefinedExpressionsAndSymbols.<
-import druckeryn.maths.given_RegnellExp_NumberExpression
+import druckeryn.maths.TexPredefinedSymbols._
 import druckeryn.maths.given_RegnellExp_SymbolExpression
+import druckeryn.maths.NumberExpression
+import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 
-object mastersThesis:
+object mastersThesis extends TexPredefinedExpressions:
   def genBook(path: String) =
     type MastersAddedElements = ManualTexExpression
 
@@ -1248,7 +1248,7 @@ object mastersThesis:
           case e: CombinedElements =>
             elementToHBox(e, overall, currentParagraph)
 
-    println((NumberExpression(8) < alpha).toTex)
+    println((NumberExpression(8) :=: (alpha squareSuperEq Xi)).toTex)
 
     val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
       TotalElements
