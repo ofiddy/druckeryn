@@ -45,18 +45,22 @@ given [
       + e.superscript.map(e2 => s"^{${e2.toTex}}").getOrElse("")
       + e.subscript.map(e2 => s"_{${e2.toTex}}").getOrElse("")
 
-case class UnaryOpExpression[E: RegnellExp](symbol: String, exp: E)
+case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
+    symbol: E1,
+    exp: E2
+)
 
-given [E: RegnellExp]: RegnellExp[UnaryOpExpression[E]] with
-  def toTex(e: UnaryOpExpression[E]): String =
-    symbolToTexMap(e.symbol) + e.exp.toTex
+given [O: RegnellExp, E: RegnellExp]: RegnellExp[UnaryOpExpression[O, E]] with
+  def toTex(e: UnaryOpExpression[O, E]): String =
+    e.symbol.toTex + " " + e.exp.toTex
 
-case class BinaryOpExpression[A: RegnellExp, B: RegnellExp](
-    symbol: String,
+case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
+    symbol: O,
     left: A,
     right: B
 )
 
-given [A: RegnellExp, B: RegnellExp]: RegnellExp[BinaryOpExpression[A, B]] with
-  def toTex(e: BinaryOpExpression[A, B]): String =
-    e.left.toTex + " " + symbolToTexMap(e.symbol) + " " + e.right.toTex
+given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
+    : RegnellExp[BinaryOpExpression[A, B, O]] with
+  def toTex(e: BinaryOpExpression[A, B, O]): String =
+    e.left.toTex + " " + e.symbol.toTex + " " + e.right.toTex

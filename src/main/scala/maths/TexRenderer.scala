@@ -111,4 +111,19 @@ object TexRenderer:
     case "∝" => "\\propto"
     case "≠" => "\\neq"
 
+    case "∥" => "\\parallel"
+    case "≍" => "\\asymp"
+    case "⊢" => "\\vdash"
+    case "∈" => "\\in"
+    case "⌣" => "\\smile"
+    case "⊨" => "\\models"
+    case "⊥" => "\\perp"
+    case "∦" => "\\nparallel"
+    case "⋈" => "\\bowtie"
+    case "⊣" => "\\dashv"
+    case "∋" => "\\ni"
+    case "⌢" => "\\frown"
+    case "∉" => "\\notin"
+    case "|" => "\\mid"
+
     case _ => original
