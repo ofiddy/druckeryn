@@ -102,4 +102,13 @@ object TexRenderer:
     case "⊐" => "\\sqsupset"
     case "⊒" => "\\sqsupseteq"
 
+    case "≐" => "\\doteq"
+    case "≡" => "\\equiv"
+    case "≈" => "\\approx"
+    case "≅" => "\\cong"
+    case "≃" => "\\simeq"
+    case "~" => "\\sim"
+    case "∝" => "\\propto"
+    case "≠" => "\\neq"
+
     case _ => original

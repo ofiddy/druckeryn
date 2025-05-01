@@ -120,6 +120,28 @@ object TexPredefinedExpressionsAndSymbols:
     infix def squareSuperEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("⊒", e, e2)
     infix def ⊒[E2: RegnellExp](e2: E2) = e squareSuperEq e2
 
+    infix def eq[E2: RegnellExp](e2: E2) = BinaryOpExpression("=", e, e2)
+    infix def :=:[E2: RegnellExp](e2: E2) = e eq e2
+
+    infix def eqDot[E2: RegnellExp](e2: E2) = BinaryOpExpression("≐", e, e2)
+    infix def ≐[E2: RegnellExp](e2: E2) = e eqDot e2
+    infix def equivalent[E2: RegnellExp](e2: E2) = BinaryOpExpression("≡", e, e2)
+    infix def ≡[E2: RegnellExp](e2: E2) = e equivalent e2
+    infix def approximately[E2: RegnellExp](e2: E2) = BinaryOpExpression("≈", e, e2)
+    infix def ≈[E2: RegnellExp](e2: E2) = e approximately e2
+    infix def congruent[E2: RegnellExp](e2: E2) = BinaryOpExpression("≅", e, e2)
+    infix def eqTilde[E2: RegnellExp](e2: E2) = e congruent e2
+    infix def ≅[E2: RegnellExp](e2: E2) = e congruent e2
+    infix def similarEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("≃", e, e2)
+    infix def ≃[E2: RegnellExp](e2: E2) = e similarEq e2
+    infix def similar[E2: RegnellExp](e2: E2) = BinaryOpExpression("~", e, e2)
+    infix def ~[E2: RegnellExp](e2: E2) = e similar e2
+    infix def proportional[E2: RegnellExp](e2: E2) = BinaryOpExpression("∝", e, e2)
+    infix def ∝[E2: RegnellExp](e2: E2) = e proportional e2
+    infix def notEq[E2: RegnellExp](e2: E2) = BinaryOpExpression("≠", e, e2)
+    infix def =![E2: RegnellExp](e2: E2) = e notEq e2
+    infix def ≠[E2: RegnellExp](e2: E2) = e notEq e2
+
 
   val alpha = +"α"
   val Alpha = +"Α"
