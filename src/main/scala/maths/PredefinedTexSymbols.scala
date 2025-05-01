@@ -142,6 +142,39 @@ trait TexPredefinedExpressions:
     infix def parallel[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(||)`, e, e2)
     infix def ∥[E2: RegnellExp](e2: E2) = e parallel e2
     infix def ||[E2: RegnellExp](e2: E2) = e parallel e2
+    infix def asymp[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(asymp)`, e, e2)
+    infix def ≍[E2: RegnellExp](e2: E2) = e asymp e2
+    infix def |-[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(|-)`, e, e2)
+    infix def ⊢[E2: RegnellExp](e2: E2) = e |- e2
+    infix def in[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(in)`, e, e2)
+    infix def ∈[E2: RegnellExp](e2: E2) = e in e2
+    infix def elemOf[E2: RegnellExp](e2: E2) = e in e2
+    infix def smile[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(smile)`, e, e2)
+    infix def ⌣[E2: RegnellExp](e2: E2) = e smile e2
+    infix def |=[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(|=)`, e, e2)
+    infix def models[E2: RegnellExp](e2: E2) = e |= e2
+    infix def ⊨[E2: RegnellExp](e2: E2) = e |= e2
+    infix def perp[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(_|_)`, e, e2)
+    infix def ⊥[E2: RegnellExp](e2: E2) = e perp e2
+
+    infix def notParallel[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(||/)`, e, e2)
+    infix def ||/[E2: RegnellExp](e2: E2) = e notParallel e2
+    infix def ∦[E2: RegnellExp](e2: E2) = e ||/ e2
+    infix def bowtie[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(|><|)`, e, e2)
+    infix def |><|[E2: RegnellExp](e2: E2) = e bowtie e2
+    infix def ⋈[E2: RegnellExp](e2: E2) = e |><| e2
+    infix def -|[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(-|)`, e, e2)
+    infix def ⊣[E2: RegnellExp](e2: E2) = e -| e2
+    infix def owns[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(owns)`, e, e2)
+    infix def ni[E2: RegnellExp](e2: E2) = e owns e2
+    infix def ∋[E2: RegnellExp](e2: E2) = e owns e2
+    infix def frown[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(frown)`, e, e2)
+    infix def ⌢[E2: RegnellExp](e2: E2) = e frown e2
+    infix def notIn[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(!in)`, e, e2)
+    infix def ∉[E2: RegnellExp](e2: E2) = e notIn e2
+    infix def |[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(|)`, e, e2)
+    infix def mid[E2: RegnellExp](e2: E2) = e | e2
+    infix def divides[E2: RegnellExp](e2: E2) = e | e2
 
 object TexPredefinedSymbols:
   extension (s: String)
