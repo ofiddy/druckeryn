@@ -646,3 +646,5 @@ object TexPredefinedSymbols:
   val product = BigPreceedingOperator(`(prod)`, EmptyExpression(), EmptyExpression(), false)
   val bigIntersection = BigPreceedingOperator(`(bigIntersection)`, EmptyExpression(), EmptyExpression(), false)
   val bigUnion = BigPreceedingOperator(`(bigUnion)`, EmptyExpression(), EmptyExpression(), false)
+  val sqrt = [E: RegnellExp] => (e: E) => RootExpression(NumberExpression(2), e)
+  val root = (n: Int) => [E: RegnellExp] => (e: E) => RootExpression((NumberExpression(n)), e)

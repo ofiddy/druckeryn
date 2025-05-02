@@ -53,7 +53,7 @@ case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
 
 given [O: RegnellExp, E: RegnellExp]: RegnellExp[UnaryOpExpression[O, E]] with
   def toTex(e: UnaryOpExpression[O, E]): String =
-    s"${e.symbol.toTex}}" + " " + s"{${e.exp.toTex}}"
+    s"{${e.symbol.toTex}}" + " " + s"{${e.exp.toTex}}}"
 
 case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -64,7 +64,7 @@ case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
 given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
     : RegnellExp[BinaryOpExpression[A, B, O]] with
   def toTex(e: BinaryOpExpression[A, B, O]): String =
-    s"{${e.left.toTex}}" + " " + e.symbol.toTex + " " + s"{${e.right.toTex}}"
+    s"{{${e.left.toTex}}" + " " + e.symbol.toTex + " " + s"{${e.right.toTex}}}"
 
 case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -80,11 +80,16 @@ case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
 given [U: RegnellExp, L: RegnellExp, O: RegnellExp]
     : RegnellExp[BigPreceedingOperator[U, L, O]] with
   def toTex(e: BigPreceedingOperator[U, L, O]): String =
-    e.symbol.toTex + (if e.sideLimits then "\\nolimits"
-                      else "\\limits")
+    "{" + e.symbol.toTex + (if e.sideLimits then "\\nolimits"
+                            else "\\limits")
       + s"_{${e.lowerLimit.toTex}}"
-      + s"^{${e.upperLimit.toTex}}"
+      + s"^{${e.upperLimit.toTex}}" + "}"
 
 case class EmptyExpression()
 given RegnellExp[EmptyExpression] with
   def toTex(e: EmptyExpression) = ""
+
+case class RootExpression[N: RegnellExp, E: RegnellExp](numRoot: N, exp: E)
+given [N: RegnellExp, E: RegnellExp]: RegnellExp[RootExpression[N, E]] with
+  def toTex(e: RootExpression[N, E]): String =
+    s"{\\root {${e.numRoot.toTex}} \\of {${e.exp.toTex}}}"

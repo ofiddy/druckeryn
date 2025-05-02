@@ -30,6 +30,7 @@ import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
 import druckeryn.maths.SymbolExpression
 import druckeryn.maths.given_RegnellExp_EmptyExpression
+import druckeryn.maths.given_RegnellExp_RootExpression
 
 object MathsPlayground:
   def genBook() =
@@ -78,6 +79,8 @@ object MathsPlayground:
       -Equation.toEq(
         (bigUnion from n)((integral to n)((!(`partialDerivative`))(n)))
       )
+      -Equation.toEq(sqrt(numEx(100) + +"2x"))
+      -Equation.toEq(root(2)(phi2))
     }
 
     val typesetter = new KeenType(false)
