@@ -183,4 +183,11 @@ object TexRenderer:
     case "⊬"   => "\\nvdash"
     case "⊭"   => "\\nvDash"
 
+    case "→"  => "\\rightarrow"
+    case "-→" => "\\longrightarrow"
+    case "↦"  => "\\mapsto"
+    case "←"  => "\\leftarrow"
+    case "←-" => "\\longleftarrow"
+    case "-↦" => "\\longmapsto"
+
     case _ => original

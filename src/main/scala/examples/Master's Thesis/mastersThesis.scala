@@ -106,6 +106,7 @@ import druckeryn.maths.TexPredefinedExpressions.==>
 import druckeryn.maths.TexPredefinedExpressions./\
 import druckeryn.maths.given_RegnellExp_UnaryOpExpression
 import druckeryn.maths.RegnellExp
+import druckeryn.maths.TexPredefinedExpressions.<==>
 
 object mastersThesis:
   def genBook(path: String) =
@@ -538,16 +539,10 @@ object mastersThesis:
         )
       )
       -Equation.toEq(
-        ManualTexExpression(
-          exists(SymbolExpression("x"))(alpha ==> beta /\ gamma).toTex
-        )
-      );
+        exists(x)(alpha ==> beta /\ gamma)
+      )
       -Equation.toEq(
-        BinaryOpExpression(
-          `(.)`,
-          SymbolExpression("x"),
-          alpha ==> beta /\ gamma
-        )
+        (¬(p)) /\ ¬(q ==> (s <==> `(top)`))
       )
 
       P {

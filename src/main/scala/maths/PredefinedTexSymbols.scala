@@ -279,6 +279,22 @@ object TexPredefinedExpressions:
     infix def leftRightArrow[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(leftRightArrow)`, e, e2)
     infix def <=>[E2: RegnellExp](e2: E2) = e leftRightArrow e2
 
+    infix def ->[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(->)`, e, e2)
+    infix def rightSingleArrow[E2: RegnellExp](e2: E2) = e -> e2
+    infix def →[E2: RegnellExp](e2: E2) = e -> e2
+    infix def -->[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(-->)`, e, e2)
+    infix def rightSingleArrowLong[E2: RegnellExp](e2: E2) = e --> e2
+    infix def |->[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(|->)`, e, e2)
+    infix def ↦[E2: RegnellExp](e2: E2) = e |-> e2
+    infix def rightBarSingleArrow[E2: RegnellExp](e2: E2) = e |-> e2
+    infix def mapsTo[E2: RegnellExp](e2: E2) = e |-> e2
+    infix def |-->[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(|-->)`, e, e2)
+    infix def rightBarSingleArrowLong[E2: RegnellExp](e2: E2) = e |--> e2
+    infix def leftSingleArrow[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(<-)`, e, e2)
+    infix def `<-`[E2: RegnellExp](e2: E2) = e leftSingleArrow e2
+    infix def <--[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(<--)`, e, e2)
+    infix def leftSingleArrowLong[E2: RegnellExp](e2: E2) = e <-- e2
+
 object TexPredefinedSymbols:
   extension (s: String)
     def unary_+ = SymbolExpression(s)
@@ -400,6 +416,59 @@ object TexPredefinedSymbols:
   val ω = omega
   val Ω = Omega
 
+  val a = +"a"
+  val b = +"b"
+  val c = +"c"
+  val d = +"d"
+  val e = +"e"
+  val f = +"f"
+  val g = +"g"
+  val h = +"h"
+  val i = +"i"
+  val j = +"j"
+  val k = +"k"
+  val l = +"l"
+  val m = +"m"
+  val n = +"n"
+  val o = +"o"
+  val p = +"p"
+  val q = +"q"
+  val r = +"r"
+  val s = +"s"
+  val t = +"t"
+  val u = +"u"
+  val v = +"v"
+  val w = +"w"
+  val x = +"x"
+  val y = +"y"
+  val z = +"z"
+  val A = +"A"
+  val B = +"B"
+  val C = +"C"
+  val D = +"D"
+  val E = +"E"
+  val F = +"F"
+  val G = +"G"
+  val H = +"H"
+  val I = +"I"
+  val J = +"J"
+  val K = +"K"
+  val L = +"L"
+  val M = +"M"
+  val N = +"N"
+  val O = +"O"
+  val P = +"P"
+  val Q = +"Q"
+  val R = +"R"
+  val S = +"S"
+  val T = +"T"
+  val U = +"U"
+  val V = +"V"
+  val W = +"W"
+  val X = +"X"
+  val Y = +"Y"
+  val Z = +"Z"
+
   val emptySet = +"∅"
   val setNatural = +"ℕ"
   val setIntegers = +"ℤ"
@@ -419,6 +488,7 @@ object TexPredefinedSymbols:
   val positive = !(`(+)`)
   val negative = !(`(-)`)
   val not = !(`(¬)`)
+  val ¬ = not
   val `#` = +"#"
   val primorial = `#`
 
@@ -526,16 +596,29 @@ object TexPredefinedSymbols:
   val `(!exists)` = +"∄"
   val `(forall)` = +"∀"
   val `(rightArrowLong)` = +"=⇒"
+  val `(==>)` = `(rightArrowLong)`
   val `(rightArrow)` = +"⇒"
+  val `(=>)` = `(rightArrow)`
   val `(leftArrowLong)` = +"⇐="
+  val `(<==)` = `(leftArrowLong)`
   val `(leftArrow)` = +"⇐"
   val `(leftRightArrowLong)` = +"⇐=⇒"
+  val `(<===>)` = `(leftRightArrowLong)`
   val `(leftRightArrow)` = +"⇔"
+  val `(<=>)` = `(leftRightArrow)`
   val `(top)` = +"⊤"
   val `(bottom)` = +"⊥"
   val `(notTurnstile)` = +"⊬"
   val `(notDoubleTurnstile)` = +"⊭"
   val `(.)` = +"."
+
+  val `(->)` = +"→"
+  val `(-->)` = +"-→"
+  val `(mapsTo)` = +"↦"
+  val `(|->)` = `(mapsTo)`
+  val `(<-)` = +"←"
+  val `(<--)` = +"←-"
+  val `(|-->)` = +"-↦"
 
   val exists = [E1: RegnellExp] => (e1: E1) => [E2: RegnellExp] => (e2: E2) => 
     BinaryOpExpression(`(.)`, UnaryOpExpression(`(exists)`, e1), e2)
