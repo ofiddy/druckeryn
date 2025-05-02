@@ -1,6 +1,6 @@
 package druckeryn.maths
 
-trait TexPredefinedExpressions:
+object TexPredefinedExpressions:
   import druckeryn.maths.TexPredefinedSymbols.*
 
   extension [E: RegnellExp](e: E)
@@ -537,9 +537,11 @@ object TexPredefinedSymbols:
   val `(notDoubleTurnstile)` = +"⊭"
   val `(.)` = +"."
 
-  val exists = [E1: RegnellExp, E2: RegnellExp] => (e1: E1) => (e2: E2) => 
+  val exists = [E1: RegnellExp] => (e1: E1) => [E2: RegnellExp] => (e2: E2) => 
     BinaryOpExpression(`(.)`, UnaryOpExpression(`(exists)`, e1), e2)
-  val notExists = [E1: RegnellExp, E2: RegnellExp] => (e1: E1) => (e2: E2) => 
+  val notExists = [E1: RegnellExp] => (e1: E1) => [E2: RegnellExp] => (e2: E2) => 
     BinaryOpExpression(`(.)`, UnaryOpExpression(`(!exists)`, e1), e2)
-  val forall = [E1: RegnellExp, E2: RegnellExp] => (e1: E1) => (e2: E2) => 
+  val forall = [E1: RegnellExp] => (e1: E1) => [E2: RegnellExp] => (e2: E2) => 
     BinaryOpExpression(`(.)`, UnaryOpExpression(`(forall)`, e1), e2)
+
+  val real = BinaryOpExpression(`(.)`, `(leftArrow)`, `(rightArrow)`)

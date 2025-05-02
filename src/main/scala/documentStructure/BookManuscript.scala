@@ -65,6 +65,16 @@ import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import com.github.weisj.jsvg.SVGDocument
 import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
+import druckeryn.maths.ManualTexExpression
+import druckeryn.maths.RegnellExp
+import druckeryn.maths.given_RegnellExp_ManualTexExpression
+import druckeryn.maths.NumberExpression
+import druckeryn.maths.BinaryOpExpression
+import druckeryn.maths.SymbolExpression
+import druckeryn.maths.given_RegnellExp_NumberExpression
+import druckeryn.maths.given_RegnellExp_SymbolExpression
+import druckeryn.maths.given_RegnellExp_BinaryOpExpression
+import druckeryn.maths.toTex
 
 object BookManuscript:
 
@@ -95,6 +105,25 @@ object BookManuscript:
         > {
           composedList.foreach(-_)
         }
+
+    // trait RegnellWrappable[E]:
+    //   def wrap(e: E): RegnellEquationWrapper[E]
+    // extension [E: RegnellWrappable](e: E)
+    //   def wrap = summon[RegnellWrappable[E]].wrap(e)
+
+    // given RegnellWrappable[ManualTexExpression] with
+    //   def wrap(e: ManualTexExpression) = RegnellEquationWrapper(e)
+
+    // given RegnellWrappable[NumberExpression] with
+    //   def wrap(e: NumberExpression) = RegnellEquationWrapper(e)
+
+    // val x = RegnellEquationWrapper(
+    //   BinaryOpExpression(
+    //     SymbolExpression("+"),
+    //     NumberExpression(2),
+    //     NumberExpression(2)
+    //   )
+    // )
 
     // Encapsulated to prevent other potential ArrayBuffers being used as list depths
     case class ListDepth(ds: mutable.ArrayBuffer[Int])

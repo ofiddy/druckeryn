@@ -172,7 +172,7 @@ object TexRenderer:
     case "∃"   => "\\exists"
     case "∄"   => "\\nexists"
     case "∀"   => "\\forall"
-    case "=⇒"  => "\\implies"
+    case "=⇒"  => "\\Longrightarrow"
     case "⇒"   => "\\Rightarrow"
     case "⇐="  => "\\Longleftarrow"
     case "⇐"   => "\\Leftarrow"

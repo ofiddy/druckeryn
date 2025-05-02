@@ -16,6 +16,7 @@ import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.Codex.CodexStyle
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.maths.given_RegnellExp_ManualTexExpression
 
 @main def basicPress(): Unit =
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")

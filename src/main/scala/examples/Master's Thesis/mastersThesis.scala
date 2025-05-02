@@ -90,6 +90,7 @@ import documentStructure.BookElements.AbsoluteSize
 import com.whitemagicsoftware.keentype.lib.KeenType
 import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
 import druckeryn.maths.ManualTexExpression
+import druckeryn.maths.BinaryOpExpression
 import druckeryn.maths.toTex
 import druckeryn.maths.TexPredefinedExpressions
 import druckeryn.maths.given_RegnellExp_ManualTexExpression
@@ -98,14 +99,32 @@ import druckeryn.maths.given_RegnellExp_SymbolExpression
 import druckeryn.maths.NumberExpression
 import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_BinaryOpExpression
+import druckeryn.maths.TexPredefinedExpressions.squareSuperEq
+import druckeryn.maths.TexPredefinedExpressions.:=:
+import druckeryn.maths.SymbolExpression
+import druckeryn.maths.TexPredefinedExpressions.==>
+import druckeryn.maths.TexPredefinedExpressions./\
+import druckeryn.maths.given_RegnellExp_UnaryOpExpression
+import druckeryn.maths.RegnellExp
 
-object mastersThesis extends TexPredefinedExpressions:
+object mastersThesis:
   def genBook(path: String) =
-    type MastersAddedElements = ManualTexExpression
+    val e = exists(SymbolExpression("x"))(alpha ==> beta /\ gamma)
 
-    val manuscript: BookConcrete[MastersAddedElements] = BookConcrete()
+    // https://stackoverflow.com/questions/49239911/list-of-classes-implementing-a-certain-typeclass
+    // Thanks to Andrey Tyukin for this pattern
+    case class Equation[A](a: A, toTexInst: RegnellExp[A]):
+      def toTex: String = toTexInst.toTex(a)
+    object Equation:
+      def toEq[A: RegnellExp](a: A): Equation[A] =
+        Equation(a, summon[RegnellExp[A]])
+
+    type MastersAddedElements = Equation[?]
+
+    val manuscript = BookConcrete[MastersAddedElements]()
     import manuscript._
     import manuscript.stringToInline
+    import manuscript.unary_-
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>
 
@@ -513,8 +532,22 @@ object mastersThesis extends TexPredefinedExpressions:
         set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation"""
       }
       // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
-      -ManualTexExpression(
-        "\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}"
+      -Equation.toEq(
+        ManualTexExpression(
+          "\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}"
+        )
+      )
+      -Equation.toEq(
+        ManualTexExpression(
+          exists(SymbolExpression("x"))(alpha ==> beta /\ gamma).toTex
+        )
+      );
+      -Equation.toEq(
+        BinaryOpExpression(
+          `(.)`,
+          SymbolExpression("x"),
+          alpha ==> beta /\ gamma
+        )
       )
 
       P {
@@ -1232,7 +1265,7 @@ object mastersThesis extends TexPredefinedExpressions:
             (finalQ, finalCurrent, wh)
 
           // Interpret as an SVG image
-          case e: ManualTexExpression =>
+          case e: Equation[?] =>
             val str = typesetter.toSvg("$" + e.toTex + "$")
             val i = ImageFromSVGString[CombinedElements](str)
             val newWh = wh.updateCodexWriteHead(
@@ -1247,8 +1280,6 @@ object mastersThesis extends TexPredefinedExpressions:
 
           case e: CombinedElements =>
             elementToHBox(e, overall, currentParagraph)
-
-    println((NumberExpression(8) :=: (alpha squareSuperEq Xi)).toTex)
 
     val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
       TotalElements
