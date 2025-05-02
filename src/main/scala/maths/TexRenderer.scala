@@ -192,7 +192,8 @@ object TexRenderer:
     case "←-" => "\\longleftarrow"
     case "-↦" => "\\longmapsto"
 
-    case "sumΣ" => "\\sum"
-    case "∫"    => "\\int"
+    case "sumΣ"  => "\\sum"
+    case "∫"     => "\\int"
+    case "prodΠ" => "\\prod"
 
     case _ => original

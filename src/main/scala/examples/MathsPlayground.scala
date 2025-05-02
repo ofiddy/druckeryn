@@ -28,6 +28,8 @@ import druckeryn.maths.given_RegnellExp_UnaryOpExpression
 import druckeryn.maths.numEx
 import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
+import druckeryn.maths.SymbolExpression
+
 object MathsPlayground:
   def genBook() =
     case class Equation[A](a: A, toTexInst: RegnellExp[A]):
@@ -65,7 +67,10 @@ object MathsPlayground:
           0
         )) to infinity)((δ ⊕ +"C") over (e |><| lambda))
       )
-      -Equation.toEq((integral to (+"2π") from (numEx(0)))(x + Alpha))
+      -Equation.toEq((integral to (+"2π") from (numEx(0)))(x + Upsilon))
+      -Equation.toEq(
+        (product to j from (i :=: numEx(0)))((!(+"2x"))(x))
+      )
     }
 
     val typesetter = new KeenType(false)
@@ -80,6 +85,7 @@ object MathsPlayground:
           // Interpret as an SVG image
           case e: Equation[?] =>
             val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
+            println(e.toTex)
             val i = ImageFromSVGString[CombinedElements](str)
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =

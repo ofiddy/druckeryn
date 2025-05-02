@@ -239,7 +239,7 @@ object BookManuscript:
     def Bolded(is: MixedInline*) = Font(_ printed Bold)(is*)
     def Italicised(is: MixedInline*) = Font(_ printed Italic)(is*)
     def b(is: MixedInline*) = Bolded(is*)
-    def i(is: MixedInline*) = Italicised(is*)
+    // def i(is: MixedInline*) = Italicised(is*)
     def Monospace(is: MixedInline*) = Font(_ printed UnstyledMono)(is*)
     def SmallCaps(is: MixedInline*) =
       WithFormatting(_.copy(smallCaps = true))(
