@@ -300,6 +300,10 @@ object TexPredefinedExpressions:
 
     infix def over[E2: RegnellExp](e2: E2) = BinaryOpExpression(+"\\over", e, e2)
 
+    infix def ^[E2: RegnellExp](e2: E2) = SuperAndSubscriptedExpression(e, e2, EmptyExpression())
+    infix def __[E2: RegnellExp](e2: E2) = SuperAndSubscriptedExpression(e, EmptyExpression(), e2)
+    infix def __^[E2: RegnellExp, E3: RegnellExp](e2: E2, e3: E3) = SuperAndSubscriptedExpression(e, e3, e2)
+
 object TexPredefinedSymbols:
   extension (s: String)
     def unary_+ = SymbolExpression(s)

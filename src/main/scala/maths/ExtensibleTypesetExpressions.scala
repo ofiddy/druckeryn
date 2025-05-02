@@ -34,7 +34,7 @@ case class SuperAndSubscriptedExpression[
     O: RegnellExp,
     P: RegnellExp,
     B: RegnellExp
-](original: O, superscript: Option[P] = None, subscript: Option[P] = None)
+](original: O, superscript: P, subscript: B)
 
 given [
     O: RegnellExp,
@@ -43,8 +43,8 @@ given [
 ]: RegnellExp[SuperAndSubscriptedExpression[O, P, B]] with
   def toTex(e: SuperAndSubscriptedExpression[O, P, B]): String =
     s"{${e.original.toTex}}"
-      + e.superscript.map(e2 => s"^{${e2.toTex}}").getOrElse("")
-      + e.subscript.map(e2 => s"_{${e2.toTex}}").getOrElse("")
+      + s"^{${e.superscript.toTex}}"
+      + s"_{${e.subscript.toTex}}" + " "
 
 case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
     symbol: E1,
