@@ -195,5 +195,7 @@ object TexRenderer:
     case "sumΣ"  => "\\sum"
     case "∫"     => "\\int"
     case "prodΠ" => "\\prod"
+    case "big∩"  => "\\bigcap"
+    case "big∪"  => "\\bigcup"
 
     case _ => original

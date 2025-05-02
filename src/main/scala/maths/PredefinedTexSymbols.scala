@@ -638,7 +638,11 @@ object TexPredefinedSymbols:
   val `(sum)` = +"sumΣ"
   val `(integral)` = +"∫"
   val `(prod)` = +"prodΠ"
+  val `(bigIntersection)` = +"big∩"
+  val `(bigUnion)` = +"big∪"
 
   val sum = BigPreceedingOperator(`(sum)`, EmptyExpression(), EmptyExpression(), false)
   val integral = BigPreceedingOperator(`(integral)`, EmptyExpression(), EmptyExpression(), true)
   val product = BigPreceedingOperator(`(prod)`, EmptyExpression(), EmptyExpression(), false)
+  val bigIntersection = BigPreceedingOperator(`(bigIntersection)`, EmptyExpression(), EmptyExpression(), false)
+  val bigUnion = BigPreceedingOperator(`(bigUnion)`, EmptyExpression(), EmptyExpression(), false)

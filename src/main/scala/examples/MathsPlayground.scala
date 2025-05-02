@@ -29,6 +29,7 @@ import druckeryn.maths.numEx
 import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
 import druckeryn.maths.SymbolExpression
+import druckeryn.maths.given_RegnellExp_EmptyExpression
 
 object MathsPlayground:
   def genBook() =
@@ -70,6 +71,12 @@ object MathsPlayground:
       -Equation.toEq((integral to (+"2π") from (numEx(0)))(x + Upsilon))
       -Equation.toEq(
         (product to j from (i :=: numEx(0)))((!(+"2x"))(x))
+      )
+      -Equation.toEq(
+        (bigIntersection from n)(rho \ n)
+      )
+      -Equation.toEq(
+        (bigUnion from n)((integral to n)((!(`partialDerivative`))(n)))
       )
     }
 
