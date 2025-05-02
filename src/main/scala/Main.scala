@@ -17,8 +17,10 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.RichText.FormattedString
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.maths.given_RegnellExp_ManualTexExpression
+import druckeryn.examples.MathsPlayground
 
 @main def basicPress(): Unit =
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  mastersThesis.genBook("Master's Thesis.pdf")
+  // mastersThesis.genBook("Master's Thesis.pdf")
   // CitationsExample.genBook("Citation Example.pdf")
+  MathsPlayground.genBook()

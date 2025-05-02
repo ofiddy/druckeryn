@@ -636,5 +636,7 @@ object TexPredefinedSymbols:
   val real = BinaryOpExpression(`(.)`, `(leftArrow)`, `(rightArrow)`)
 
   val `(sum)` = +"sumΣ"
+  val `(integral)` = +"∫"
 
   val sum = BigPreceedingOperator(`(sum)`, EmptyExpression(), EmptyExpression(), false)
+  val integral = BigPreceedingOperator(`(integral)`, EmptyExpression(), EmptyExpression(), true)

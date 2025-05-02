@@ -545,17 +545,6 @@ object mastersThesis:
           "\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}"
         )
       )
-      -Equation.toEq(
-        exists(x)(alpha ==> beta /\ gamma)
-      )
-      -Equation.toEq(
-        (¬(p)) /\ ¬(q ==> (s <==> `(top)`)) over (x plus y |--> Xi)
-      )
-      -Equation.toEq(
-        (sum from (δ :=: numEx(
-          0
-        )) to infinity)((δ ⊕ +"C") over (e |><| lambda))
-      )
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "

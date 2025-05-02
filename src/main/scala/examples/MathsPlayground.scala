@@ -1,0 +1,111 @@
+package druckeryn.examples
+
+import druckeryn.BookManuscript.BookConcrete
+import druckeryn.maths.RegnellExp
+import druckeryn.BookManuscript.CombinedElements
+import druckeryn.Codex.CodexStyle
+import druckeryn.Codex.CodexStyleWriteHead
+import druckeryn.InlinableTextElementResolverWriteHead
+import druckeryn.DocumentStructure.ElementToHBoxSetter
+import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
+import druckeryn.Codex.SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.Page.ContentTemplate
+import druckeryn.paragraphStyling.ParagraphStyling
+import com.whitemagicsoftware.keentype.lib.KeenType
+import documentStructure.BookElements.EnforceHeight
+import documentStructure.BookElements.RatioOfInitialPage
+import druckeryn.BookManuscript.elementToHBox
+import druckeryn.BookManuscript.BookToCodexWriteHead
+import druckeryn.DocumentStructure.manuscriptToCodex
+import druckeryn.Codex.ManuscriptToCodexWriteHead
+import druckeryn.PdfCompiler.paginatedToPdf
+import druckeryn.maths.TexPredefinedSymbols._
+import druckeryn.maths.TexPredefinedExpressions._
+import druckeryn.maths.given_RegnellExp_SymbolExpression
+import druckeryn.maths.given_RegnellExp_BinaryOpExpression
+import druckeryn.maths.given_RegnellExp_UnaryOpExpression
+import druckeryn.maths.numEx
+import druckeryn.maths.given_RegnellExp_NumberExpression
+import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
+object MathsPlayground:
+  def genBook() =
+    case class Equation[A](a: A, toTexInst: RegnellExp[A]):
+      def toTex: String = toTexInst.toTex(a)
+    object Equation:
+      def toEq[A: RegnellExp](a: A): Equation[A] =
+        Equation(a, summon[RegnellExp[A]])
+
+    type TotalElements = CombinedElements | Equation[?]
+
+    val manuscript = BookConcrete[Equation[?]]()
+    import manuscript._
+    import manuscript.stringToInline
+    import manuscript.unary_-
+    type Macro = manuscript.Macro
+    def > : manuscript.MacroFactory = manuscript.>
+
+    val codexStyle: CodexStyle[TotalElements] =
+      CodexStyle().copy(
+        pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
+          List(ContentTemplate((50, 30), (495, 730)))
+        ),
+        paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8)
+      )
+
+    val text = manuscript write {
+      -Equation.toEq(
+        exists(x)(alpha ==> beta /\ gamma)
+      )
+      -Equation.toEq(
+        (¬(p)) /\ ¬(q ==> (s <==> `(top)`)) over (x plus y |--> Xi)
+      )
+      -Equation.toEq(
+        (sum from (δ :=: numEx(
+          0
+        )) to infinity)((δ ⊕ +"C") over (e |><| lambda))
+      )
+      -Equation.toEq((integral to (+"2π") from (numEx(0)))(x + Alpha))
+    }
+
+    val typesetter = new KeenType(false)
+
+    def setFunc[
+        A >: TotalElements <: AnyRef,
+        B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
+          InlinableTextElementResolverWriteHead[A]
+    ]: ElementToHBoxSetter[TotalElements, A, B] = wh ?=>
+      (e, overall, currentParagraph) =>
+        e match
+          // Interpret as an SVG image
+          case e: Equation[?] =>
+            val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
+            val i = ImageFromSVGString[CombinedElements](str)
+            val newWh = wh.updateCodexWriteHead(
+              wh.getCodexWriteHead.copy(imageStyle =
+                wh.getCodexWriteHead.imageStyle
+                  .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
+              )
+            )
+            val (finalQ, finalCurrent, _) =
+              setFunc(using newWh)(i, overall, currentParagraph)
+            (finalQ, finalCurrent, wh)
+
+          case e: CombinedElements =>
+            elementToHBox(e, overall, currentParagraph)
+
+    val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
+      TotalElements
+    ]](
+      setFunc[TotalElements, BookToCodexWriteHead[
+        TotalElements
+      ]]
+    )(
+      BookToCodexWriteHead(
+        ManuscriptToCodexWriteHead(codexStyle, text.contents.toList)
+      )
+    )
+
+    // val codex =
+    //   druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
+    paginatedToPdf(codex, "Maths-Playground.pdf")

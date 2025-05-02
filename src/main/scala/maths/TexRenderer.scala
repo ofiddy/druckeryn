@@ -161,7 +161,12 @@ object TexRenderer:
     case "\\" => "\\setminus"
     case "∐"  => "\\amalg"
 
-    case "∅"  => "\\emptyset"
+    case "∅" => "\\emptyset"
+    // case "ℕ"  => "{\\fam\\bbfam N}"
+    // case "ℤ"  => "\\mathcal{Z}"
+    // case "ℚ"  => "\\mathcal{Q}"
+    // case "ℝ"  => "\\mathcal{R}"
+    // case "ℂ"  => "{\\fam\\bbbfam{C}}"
     case "𝜕" => "\\partial"
     case "ℓ"  => "\\ell"
     case "∇"  => "\\nabla"
@@ -188,5 +193,6 @@ object TexRenderer:
     case "-↦" => "\\longmapsto"
 
     case "sumΣ" => "\\sum"
+    case "∫"    => "\\int"
 
     case _ => original
