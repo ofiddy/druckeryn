@@ -114,6 +114,7 @@ import druckeryn.maths.numEx
 import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
 import druckeryn.maths.TexPredefinedExpressions.⊕
 import druckeryn.maths.TexPredefinedExpressions.models
+import druckeryn.maths.TexPredefinedExpressions.|><|
 
 object mastersThesis:
   def genBook(path: String) =
@@ -553,7 +554,7 @@ object mastersThesis:
       -Equation.toEq(
         (sum from (δ :=: numEx(
           0
-        )) to infinity)((δ ⊕ setComplex) over (e models lambda))
+        )) to infinity)((δ ⊕ +"C") over (e |><| lambda))
       )
 
       P {

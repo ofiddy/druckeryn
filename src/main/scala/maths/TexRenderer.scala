@@ -162,11 +162,6 @@ object TexRenderer:
     case "∐"  => "\\amalg"
 
     case "∅"  => "\\emptyset"
-    case "ℕ"  => "\\Bbb{N}"
-    case "ℤ"  => "\\Bbb{Z}"
-    case "ℚ"  => "\\Bbb{Q}"
-    case "ℝ"  => "\\Bbb{R}"
-    case "ℂ"  => "\\Bbb{C}"
     case "𝜕" => "\\partial"
     case "ℓ"  => "\\ell"
     case "∇"  => "\\nabla"
