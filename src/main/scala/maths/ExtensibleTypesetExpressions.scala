@@ -53,7 +53,7 @@ case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
 
 given [O: RegnellExp, E: RegnellExp]: RegnellExp[UnaryOpExpression[O, E]] with
   def toTex(e: UnaryOpExpression[O, E]): String =
-    e.symbol.toTex + " " + e.exp.toTex
+    s"${e.symbol.toTex}}" + " " + s"{${e.exp.toTex}}"
 
 case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -64,7 +64,7 @@ case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
 given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
     : RegnellExp[BinaryOpExpression[A, B, O]] with
   def toTex(e: BinaryOpExpression[A, B, O]): String =
-    e.left.toTex + " " + e.symbol.toTex + " " + e.right.toTex
+    s"{${e.left.toTex}}" + " " + e.symbol.toTex + " " + s"{${e.right.toTex}}"
 
 case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
     symbol: O,

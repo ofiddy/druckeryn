@@ -112,10 +112,11 @@ import druckeryn.maths.TexPredefinedExpressions.plus
 import druckeryn.maths.TexPredefinedExpressions.|-->
 import druckeryn.maths.numEx
 import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
+import druckeryn.maths.TexPredefinedExpressions.⊕
+import druckeryn.maths.TexPredefinedExpressions.models
 
 object mastersThesis:
   def genBook(path: String) =
-    val e = exists(SymbolExpression("x"))(alpha ==> beta /\ gamma)
 
     // https://stackoverflow.com/questions/49239911/list-of-classes-implementing-a-certain-typeclass
     // Thanks to Andrey Tyukin for this pattern
@@ -550,9 +551,9 @@ object mastersThesis:
         (¬(p)) /\ ¬(q ==> (s <==> `(top)`)) over (x plus y |--> Xi)
       )
       -Equation.toEq(
-        sum from (druckeryn.maths.TexPredefinedSymbols.i :=: numEx(
+        (sum from (δ :=: numEx(
           0
-        )) to infinity
+        )) to infinity)((δ ⊕ setComplex) over (e models lambda))
       )
 
       P {
