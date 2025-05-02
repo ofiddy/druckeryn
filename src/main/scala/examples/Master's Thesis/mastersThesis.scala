@@ -110,6 +110,8 @@ import druckeryn.maths.TexPredefinedExpressions.<==>
 import druckeryn.maths.TexPredefinedExpressions.over
 import druckeryn.maths.TexPredefinedExpressions.plus
 import druckeryn.maths.TexPredefinedExpressions.|-->
+import druckeryn.maths.numEx
+import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
 
 object mastersThesis:
   def genBook(path: String) =
@@ -546,6 +548,11 @@ object mastersThesis:
       )
       -Equation.toEq(
         (¬(p)) /\ ¬(q ==> (s <==> `(top)`)) over (x plus y |--> Xi)
+      )
+      -Equation.toEq(
+        sum from (druckeryn.maths.TexPredefinedSymbols.i :=: numEx(
+          0
+        )) to infinity
       )
 
       P {

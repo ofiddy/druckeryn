@@ -483,6 +483,7 @@ object TexPredefinedSymbols:
   val partialDerivative = +"𝜕"
   val l2 = +"ℓ"
   val del = +"∇"
+  val infinity = +"∞"
 
   val `(+)` = +"+"
   val `(-)` = +"-"
@@ -633,3 +634,7 @@ object TexPredefinedSymbols:
     BinaryOpExpression(`(.)`, UnaryOpExpression(`(forall)`, e1), e2)
 
   val real = BinaryOpExpression(`(.)`, `(leftArrow)`, `(rightArrow)`)
+
+  val `(sum)` = +"sumΣ"
+
+  val sum = BigPreceedingOperator(`(sum)`, EmptyExpression(), EmptyExpression(), false)

@@ -18,6 +18,7 @@ given RegnellExp[ManualTexExpression] with
 case class NumberExpression(
     n: Number
 )
+def numEx(i: Number) = NumberExpression(i)
 
 given RegnellExp[NumberExpression] with
   def toTex(e: NumberExpression) = e.n.toString()
@@ -64,3 +65,26 @@ given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
     : RegnellExp[BinaryOpExpression[A, B, O]] with
   def toTex(e: BinaryOpExpression[A, B, O]): String =
     e.left.toTex + " " + e.symbol.toTex + " " + e.right.toTex
+
+case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
+    symbol: O,
+    upperLimit: U,
+    lowerLimit: L,
+    sideLimits: Boolean = false
+):
+  def apply[E: RegnellExp](e: E) = UnaryOpExpression(this, e)
+  infix def from[E: RegnellExp](e: E) = this.copy(lowerLimit = e)
+  infix def to[E: RegnellExp](e: E) = this.copy(upperLimit = e)
+  infix def sideLimits(b: Boolean) = this.copy(sideLimits = b)
+
+given [U: RegnellExp, L: RegnellExp, O: RegnellExp]
+    : RegnellExp[BigPreceedingOperator[U, L, O]] with
+  def toTex(e: BigPreceedingOperator[U, L, O]): String =
+    e.symbol.toTex + (if e.sideLimits then "\\nolimits"
+                      else "\\limits")
+      + s"_{${e.lowerLimit.toTex}}"
+      + s"^{${e.upperLimit.toTex}}"
+
+case class EmptyExpression()
+given RegnellExp[EmptyExpression] with
+  def toTex(e: EmptyExpression) = ""

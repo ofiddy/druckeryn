@@ -64,6 +64,8 @@ object TexRenderer:
     case "¬" => "\\neg"
     case "#" => "\\#"
 
+    case "∞" => "\\infty"
+
     case "</"    => "\\nless"
     case "<="    => "\\leq"
     case "\\<"   => "\\leqslant"
@@ -189,5 +191,7 @@ object TexRenderer:
     case "←"  => "\\leftarrow"
     case "←-" => "\\longleftarrow"
     case "-↦" => "\\longmapsto"
+
+    case "sumΣ" => "\\sum"
 
     case _ => original
