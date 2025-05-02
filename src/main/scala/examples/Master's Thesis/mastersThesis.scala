@@ -107,6 +107,9 @@ import druckeryn.maths.TexPredefinedExpressions./\
 import druckeryn.maths.given_RegnellExp_UnaryOpExpression
 import druckeryn.maths.RegnellExp
 import druckeryn.maths.TexPredefinedExpressions.<==>
+import druckeryn.maths.TexPredefinedExpressions.over
+import druckeryn.maths.TexPredefinedExpressions.plus
+import druckeryn.maths.TexPredefinedExpressions.|-->
 
 object mastersThesis:
   def genBook(path: String) =
@@ -542,7 +545,7 @@ object mastersThesis:
         exists(x)(alpha ==> beta /\ gamma)
       )
       -Equation.toEq(
-        (¬(p)) /\ ¬(q ==> (s <==> `(top)`))
+        (¬(p)) /\ ¬(q ==> (s <==> `(top)`)) over (x plus y |--> Xi)
       )
 
       P {

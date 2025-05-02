@@ -177,8 +177,11 @@ object TexPredefinedExpressions:
     infix def divides[E2: RegnellExp](e2: E2) = e | e2
 
     infix def +[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(+)`, e, e2)
+    infix def plus[E2: RegnellExp](e2: E2) = e + e2
     infix def -[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(-)`, e, e2)
+    infix def minus[E2: RegnellExp](e2: E2) = e - e2
     infix def *[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(x)`, e, e2)
+    infix def times[E2: RegnellExp](e2: E2) = e * e2
     infix def asterisk[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(*)`, e, e2)
     infix def /[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(/)`, e, e2)
     
@@ -294,6 +297,8 @@ object TexPredefinedExpressions:
     infix def `<-`[E2: RegnellExp](e2: E2) = e leftSingleArrow e2
     infix def <--[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(<--)`, e, e2)
     infix def leftSingleArrowLong[E2: RegnellExp](e2: E2) = e <-- e2
+
+    infix def over[E2: RegnellExp](e2: E2) = BinaryOpExpression(+"\\over", e, e2)
 
 object TexPredefinedSymbols:
   extension (s: String)
