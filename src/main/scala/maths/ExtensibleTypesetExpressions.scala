@@ -102,3 +102,7 @@ case class BracketedExpression[E: RegnellExp](
 given [E: RegnellExp]: RegnellExp[BracketedExpression[E]] with
   def toTex(b: BracketedExpression[E]): String =
     "\\left" + b.left.toTex + b.exp.toTex + "\\right" + b.right.toTex
+
+case class RomanNameExpression(s: String)
+given RegnellExp[RomanNameExpression] with
+  def toTex(e: RomanNameExpression): String = s"{\\rm ${e.s}}"

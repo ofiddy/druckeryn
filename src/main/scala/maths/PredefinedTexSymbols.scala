@@ -655,6 +655,74 @@ object TexPredefinedSymbols:
   val sqrt = [E: RegnellExp] => (e: E) => RootExpression(NumberExpression(2), e)
   val root = (n: Int) => [E: RegnellExp] => (e: E) => RootExpression((NumberExpression(n)), e)
 
+  val `(arcsin)` = +"\\arcsin"
+  val `(arccos)` = +"\\arccos"
+  val `(arctan)` = +"\\arctan"
+  val `(cos)` = +"\\cos"
+  val `(cosh)` = +"\\cosh"
+  val `(cot)` = +"\\cot"
+  val `(coth)` = +"\\coth"
+  val `(arg)` = +"\\arg"
+  val `(csc)` = +"\\csc"
+  val `(deg)` = +"\\deg"
+  val `(det)` = +"\\det"
+  val `(dim)` = +"\\dim"
+  val `(exp)` = +"\\exp"
+  val `(gcd)` = +"\\gcd"
+  val `(hom)` = +"\\hom"
+  val `(inf)` = +"\\inf"
+  val `(ker)` = +"\\ker"
+  val `(lg)` = +"\\lg"
+  val `(lim)` = +"\\lim"
+  val `(liminf)` = +"\\liminf"
+  val `(limsup)` = +"\\limsup"
+  val `(ln)` = +"\\ln"
+  val `(log)` = +"\\log"
+  val `(max)` = +"\\max"
+  val `(min)` = +"\\min"
+  val `(Pr)` = +"\\Pr"
+  val `(sec)` = +"\\sec"
+  val `(sin)` = +"\\sin"
+  val `(sinh)` = +"\\sinh"
+  val `(sup)` = +"\\sup"
+  val `(tan)` = +"\\tan"
+  val `(tanh)` = +"\\tanh"
+
+  val arcsin = BigPreceedingOperator(`(arcsin)`, EmptyExpression(), EmptyExpression(), false)
+  val arccos = BigPreceedingOperator(`(arccos)`, EmptyExpression(), EmptyExpression(), false)
+  val arctan = BigPreceedingOperator(`(arctan)`, EmptyExpression(), EmptyExpression(), false)
+  val cos = BigPreceedingOperator(`(cos)`, EmptyExpression(), EmptyExpression(), false)
+  val cosh = BigPreceedingOperator(`(cosh)`, EmptyExpression(), EmptyExpression(), false)
+  val cot = BigPreceedingOperator(`(cot)`, EmptyExpression(), EmptyExpression(), false)
+  val coth = BigPreceedingOperator(`(coth)`, EmptyExpression(), EmptyExpression(), false)
+  val arg = BigPreceedingOperator(`(arg)`, EmptyExpression(), EmptyExpression(), false)
+  val csc = BigPreceedingOperator(`(csc)`, EmptyExpression(), EmptyExpression(), false)
+  val deg = BigPreceedingOperator(`(deg)`, EmptyExpression(), EmptyExpression(), false)
+  val det = BigPreceedingOperator(`(det)`, EmptyExpression(), EmptyExpression(), false)
+  val dim = BigPreceedingOperator(`(dim)`, EmptyExpression(), EmptyExpression(), false)
+  val exp = BigPreceedingOperator(`(exp)`, EmptyExpression(), EmptyExpression(), false)
+  val gcd = BigPreceedingOperator(`(gcd)`, EmptyExpression(), EmptyExpression(), false)
+  val hom = BigPreceedingOperator(`(hom)`, EmptyExpression(), EmptyExpression(), false)
+  val inf = BigPreceedingOperator(`(inf)`, EmptyExpression(), EmptyExpression(), false)
+  val ker = BigPreceedingOperator(`(ker)`, EmptyExpression(), EmptyExpression(), false)
+  val lg = BigPreceedingOperator(`(lg)`, EmptyExpression(), EmptyExpression(), false)
+  val lim = BigPreceedingOperator(`(lim)`, EmptyExpression(), EmptyExpression(), false)
+  val liminf = BigPreceedingOperator(`(liminf)`, EmptyExpression(), EmptyExpression(), false)
+  val limsup = BigPreceedingOperator(`(limsup)`, EmptyExpression(), EmptyExpression(), false)
+  val ln = BigPreceedingOperator(`(ln)`, EmptyExpression(), EmptyExpression(), false)
+  val log = BigPreceedingOperator(`(log)`, EmptyExpression(), EmptyExpression(), false)
+  val max = BigPreceedingOperator(`(max)`, EmptyExpression(), EmptyExpression(), false)
+  val min = BigPreceedingOperator(`(min)`, EmptyExpression(), EmptyExpression(), false)
+  val Pr = BigPreceedingOperator(`(Pr)`, EmptyExpression(), EmptyExpression(), false)
+  val sec = BigPreceedingOperator(`(sec)`, EmptyExpression(), EmptyExpression(), false)
+  val sin = BigPreceedingOperator(`(sin)`, EmptyExpression(), EmptyExpression(), false)
+  val sinh = BigPreceedingOperator(`(sinh)`, EmptyExpression(), EmptyExpression(), false)
+  val sup = BigPreceedingOperator(`(sup)`, EmptyExpression(), EmptyExpression(), false)
+  val tan = BigPreceedingOperator(`(tan)`, EmptyExpression(), EmptyExpression(), false)
+  val tanh = BigPreceedingOperator(`(tanh)`, EmptyExpression(), EmptyExpression(), false)
+
+  val roman = (s: String) => RomanNameExpression(s)
+
   val `(lParentheses)` = +"("
   val `(rParentheses)` = +")"
   val `(lBracket)` = +"["

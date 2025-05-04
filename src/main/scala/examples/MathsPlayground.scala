@@ -33,6 +33,7 @@ import druckeryn.maths.given_RegnellExp_EmptyExpression
 import druckeryn.maths.given_RegnellExp_RootExpression
 import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_BracketedExpression
+import druckeryn.maths.given_RegnellExp_RomanNameExpression
 
 object MathsPlayground:
   def genBook() =
@@ -123,6 +124,12 @@ object MathsPlayground:
             (x __ i) :=: (pi over numEx(2))
           )
         )
+      )
+      -Equation.toEq(
+        (gcd from (alpha))(theta)
+      )
+      -Equation.toEq(
+        ((roman("olly")) + (alpha))
       )
     }
 
