@@ -344,11 +344,8 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       case Queue(
             _: Glue[?],
             _: Paragraph[?],
-            _: Glue[?],
             _: Paragraph[?],
-            _: Glue[?],
-            _: Paragraph[?],
-            _: Glue[?]
+            _: Paragraph[?]
           ) =>
     }
 
