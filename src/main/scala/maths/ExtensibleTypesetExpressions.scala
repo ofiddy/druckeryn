@@ -44,7 +44,7 @@ given [
   def toTex(e: SuperAndSubscriptedExpression[O, P, B]): String =
     s"{${e.original.toTex}}"
       + s"^{${e.superscript.toTex}}"
-      + s"_{${e.subscript.toTex}}" + " "
+      + s"_{${e.subscript.toTex}}"
 
 case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
     symbol: E1,
@@ -53,7 +53,7 @@ case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
 
 given [O: RegnellExp, E: RegnellExp]: RegnellExp[UnaryOpExpression[O, E]] with
   def toTex(e: UnaryOpExpression[O, E]): String =
-    s"{${e.symbol.toTex}}" + " " + s"{${e.exp.toTex}}}"
+    s"{{${e.symbol.toTex}}" + " " + s"{${e.exp.toTex}}}"
 
 case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -64,7 +64,7 @@ case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
 given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
     : RegnellExp[BinaryOpExpression[A, B, O]] with
   def toTex(e: BinaryOpExpression[A, B, O]): String =
-    s"{{${e.left.toTex}}" + " " + e.symbol.toTex + " " + s"{${e.right.toTex}}}"
+    s"{{${e.left.toTex}}" + " {" + e.symbol.toTex + "} " + s"{${e.right.toTex}}}"
 
 case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -101,7 +101,7 @@ case class BracketedExpression[E: RegnellExp](
 )
 given [E: RegnellExp]: RegnellExp[BracketedExpression[E]] with
   def toTex(b: BracketedExpression[E]): String =
-    "\\left" + b.left.toTex + b.exp.toTex + "\\right" + b.right.toTex
+    "\\left" + b.left.toTex + "{" + b.exp.toTex + "}" + "\\right" + b.right.toTex
 
 case class RomanNameExpression(s: String)
 given RegnellExp[RomanNameExpression] with
