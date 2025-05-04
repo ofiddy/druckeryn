@@ -102,19 +102,14 @@ import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 import druckeryn.maths.TexPredefinedExpressions.squareSuperEq
 import druckeryn.maths.TexPredefinedExpressions.:=:
 import druckeryn.maths.SymbolExpression
-import druckeryn.maths.TexPredefinedExpressions.==>
-import druckeryn.maths.TexPredefinedExpressions./\
 import druckeryn.maths.given_RegnellExp_UnaryOpExpression
 import druckeryn.maths.RegnellExp
-import druckeryn.maths.TexPredefinedExpressions.<==>
 import druckeryn.maths.TexPredefinedExpressions.over
-import druckeryn.maths.TexPredefinedExpressions.plus
-import druckeryn.maths.TexPredefinedExpressions.|-->
 import druckeryn.maths.numEx
 import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
-import druckeryn.maths.TexPredefinedExpressions.⊕
-import druckeryn.maths.TexPredefinedExpressions.models
-import druckeryn.maths.TexPredefinedExpressions.|><|
+import druckeryn.maths.TexPredefinedExpressions.__
+import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
+import druckeryn.maths.given_RegnellExp_EmptyExpression
 
 object mastersThesis:
   def genBook(path: String) =
@@ -541,16 +536,14 @@ object mastersThesis:
       }
       // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
       -Equation.toEq(
-        ManualTexExpression(
-          "\\sum\\limits_{i=0}^{\\infty} x_i = \\frac{\\pi}{2}"
-        )
+        (sum to infinity from (i :=: !0))((x __ i) :=: (+"π" over !2))
       )
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
         set"""The equivalent ${eqn} code is ${Monospace(
             "sum from i=0 to infinity x sub i = pi over 2"
-          )}. The natural language syntax is significantly easier to understand than the \LaTeX\ source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting.” ${Cite(
+          )}. The natural language syntax is significantly easier to understand than the $LaTeX source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting.” ${Cite(
             typesettingMathematics
           )}. Another feature to enable this simplicity is that, opposed to a language with markup (which assumes that text is source for the document unless it is marked as a command) ${eqn} assumes that every input string is grammatically significant unless it is wrapped in " marks."""
       }

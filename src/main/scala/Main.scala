@@ -21,6 +21,6 @@ import druckeryn.examples.MathsPlayground
 
 @main def basicPress(): Unit =
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  // mastersThesis.genBook("Master's Thesis.pdf")
+  mastersThesis.genBook("Master's Thesis.pdf")
   // CitationsExample.genBook("Citation Example.pdf")
-  MathsPlayground.genBook()
+  // MathsPlayground.genBook()

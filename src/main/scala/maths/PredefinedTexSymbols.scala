@@ -309,6 +309,8 @@ object TexPredefinedSymbols:
     def unary_+ = SymbolExpression(s)
   extension (s: SymbolExpression)
     def unary_! = [E: RegnellExp] => (e: E) => UnaryOpExpression(s, e)
+  extension (n: Number)
+    def unary_! = NumberExpression(n)
 
   val alpha = +"α"
   // val Alpha = +"Α"
