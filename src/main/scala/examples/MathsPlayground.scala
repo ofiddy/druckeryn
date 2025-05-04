@@ -32,6 +32,7 @@ import druckeryn.maths.SymbolExpression
 import druckeryn.maths.given_RegnellExp_EmptyExpression
 import druckeryn.maths.given_RegnellExp_RootExpression
 import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
+import druckeryn.maths.given_RegnellExp_BracketedExpression
 
 object MathsPlayground:
   def genBook() =
@@ -87,6 +88,41 @@ object MathsPlayground:
       -Equation.toEq(x __^ (y, alpha))
       -Equation.toEq(
         (sum from (i :=: numEx(0)) to infinity)((x __ i) :=: (pi over numEx(2)))
+      )
+      -Equation.toEq(
+        parentheses(
+          (sum from (i :=: numEx(0)) to infinity)(
+            (x __ i) :=: (pi over numEx(2))
+          )
+        )
+      )
+      -Equation.toEq(
+        squareBrackets(
+          (sum from (i :=: numEx(0)) to infinity)(
+            (x __ i) :=: (pi over numEx(2))
+          )
+        )
+      )
+      -Equation.toEq(
+        braces(
+          (sum from (i :=: numEx(0)) to infinity)(
+            (x __ i) :=: (pi over numEx(2))
+          )
+        )
+      )
+      -Equation.toEq(
+        lineAround(
+          (sum from (i :=: numEx(0)) to infinity)(
+            (x __ i) :=: (pi over numEx(2))
+          )
+        )
+      )
+      -Equation.toEq(
+        doubleLineAround(
+          (sum from (i :=: numEx(0)) to infinity)(
+            (x __ i) :=: (pi over numEx(2))
+          )
+        )
       )
     }
 

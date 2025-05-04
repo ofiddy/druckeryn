@@ -654,3 +654,18 @@ object TexPredefinedSymbols:
   val bigUnion = BigPreceedingOperator(`(bigUnion)`, EmptyExpression(), EmptyExpression(), false)
   val sqrt = [E: RegnellExp] => (e: E) => RootExpression(NumberExpression(2), e)
   val root = (n: Int) => [E: RegnellExp] => (e: E) => RootExpression((NumberExpression(n)), e)
+
+  val `(lParentheses)` = +"("
+  val `(rParentheses)` = +")"
+  val `(lBracket)` = +"["
+  val `(rBracket)` = +"]"
+  val `(lBrace)` = +"{"
+  val `(rBrace)` = +"}"
+  val `(singleLine)` = +"singleline|"
+  val `(doubleLine)` = +"||"
+
+  val parentheses = [E: RegnellExp] => (e: E) => BracketedExpression(`(lParentheses)`, e, `(rParentheses)`)
+  val squareBrackets = [E: RegnellExp] => (e: E) => BracketedExpression(`(lBracket)`, e, `(rBracket)`)
+  val braces = [E: RegnellExp] => (e: E) => BracketedExpression(`(lBrace)`, e, `(rBrace)`)
+  val lineAround = [E: RegnellExp] => (e: E) => BracketedExpression(`(singleLine)`, e, `(singleLine)`)
+  val doubleLineAround = [E: RegnellExp] => (e: E) => BracketedExpression(`(doubleLine)`, e, `(doubleLine)`)

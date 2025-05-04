@@ -198,4 +198,9 @@ object TexRenderer:
     case "big∩"  => "\\bigcap"
     case "big∪"  => "\\bigcup"
 
+    case "||"          => "\\|"
+    case "{"           => "\\{"
+    case "}"           => "\\}"
+    case "singleline|" => "|"
+
     case _ => original

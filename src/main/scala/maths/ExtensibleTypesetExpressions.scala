@@ -93,3 +93,12 @@ case class RootExpression[N: RegnellExp, E: RegnellExp](numRoot: N, exp: E)
 given [N: RegnellExp, E: RegnellExp]: RegnellExp[RootExpression[N, E]] with
   def toTex(e: RootExpression[N, E]): String =
     s"{\\root {${e.numRoot.toTex}} \\of {${e.exp.toTex}}}"
+
+case class BracketedExpression[E: RegnellExp](
+    left: SymbolExpression,
+    exp: E,
+    right: SymbolExpression
+)
+given [E: RegnellExp]: RegnellExp[BracketedExpression[E]] with
+  def toTex(b: BracketedExpression[E]): String =
+    "\\left" + b.left.toTex + b.exp.toTex + "\\right" + b.right.toTex
