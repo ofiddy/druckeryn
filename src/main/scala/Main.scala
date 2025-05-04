@@ -18,9 +18,11 @@ import druckeryn.RichText.FormattedString
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.maths.given_RegnellExp_ManualTexExpression
 import druckeryn.examples.MathsPlayground
+import com.whitemagicsoftware.keentype.lib.KeenType
 
 @main def basicPress(): Unit =
+  val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  // mastersThesis.genBook("Master's Thesis.pdf")
+  mastersThesis.genBook("Master's Thesis.pdf", typesetter)
   // CitationsExample.genBook("Citation Example.pdf")
-  MathsPlayground.genBook()
+  MathsPlayground.genBook(typesetter)

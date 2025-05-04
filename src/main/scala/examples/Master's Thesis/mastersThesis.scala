@@ -112,7 +112,7 @@ import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_EmptyExpression
 
 object mastersThesis:
-  def genBook(path: String) =
+  def genBook(path: String, typesetter: KeenType) =
 
     // https://stackoverflow.com/questions/49239911/list-of-classes-implementing-a-certain-typeclass
     // Thanks to Andrey Tyukin for this pattern
@@ -138,8 +138,6 @@ object mastersThesis:
     val track = Track()
 
     var imgHandle: Option[Image[CombinedElements | MastersAddedElements]] = None
-
-    val typesetter = new KeenType(false)
 
     def P(
         init: (BookConcrete[MastersAddedElements] ?=> ?)
@@ -1257,10 +1255,19 @@ object mastersThesis:
           case e: Equation[?] =>
             val str = typesetter.toSvg("$" + e.toTex + "$")
             val i = ImageFromSVGString[CombinedElements](str)
+            val pointSize =
+              wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
+            val DEFAULT_TEX_SIZE = 10
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =
                 wh.getCodexWriteHead.imageStyle
-                  .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
+                  .copy(size =
+                    EnforceHeight(
+                      AbsoluteSize(
+                        i.size._2 * pointSize / DEFAULT_TEX_SIZE
+                      )
+                    )
+                  )
               )
             )
             val (finalQ, finalCurrent, _) =

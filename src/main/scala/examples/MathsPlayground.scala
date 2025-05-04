@@ -34,9 +34,10 @@ import druckeryn.maths.given_RegnellExp_RootExpression
 import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_BracketedExpression
 import druckeryn.maths.given_RegnellExp_RomanNameExpression
+import documentStructure.BookElements.AbsoluteSize
 
 object MathsPlayground:
-  def genBook() =
+  def genBook(typesetter: KeenType) =
     case class Equation[A](a: A, toTexInst: RegnellExp[A]):
       def toTex: String = toTexInst.toTex(a)
     object Equation:
@@ -133,8 +134,6 @@ object MathsPlayground:
       )
     }
 
-    val typesetter = new KeenType(false)
-
     def setFunc[
         A >: TotalElements <: AnyRef,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
@@ -147,10 +146,17 @@ object MathsPlayground:
             println(e.toTex)
             val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
             val i = ImageFromSVGString[CombinedElements](str)
+            val pointSize =
+              wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
+            val DEFAULT_TEX_SIZE = 10
             val newWh = wh.updateCodexWriteHead(
               wh.getCodexWriteHead.copy(imageStyle =
                 wh.getCodexWriteHead.imageStyle
-                  .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
+                  .copy(size =
+                    EnforceHeight(
+                      AbsoluteSize(i.size._2 * pointSize / DEFAULT_TEX_SIZE)
+                    )
+                  )
               )
             )
             val (finalQ, finalCurrent, _) =

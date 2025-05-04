@@ -48,7 +48,11 @@ class TableOfContents() extends BookElements
 case class Image[A](
     img: com.lowagie.text.Image | SVGDocument,
     caption: List[InlinableElements & A]
-) extends BookElements
+) extends BookElements:
+  def size: (Float, Float) = img match
+    case i: com.lowagie.text.Image => (i.getPlainWidth(), i.getPlainHeight())
+    case s: SVGDocument =>
+      (s.size().getWidth().toFloat, s.size().getHeight().toFloat)
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)
