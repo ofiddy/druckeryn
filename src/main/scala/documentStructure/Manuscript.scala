@@ -48,7 +48,13 @@ object DocumentStructure:
     val setContents: Queue[VBoxElem[A]]
     val unfinishedParagraph: List[HBoxElem[A]]
     infix def addElement(h: HBoxElem[A]): E
+
     infix def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]): E
+
+    infix def updatingSetting(f: Queue[VBoxElem[A]] => Queue[VBoxElem[A]]): E =
+      withNewContents(f(setContents), unfinishedParagraph)
+    infix def startingNewParagraphWith(p: List[HBoxElem[A]]): E =
+      withNewContents(setContents, p)
 
   case class BreakElement(size: Float):
     override def toString(): String = ""

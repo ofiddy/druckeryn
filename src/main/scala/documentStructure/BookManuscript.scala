@@ -75,6 +75,7 @@ import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_SymbolExpression
 import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 import druckeryn.maths.toTex
+import druckeryn.DocumentStructure.ElementSetterWriteHead
 
 object BookManuscript:
 
@@ -331,198 +332,189 @@ object BookManuscript:
   def elementToHBox[
       A >: CombinedElements <: AnyRef,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A]
+        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, B]
   ]: ElementToHBoxSetter[CombinedElements, A, B] =
-    writeHead ?=>
-      (x, overall, currentParagraph) =>
-        x match
-          case p: ParagraphStyleSetter =>
-            (
-              overall,
+    (writeHead, x) =>
+      x match
+        case p: ParagraphStyleSetter =>
+          writeHead.updateCodexWriteHead(
+            writeHead.getCodexWriteHead.copy(paragraphStyling =
+              p.styleFunc(writeHead.getCodexWriteHead.paragraphStyling)
+            )
+          )
+
+        // Should override PlainTextSource's behaviour
+        case BreakElement(size) =>
+          given style: ParagraphStyling =
+            writeHead.getCodexWriteHead.paragraphStyling
+          val ps =
+            if writeHead.unfinishedParagraph.isEmpty then Nil
+            else
+              writeHead.unfinishedParagraph :+ ghostElement(BreakElement(size))
+          writeHead updatingSetting (_ addingParagraph ps withSpaceAfter style.interParagraphSkip) startingNewParagraphWith Nil
+
+        case s: String =>
+          (
+            overall,
+            formattedStringToHBoxes[A](
               currentParagraph,
-              writeHead.updateCodexWriteHead(
-                writeHead.getCodexWriteHead.copy(paragraphStyling =
-                  p.styleFunc(writeHead.getCodexWriteHead.paragraphStyling)
-                )
-              )
-            )
-
-          // Should override PlainTextSource's behaviour
-          case BreakElement(size) =>
-            given style: ParagraphStyling =
-              writeHead.getCodexWriteHead.paragraphStyling
-            val ps =
-              if currentParagraph.isEmpty then Nil
-              else currentParagraph :+ ghostElement(BreakElement(size))
-            (
-              overall addingParagraph ps withSpaceAfter style.interParagraphSkip,
-              List(),
-              writeHead
-            )
-
-          case s: String =>
-            (
-              overall,
-              formattedStringToHBoxes[A](
-                currentParagraph,
-                s,
-                writeHead.getCodexWriteHead.paragraphStyling.formatting
-              ),
-              writeHead
-            )
-
-          case s2: SectionTitle[?] =>
-            val s = s2.asInstanceOf[SectionTitle[A]]
-            val styling =
-              writeHead.getCodexWriteHead.sectionStyleMap
-                .getOrElse(s.level, SubSubSectionDefaultStyle)
-            styling.displayFunc[A, B](styling)(
               s,
-              overall,
-              currentParagraph
-            )
+              writeHead.getCodexWriteHead.paragraphStyling.formatting
+            ),
+            writeHead
+          )
 
-          case lb: ListBulletpoint =>
-            given style: ParagraphStyling =
-              writeHead.getCodexWriteHead.paragraphStyling
-            val bulletAndGlues =
-              bulletToGlues[A](
-                writeHead.getCodexWriteHead.listBulletStyling,
-                lb.depths,
-                style.formatting
-              )
-            (
-              overall addingParagraph currentParagraph withSpaceAfter style.interParagraphSkip,
-              List(bulletAndGlues),
-              writeHead
-            )
+        case s2: SectionTitle[?] =>
+          val s = s2.asInstanceOf[SectionTitle[A]]
+          val styling =
+            writeHead.getCodexWriteHead.sectionStyleMap
+              .getOrElse(s.level, SubSubSectionDefaultStyle)
+          styling.displayFunc[A, B](styling)(
+            s,
+            overall,
+            currentParagraph
+          )
 
-          case bib: Bibliography =>
-            val citations: List[Citation] =
-              writeHead.getManuscriptContents.collect {
-                case c: CitationElement => c.citation
-              }.distinct
-            val cs = writeHead.getCodexWriteHead
-            val paragraphStyling =
-              cs.paragraphStyling.copy(marginLeft =
-                cs.paragraphStyling.marginLeft + cs.listTextIndent
+        case lb: ListBulletpoint =>
+          given style: ParagraphStyling =
+            writeHead.getCodexWriteHead.paragraphStyling
+          val bulletAndGlues =
+            bulletToGlues[A](
+              writeHead.getCodexWriteHead.listBulletStyling,
+              lb.depths,
+              style.formatting
+            )
+          (
+            overall addingParagraph currentParagraph withSpaceAfter style.interParagraphSkip,
+            List(bulletAndGlues),
+            writeHead
+          )
+
+        case bib: Bibliography =>
+          val citations: List[Citation] =
+            writeHead.getManuscriptContents.collect { case c: CitationElement =>
+              c.citation
+            }.distinct
+          val cs = writeHead.getCodexWriteHead
+          val paragraphStyling =
+            cs.paragraphStyling.copy(marginLeft =
+              cs.paragraphStyling.marginLeft + cs.listTextIndent
+            )
+          val cs2 =
+            cs.copy(
+              listBulletStyling = cs.bibliographyCitationLabel,
+              paragraphStyling = paragraphStyling
+            )
+          val writeHead2 = writeHead.updateCodexWriteHead(cs2)
+          val bibList =
+            citations.zipWithIndex.flatMap((cite, i) =>
+              ListBulletpoint(List(i + 1)) +: cs2.citationStyle(
+                cite,
+                cs2.paragraphStyling.formatting
+              ) :+ BreakElement(0)
+            )
+          val (finalOverall, finalPara) = bibList.foldLeft(
+            (overall enqueue SectionBreak, currentParagraph)
+          )((q_p, elem) =>
+            val (overall, para) = q_p
+            val (overall2, para2, _) =
+              elementToHBox(using writeHead2)(
+                elem,
+                overall,
+                para
               )
-            val cs2 =
-              cs.copy(
-                listBulletStyling = cs.bibliographyCitationLabel,
-                paragraphStyling = paragraphStyling
-              )
-            val writeHead2 = writeHead.updateCodexWriteHead(cs2)
-            val bibList =
-              citations.zipWithIndex.flatMap((cite, i) =>
-                ListBulletpoint(List(i + 1)) +: cs2.citationStyle(
-                  cite,
-                  cs2.paragraphStyling.formatting
-                ) :+ BreakElement(0)
-              )
-            val (finalOverall, finalPara) = bibList.foldLeft(
-              (overall enqueue SectionBreak, currentParagraph)
-            )((q_p, elem) =>
-              val (overall, para) = q_p
-              val (overall2, para2, _) =
-                elementToHBox(using writeHead2)(
-                  elem,
-                  overall,
-                  para
+            (overall2, para2)
+          )
+          (finalOverall, finalPara, writeHead)
+
+        case c: CitationElement =>
+          val distinctCitations: List[Citation] =
+            writeHead.getManuscriptContents.collect { case c: CitationElement =>
+              c.citation
+            }.distinct
+          val citationInline =
+            writeHead.getCodexWriteHead.inlineCitationLabel(
+              c.citation,
+              distinctCitations,
+              writeHead.getCodexWriteHead.paragraphStyling.formatting,
+              c.annotation
+            )
+          (
+            overall,
+            citationInline.foldLeft(currentParagraph)((p, fs) =>
+              formattedStringToHBoxes(p, fs.text, fs.formatting)
+            ),
+            writeHead
+          )
+
+        case lb: ListStyleBeginning =>
+          (
+            overall,
+            currentParagraph,
+            writeHead.updateCodexWriteHead(
+              writeHead.getCodexWriteHead.copy(paragraphStyling =
+                writeHead.getCodexWriteHead.paragraphStyling.copy(marginLeft =
+                  writeHead.getCodexWriteHead.paragraphStyling.marginLeft + writeHead.getCodexWriteHead.listTextIndent
                 )
-              (overall2, para2)
-            )
-            (finalOverall, finalPara, writeHead)
-
-          case c: CitationElement =>
-            val distinctCitations: List[Citation] =
-              writeHead.getManuscriptContents.collect {
-                case c: CitationElement =>
-                  c.citation
-              }.distinct
-            val citationInline =
-              writeHead.getCodexWriteHead.inlineCitationLabel(
-                c.citation,
-                distinctCitations,
-                writeHead.getCodexWriteHead.paragraphStyling.formatting,
-                c.annotation
               )
-            (
-              overall,
-              citationInline.foldLeft(currentParagraph)((p, fs) =>
-                formattedStringToHBoxes(p, fs.text, fs.formatting)
+            )
+          )
+
+        case i: InlinableElements =>
+          (
+            overall,
+            currentParagraph ++ writeHead.resolve(i),
+            writeHead
+          )
+
+        case Image(src, caption) =>
+          given pStyle: ParagraphStyling =
+            writeHead.getCodexWriteHead.paragraphStyling
+          val imgStyle = writeHead.getCodexWriteHead.imageStyle
+
+          val dims = src match
+            case i: com.lowagie.text.Image =>
+              (i.getPlainWidth(), i.getPlainHeight())
+            case g: SVGDocument =>
+              (g.size().width, g.size().height)
+
+          val (width, height) = getImageWidthAndHeight(
+            dims,
+            imgStyle.size,
+            writeHead.getCodexWriteHead.pageTemplate
+          )
+          (
+            overall addingParagraph currentParagraph withSpaceAfter 0 enqueue imgStyle.spaceBefore enqueue Paragraph(
+              ContainerHBox(
+                List(
+                  imgStyle.spacingLeft,
+                  PrimitiveHBox(height, width, 0, Image(src, caption)),
+                  imgStyle.spacingRight,
+                  finishingPenalty
+                )
               ),
-              writeHead
-            )
+              summon[ParagraphStyling]
+            ) enqueue imgStyle.spaceAfter,
+            Nil,
+            writeHead
+          )
 
-          case lb: ListStyleBeginning =>
-            (
-              overall,
-              currentParagraph,
-              writeHead.updateCodexWriteHead(
-                writeHead.getCodexWriteHead.copy(paragraphStyling =
-                  writeHead.getCodexWriteHead.paragraphStyling.copy(marginLeft =
-                    writeHead.getCodexWriteHead.paragraphStyling.marginLeft + writeHead.getCodexWriteHead.listTextIndent
-                  )
-                )
-              )
-            )
+        case e: Elements =>
+          druckeryn.PlainTextSource
+            .elementToHBox[A, B](e, overall, currentParagraph)
 
-          case i: InlinableElements =>
-            (
-              overall,
-              currentParagraph ++ writeHead.resolve(i),
-              writeHead
-            )
-
-          case Image(src, caption) =>
-            given pStyle: ParagraphStyling =
-              writeHead.getCodexWriteHead.paragraphStyling
-            val imgStyle = writeHead.getCodexWriteHead.imageStyle
-
-            val dims = src match
-              case i: com.lowagie.text.Image =>
-                (i.getPlainWidth(), i.getPlainHeight())
-              case g: SVGDocument =>
-                (g.size().width, g.size().height)
-
-            val (width, height) = getImageWidthAndHeight(
-              dims,
-              imgStyle.size,
-              writeHead.getCodexWriteHead.pageTemplate
-            )
-            (
-              overall addingParagraph currentParagraph withSpaceAfter 0 enqueue imgStyle.spaceBefore enqueue Paragraph(
-                ContainerHBox(
-                  List(
-                    imgStyle.spacingLeft,
-                    PrimitiveHBox(height, width, 0, Image(src, caption)),
-                    imgStyle.spacingRight,
-                    finishingPenalty
-                  )
-                ),
-                summon[ParagraphStyling]
-              ) enqueue imgStyle.spaceAfter,
-              Nil,
-              writeHead
-            )
-
-          case e: Elements =>
-            druckeryn.PlainTextSource
-              .elementToHBox[A, B](e, overall, currentParagraph)
-
-          case t: TableOfContents =>
-            val style = writeHead.getCodexWriteHead.tableOfContentsStyling
-            val sections = writeHead.getManuscriptContents.collect {
-              case s: SectionTitle[?] => s.asInstanceOf[SectionTitle[A]]
-            }
-            val (withToc, last, wh) = sections.foldLeft(
-              (overall, currentParagraph, writeHead)
-            )((o_cp_wh, section) =>
-              val (o, cp, wh) = o_cp_wh
-              style.stylingFunc(wh, section, o, cp)
-            )
-            (withToc enqueue SectionBreak, last, writeHead)
+        case t: TableOfContents =>
+          val style = writeHead.getCodexWriteHead.tableOfContentsStyling
+          val sections = writeHead.getManuscriptContents.collect {
+            case s: SectionTitle[?] => s.asInstanceOf[SectionTitle[A]]
+          }
+          val (withToc, last, wh) = sections.foldLeft(
+            (overall, currentParagraph, writeHead)
+          )((o_cp_wh, section) =>
+            val (o, cp, wh) = o_cp_wh
+            style.stylingFunc(wh, section, o, cp)
+          )
+          (withToc enqueue SectionBreak, last, writeHead)
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
