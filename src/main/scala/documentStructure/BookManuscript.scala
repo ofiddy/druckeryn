@@ -76,6 +76,7 @@ import druckeryn.maths.given_RegnellExp_SymbolExpression
 import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 import druckeryn.maths.toTex
 import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.RichText.<#
 
 object BookManuscript:
 
@@ -354,15 +355,8 @@ object BookManuscript:
           writeHead updatingSetting (_ addingParagraph ps withSpaceAfter style.interParagraphSkip) startingNewParagraphWith Nil
 
         case s: String =>
-          (
-            overall,
-            formattedStringToHBoxes[A](
-              currentParagraph,
-              s,
-              writeHead.getCodexWriteHead.paragraphStyling.formatting
-            ),
-            writeHead
-          )
+          writeHead addingElements (s <# writeHead.currentFormatting)
+            .setAmong[A]
 
         case s2: SectionTitle[?] =>
           val s = s2.asInstanceOf[SectionTitle[A]]

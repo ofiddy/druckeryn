@@ -63,6 +63,8 @@ object Codex:
     def updateCodexWriteHead(cs: CodexStyle[A]): W
     def previousCodexSetting: Option[Codex[A]]
     def recordCodexSetting(c: Codex[A]): W
+    def currentFormatting: RichStringFormatting =
+      getCodexWriteHead.paragraphStyling.formatting
 
   case class CodexStyle[A](
       pageTemplate: PageTemplate[A] = PageTemplate[A](

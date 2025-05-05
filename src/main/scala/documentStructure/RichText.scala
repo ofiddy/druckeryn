@@ -26,7 +26,8 @@ object RichText:
     // Concatenates two formatted strings, overwriting the formatting of the second with the first's
     def +(f: FormattedString): FormattedString =
       FormattedString(text + f.text, formatting)
-    // override def toString(): String = text
+    def setAmong[A >: FormattedString]: List[HBoxElem[A]] =
+      formattedStringToHBoxes(Nil, text, formatting)
 
   case class RichStringFormatting(
       font: Font = eb_garamond_regular,
