@@ -260,7 +260,7 @@ def TwoLineDisplay: DisplayFuncType =
                   ) :+ finishingGlue :+ finishingPenalty
                 ),
                 ss.contentStyling
-              ) enqueue Glue(ss.spaceBelow, 0, 0),
+              ) enqueue Glue(ss.spaceBelow, 0, 0) enqueue KeepWith(),
             Nil,
             writeHead
         )
