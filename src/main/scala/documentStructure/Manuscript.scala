@@ -45,8 +45,8 @@ object DocumentStructure:
   trait ElementSetterWriteHead[A, E <: ElementSetterWriteHead[A, E]]
       extends WriteHead:
     this: E =>
-    val setContents: Queue[VBoxElem[A]]
-    val unfinishedParagraph: List[HBoxElem[A]]
+    def setContents: Queue[VBoxElem[A]]
+    def unfinishedParagraph: List[HBoxElem[A]]
 
     infix def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]): E
 
@@ -62,6 +62,8 @@ object DocumentStructure:
       withNewContents(setContents, unfinishedParagraph :+ h)
     infix def addingElements(hs: List[HBoxElem[A]]): E =
       withNewContents(setContents, unfinishedParagraph ++ hs)
+    infix def :+ = addingElement
+    infix def :++ = addingElements
 
   case class BreakElement(size: Float):
     override def toString(): String = ""

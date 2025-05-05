@@ -19,16 +19,15 @@ import druckeryn.RichText.RichStringFormatting
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.typesettingConstructs.DslAdditions._
 import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.DocumentStructure.ElementSetterWriteHead
 
 type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
   A,
   M
-] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A]] => (
+] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] => (
     M,
-    SectionTitle[A],
-    Queue[VBoxElem[A]],
-    List[HBoxElem[A]]
-) => (Queue[VBoxElem[A]], List[HBoxElem[A]], M)
+    SectionTitle[A]
+) => (M)
 
 final case class TableOfContentsStyling(
     stylingFunc: TOCStyleFunc = DefaultTableOfContentsStyle,
@@ -39,15 +38,15 @@ def DefaultTableOfContentsStyle: TOCStyleFunc =
   [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
     A,
     M
-  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A]] =>
-    (wh, section, overall, currentParagraph) =>
+  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] =>
+    (wh, section) =>
       val style: RichStringFormatting => RichStringFormatting =
         section.level match
           case 1 =>
             _ -> (_ printed FontWeightCommands.Bold)
           case 3 => _ -> (_ printed FontWeightCommands.Italic)
           case _ => identity
-      uniformElementSetter(5, style)(wh, section, overall, currentParagraph)
+      uniformElementSetter(5, style)(wh, section)
 
 def uniformElementSetter
     : (Float, RichStringFormatting => RichStringFormatting) => TOCStyleFunc = (
@@ -57,9 +56,11 @@ def uniformElementSetter
   [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
     A,
     M
-  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A]] =>
-    (wh, section, overall, currentParagraph) =>
+  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] =>
+    (wh, section) =>
       given ParagraphStyling = wh.getCodexWriteHead.paragraphStyling
+      val overall = wh.setContents
+      val currentParagraph = wh.unfinishedParagraph
       val overall2 =
         overall addingParagraph currentParagraph withSpaceAfter 0
       val locator =
@@ -89,4 +90,4 @@ def uniformElementSetter
         ),
         wh.getCodexWriteHead.paragraphStyling
       )
-      (overall2 enqueue p enqueue Glue(afterLineSkip, 0, 0), Nil, wh)
+      wh :# p :# Glue(afterLineSkip, 0, 0) startingNewParagraphWith Nil

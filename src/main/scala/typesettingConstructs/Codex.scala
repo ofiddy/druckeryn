@@ -54,6 +54,9 @@ import documentStructure.BookElements.TableOfContentsStyling
 import izumi.reflect.Tag
 import documentStructure.BookElements.ImageStyling
 import documentStructure.BookElements.DefaultImageStyling
+import druckeryn.DocumentStructure.ElementToHBoxSetter
+import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.BoxAndGlue.VBoxElem
 
 object Codex:
   trait CodexStyleWriteHead[A <: AnyRef, W <: CodexStyleWriteHead[A, W]]
@@ -118,10 +121,13 @@ object Codex:
   case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef](
       codexStyle: CodexStyle[A],
       entireContents: List[A],
-      prevAttempt: Option[Codex[A]] = None
+      prevAttempt: Option[Codex[A]] = None,
+      setContents: Queue[VBoxElem[A]] = Queue(),
+      unfinishedParagraph: List[HBoxElem[A]] = Nil
   ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
-      with InlinableTextElementResolverWriteHead[A]:
+      with InlinableTextElementResolverWriteHead[A]
+      with ElementSetterWriteHead[A, ManuscriptToCodexWriteHead[A]]:
 
     override def previousCodexSetting: Option[Codex[A]] = prevAttempt
 
@@ -152,6 +158,9 @@ object Codex:
           logError(
             s"WARNING: Cannot handle element ${i}: Update WriteHead to include"
           ); Nil
+
+    def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]) =
+      copy(setContents = q, unfinishedParagraph = p)
 
   case class Codex[A <: AnyRef](
       pages: List[Page[A]]

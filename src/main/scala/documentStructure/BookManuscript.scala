@@ -428,11 +428,7 @@ object BookManuscript:
           writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
 
         case i: InlinableElements =>
-          (
-            overall,
-            currentParagraph ++ writeHead.resolve(i),
-            writeHead
-          )
+          writeHead :++ writeHead.resolve(i)
 
         case Image(src, caption) =>
           given pStyle: ParagraphStyling =
@@ -450,38 +446,34 @@ object BookManuscript:
             imgStyle.size,
             writeHead.getCodexWriteHead.pageTemplate
           )
-          (
-            overall addingParagraph currentParagraph withSpaceAfter 0 enqueue imgStyle.spaceBefore enqueue Paragraph(
-              ContainerHBox(
-                List(
-                  imgStyle.spacingLeft,
-                  PrimitiveHBox(height, width, 0, Image(src, caption)),
-                  imgStyle.spacingRight,
-                  finishingPenalty
-                )
-              ),
-              summon[ParagraphStyling]
-            ) enqueue imgStyle.spaceAfter,
-            Nil,
-            writeHead
-          )
+
+          ((((writeHead updatingSetting (
+            _ addingParagraph writeHead.unfinishedParagraph withSpaceAfter 0
+          )) :# imgStyle.spaceBefore) :# Paragraph(
+            ContainerHBox(
+              List(
+                imgStyle.spacingLeft,
+                PrimitiveHBox(height, width, 0, Image(src, caption)),
+                imgStyle.spacingRight,
+                finishingPenalty
+              )
+            ),
+            summon[ParagraphStyling]
+          )) :# imgStyle.spaceAfter) startingNewParagraphWith Nil
 
         case e: Elements =>
           druckeryn.PlainTextSource
-            .elementToHBox[A, B](e, overall, currentParagraph)
+            .elementToHBox[A, B](writeHead, e)
 
         case t: TableOfContents =>
           val style = writeHead.getCodexWriteHead.tableOfContentsStyling
           val sections = writeHead.getManuscriptContents.collect {
             case s: SectionTitle[?] => s.asInstanceOf[SectionTitle[A]]
           }
-          val (withToc, last, wh) = sections.foldLeft(
-            (overall, currentParagraph, writeHead)
-          )((o_cp_wh, section) =>
-            val (o, cp, wh) = o_cp_wh
-            style.stylingFunc(wh, section, o, cp)
-          )
-          (withToc enqueue SectionBreak, last, writeHead)
+          val wh = sections.foldLeft(
+            writeHead
+          )((wh, section) => style.stylingFunc(wh, section))
+          wh :# SectionBreak
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
@@ -489,7 +481,8 @@ object BookManuscript:
         _ -> (_ printed FontWeightCommands.Italic)
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
-      with InlinableTextElementResolverWriteHead[A]:
+      with InlinableTextElementResolverWriteHead[A]
+      with ElementSetterWriteHead[A, BookToCodexWriteHead[A]]:
 
     def resolve(
         i: InlinableElements & A
@@ -539,3 +532,11 @@ object BookManuscript:
 
     override def getManuscriptContents: List[A] =
       manuWriteHead.getManuscriptContents
+
+    export manuWriteHead.setContents
+    export manuWriteHead.unfinishedParagraph
+    def withNewContents(
+        q: Queue[VBoxElem[A]],
+        p: List[HBoxElem[A]]
+    ): BookToCodexWriteHead[A] =
+      copy(manuWriteHead = manuWriteHead.withNewContents(q, p))
