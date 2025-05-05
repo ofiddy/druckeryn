@@ -22,6 +22,7 @@ object BoxAndGlue:
   // Implements the Knuth-Liang-Plass algorithms
   sealed trait HBoxElem[+A]:
     def flattenedContents: List[HBoxElem[A]] = List(this)
+    def prettyPrint: String
 
   sealed trait HBox[+A] extends HBoxElem[A]:
     def height: Float
@@ -34,7 +35,8 @@ object BoxAndGlue:
       width: Float,
       depth: Float,
       contents: A
-  ) extends HBox[A]
+  ) extends HBox[A]:
+    override def prettyPrint = contents.toString()
   // override def toString(): String = contents.toString()
 
   case class Glue(ideal: Float, shrink: Float, stretch: Float)
@@ -46,13 +48,14 @@ object BoxAndGlue:
       this.shrink + g.shrink,
       this.stretch + g.stretch
     )
+    override def prettyPrint = " "
 
   case class Penalty[A](
       value: Int,
       consequentTag: Boolean,
       insertionHBox: Option[PrimitiveHBox[A]] = None
-  ) extends HBoxElem[A]
-  // override def toString(): String = "--"
+  ) extends HBoxElem[A]:
+    override def prettyPrint = ""
 
   case class ContainerHBox[A](contents: List[HBoxElem[A]]) extends HBox[A]:
     override def height: Float =
@@ -80,8 +83,8 @@ object BoxAndGlue:
       }
       .maxOption
       .getOrElse(0)
-    // override def toString(): String =
-    //   contents.flatMap(c => c.toString()).mkString
+    override def prettyPrint: String =
+      contents.flatMap(c => c.prettyPrint).mkString
 
     def overallHeightNeeded = height + depth
 
@@ -254,10 +257,10 @@ object BoxAndGlue:
   def breakIntoLines[A](
       paragraph: ContainerHBox[A],
       consecutiveDemerit: Float = 3000,
-      looseness: Int = 0,
       threshold: Float = 1.26,
       lineLengths: (List[Float], Float) => Float,
-      paragraphStyle: ParagraphStyling
+      paragraphStyle: ParagraphStyling,
+      logger: String => Unit = (_) => ()
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
         e: Glue | Penalty[A],
@@ -362,7 +365,11 @@ object BoxAndGlue:
         case None => cleanedActiveNodes
     })
     activeNodes.sortBy((b => b.totalDemerits)).headOption match
-      case None                   => List()
+      case None =>
+        logger(
+          s"Failed to find suitable breakpoint ${paragraph.prettyPrint}: text requires editing"
+        )
+        List()
       case Some(leastDemeritNode) =>
         // Tail to ignore the "initial node"
         val breakIndices =
