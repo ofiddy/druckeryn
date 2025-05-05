@@ -36,7 +36,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
                 0,
                 i.toString() <# rsf
               ),
-              finishingGlue[FormattedString],
+              finishingGlue,
               finishingPenalty[FormattedString]
             )
           )

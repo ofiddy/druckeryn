@@ -342,7 +342,7 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       Nil
     )._1 should matchPattern {
       case Queue(
-            _: Glue[?],
+            _: Glue,
             _: Paragraph[?],
             _: Paragraph[?],
             _: Paragraph[?]

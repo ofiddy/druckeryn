@@ -240,7 +240,6 @@ object BoxAndGlue:
     hs match
       case (g1: Glue) :: (g2: Glue) :: hs2 =>
         normalizeHboxes((g1 + g2) :: hs2)
-      // case (g: Glue[_]) :: Nil => Nil
 
       case (Penalty(_, true, Some(w))) :: Nil =>
         List(w)
