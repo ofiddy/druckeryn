@@ -65,6 +65,9 @@ object DocumentStructure:
     infix def :+ = addingElement
     infix def :++ = addingElements
 
+    infix def takingElementsFrom(e: E): E =
+      withNewContents(e.setContents, e.unfinishedParagraph)
+
   case class BreakElement(size: Float):
     override def toString(): String = ""
 

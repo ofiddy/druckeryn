@@ -110,6 +110,7 @@ import druckeryn.maths.given_RegnellExp_BigPreceedingOperator
 import druckeryn.maths.TexPredefinedExpressions.__
 import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_EmptyExpression
+import druckeryn.DocumentStructure.ElementSetterWriteHead
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -1235,47 +1236,43 @@ object mastersThesis:
     def setFunc[
         A >: TotalElements <: AnyRef,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-          InlinableTextElementResolverWriteHead[A]
-    ]: ElementToHBoxSetter[TotalElements, A, B] = wh ?=>
-      (e, overall, currentParagraph) =>
-        e match
-          case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
-            val ia = i.asInstanceOf[Image[TotalElements]]
-            val newWh = wh.updateCodexWriteHead(
-              wh.getCodexWriteHead.copy(imageStyle =
-                wh.getCodexWriteHead.imageStyle
-                  .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
-              )
+          InlinableTextElementResolverWriteHead[A] &
+          ElementSetterWriteHead[A, B]
+    ]: ElementToHBoxSetter[TotalElements, A, B] = (wh, e) =>
+      e match
+        case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
+          val ia = i.asInstanceOf[Image[TotalElements]]
+          val newWh = wh.updateCodexWriteHead(
+            wh.getCodexWriteHead.copy(imageStyle =
+              wh.getCodexWriteHead.imageStyle
+                .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
             )
-            val (finalQ, finalCurrent, wh2) =
-              elementToHBox(using newWh)(ia, overall, currentParagraph)
-            (finalQ, finalCurrent, wh)
+          )
+          wh takingElementsFrom elementToHBox(newWh, ia)
 
-          // Interpret as an SVG image
-          case e: Equation[?] =>
-            val str = typesetter.toSvg("$" + e.toTex + "$")
-            val i = ImageFromSVGString[CombinedElements](str)
-            val pointSize =
-              wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
-            val DEFAULT_TEX_SIZE = 10
-            val newWh = wh.updateCodexWriteHead(
-              wh.getCodexWriteHead.copy(imageStyle =
-                wh.getCodexWriteHead.imageStyle
-                  .copy(size =
-                    EnforceHeight(
-                      AbsoluteSize(
-                        i.size._2 * pointSize / DEFAULT_TEX_SIZE
-                      )
+        // Interpret as an SVG image
+        case e: Equation[?] =>
+          val str = typesetter.toSvg("$" + e.toTex + "$")
+          val i = ImageFromSVGString[CombinedElements](str)
+          val pointSize =
+            wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
+          val DEFAULT_TEX_SIZE = 10
+          val newWh = wh.updateCodexWriteHead(
+            wh.getCodexWriteHead.copy(imageStyle =
+              wh.getCodexWriteHead.imageStyle
+                .copy(size =
+                  EnforceHeight(
+                    AbsoluteSize(
+                      i.size._2 * pointSize / DEFAULT_TEX_SIZE
                     )
                   )
-              )
+                )
             )
-            val (finalQ, finalCurrent, _) =
-              setFunc(using newWh)(i, overall, currentParagraph)
-            (finalQ, finalCurrent, wh)
+          )
+          wh takingElementsFrom setFunc(newWh, i)
 
-          case e: CombinedElements =>
-            elementToHBox(e, overall, currentParagraph)
+        case e: CombinedElements =>
+          elementToHBox(wh, e)
 
     val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
       TotalElements

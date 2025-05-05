@@ -151,7 +151,7 @@ object jekyllAndHyde {
             )
           )
           val elemWh = elementToHBox(newWh, ia)
-          elemWh.withNewContents(
+          wh.withNewContents(
             elemWh.setContents,
             elemWh.unfinishedParagraph
           )
