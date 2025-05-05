@@ -260,7 +260,8 @@ object BoxAndGlue:
       threshold: Float = 1.26,
       lineLengths: (List[Float], Float) => Float,
       paragraphStyle: ParagraphStyling,
-      logger: String => Unit = (_) => ()
+      logger: String => Unit = (_) => (),
+      thresholdDelta: Option[Float] = Some(0.3f)
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
         e: Glue | Penalty[A],
@@ -366,10 +367,20 @@ object BoxAndGlue:
     })
     activeNodes.sortBy((b => b.totalDemerits)).headOption match
       case None =>
-        logger(
-          s"Failed to find suitable breakpoint ${paragraph.prettyPrint}: text requires editing"
-        )
-        List()
+        if thresholdDelta.isDefined then
+          logger(
+            s"Failed to find suitable breakpoint ${paragraph.prettyPrint}: text requires editing. Increasing threshold..."
+          )
+          breakIntoLines(
+            paragraph,
+            lineLengths = lineLengths,
+            paragraphStyle = paragraphStyle,
+            threshold = threshold + thresholdDelta.get,
+            thresholdDelta = None
+          )
+        else
+          logger(s"Second attempt failed: rewrite required")
+          List()
       case Some(leastDemeritNode) =>
         // Tail to ignore the "initial node"
         val breakIndices =
