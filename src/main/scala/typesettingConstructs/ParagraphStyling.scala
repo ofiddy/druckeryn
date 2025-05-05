@@ -33,6 +33,11 @@ case class ParagraphStyling(
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
+  infix def withMarginLeft(f: Float) = copy(marginLeft = f)
+  infix def changeMarginLeftBy(f: Float) = copy(marginLeft = marginLeft + f)
+  infix def withMarginRight(f: Float) = copy(marginRight = f)
+  infix def changeMarginRightBy(f: Float) = copy(marginRight = marginRight + f)
+
 object CommonIndents:
   val noIndent: IndentationFunc = [A] => (n, e) => e
 

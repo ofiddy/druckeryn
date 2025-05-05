@@ -52,8 +52,12 @@ object DocumentStructure:
 
     infix def updatingSetting(f: Queue[VBoxElem[A]] => Queue[VBoxElem[A]]): E =
       withNewContents(f(setContents), unfinishedParagraph)
+    infix def :#(e: VBoxElem[A]): E =
+      withNewContents(setContents enqueue e, unfinishedParagraph)
+
     infix def startingNewParagraphWith(p: List[HBoxElem[A]]): E =
       withNewContents(setContents, p)
+
     infix def addingElement(h: HBoxElem[A]): E =
       withNewContents(setContents, unfinishedParagraph :+ h)
     infix def addingElements(hs: List[HBoxElem[A]]): E =

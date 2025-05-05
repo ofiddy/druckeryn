@@ -364,9 +364,8 @@ object BookManuscript:
             writeHead.getCodexWriteHead.sectionStyleMap
               .getOrElse(s.level, SubSubSectionDefaultStyle)
           styling.displayFunc[A, B](styling)(
-            s,
-            overall,
-            currentParagraph
+            writeHead,
+            s
           )
 
         case lb: ListBulletpoint =>
@@ -378,13 +377,11 @@ object BookManuscript:
               lb.depths,
               style.formatting
             )
-          (
-            overall addingParagraph currentParagraph withSpaceAfter style.interParagraphSkip,
-            List(bulletAndGlues),
-            writeHead
-          )
+          writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter style.interParagraphSkip) startingNewParagraphWith (bulletAndGlues.flattenedContents)
 
         case bib: Bibliography =>
+          val overall = writeHead.setContents
+          val currentParagraph = writeHead.unfinishedParagraph
           val citations: List[Citation] =
             writeHead.getManuscriptContents.collect { case c: CitationElement =>
               c.citation
@@ -407,19 +404,9 @@ object BookManuscript:
                 cs2.paragraphStyling.formatting
               ) :+ BreakElement(0)
             )
-          val (finalOverall, finalPara) = bibList.foldLeft(
-            (overall enqueue SectionBreak, currentParagraph)
-          )((q_p, elem) =>
-            val (overall, para) = q_p
-            val (overall2, para2, _) =
-              elementToHBox(using writeHead2)(
-                elem,
-                overall,
-                para
-              )
-            (overall2, para2)
-          )
-          (finalOverall, finalPara, writeHead)
+          bibList.foldLeft(
+            (writeHead2 :# SectionBreak)
+          )((wh, elem) => elementToHBox(wh, elem))
 
         case c: CitationElement =>
           val distinctCitations: List[Citation] =
@@ -433,26 +420,12 @@ object BookManuscript:
               writeHead.getCodexWriteHead.paragraphStyling.formatting,
               c.annotation
             )
-          (
-            overall,
-            citationInline.foldLeft(currentParagraph)((p, fs) =>
-              formattedStringToHBoxes(p, fs.text, fs.formatting)
-            ),
-            writeHead
+          citationInline.foldLeft(writeHead)((wh, fs) =>
+            wh addingElements (fs.text <# fs.formatting).setAmong[A]
           )
 
         case lb: ListStyleBeginning =>
-          (
-            overall,
-            currentParagraph,
-            writeHead.updateCodexWriteHead(
-              writeHead.getCodexWriteHead.copy(paragraphStyling =
-                writeHead.getCodexWriteHead.paragraphStyling.copy(marginLeft =
-                  writeHead.getCodexWriteHead.paragraphStyling.marginLeft + writeHead.getCodexWriteHead.listTextIndent
-                )
-              )
-            )
-          )
+          writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
 
         case i: InlinableElements =>
           (

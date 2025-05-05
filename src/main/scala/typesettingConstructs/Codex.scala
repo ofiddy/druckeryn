@@ -65,6 +65,13 @@ object Codex:
     def recordCodexSetting(c: Codex[A]): W
     def currentFormatting: RichStringFormatting =
       getCodexWriteHead.paragraphStyling.formatting
+    def currentStyling: ParagraphStyling = getCodexWriteHead.paragraphStyling
+    infix def withParagraphStyling(f: ParagraphStyling => ParagraphStyling): W =
+      updateCodexWriteHead(
+        getCodexWriteHead.copy(paragraphStyling =
+          f(getCodexWriteHead.paragraphStyling)
+        )
+      )
 
   case class CodexStyle[A](
       pageTemplate: PageTemplate[A] = PageTemplate[A](
