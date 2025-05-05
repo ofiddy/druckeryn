@@ -881,8 +881,9 @@ object mastersThesis:
           )} format). In addition, some books are published online in ${SmallCaps(
             "html"
           )} format, such as ${em(
-            "Game Programming Patterns"
-          )} ${Cite(gameprogrammingpatternsbook)}. This book's ${SmallCaps(
+            "Game Programming Patterns",
+            Cite(gameprogrammingpatternsbook)
+          )} . This book's ${SmallCaps(
             "html"
           )} output mimics closely the formatting of the print book, with the exception of any page breaks, and therefore headers or footers. """
       }

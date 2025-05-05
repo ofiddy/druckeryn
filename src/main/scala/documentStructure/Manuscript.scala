@@ -41,6 +41,16 @@ object DocumentStructure:
     val log =
       collection.mutable.ArrayBuffer[String]()
     def getManuscriptContents: List[A]
+    def getExpandedContents: List[A] =
+      def getExpandedContentsHelper(a: A): List[A] = a match
+        case a2: HoldsOtherElements[?] =>
+          a :: a2
+            .asInstanceOf[HoldsOtherElements[A]]
+            .subElems
+            .flatMap(getExpandedContentsHelper)
+        case _ => List(a)
+      getManuscriptContents.flatMap(getExpandedContentsHelper)
+
     def logError(s: String): Unit = log.addOne(s)
 
   trait ElementSetterWriteHead[A, E <: ElementSetterWriteHead[A, E]]

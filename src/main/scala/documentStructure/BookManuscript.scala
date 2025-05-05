@@ -383,7 +383,7 @@ object BookManuscript:
           val overall = writeHead.setContents
           val currentParagraph = writeHead.unfinishedParagraph
           val citations: List[Citation] =
-            writeHead.getManuscriptContents.collect { case c: CitationElement =>
+            writeHead.getExpandedContents.collect { case c: CitationElement =>
               c.citation
             }.distinct
           val cs = writeHead.getCodexWriteHead
@@ -407,22 +407,6 @@ object BookManuscript:
           bibList.foldLeft(
             (writeHead2 :# SectionBreak)
           )((wh, elem) => elementToHBox(wh, elem))
-
-        case c: CitationElement =>
-          val distinctCitations: List[Citation] =
-            writeHead.getManuscriptContents.collect { case c: CitationElement =>
-              c.citation
-            }.distinct
-          val citationInline =
-            writeHead.getCodexWriteHead.inlineCitationLabel(
-              c.citation,
-              distinctCitations,
-              writeHead.getCodexWriteHead.paragraphStyling.formatting,
-              c.annotation
-            )
-          citationInline.foldLeft(writeHead)((wh, fs) =>
-            wh addingElements (fs.text <# fs.formatting).setAmong[A]
-          )
 
         case lb: ListStyleBeginning =>
           writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
@@ -510,10 +494,18 @@ object BookManuscript:
         w.is.flatMap(i => writeHead.resolve(i))
 
       case c: CitationElement =>
-        manuWriteHead.logError(
-          "WARNING: Citations cannot be enclosed in any styling: move to body text"
-        )
-        List()
+        val distinctCitations: List[Citation] =
+          getExpandedContents.collect { case c: CitationElement =>
+            c.citation
+          }.distinct
+        val citationInline =
+          getCodexWriteHead.inlineCitationLabel(
+            c.citation,
+            distinctCitations,
+            getCodexWriteHead.paragraphStyling.formatting,
+            c.annotation
+          )
+        citationInline.flatMap(_.setAmong[A])
 
       case _ => manuWriteHead.resolve(i)
 

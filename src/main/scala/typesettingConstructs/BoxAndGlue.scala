@@ -287,7 +287,10 @@ object BoxAndGlue:
     def getGlueOrPenalty(i: Int): Glue | Penalty[A] = hboxes(i) match
       case p: Penalty[?] => p.asInstanceOf[Penalty[A]]
       case g: Glue       => g
-      case _             => ??? // TODO: Handle this nicer
+      case _ =>
+        logger(
+          "Attempted to index into non-breakpoint: ensure hboxes list in your line-breaking function is not mutated"
+        ); Glue(0, 0, 0)
 
     val breakpointIndices =
       hboxes.filter(isBreakpoint).map(b => hboxes.indexWhere(h => h eq b))

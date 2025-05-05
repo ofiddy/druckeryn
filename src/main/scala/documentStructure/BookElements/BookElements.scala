@@ -11,11 +11,14 @@ import druckeryn.BookManuscript.Book
 import izumi.reflect.Tag
 import java.awt.Graphics2D
 import com.github.weisj.jsvg.SVGDocument
+import druckeryn.HoldsOtherElements
 
 sealed trait BookElements
 class SectionTitle[A](val level: Int)(
     val titleBody: List[InlinableElements & A]
 ) extends BookElements
+    with HoldsOtherElements[A]:
+  def subElems: List[A] = titleBody
 
 case class ParagraphStyleSetter(
     styleFunc: ParagraphStyling => ParagraphStyling
@@ -25,6 +28,8 @@ case class ParagraphStyleSetter(
 case class Emphasis[A](text: List[InlinableElements & A])
     extends BookElements
     with InlinableElements
+    with HoldsOtherElements[A]:
+  def subElems: List[A] = text
 
 case class WithFormatting[A](
     f: RichStringFormatting => RichStringFormatting
