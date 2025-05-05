@@ -457,7 +457,6 @@ object DocumentStructure:
               case Some(s) => (s.marginLeft, s.marginRight)
             p.addLine(l, l.overallHeightNeeded, leftMargin, rightMargin) match
               case Right(_) =>
-                // println(s"TODO Handle these better! ${l}")
                 errorLogger(s"Failed to set line ${l}")
                 fillPagesFromLines(
                   l :: ls,

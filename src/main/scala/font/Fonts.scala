@@ -32,7 +32,6 @@ object Fonts:
       pointSize: Float,
       colour: Color = Color(0, 0, 0)
   ):
-    // TODO Intelligent justification with glue
     def glueMap[A](
         c: Char
     ): List[HBoxElem[A]] =
