@@ -275,7 +275,7 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       case (Queue(Glue(_, _, _)), current: List[?]) if !current.isEmpty =>
     }
   }
-  it should "produce an empty current paragraph when inlined" in {
+  it should "produce an empty current paragraph when not inlined" in {
     val ss = SubSectionDefaultStyle.copy(inlined = false)
     val wh = BookToCodexWriteHead[CombinedElements](
       ManuscriptToCodexWriteHead(
@@ -289,8 +289,7 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
       wh,
       SectionTitle(1)(List("Test"))
-    ).setContents should matchPattern { case (q: Queue[?], Nil, _) =>
-    }
+    ).unfinishedParagraph should matchPattern { case Nil => }
   }
 
   it should "collect unique citations in the bibliography" in {

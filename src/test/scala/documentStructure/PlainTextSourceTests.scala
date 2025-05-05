@@ -30,15 +30,17 @@ import druckeryn.RichText.StringAwaitingFormatting
 
 class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
   "elementToHBox" should "split a paragraph on a BreakElem" in {
-    val overall = Queue[VBoxElem[Elements]]()
     val currentParagraph = List[HBoxElem[Elements]](
       PrimitiveHBox(1, 1, 1, FormattedString("Test", RichStringFormatting()))
     )
-    val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
+    val writeHead = ManuscriptToCodexWriteHead[Elements](
+      CodexStyle(),
+      List()
+    ) startingNewParagraphWith currentParagraph
 
     val newWh = elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
       writeHead,
-      BreakElement(0)
+      BreakElement(5)
     )
     newWh.setContents should matchPattern {
       case (
@@ -52,12 +54,12 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
                       1,
                       FormattedString("Test", _)
                     ),
-                    PrimitiveHBox(0, 0, 0, BreakElement(0))
+                    PrimitiveHBox(0, 0, 0, BreakElement(5))
                   ) :+ finishingGlue :+ finishingPenalty
                 ),
                 _
               ),
-              Glue(0, 0, 0)
+              Glue(5, 0, 0)
             )
           ) =>
     }
@@ -96,10 +98,8 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
       writeHead,
       Track()
-    ) should matchPattern {
-      case (
-            List(PrimitiveHBox(0, 0, 0, Track())),
-          ) =>
+    ).unfinishedParagraph should matchPattern {
+      case List(PrimitiveHBox(0, 0, 0, Track())) =>
     }
   }
   it should "add a formattedString directly" in {
@@ -111,7 +111,7 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
       writeHead,
       fString
-    ) should matchPattern {
+    ).unfinishedParagraph should matchPattern {
       case List(ContainerHBox(List(PrimitiveHBox(_, _, _, f))))
           if f == fString =>
     }
@@ -124,7 +124,7 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
       writeHead,
       aString
-    ) should matchPattern {
+    ).unfinishedParagraph should matchPattern {
       case List(
             ContainerHBox(
               List(PrimitiveHBox(_, _, _, FormattedString(t, rsf)))
