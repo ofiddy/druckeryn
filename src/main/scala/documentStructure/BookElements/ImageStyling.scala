@@ -6,14 +6,11 @@ import druckeryn.BoxAndGlue.VerticalSpace
 import druckeryn.typesettingConstructs.Page.PageTemplate
 
 final case class ImageStyling(
-    spacingLeft: [A] => () => Glue[A] = [A] =>
-      () => Glue[A](0, 0, Integer.MAX_VALUE),
-    spacingRight: [A] => () => Glue[A] = [A] =>
-      () => Glue[A](0, 0, Integer.MAX_VALUE),
+    spacingLeft: Glue = Glue(0, 0, Integer.MAX_VALUE),
+    spacingRight: Glue = Glue(0, 0, Integer.MAX_VALUE),
     size: ImageSizeEnforcer = EnforceWidth(RatioOfInitialPage(0.4)),
-    spaceBefore: [A] => () => Glue[A] = [A] =>
-      () => GuaranteedVerticalSpaceAbove(20),
-    spaceAfter: [A] => () => Glue[A] = [A] => () => VerticalSpace[A](20)
+    spaceBefore: Glue = GuaranteedVerticalSpaceAbove(20),
+    spaceAfter: Glue = VerticalSpace(20)
 )
 
 sealed trait ImageSizeEnforcer

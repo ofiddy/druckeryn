@@ -492,18 +492,17 @@ object BookManuscript:
               writeHead.getCodexWriteHead.pageTemplate
             )
             (
-              overall addingParagraph currentParagraph withSpaceAfter 0 enqueue imgStyle
-                .spaceBefore() enqueue Paragraph(
+              overall addingParagraph currentParagraph withSpaceAfter 0 enqueue imgStyle.spaceBefore enqueue Paragraph(
                 ContainerHBox(
                   List(
-                    imgStyle.spacingLeft(),
+                    imgStyle.spacingLeft,
                     PrimitiveHBox(height, width, 0, Image(src, caption)),
-                    imgStyle.spacingRight(),
+                    imgStyle.spacingRight,
                     finishingPenalty
                   )
                 ),
                 summon[ParagraphStyling]
-              ) enqueue imgStyle.spaceAfter(),
+              ) enqueue imgStyle.spaceAfter,
               Nil,
               writeHead
             )

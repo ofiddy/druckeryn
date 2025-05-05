@@ -37,7 +37,7 @@ object Fonts:
         c: Char
     ): List[HBoxElem[A]] =
       List(
-        Glue[A].apply.tupled(
+        Glue.apply.tupled(
           face.gluePartialMap.applyOrElse(c, _ => justifiedInterwordGlue)
         )
       )

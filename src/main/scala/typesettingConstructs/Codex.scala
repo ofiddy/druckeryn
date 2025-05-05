@@ -163,7 +163,10 @@ object Codex:
         case PrimitiveHBox(height, width, depth, contents) => List(contents)
         case Glue(ideal, shrink, stretch)                  => Nil
         case Penalty(value, consequentTag, insertionHBox)  => Nil
-        case c: ContainerHBox[A] => c.flattenedContents.flatMap(getBoxContents)
+        case c: ContainerHBox[?] =>
+          (c.asInstanceOf[ContainerHBox[A]])
+            .flattenedContents
+            .flatMap(getBoxContents)
 
       val unboxedContents = unpositionedContents.flatMap(getBoxContents)
 

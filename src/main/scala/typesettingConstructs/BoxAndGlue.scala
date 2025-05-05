@@ -20,10 +20,10 @@ import druckeryn.ListUtilities.splitByDelimiter
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
   // Implements the Knuth-Liang-Plass algorithms
-  sealed trait HBoxElem[A]:
+  sealed trait HBoxElem[+A]:
     def flattenedContents: List[HBoxElem[A]] = List(this)
 
-  sealed trait HBox[A] extends HBoxElem[A]:
+  sealed trait HBox[+A] extends HBoxElem[A]:
     def height: Float
     def width: Float
     def depth: Float
@@ -37,11 +37,11 @@ object BoxAndGlue:
   ) extends HBox[A]
   // override def toString(): String = contents.toString()
 
-  case class Glue[A](ideal: Float, shrink: Float, stretch: Float)
-      extends HBoxElem[A]
-      with VBoxElem[A]:
+  case class Glue(ideal: Float, shrink: Float, stretch: Float)
+      extends HBoxElem
+      with VBoxElem:
     // override def toString(): String = " "
-    def +(g: Glue[A]): Glue[A] = Glue(
+    def +(g: Glue): Glue = Glue(
       this.ideal + g.ideal,
       this.shrink + g.shrink,
       this.stretch + g.stretch
@@ -68,7 +68,7 @@ object BoxAndGlue:
       .collect {
         case p: PrimitiveHBox[_] => p.width
         case c: ContainerHBox[_] => c.width
-        case g: Glue[_]          => g.ideal
+        case g: Glue             => g.ideal
         case p: Penalty[_]       => 0
       }
       .sum()
@@ -89,19 +89,21 @@ object BoxAndGlue:
       contents.map(hb => hb.flattenedContents).flatten
 
     def hasPrimitiveContent: Boolean = contents.exists(_ match
-      case _: PrimitiveHBox[A] => true
-      case c: ContainerHBox[A] => c.hasPrimitiveContent
+      case _: PrimitiveHBox[?] => true
+      case c: ContainerHBox[?] => c.hasPrimitiveContent
       case _                   => false
     )
 
-  sealed trait VBoxElem[A]
+  sealed trait VBoxElem[+A]
 
-  case class Paragraph[A](contents: ContainerHBox[A], styling: ParagraphStyling)
-      extends VBoxElem[A]
+  case class Paragraph[A](
+      contents: ContainerHBox[A],
+      styling: ParagraphStyling
+  ) extends VBoxElem[A]
 
-  case class KeepWith[A]() extends VBoxElem[A]
+  case class KeepWith() extends VBoxElem
 
-  def finishingGlue[A]: Glue[A] = Glue(0, 0, 100000)
+  def finishingGlue: Glue = Glue(0, 0, 100000)
 
   def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)
 
@@ -133,14 +135,14 @@ object BoxAndGlue:
     .sum()
 
   def isBreakpoint(b: HBoxElem[?]): Boolean = b match
-    case _: Glue[?]    => true
+    case _: Glue       => true
     case _: Penalty[?] => true
     case _             => false
 
-  def GuaranteedVerticalSpaceAbove[A](space: Float) = Glue[A](space, space, 0)
-  def SectionBreak[A] = Glue[A](0, 0, Integer.MAX_VALUE)
-  def EmptyGlue[A] = Glue[A](0, 0, 0)
-  def VerticalSpace[A](space: Float) = Glue[A](space, 0, 0)
+  def GuaranteedVerticalSpaceAbove[A](space: Float) = Glue(space, space, 0)
+  def SectionBreak = Glue(0, 0, Integer.MAX_VALUE)
+  def EmptyGlue = Glue(0, 0, 0)
+  def VerticalSpace(space: Float) = Glue(space, 0, 0)
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   def wordToHBox[A >: FormattedString](
@@ -236,7 +238,7 @@ object BoxAndGlue:
       hs: List[HBoxElem[A]]
   ): List[HBoxElem[A]] =
     hs match
-      case (g1: Glue[_]) :: (g2: Glue[_]) :: hs2 =>
+      case (g1: Glue) :: (g2: Glue) :: hs2 =>
         normalizeHboxes((g1 + g2) :: hs2)
       // case (g: Glue[_]) :: Nil => Nil
 
@@ -259,7 +261,7 @@ object BoxAndGlue:
       paragraphStyle: ParagraphStyling
   ): List[List[HBoxElem[A]]] =
     case class Breakpoint(
-        e: Glue[A] | Penalty[A],
+        e: Glue | Penalty[A],
         lineHeight: Float,
         totalDemerits: Float,
         index: Option[Int],
@@ -280,9 +282,9 @@ object BoxAndGlue:
 
     val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
 
-    def getGlueOrPenalty(i: Int): Glue[A] | Penalty[A] = hboxes(i) match
-      case p: Penalty[A] => p
-      case g: Glue[A]    => g
+    def getGlueOrPenalty(i: Int): Glue | Penalty[A] = hboxes(i) match
+      case p: Penalty[?] => p.asInstanceOf[Penalty[A]]
+      case g: Glue       => g
       case _             => ??? // TODO: Handle this nicer
 
     val breakpointIndices =

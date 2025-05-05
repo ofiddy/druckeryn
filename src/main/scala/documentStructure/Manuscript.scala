@@ -399,7 +399,7 @@ object DocumentStructure:
 
   @tailrec
   def fillPagesFromLines[A](
-      lines: List[ContainerHBox[A] | Glue[A]],
+      lines: List[ContainerHBox[A] | Glue],
       pages: List[Page[A]]
   )(using
       style: Option[ParagraphStyling],
