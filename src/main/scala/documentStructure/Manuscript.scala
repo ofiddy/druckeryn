@@ -33,6 +33,7 @@ import druckeryn.BoxAndGlue.SectionBreak
 import java.awt.Container
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.BoxAndGlue.EmptyGlue
+import druckeryn.BoxAndGlue.Penalty
 
 object DocumentStructure:
   trait WriteHead
@@ -219,15 +220,29 @@ object DocumentStructure:
             val getLineWidth =
               pagesAcc.head.predictTextWidth
 
-            val lines = breakIntoLines(
-              contents,
+            val lines1 = breakIntoLines(
+              ContainerHBox(
+                contents.contents.filter(c =>
+                  c match
+                    case Penalty(_, true, _) => false
+                    case _                   => true
+                )
+              ),
               lineLengths = getLineWidth,
               paragraphStyle = styling
-            ).map(l =>
-              // Normalize for final content generation
-              val normal = normalizeHboxes(l)
-              ContainerHBox(recombineSpaceSeperated(normal))
             )
+            val lines = (if lines1.isEmpty then
+                           breakIntoLines(
+                             contents,
+                             lineLengths = getLineWidth,
+                             paragraphStyle = styling
+                           )
+                         else lines1)
+              .map(l =>
+                // Normalize for final content generation
+                val normal = normalizeHboxes(l)
+                ContainerHBox(recombineSpaceSeperated(normal))
+              )
 
             lines match
               case l1 :: l2 :: Nil
