@@ -45,7 +45,7 @@ class CitationElement(
 
 class TableOfContents() extends BookElements
 
-case class Image[A](
+case class Image[+A](
     img: com.lowagie.text.Image | SVGDocument,
     caption: List[InlinableElements & A]
 ) extends BookElements:

@@ -111,18 +111,11 @@ import druckeryn.maths.TexPredefinedExpressions.__
 import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_EmptyExpression
 import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.maths.SettableEquations.Equation
+import druckeryn.maths.SettableEquations.equationSet
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
-
-    // https://stackoverflow.com/questions/49239911/list-of-classes-implementing-a-certain-typeclass
-    // Thanks to Andrey Tyukin for this pattern
-    case class Equation[A](a: A, toTexInst: RegnellExp[A]):
-      def toTex: String = toTexInst.toTex(a)
-    object Equation:
-      def toEq[A: RegnellExp](a: A): Equation[A] =
-        Equation(a, summon[RegnellExp[A]])
-
     type MastersAddedElements = Equation[?]
 
     val manuscript = BookConcrete[MastersAddedElements]()
@@ -1252,24 +1245,7 @@ object mastersThesis:
 
         // Interpret as an SVG image
         case e: Equation[?] =>
-          val str = typesetter.toSvg("$" + e.toTex + "$")
-          val i = ImageFromSVGString[CombinedElements](str)
-          val pointSize =
-            wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
-          val DEFAULT_TEX_SIZE = 10
-          val newWh = wh.updateCodexWriteHead(
-            wh.getCodexWriteHead.copy(imageStyle =
-              wh.getCodexWriteHead.imageStyle
-                .copy(size =
-                  EnforceHeight(
-                    AbsoluteSize(
-                      i.size._2 * pointSize / DEFAULT_TEX_SIZE
-                    )
-                  )
-                )
-            )
-          )
-          wh takingElementsFrom setFunc(newWh, i)
+          equationSet[A, B](setFunc, typesetter)(wh, e)
 
         case e: CombinedElements =>
           elementToHBox(wh, e)

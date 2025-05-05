@@ -36,15 +36,11 @@ import druckeryn.maths.given_RegnellExp_BracketedExpression
 import druckeryn.maths.given_RegnellExp_RomanNameExpression
 import documentStructure.BookElements.AbsoluteSize
 import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.maths.SettableEquations.equationSet
+import druckeryn.maths.SettableEquations.Equation
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
-    case class Equation[A](a: A, toTexInst: RegnellExp[A]):
-      def toTex: String = toTexInst.toTex(a)
-    object Equation:
-      def toEq[A: RegnellExp](a: A): Equation[A] =
-        Equation(a, summon[RegnellExp[A]])
-
     type TotalElements = CombinedElements | Equation[?]
 
     val manuscript = BookConcrete[Equation[?]]()
@@ -145,26 +141,7 @@ object MathsPlayground:
         e match
           // Interpret as an SVG image
           case e: Equation[?] =>
-            val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
-            val i = ImageFromSVGString[CombinedElements](str)
-            val pointSize =
-              wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
-            val DEFAULT_TEX_SIZE = 10
-            val newWh = wh.updateCodexWriteHead(
-              wh.getCodexWriteHead.copy(imageStyle =
-                wh.getCodexWriteHead.imageStyle
-                  .copy(size =
-                    EnforceHeight(
-                      AbsoluteSize(i.size._2 * pointSize / DEFAULT_TEX_SIZE)
-                    )
-                  )
-              )
-            )
-            val elemsWh = setFunc(newWh, i)
-            elemsWh.withNewContents(
-              elemsWh.setContents,
-              elemsWh.unfinishedParagraph
-            )
+            equationSet[A, B](setFunc, typesetter)(wh, e)
 
           case e: CombinedElements =>
             elementToHBox(wh, e)
