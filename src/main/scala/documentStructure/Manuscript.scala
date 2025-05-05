@@ -36,11 +36,19 @@ import druckeryn.BoxAndGlue.EmptyGlue
 
 object DocumentStructure:
   trait WriteHead
-  trait ManuscriptContentsWriteHead[A] extends WriteHead:
+  trait ManuscriptContentsWriteHead[+A] extends WriteHead:
     val log =
       collection.mutable.ArrayBuffer[String]()
     def getManuscriptContents: List[A]
     def logError(s: String): Unit = log.addOne(s)
+
+  trait ElementSetterWriteHead[A, E <: ElementSetterWriteHead[A, E]]
+      extends WriteHead:
+    this: E =>
+    val setContents: Queue[VBoxElem[A]]
+    val unfinishedParagraph: List[HBoxElem[A]]
+    infix def addElement(h: HBoxElem[A]): E
+    infix def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]): E
 
   case class BreakElement(size: Float):
     override def toString(): String = ""
@@ -76,23 +84,23 @@ object DocumentStructure:
       (manuscript: M) =>
         CharacterStream[A](manuscript.contents.toList.flatMap(setter))
 
-  type ElementToHBoxSetter[E, A >: E, M <: ManuscriptContentsWriteHead[A]] =
-    M ?=> (
-        E,
-        Queue[VBoxElem[A]],
-        List[HBoxElem[A]]
-    ) => (Queue[VBoxElem[A]], List[HBoxElem[A]], M)
+  type ElementToHBoxSetter[
+      E,
+      A >: E,
+      M <: ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]
+  ] =
+    (M, E) => M
 
   val manuscriptToCodex =
     [
         A >: FormattedString <: AnyRef,
-        M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M]
+        M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+          ElementSetterWriteHead[A, M]
     ] =>
       (
         setter: ElementToHBoxSetter[A, A, M]
       ) =>
         (writeHead: M) =>
-
           @tailrec
           def contentsToHBoxes(
               xs: List[A],
@@ -112,9 +120,14 @@ object DocumentStructure:
               case Nil => overall.toList
 
               case x :: xs2 =>
-                val (overall2, currentParagraph2, newWriteHead) =
-                  setter(using writeHead)(x, overall, currentParagraph)
-                contentsToHBoxes(xs2, overall2, currentParagraph2, newWriteHead)
+                val newWriteHead =
+                  setter(writeHead, x)
+                contentsToHBoxes(
+                  xs2,
+                  newWriteHead.setContents,
+                  newWriteHead.unfinishedParagraph,
+                  newWriteHead
+                )
 
           def paragraphsToVBoxes(
               ps: List[A],

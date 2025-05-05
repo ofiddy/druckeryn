@@ -38,12 +38,13 @@ import druckeryn.BoxAndGlue.EmptyGlue
 import druckeryn.BoxAndGlue.KeepWith
 import druckeryn.typesettingConstructs.DslAdditions._
 import language.postfixOps
+import druckeryn.DocumentStructure.ElementSetterWriteHead
 
 type DisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A]
+        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
   ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[A], A, M]
 
 final case class SectionStyling(
@@ -145,7 +146,8 @@ def getSectionOccurencesString[A >: SectionTitle[?]](
 
 def singleLineDisplay[
     A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
-    M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A]
+    M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+      ElementSetterWriteHead[A, M]
 ](
     levelDisplay: List[Int] => (
         M,
@@ -153,20 +155,23 @@ def singleLineDisplay[
         SectionStyling
     ) => List[HBoxElem[A]]
 )(styling: SectionStyling): ElementToHBoxSetter[SectionTitle[A], A, M] =
-  writeHead ?=>
-    (sectionTitle, overall, currentParagraph) =>
-      val levels =
-        getSectionOccurencesString(
-          writeHead.getManuscriptContents,
-          sectionTitle
-        )
-      val cBox = levelDisplay(levels)(
-        writeHead,
-        sectionTitle,
-        styling
-      ) :+ PrimitiveHBox(0, 0, 0, sectionTitle)
-      given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
-      val overall2 = overall addingParagraph currentParagraph withSpaceAfter 0
+  (writeHead, sectionTitle) =>
+    val overall = writeHead.setContents
+    val currentParagraph = writeHead.unfinishedParagraph
+
+    val levels =
+      getSectionOccurencesString(
+        writeHead.getManuscriptContents,
+        sectionTitle
+      )
+    val cBox = levelDisplay(levels)(
+      writeHead,
+      sectionTitle,
+      styling
+    ) :+ PrimitiveHBox(0, 0, 0, sectionTitle)
+    given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
+    val overall2 = overall addingParagraph currentParagraph withSpaceAfter 0
+    val (q, p, wh) =
       if styling.inlined then
         (
           overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
@@ -193,12 +198,13 @@ def singleLineDisplay[
           Nil,
           writeHead
         )
+    wh.withNewContents(q, p)
 
 def DefaultSectionDisplay: DisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A]
+        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
   ] =>
     (ss: SectionStyling) =>
       val dottedSections = (levels: List[Int]) =>
@@ -218,49 +224,54 @@ def TwoLineDisplay: DisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A]
+        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
   ] =>
     (ss: SectionStyling) =>
-      writeHead ?=>
-        (section, overall, currentParagraph) =>
-          given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
-          val overall2 =
-            overall addingParagraph currentParagraph withSpaceAfter 0
-          val levels =
-            getSectionOccurencesString(writeHead.getManuscriptContents, section)
-          val aboveSubTitle =
-            ss.contentStyling.formatting -> (_ changeSizeBy -4)
-          val writeHead2 =
-            writeHead.updateCodexWriteHead(
-              writeHead.getCodexWriteHead.copy(paragraphStyling =
-                ss.contentStyling
-              )
+      (writeHead, sectionTitle) =>
+        val overall = writeHead.setContents
+        val currentParagraph = writeHead.unfinishedParagraph
+
+        given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
+        val overall2 =
+          overall addingParagraph currentParagraph withSpaceAfter 0
+        val levels =
+          getSectionOccurencesString(
+            writeHead.getManuscriptContents,
+            sectionTitle
+          )
+        val aboveSubTitle =
+          ss.contentStyling.formatting -> (_ changeSizeBy -4)
+        val writeHead2 =
+          writeHead.updateCodexWriteHead(
+            writeHead.getCodexWriteHead.copy(paragraphStyling =
+              ss.contentStyling
             )
-          (
-            overall2 enqueue ((if ss.sectionBreakBefore then SectionBreak
-                               else EmptyGlue) + GuaranteedVerticalSpaceAbove(
-              ss.spaceAbove
-            ))
-              enqueue
-              Paragraph(
-                ContainerHBox(
-                  PrimitiveHBox(0, 0, 0, section) +:
-                    formattedStringToHBoxes(
-                      Nil,
-                      "Chapter " + levels.mkString("."),
-                      aboveSubTitle
-                    ) :+ finishingGlue :+ finishingPenalty
-                ),
-                ss.contentStyling.copy(formatting = aboveSubTitle)
-              ) enqueue KeepWith() enqueue
-              Paragraph(
-                ContainerHBox(
-                  section.titleBody.flatMap(i =>
-                    writeHead2.resolve(i)
+          )
+        val (q, p) = (
+          overall2 enqueue ((if ss.sectionBreakBefore then SectionBreak
+                             else EmptyGlue) + GuaranteedVerticalSpaceAbove(
+            ss.spaceAbove
+          ))
+            enqueue
+            Paragraph(
+              ContainerHBox(
+                PrimitiveHBox(0, 0, 0, sectionTitle) +:
+                  formattedStringToHBoxes(
+                    Nil,
+                    "Chapter " + levels.mkString("."),
+                    aboveSubTitle
                   ) :+ finishingGlue :+ finishingPenalty
-                ),
-                ss.contentStyling
-              ) enqueue Glue(ss.spaceBelow, 0, 0) enqueue KeepWith(),
-            Nil,
-            writeHead
+              ),
+              ss.contentStyling.copy(formatting = aboveSubTitle)
+            ) enqueue KeepWith() enqueue
+            Paragraph(
+              ContainerHBox(
+                sectionTitle.titleBody.flatMap(i =>
+                  writeHead2.resolve(i)
+                ) :+ finishingGlue :+ finishingPenalty
+              ),
+              ss.contentStyling
+            ) enqueue Glue(ss.spaceBelow, 0, 0) enqueue KeepWith(),
+          Nil
         )
+        writeHead.withNewContents(q, p)
