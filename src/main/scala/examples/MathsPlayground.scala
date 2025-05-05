@@ -143,7 +143,6 @@ object MathsPlayground:
         e match
           // Interpret as an SVG image
           case e: Equation[?] =>
-            println(e.toTex)
             val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
             val i = ImageFromSVGString[CombinedElements](str)
             val pointSize =
