@@ -205,7 +205,7 @@ object BoxAndGlue:
     hs match
       case h1 :: h2 :: hs2 =>
         h1 :: Penalty[A](
-          200,
+          130,
           true,
           Some(f.getHyphenHBox)
         ) :: intersperseHBoxesWithPenalties(h2 :: hs2)
@@ -253,7 +253,6 @@ object BoxAndGlue:
 
   // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
   // Initial values taken from the TeX algorithm used for the TeXbook
-  // TODO: Two passes, first without hyphenation
   def breakIntoLines[A](
       paragraph: ContainerHBox[A],
       consecutiveDemerit: Float = 3000,

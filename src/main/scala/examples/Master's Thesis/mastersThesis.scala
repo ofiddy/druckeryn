@@ -216,7 +216,7 @@ object mastersThesis:
       P {
         -"Instead, "; Druckeryn;
         -" seeks to advance the possibilities in a typesetting system's ";
-        -em("usability"); -" and "; -em("extensibility"); -"."
+        -em("usability"); -" and "; -em("extensibility"); -". "
 
         -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author). "
         -"The content stage will be modular depending on the genre a writer desires: an essay, a fiction book, a theatre script, or any other kind of template. The other stages, on the other hand, must be modular depending on the medium of output: "
