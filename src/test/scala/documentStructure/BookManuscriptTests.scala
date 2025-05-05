@@ -207,15 +207,9 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     val styleSetter = ParagraphStyleSetter(_ fontChange (_ withSize target))
 
     elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      using wh
-    )(
-      styleSetter,
-      Queue[VBoxElem[CombinedElements]](),
-      Nil
-    ) should matchPattern {
-      case (_, _, wh2: BookToCodexWriteHead[?])
-          if wh2.getCodexWriteHead.paragraphStyling.formatting.font.pointSize == target =>
-    }
+      wh,
+      styleSetter
+    ).currentFormatting.font.pointSize shouldBe target
   }
   it should "use interparagraph skip instead of break element size" in {
     val target = 48
@@ -228,15 +222,14 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
         List()
       ),
       _ -> (_ printed FontWeightCommands.Italic)
-    )
+    ) :+ PrimitiveHBox(1, 1, 1, "Hey")
 
     elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      using wh
-    )(
-      BreakElement(0),
-      Queue[VBoxElem[CombinedElements]](),
-      List(PrimitiveHBox(1, 1, 1, "Hey"))
-    )._1.last should matchPattern { case Glue(t, _, _) if t == target => }
+      wh,
+      BreakElement(0)
+    ).setContents.last should matchPattern {
+      case Glue(t, _, _) if t == target =>
+    }
   }
   it should "use the provided emphasis function" in {
     val target = 48
@@ -251,19 +244,13 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
 
     val t1 =
       elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-        using wh
-      )(
-        Emphasis[CombinedElements](List("test")),
-        Queue[VBoxElem[CombinedElements]](),
-        Nil
+        wh,
+        Emphasis[CombinedElements](List("test"))
       )
     val t2 =
       elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-        using wh
-      )(
-        StringAwaitingFormatting("test", _ -> (_ withSize target)),
-        Queue[VBoxElem[CombinedElements]](),
-        Nil
+        wh,
+        StringAwaitingFormatting("test", _ -> (_ withSize target))
       )
     t1 shouldBe t2
   }
@@ -279,14 +266,13 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       _ -> (_ printed FontWeightCommands.Italic)
     )
 
-    elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      using wh
-    )(
-      SectionTitle(1)(List("Test")),
-      Queue[VBoxElem[CombinedElements]](),
-      Nil
-    ) should matchPattern {
-      case (Queue(Glue(_, _, _)), current: List[?], _) if !current.isEmpty =>
+    val setting =
+      elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
+        wh,
+        SectionTitle(1)(List("Test"))
+      )
+    (setting.setContents, setting.unfinishedParagraph) should matchPattern {
+      case (Queue(Glue(_, _, _)), current: List[?]) if !current.isEmpty =>
     }
   }
   it should "produce an empty current paragraph when inlined" in {
@@ -301,12 +287,9 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     )
 
     elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      using wh
-    )(
-      SectionTitle(1)(List("Test")),
-      Queue[VBoxElem[CombinedElements]](),
-      Nil
-    ) should matchPattern { case (q: Queue[?], Nil, _) =>
+      wh,
+      SectionTitle(1)(List("Test"))
+    ).setContents should matchPattern { case (q: Queue[?], Nil, _) =>
     }
   }
 
@@ -335,12 +318,9 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     )
 
     elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      using wh
-    )(
-      Bibliography(),
-      Queue[VBoxElem[CombinedElements]](),
-      Nil
-    )._1 should matchPattern {
+      wh,
+      Bibliography()
+    ).setContents should matchPattern {
       case Queue(
             _: Glue,
             _: Paragraph[?],

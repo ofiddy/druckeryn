@@ -31,6 +31,11 @@ import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.Codex.CodexStyle
 import druckeryn.Codex.Codex
 import druckeryn.InspectionElements.PageNumberOf
+import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.RichText.<#
+import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
+import druckeryn.BoxAndGlue.VBoxElem
+import scala.collection.immutable.Queue
 
 class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   class StringManuscript extends Manuscript[String, StringManuscript]
@@ -317,9 +322,13 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   type TestManContents = FormattedString | BreakElement | Track
   class TestComplexManuscript
       extends Manuscript[TestManContents, TestComplexManuscript]
-  class TestWriteHead(man: TestComplexManuscript)
-      extends ManuscriptContentsWriteHead[TestManContents]
-      with CodexStyleWriteHead[TestManContents, TestWriteHead] {
+  case class TestWriteHead(
+      man: TestComplexManuscript,
+      setContents: Queue[VBoxElem[TestManContents]] = Queue(),
+      unfinishedParagraph: List[HBoxElem[TestManContents]] = Nil
+  ) extends ManuscriptContentsWriteHead[TestManContents]
+      with CodexStyleWriteHead[TestManContents, TestWriteHead]
+      with ElementSetterWriteHead[TestManContents, TestWriteHead]:
 
     override def previousCodexSetting: Option[Codex[TestManContents]] = None
 
@@ -334,37 +343,30 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
 
     override def getManuscriptContents: List[TestManContents] =
       man.contents.toList
-
-  }
+    override def withNewContents(
+        q: Queue[VBoxElem[TestManContents]],
+        p: List[HBoxElem[TestManContents]]
+    ): TestWriteHead = copy(setContents = q, unfinishedParagraph = p)
 
   def externalSetter: ElementToHBoxSetter[
     TestManContents,
     TestManContents,
     TestWriteHead
-  ] = (m) ?=>
-    (elem, overall, currentPara) =>
-      elem match
-        case Track() =>
-          (overall, currentPara :+ PrimitiveHBox(0, 0, 0, elem), m)
+  ] = (m, elem) =>
+    elem match
+      case Track() =>
+        m :+ PrimitiveHBox(0, 0, 0, elem)
 
-        case FormattedString(text, formatting) =>
-          (overall, formattedStringToHBoxes(currentPara, text, formatting), m)
-        case BreakElement(f) =>
-          (
-            overall enqueue Paragraph(
-              ContainerHBox(
-                (currentPara :+ PrimitiveHBox(
-                  0,
-                  0,
-                  0,
-                  elem
-                ) :+ finishingGlue :+ finishingPenalty)
-              ),
-              ParagraphStyling()
-            ),
-            Nil,
-            m
-          )
+      case FormattedString(text, formatting) =>
+        m :++ (text <# formatting).setAmong[TestManContents]
+      case BreakElement(size) =>
+        given ParagraphStyling = m.getCodexWriteHead.paragraphStyling
+        m updatingSetting (_ addingParagraph (m.unfinishedParagraph :+ PrimitiveHBox(
+          0,
+          0,
+          0,
+          BreakElement(size)
+        )) withSpaceAfter size) startingNewParagraphWith Nil
 
   // TODO Many more tests
   "manuscriptToCodex" should "use an external setter to produce contents" in {

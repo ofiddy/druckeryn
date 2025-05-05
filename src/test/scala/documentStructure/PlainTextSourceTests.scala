@@ -36,9 +36,11 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     )
     val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
 
-    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
-      writeHead
-    )(BreakElement(0), overall, currentParagraph) should matchPattern {
+    val newWh = elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
+      writeHead,
+      BreakElement(0)
+    )
+    newWh.setContents should matchPattern {
       case (
             Queue(
               Paragraph(
@@ -56,11 +58,10 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
                 _
               ),
               Glue(0, 0, 0)
-            ),
-            Nil,
-            writeHead
+            )
           ) =>
     }
+    newWh.unfinishedParagraph shouldBe Nil
   }
   it should "format a pure string with the given formatting" in {
     val overall = Queue[VBoxElem[Elements]]()
@@ -77,15 +78,14 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     )
     val elem = "Pure"
 
-    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
-      writeHead
-    )(elem, overall, Nil) should matchPattern {
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
+      writeHead,
+      elem
+    ).unfinishedParagraph should matchPattern {
       case (
-            Nil,
             List(
               ContainerHBox(List(PrimitiveHBox(_, _, _, FormattedString(e, f))))
-            ),
-            _
+            )
           ) if e == elem && f == formatting =>
     }
   }
@@ -93,13 +93,12 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     val overall = Queue[VBoxElem[Elements]]()
     val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
 
-    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
-      writeHead
-    )(Track(), overall, Nil) should matchPattern {
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
+      writeHead,
+      Track()
+    ) should matchPattern {
       case (
-            Nil,
             List(PrimitiveHBox(0, 0, 0, Track())),
-            writeHead
           ) =>
     }
   }
@@ -109,14 +108,12 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     val rsf = RichStringFormatting() -> (_ withSize 24)
     val fString = FormattedString("text", rsf)
 
-    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
-      writeHead
-    )(fString, overall, Nil) should matchPattern {
-      case (
-            Nil,
-            List(ContainerHBox(List(PrimitiveHBox(_, _, _, f)))),
-            writeHead
-          ) if f == fString =>
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
+      writeHead,
+      fString
+    ) should matchPattern {
+      case List(ContainerHBox(List(PrimitiveHBox(_, _, _, f))))
+          if f == fString =>
     }
   }
   it should "apply transformation when encountering stringAwaitingFormatting" in {
@@ -124,17 +121,14 @@ class PlainTextSourceSpec extends AnyFlatSpec with should.Matchers:
     val writeHead = ManuscriptToCodexWriteHead[Elements](CodexStyle(), List())
     val aString = StringAwaitingFormatting("text", _ -> (_ withSize 24))
 
-    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](using
-      writeHead
-    )(aString, overall, Nil) should matchPattern {
-      case (
-            Nil,
-            List(
-              ContainerHBox(
-                List(PrimitiveHBox(_, _, _, FormattedString(t, rsf)))
-              )
-            ),
-            writeHead
+    elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]](
+      writeHead,
+      aString
+    ) should matchPattern {
+      case List(
+            ContainerHBox(
+              List(PrimitiveHBox(_, _, _, FormattedString(t, rsf)))
+            )
           ) if t == aString.text && rsf.font.pointSize == 24 =>
     }
   }
