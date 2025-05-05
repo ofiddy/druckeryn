@@ -346,10 +346,14 @@ object BoxAndGlue:
         val additionalDemerit = hboxes(b) match
           case Penalty(value, consequentTag, _) =>
             if value >= 0 then Math.pow(1 + badness + value, 2)
+            else if value >= 0 && consequentTag && a.previous.isDefined && a.previous.get.e
+                .isInstanceOf[Penalty[?]] && a.previous.get.e
+                .asInstanceOf[Penalty[?]]
+                .consequentTag
+            then consecutiveDemerit.toDouble
             else if value != Integer.MIN_VALUE then
               Math.pow(1 + badness, 2) - Math.pow(value, 2)
             else Math.pow(1 + badness, 2)
-          // TODO: Rage against adjacent demerits
 
           case _ => Math.pow(1 + badness, 2)
         (a, additionalDemerit.floatValue + a.totalDemerits, lineHeight)
