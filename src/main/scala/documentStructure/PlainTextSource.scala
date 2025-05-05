@@ -59,6 +59,9 @@ import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.RichText.StringAwaitingFormatting
 import druckeryn.InspectionElements.StringInspector
+import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
+import druckeryn.RichText.<#
 
 object PlainTextSource:
   type Elements = BreakElement | String | StringInspector | Track |
@@ -78,75 +81,42 @@ object PlainTextSource:
 
   def elementToHBox[
       A >: Elements <: AnyRef,
-      P <: CodexStyleWriteHead[A, P] & ManuscriptContentsWriteHead[A]
+      P <: CodexStyleWriteHead[A, P] & ManuscriptContentsWriteHead[A] &
+        ElementSetterWriteHead[A, P]
   ]: ElementToHBoxSetter[Elements, A, P] =
-    pts ?=>
-      (x, overall, currentParagraph) =>
-        x match
+    (wh, x) =>
+      x match
 
-          case BreakElement(size) =>
-            (
-              overall enqueue Paragraph(
-                ContainerHBox(
-                  (currentParagraph :+ PrimitiveHBox(
-                    0,
-                    0,
-                    0,
-                    BreakElement(size)
-                  )) :+ finishingGlue :+ finishingPenalty
-                ),
-                ParagraphStyling()
-              ) enqueue Glue(size, 0, 0),
-              List(),
-              pts
-            )
+        case BreakElement(size) =>
+          given ParagraphStyling = wh.getCodexWriteHead.paragraphStyling
+          wh updatingSetting (_ addingParagraph (wh.unfinishedParagraph :+ PrimitiveHBox(
+            0,
+            0,
+            0,
+            BreakElement(size)
+          )) withSpaceAfter size) startingNewParagraphWith Nil
 
-          case (s: String) =>
-            (
-              overall,
-              formattedStringToHBoxes[A](
-                currentParagraph,
-                s,
-                pts.getCodexWriteHead.paragraphStyling.formatting
-              ),
-              pts
-            )
+        case (s: String) =>
+          wh :++ (s <# wh.getCodexWriteHead.paragraphStyling.formatting)
+            .setAmong[A]
 
-          case StringInspector(t, f) =>
-            val locationString = for
-              c <- pts.previousCodexSetting
-              s <- f(c)
-            yield s
-            (
-              overall,
-              if locationString.isDefined then
-                formattedStringToHBoxes[A](
-                  currentParagraph,
-                  locationString.get,
-                  pts.getCodexWriteHead.paragraphStyling.formatting
-                )
-              else currentParagraph,
-              pts
-            )
+        case StringInspector(t, f) =>
+          val locationString = for
+            c <- wh.previousCodexSetting
+            s <- f(c)
+          yield s
+          if locationString.isDefined then
+            wh :++ (locationString.get <# wh.currentFormatting).setAmong[A]
+          else wh
 
-          case (t: Track) =>
-            (overall, currentParagraph :+ PrimitiveHBox(0, 0, 0, t), pts)
+        case (t: Track) =>
+          wh :+ PrimitiveHBox(0, 0, 0, t)
 
-          case FormattedString(t, f) =>
-            (overall, formattedStringToHBoxes[A](currentParagraph, t, f), pts)
+        case f: FormattedString =>
+          wh :++ f.setAmong
 
-          case StringAwaitingFormatting(text, transformer) =>
-            val currentFormatting =
-              pts.getCodexWriteHead.paragraphStyling.formatting
-            (
-              overall,
-              formattedStringToHBoxes[A](
-                currentParagraph,
-                text,
-                transformer(currentFormatting)
-              ),
-              pts
-            )
+        case StringAwaitingFormatting(text, transformer) =>
+          wh :++ (text <# transformer(wh.currentFormatting)).setAmong[A]
 
   def defaultCharacterStreamSet =
     manuscriptToCharacterStream[Elements, PlainTextConcrete[Nothing]](

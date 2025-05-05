@@ -44,6 +44,7 @@ import druckeryn.Codex.ManuscriptToCodexWriteHead
 import documentStructure.BookElements.EnforceWidth
 import documentStructure.BookElements.RatioOfInitialPage
 import com.whitemagicsoftware.keentype.lib.KeenType;
+import druckeryn.DocumentStructure.ElementSetterWriteHead
 
 object jekyllAndHyde {
   def genBook(path: String) =
@@ -137,20 +138,24 @@ object jekyllAndHyde {
     def setFunc[
         A >: CombinedElements <: AnyRef,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-          InlinableTextElementResolverWriteHead[A]
-    ]: ElementToHBoxSetter[CombinedElements, A, B] = wh ?=>
-      (e, overall, currentParagraph) =>
-        e match
-          case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
-            val ia = i.asInstanceOf[Image[CombinedElements]]
-            val newWh = wh.updateCodexWriteHead(
-              wh.getCodexWriteHead.copy(imageStyle =
-                wh.getCodexWriteHead.imageStyle
-                  .copy(size = EnforceWidth(RatioOfInitialPage(0.4)))
-              )
+          InlinableTextElementResolverWriteHead[A] &
+          ElementSetterWriteHead[A, B]
+    ]: ElementToHBoxSetter[CombinedElements, A, B] = (wh, e) =>
+      e match
+        case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
+          val ia = i.asInstanceOf[Image[CombinedElements]]
+          val newWh = wh.updateCodexWriteHead(
+            wh.getCodexWriteHead.copy(imageStyle =
+              wh.getCodexWriteHead.imageStyle
+                .copy(size = EnforceWidth(RatioOfInitialPage(0.4)))
             )
-            elementToHBox(using newWh)(ia, overall, currentParagraph)
-          case _ => elementToHBox(e, overall, currentParagraph)
+          )
+          val elemWh = elementToHBox(newWh, ia)
+          elemWh.withNewContents(
+            elemWh.setContents,
+            elemWh.unfinishedParagraph
+          )
+        case _ => elementToHBox(wh, e)
 
     val codex = manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
       CombinedElements

@@ -35,6 +35,7 @@ import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_BracketedExpression
 import druckeryn.maths.given_RegnellExp_RomanNameExpression
 import documentStructure.BookElements.AbsoluteSize
+import druckeryn.DocumentStructure.ElementSetterWriteHead
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
@@ -137,9 +138,10 @@ object MathsPlayground:
     def setFunc[
         A >: TotalElements <: AnyRef,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-          InlinableTextElementResolverWriteHead[A]
-    ]: ElementToHBoxSetter[TotalElements, A, B] = wh ?=>
-      (e, overall, currentParagraph) =>
+          InlinableTextElementResolverWriteHead[A] &
+          ElementSetterWriteHead[A, B]
+    ]: ElementToHBoxSetter[TotalElements, A, B] =
+      (wh, e) =>
         e match
           // Interpret as an SVG image
           case e: Equation[?] =>
@@ -158,12 +160,14 @@ object MathsPlayground:
                   )
               )
             )
-            val (finalQ, finalCurrent, _) =
-              setFunc(using newWh)(i, overall, currentParagraph)
-            (finalQ, finalCurrent, wh)
+            val elemsWh = setFunc(newWh, i)
+            elemsWh.withNewContents(
+              elemsWh.setContents,
+              elemsWh.unfinishedParagraph
+            )
 
           case e: CombinedElements =>
-            elementToHBox(e, overall, currentParagraph)
+            elementToHBox(wh, e)
 
     val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
       TotalElements
