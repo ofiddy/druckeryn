@@ -612,7 +612,7 @@ object mastersThesis:
       P {
         set"""The division is not always clear cut, as has been seen. $TeX is certainly procedural, as is ${Monospace(
             "troff"
-          )}. $LaTeX appears in most cases to be descriptive, with its commands for structural elements such as chapters and sections: it uses $TeX's procedural language to create descriptive elements. SILE follows in similar footsteps."""
+          )}. $LaTeX appears in most cases to be descriptive, with its commands for structural elements such as chapters and sections: it uses $TeX’s procedural language to create descriptive elements. SILE follows in similar footsteps."""
       }
 
       SubSection("HTML and CSS")
@@ -640,7 +640,7 @@ object mastersThesis:
             "cascading"
           )}, means that styling information defined on a top-level element propagates to its children. For example, to keep all of the text elements (headers, body text, etc.) within the same ${Monospace(
             "div"
-          )} centred, text justification would only need to be defined once, on that top level document. If a child's styling conflicts with its parent's, the child's typesetting (being more ‘specific’) takes precedence ${Cite(
+          )} centred, text justification would only need to be defined once, on that top level document. If a child’s styling conflicts with its parent’s, the child’s typesetting (being more ‘specific’) takes precedence ${Cite(
             cssThesis
           )}. For complex styling rules, a sequence of selectors can be defined: ${Monospace(
             "div.document > div.sidebar > .title"
@@ -759,7 +759,7 @@ object mastersThesis:
         set"""WYSIWYG (“What you see is what you get”) editors necessarily feature a strong graphical component, allowing the user to view the text and its typography as the work is being edited ${Cite(
             oxfordDictionaryofInternet
           )}. In such systems, while the user manually specifies at least some of the typesetting instructions, the specifics of it are hidden from them. Rather than seeing a ${Monospace(
-            "\\textbf "
+            "\\textbf"
           )} command, as they would in $LaTeX, the user sees just ${Bolded(
             "bold text"
           )}. To produce this result, the user either uses a keyboard shortcut or presses the ‘Bold’ button on a ribbon or toolbar, instead of contending with specific syntax and markup instructions."""
@@ -830,7 +830,7 @@ object mastersThesis:
           )} ${Cite(
             bringhurst,
             ", p.328"
-          )} will not be able to provide this, leaving large spaces where the page's size expands. Only proportional measurements, too, are insufficient, causing unwanted stretching of font sizes in proportion to each other and objective measurement. A good typesetting system, therefore, must provide a mix of both."""
+          )}) will not be able to provide this, leaving large spaces where the page's size expands. Only proportional measurements, too, are insufficient, causing unwanted stretching of font sizes in proportion to each other and objective measurement. A good typesetting system, therefore, must provide a mix of both."""
       }
       P {
         set"""Certain markup instructions may make a document more brittle to change. As seen with Microsoft Word, manually inserted page breaks can cause issues when page sizes change. This issue would be mitigated if these markup instructions were only processed if the relevant page size was known to be the target. However, too many of these conditional instructions in a row could easily bloat the source text, making it more difficult to change, and simply shifting the brittle nature of the changes to a different part of the process."""
@@ -844,14 +844,14 @@ object mastersThesis:
           )} describes the arithmetic to be performed on a dice roll once one is thrown for various types of situation ${Cite(
             pathfinderplayercore
           )}. Each description is written with a formula: ${Monospace(
-            em("Roll type "),
+            em("Roll type"),
             " = ",
-            em("dice "),
+            em("dice"),
             " + ",
-            em("source "),
+            em("source"),
             " + proficiency bonus + other bonuses + penalties"
           )}. This exact description appears eight times from pages 403 to 405 alone, with only the italicised parts changing (and the ${Monospace(
-            "dice "
+            em("dice")
           )} value only taking the values ‘10’ or ‘d20 roll’). Programmers are well versed in the dangers of repetition. A decision to change the wording of this arithmetic would necessitate eight rewrites in these three pages alone. Inconsistencies in the final published product could lead to costly reissues or confusion in the final product. These repeated phrases could easily be automated in the functions or macros that a typesetting system allows."""
       }
       P {
@@ -951,15 +951,15 @@ object mastersThesis:
       }
       P {
         set"""The first is that produced error messages are unhelpful to diagnosing the problem. Using the $LaTeX ${Monospace(
-            "fp "
+            "fp"
           )} package to dynamically but mistakenly add an integer to a macro (e.g. ${Monospace(
-            " 1 + \\eqn "
+            " 1 + \\eqn"
           )}) results in over 40 error messages attributed to the correct line, with none suggesting that an incorrect macro that does not produce a number was used."""
       }
       P {
         set"""The second is that the program ${em(
             "does"
-          )} execute, producing undesired output. Typst makes no differentiation between a file's name and its content through its type system. As a result, it is very possible that a user will try to generate source text based off an external file's content, but succeed only in processing the file's name. The only way to catch such errors is with manual checking. While it is unlikely any software could be used with no manual oversight of the output, it is desirable to reduce the class of errors that must be caught."""
+          )} execute, producing undesired output. Typst makes no differentiation between a file’s name and its content through its type system. As a result, it is very possible that a user will try to generate source text based off an external file’s content, but succeed only in processing the file’s name. The only way to catch such errors is with manual checking. While it is unlikely any software could be used with no manual oversight of the output, it is desirable to reduce the class of errors that must be caught."""
       }
       P {
         set"""In addition, a type system in the language can easily avoid various semantic errors. To use the ${em(
@@ -1092,7 +1092,7 @@ object mastersThesis:
                 "Setting"
               )}: the AST of some semantic and some markup information is converted to a proposed layout of the content ${em(
                 "for a given output medium"
-              )}. Authors concerned with layout will do that work here.""""
+              )}. Authors concerned with layout will do that work here."""
           }
         }
       }
@@ -1105,7 +1105,7 @@ object mastersThesis:
       P {
         set"""Once these stages have been completed, an AST of typesetting instructions can be ‘compiled’ to a target output format, such as a ${Monospace(
             "pdf"
-          )} file or a combination of HTML and CSS. The Setting stage will require knowledge of the target medium. Therefore, each target medium will require a function or object for the setting stage, and a function for compilation / output creation. The typesetting system will compose these functions with the other stages, or user-overriden versions of those stages, to grant full control of the text generation pipeline."""
+          )} file or a combination of HTML and CSS. The Setting stage will require knowledge of the target medium. Therefore, each target medium will require a function or object for the setting stage, and a function for compilation/output creation. The typesetting system will compose these functions with the other stages, or user-overriden versions of those stages, to grant full control of the text generation pipeline."""
       }
       P {
         set"""${SmallCaps(

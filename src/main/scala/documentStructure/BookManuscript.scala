@@ -294,7 +294,7 @@ object BookManuscript:
         rsf =>
           rsf.copy(
             font = rsf.font changeSizeBy -(rsf.font.pointSize * 0.2f),
-            xPointOffset = -rsf.font.pointSize * 0.2f,
+            xPointOffset = -rsf.font.pointSize * 0.26f,
             yPointOffset = -rsf.font.pointSize * 0.2f,
             kerning = -0.4f * rsf.font.pointSize
           )
@@ -473,7 +473,8 @@ object BookManuscript:
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic),
-      manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]] = DefaultManuscriptPress[A, BookToCodexWriteHead[A]]
+      manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]] =
+        DefaultManuscriptPress[A, BookToCodexWriteHead[A]]
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]
