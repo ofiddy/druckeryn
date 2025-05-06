@@ -20,6 +20,8 @@ import druckeryn.Fonts.FontWeightCommands
 import druckeryn.typesettingConstructs.DslAdditions._
 import druckeryn.paragraphStyling.ParagraphStyling
 import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.BoxAndGlue.VerticalSpace
+import druckeryn.BoxAndGlue.SectionBreak
 
 type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
   A,
@@ -31,8 +33,12 @@ type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
 
 final case class TableOfContentsStyling(
     stylingFunc: TOCStyleFunc = DefaultTableOfContentsStyle,
-    forceNewPage: Boolean = true // Unimplemented
-)
+    spaceBefore: Glue = VerticalSpace(0),
+    spaceAfter: Glue = SectionBreak
+):
+  infix def withSpaceAfter(g: Glue) = copy(spaceAfter = g)
+  infix def withSpaceBefore(g: Glue) = copy(spaceBefore = g)
+  infix def withStylingFunc(f: TOCStyleFunc) = copy(stylingFunc = f)
 
 def DefaultTableOfContentsStyle: TOCStyleFunc =
   [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[

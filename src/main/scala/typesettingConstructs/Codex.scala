@@ -133,6 +133,9 @@ object Codex:
       copy(sectionStyleMap =
         sectionStyleMap + ((level, f(sectionStyleMap(level))))
       )
+    infix def changingToCStyling(
+        f: TableOfContentsStyling => TableOfContentsStyling
+    ) = copy(tableOfContentsStyling = f(tableOfContentsStyling))
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
