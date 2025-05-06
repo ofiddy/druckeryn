@@ -207,11 +207,9 @@ def citationNumber(
   val n = cs.indexOf(c) + 1
   val fontsize = baseStyle.font.pointSize
   List(
-    Some("[" <# baseStyle.copy(kerning = 0.06f * fontsize)),
+    Some("[" <# baseStyle),
     Some(
-      n.toString <# baseStyle.copy(kerning =
-        0.12f * fontsize
-      ) -> (_ withColour Color(0, 0, 255))
+      n.toString <# baseStyle -> (_ withColour Color(0, 0, 255))
     ),
     annotation.map(s => s <# baseStyle),
     Some("]" <# baseStyle)
