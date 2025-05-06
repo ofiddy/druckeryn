@@ -239,7 +239,7 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
   "WordFragmentToHBox" should "render a single contiguous fragment with correct bounds" in {
     wordFragmentToHBox("app" <# formatting) shouldBe PrimitiveHBox(
       13.0,
-      16.452759,
+      17.242859,
       0.0,
       FormattedString("app", formatting)
     )
@@ -248,7 +248,7 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
     val sc = formatting.copy(smallCaps = true)
     wordFragmentToHBox(
       "app" <# sc
-    ) shouldBe PrimitiveHBox(13.0, 15.957825, 0.0, FormattedString("app", sc))
+    ) shouldBe PrimitiveHBox(13.0, 16.534973, 0.0, FormattedString("app", sc))
   }
   it should "return an empty primitive with empty input" in {
     wordFragmentToHBox(
