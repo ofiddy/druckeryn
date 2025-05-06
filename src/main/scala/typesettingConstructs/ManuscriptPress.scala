@@ -53,7 +53,12 @@ final case class ManuscriptPress[
         M,
         List[ContainerHBox[A] | Glue],
         List[Page[A]]
-    ) => List[Page[A]]
+    ) => List[Page[A]],
+    breakIntoLines: (
+        ContainerHBox[A],
+        (List[Float], Float) => Float,
+        ParagraphStyling
+    ) => List[List[HBoxElem[A]]]
 )
 
 @tailrec
@@ -128,7 +133,7 @@ def defaultSetParagraph[
           pagesAcc.head.predictTextWidth
         val wh2 = wh.withParagraphStyling(_ => styling)
 
-        val lines1 = breakIntoLines(
+        val lines1 = wh.manuscriptPress.breakIntoLines(
           ContainerHBox(
             contents.contents.filter(c =>
               c match
@@ -136,14 +141,14 @@ def defaultSetParagraph[
                 case _                   => true
             )
           ),
-          lineLengths = getLineWidth,
-          paragraphStyle = styling
+          getLineWidth,
+          styling
         )
         val lines = (if lines1.isEmpty then
-                       breakIntoLines(
-                         contents,
-                         lineLengths = getLineWidth,
-                         paragraphStyle = styling
+                       wh.manuscriptPress.breakIntoLines(
+                         contents.asInstanceOf[ContainerHBox[A]],
+                         getLineWidth,
+                         styling
                        )
                      else lines1)
           .map(l =>
@@ -420,5 +425,7 @@ def DefaultManuscriptPress[
     contentsToHBoxes = defaultContentsToHBoxes,
     paragraphsToVBoxes = defaultParagraphsToVBoxes[A, M],
     fillPagesFromLines = defaultFillPagesFromLines,
-    setParagraph = defaultSetParagraph
+    setParagraph = defaultSetParagraph,
+    breakIntoLines =
+      (p, ll, ps) => breakIntoLines(p, lineLengths = ll, paragraphStyle = ps)
   )
