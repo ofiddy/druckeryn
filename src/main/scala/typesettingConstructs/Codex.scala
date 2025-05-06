@@ -124,6 +124,8 @@ object Codex:
       )
     infix def changingImageStyling(f: ImageStyling => ImageStyling) =
       copy(imageStyle = f(imageStyle))
+    infix def changingBulletStyling(f: BulletListStyling => BulletListStyling) =
+      copy(listBulletStyling = f(listBulletStyling))
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
