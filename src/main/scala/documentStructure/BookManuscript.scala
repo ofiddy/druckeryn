@@ -77,6 +77,9 @@ import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 import druckeryn.maths.toTex
 import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.RichText.<#
+import druckeryn.typesettingConstructs.ManuscriptPress
+import druckeryn.DocumentStructure.PressWriteHead
+import druckeryn.typesettingConstructs.DefaultManuscriptPress
 
 object BookManuscript:
 
@@ -326,7 +329,14 @@ object BookManuscript:
       ]]
     )(
       BookToCodexWriteHead(
-        ManuscriptToCodexWriteHead(startStyle, book.contents.toList)
+        ManuscriptToCodexWriteHead(
+          startStyle,
+          book.contents.toList
+        ),
+        manuscriptPress =
+          DefaultManuscriptPress[CombinedElements, BookToCodexWriteHead[
+            CombinedElements
+          ]]
       )
     )
 
@@ -462,11 +472,13 @@ object BookManuscript:
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
-        _ -> (_ printed FontWeightCommands.Italic)
+        _ -> (_ printed FontWeightCommands.Italic),
+      manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]]
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]
-      with ElementSetterWriteHead[A, BookToCodexWriteHead[A]]:
+      with ElementSetterWriteHead[A, BookToCodexWriteHead[A]]
+      with PressWriteHead[A, BookToCodexWriteHead[A]]:
 
     def resolve(
         i: InlinableElements & A
@@ -513,9 +525,8 @@ object BookManuscript:
       manuWriteHead.getCodexWriteHead
     override def updateCodexWriteHead(
         cs: CodexStyle[A]
-    ): BookToCodexWriteHead[A] = BookToCodexWriteHead(
-      manuWriteHead = manuWriteHead.updateCodexWriteHead(cs),
-      emphasisFunc
+    ): BookToCodexWriteHead[A] = copy(
+      manuWriteHead = manuWriteHead.updateCodexWriteHead(cs)
     )
     override def previousCodexSetting: Option[Codex[A]] =
       manuWriteHead.previousCodexSetting
@@ -532,3 +543,8 @@ object BookManuscript:
         p: List[HBoxElem[A]]
     ): BookToCodexWriteHead[A] =
       copy(manuWriteHead = manuWriteHead.withNewContents(q, p))
+
+    override def withManuscriptPress(
+        m: ManuscriptPress[A, BookToCodexWriteHead[A]]
+    ): BookToCodexWriteHead[A] =
+      copy(manuscriptPress = m)

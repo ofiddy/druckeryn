@@ -57,10 +57,15 @@ import documentStructure.BookElements.DefaultImageStyling
 import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.BoxAndGlue.VBoxElem
+import druckeryn.typesettingConstructs.ManuscriptPress
+import druckeryn.typesettingConstructs.DefaultManuscriptPress
+import druckeryn.DocumentStructure.PressWriteHead
 
 object Codex:
-  trait CodexStyleWriteHead[A <: AnyRef, W <: CodexStyleWriteHead[A, W]]
-      extends WriteHead:
+  trait CodexStyleWriteHead[
+      A >: FormattedString <: AnyRef,
+      W <: CodexStyleWriteHead[A, W]
+  ] extends WriteHead:
     this: W =>
     def getCodexWriteHead: CodexStyle[A]
     def updateCodexWriteHead(cs: CodexStyle[A]): W
@@ -123,11 +128,14 @@ object Codex:
       entireContents: List[A],
       prevAttempt: Option[Codex[A]] = None,
       setContents: Queue[VBoxElem[A]] = Queue(),
-      unfinishedParagraph: List[HBoxElem[A]] = Nil
+      unfinishedParagraph: List[HBoxElem[A]] = Nil,
+      manuscriptPress: ManuscriptPress[A, ManuscriptToCodexWriteHead[A]] =
+        DefaultManuscriptPress[A, ManuscriptToCodexWriteHead[A]]
   ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]
-      with ElementSetterWriteHead[A, ManuscriptToCodexWriteHead[A]]:
+      with ElementSetterWriteHead[A, ManuscriptToCodexWriteHead[A]]
+      with PressWriteHead[A, ManuscriptToCodexWriteHead[A]]:
 
     override def previousCodexSetting: Option[Codex[A]] = prevAttempt
 
@@ -161,6 +169,11 @@ object Codex:
 
     def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]) =
       copy(setContents = q, unfinishedParagraph = p)
+
+    override def withManuscriptPress(
+        m: ManuscriptPress[A, ManuscriptToCodexWriteHead[A]]
+    ): ManuscriptToCodexWriteHead[A] =
+      copy(manuscriptPress = m)
 
   case class Codex[A <: AnyRef](
       pages: List[Page[A]]

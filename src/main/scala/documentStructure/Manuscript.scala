@@ -34,6 +34,7 @@ import java.awt.Container
 import druckeryn.paragraphStyling.CommonIndents.noIndent
 import druckeryn.BoxAndGlue.EmptyGlue
 import druckeryn.BoxAndGlue.Penalty
+import druckeryn.typesettingConstructs.ManuscriptPress
 
 object DocumentStructure:
   trait WriteHead
@@ -53,8 +54,10 @@ object DocumentStructure:
 
     def logError(s: String): Unit = log.addOne(s)
 
-  trait ElementSetterWriteHead[A, E <: ElementSetterWriteHead[A, E]]
-      extends WriteHead:
+  trait ElementSetterWriteHead[
+      A <: AnyRef,
+      E <: ElementSetterWriteHead[A, E]
+  ] extends WriteHead:
     this: E =>
     def setContents: Queue[VBoxElem[A]]
     def unfinishedParagraph: List[HBoxElem[A]]
@@ -78,6 +81,14 @@ object DocumentStructure:
 
     infix def takingElementsFrom(e: E): E =
       withNewContents(e.setContents, e.unfinishedParagraph)
+
+  trait PressWriteHead[
+      A >: FormattedString <: AnyRef,
+      M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+        ElementSetterWriteHead[A, M]
+  ]:
+    def manuscriptPress: ManuscriptPress[A, M]
+    def withManuscriptPress(m: ManuscriptPress[A, M]): M
 
   case class BreakElement(size: Float):
     override def toString(): String = ""
@@ -115,7 +126,7 @@ object DocumentStructure:
 
   type ElementToHBoxSetter[
       E,
-      A >: E,
+      A >: E <: AnyRef,
       M <: ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]
   ] =
     (M, E) => M
@@ -124,47 +135,18 @@ object DocumentStructure:
     [
         A >: FormattedString <: AnyRef,
         M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
-          ElementSetterWriteHead[A, M]
+          ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
     ] =>
       (
         setter: ElementToHBoxSetter[A, A, M]
       ) =>
         (writeHead: M) =>
-          @tailrec
-          def contentsToHBoxes(
-              xs: List[A],
-              overall: Queue[VBoxElem[A]],
-              currentParagraph: List[HBoxElem[A]],
-              writeHead: M
-          ): List[VBoxElem[A]] =
-            xs match
-              case Nil if !currentParagraph.isEmpty =>
-                (overall enqueue Paragraph(
-                  ContainerHBox(
-                    currentParagraph :+ finishingGlue :+ finishingPenalty
-                  ),
-                  ParagraphStyling()
-                )).toList
-
-              case Nil => overall.toList
-
-              case x :: xs2 =>
-                val newWriteHead =
-                  setter(writeHead, x)
-                contentsToHBoxes(
-                  xs2,
-                  newWriteHead.setContents,
-                  newWriteHead.unfinishedParagraph,
-                  newWriteHead
-                )
-
           def paragraphsToVBoxes(
               ps: List[A],
               writeHead: M
-          ): List[VBoxElem[A]] = contentsToHBoxes(
+          ): List[VBoxElem[A]] = writeHead.manuscriptPress.contentsToHBoxes(
+            setter,
             ps,
-            Queue(),
-            Nil,
             writeHead
           )
 

@@ -36,6 +36,8 @@ import druckeryn.RichText.<#
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.BoxAndGlue.VBoxElem
 import scala.collection.immutable.Queue
+import druckeryn.typesettingConstructs.ManuscriptPress
+import druckeryn.typesettingConstructs.DefaultManuscriptPress
 
 class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   class StringManuscript extends Manuscript[String, StringManuscript]
@@ -347,6 +349,9 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
         q: Queue[VBoxElem[TestManContents]],
         p: List[HBoxElem[TestManContents]]
     ): TestWriteHead = copy(setContents = q, unfinishedParagraph = p)
+
+    override def withManuscriptPress(m: ManuscriptPress): TestWriteHead = this
+    override def manuscriptPress: ManuscriptPress = DefaultManuscriptPress
 
   def externalSetter: ElementToHBoxSetter[
     TestManContents,
