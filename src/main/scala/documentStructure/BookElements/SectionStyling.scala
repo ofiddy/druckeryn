@@ -39,6 +39,7 @@ import druckeryn.BoxAndGlue.KeepWith
 import druckeryn.typesettingConstructs.DslAdditions._
 import language.postfixOps
 import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.BoxAndGlue.VerticalSpace
 
 type DisplayFuncType =
   [
@@ -50,13 +51,35 @@ type DisplayFuncType =
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
     // Overrides the interparagraph skip in styling
-    spaceAbove: Float = 8, // Unimplemented
-    spaceBelow: Float = 18, // Unimplemented
+    spaceAbove: Glue = GuaranteedVerticalSpaceAbove(8), // Unimplemented
+    spaceBelow: Glue = VerticalSpace(18), // Unimplemented
     inlined: Boolean = false,
     displayFunc: DisplayFuncType,
     sectionBreakBefore: Boolean = false,
-    keepWithAfter: Boolean = true // Unimplemented
-)
+    keepWithAfter: Boolean = true
+):
+  infix def changeStyling(f: ParagraphStyling => ParagraphStyling) =
+    copy(contentStyling = f(contentStyling))
+  infix def withStyling(p: ParagraphStyling) = copy(contentStyling = p)
+
+  infix def changeAboveSpacingBy(f: Float) =
+    copy(spaceAbove = spaceAbove + GuaranteedVerticalSpaceAbove(f))
+  infix def changeAboveSpacingBy(g: Glue) = copy(spaceAbove = spaceAbove + g)
+  infix def withAboveSpacing(f: Float) =
+    copy(spaceAbove = GuaranteedVerticalSpaceAbove(f))
+  infix def withAboveSpacing(g: Glue) = copy(spaceAbove = g)
+
+  infix def changeBelowSpacingBy(f: Float) =
+    copy(spaceBelow = spaceBelow + VerticalSpace(f))
+  infix def changeBelowSpacingBy(g: Glue) = copy(spaceBelow = spaceBelow + g)
+  infix def withBelowSpacing(f: Float) = copy(spaceBelow = VerticalSpace(f))
+  infix def withBelowSpacing(g: Glue) = copy(spaceBelow = g)
+
+  infix def withInlined(b: Boolean) = copy(inlined = b)
+
+  infix def withDisplayFunc(f: DisplayFuncType) = copy(displayFunc = f)
+  infix def withSectionBreakBefore(b: Boolean) = copy(sectionBreakBefore = b)
+  infix def keepWithAfter(b: Boolean) = copy(keepWithAfter = b)
 
 val ChapterDefaultStyle = SectionStyling(
   contentStyling = ParagraphStyling(
@@ -66,8 +89,8 @@ val ChapterDefaultStyle = SectionStyling(
     formatting = RichStringFormatting(font = Font(eb_garamond_bold_face, 24)),
     indentationScheme = noIndent
   ),
-  spaceAbove = 30,
-  spaceBelow = 16,
+  spaceAbove = GuaranteedVerticalSpaceAbove(30),
+  spaceBelow = VerticalSpace(16),
   inlined = false,
   displayFunc = TwoLineDisplay,
   sectionBreakBefore = false
@@ -81,8 +104,8 @@ val SectionDefaultStyle = SectionStyling(
     formatting = RichStringFormatting(font = Font(eb_garamond_bold_face, 14)),
     indentationScheme = noIndent
   ),
-  spaceAbove = 8,
-  spaceBelow = 10,
+  spaceAbove = GuaranteedVerticalSpaceAbove(8),
+  spaceBelow = VerticalSpace(10),
   inlined = false,
   displayFunc = DefaultSectionDisplay
 )
@@ -96,8 +119,8 @@ val SubSectionDefaultStyle = SectionStyling(
       RichStringFormatting(font = Font(eb_garamond_regular_face, 14)),
     indentationScheme = noIndent
   ),
-  spaceAbove = 8,
-  spaceBelow = 6,
+  spaceAbove = GuaranteedVerticalSpaceAbove(8),
+  spaceBelow = VerticalSpace(6),
   inlined = false,
   displayFunc = DefaultSectionDisplay
 )
@@ -111,8 +134,8 @@ val SubSubSectionDefaultStyle = SectionStyling(
       RichStringFormatting(font = Font(eb_garamond_regular_face, 12)),
     indentationScheme = noIndent
   ),
-  spaceAbove = 8,
-  spaceBelow = 6,
+  spaceAbove = GuaranteedVerticalSpaceAbove(8),
+  spaceBelow = VerticalSpace(6),
   inlined = false,
   displayFunc = DefaultSectionDisplay
 )
@@ -175,18 +198,16 @@ def singleLineDisplay[
       if styling.inlined then
         (
           overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
-                             else EmptyGlue) + GuaranteedVerticalSpaceAbove(
-            styling.spaceAbove
-          )),
+                             else EmptyGlue) + styling.spaceAbove),
           cBox,
           writeHead
         )
       else
         (
           overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
-                             else EmptyGlue) + GuaranteedVerticalSpaceAbove(
-            styling.spaceAbove
-          )) enqueue Paragraph(
+                             else
+                               EmptyGlue
+          ) + styling.spaceAbove) enqueue Paragraph(
             ContainerHBox(
               (
                 cBox :+ finishingGlue :+ finishingPenalty
@@ -194,7 +215,7 @@ def singleLineDisplay[
             ),
             styling.contentStyling
           ) enqueueAll (if styling.keepWithAfter then List(KeepWith())
-                        else Nil) enqueue Glue(styling.spaceBelow, 0, 0),
+                        else Nil) enqueue styling.spaceBelow,
           Nil,
           writeHead
         )
@@ -249,9 +270,7 @@ def TwoLineDisplay: DisplayFuncType =
           )
         val (q, p) = (
           overall2 enqueue ((if ss.sectionBreakBefore then SectionBreak
-                             else EmptyGlue) + GuaranteedVerticalSpaceAbove(
-            ss.spaceAbove
-          ))
+                             else EmptyGlue) + ss.spaceAbove)
             enqueue
             Paragraph(
               ContainerHBox(
@@ -271,7 +290,7 @@ def TwoLineDisplay: DisplayFuncType =
                 ) :+ finishingGlue :+ finishingPenalty
               ),
               ss.contentStyling
-            ) enqueue Glue(ss.spaceBelow, 0, 0) enqueue KeepWith(),
+            ) enqueue ss.spaceBelow enqueue KeepWith(),
           Nil
         )
         writeHead.withNewContents(q, p)

@@ -126,6 +126,13 @@ object Codex:
       copy(imageStyle = f(imageStyle))
     infix def changingBulletStyling(f: BulletListStyling => BulletListStyling) =
       copy(listBulletStyling = f(listBulletStyling))
+    infix def changingSectionStyling(
+        level: Int,
+        f: SectionStyling => SectionStyling
+    ) =
+      copy(sectionStyleMap =
+        sectionStyleMap + ((level, f(sectionStyleMap(level))))
+      )
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 

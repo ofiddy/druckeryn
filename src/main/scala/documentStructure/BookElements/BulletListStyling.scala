@@ -18,7 +18,7 @@ case class BulletListStyling(
   infix def withBulleting(
       f: (List[Int], RichStringFormatting) => List[FormattedString]
   ) = copy(bulletFunc = f)
-  infix def changingSpacingBy(f: Float) =
+  infix def changeSpacingBy(f: Float) =
     copy(bulletTextSpacing = bulletTextSpacing + f)
   infix def withSpacing(f: Float) = copy(bulletTextSpacing = f)
   infix def withInlined(b: Boolean) = copy(inlined = false)
