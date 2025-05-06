@@ -12,7 +12,6 @@ import druckeryn.BoxAndGlue.Glue
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.DocumentStructure.fillPagesFromLines
 import druckeryn.BoxAndGlue.breakIntoLines
 import druckeryn.BoxAndGlue.ContainerHBox
 import druckeryn.BoxAndGlue.finishingGlue
@@ -38,6 +37,8 @@ import druckeryn.BoxAndGlue.VBoxElem
 import scala.collection.immutable.Queue
 import druckeryn.typesettingConstructs.ManuscriptPress
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
+import druckeryn.typesettingConstructs.defaultFillPagesFromLines
+import druckeryn.DocumentStructure.PressWriteHead
 
 class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   class StringManuscript extends Manuscript[String, StringManuscript]
@@ -121,93 +122,100 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
     recombineSpaceSeperated(list) shouldBe list
   }
 
-  val singleLine = ContainerHBox(
+  val singleLine = ContainerHBox[TestManContents](
     List(
       PrimitiveHBox(10, 3, 0, FormattedString("heyhey", RichStringFormatting()))
     ) :+ finishingGlue
   )
 
   "fillPagesFromLines" should "return nothing from empty input" in {
-    val pageTemplate = PageTemplate(List(ContentTemplate((0, 0), (50, 50))))
-    fillPagesFromLines(Nil, Nil)(using None, pageTemplate) shouldBe Nil
+    val pageTemplate =
+      PageTemplate[TestManContents](List(ContentTemplate((0, 0), (50, 50))))
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      Nil,
+      Nil
+    ) shouldBe Nil
   }
   it should "generate a page if no initial page is supplied" in {
     val pageTemplate =
-      PageTemplate[FormattedString](List(ContentTemplate((0, 0), (50, 50))))
+      PageTemplate[TestManContents](List(ContentTemplate((0, 0), (50, 50))))
 
-    fillPagesFromLines(List(singleLine), Nil)(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(singleLine),
+      Nil
     ) should matchPattern { case List(c: CodexPage[?]) => }
 
   }
   it should "add a line to a page if there is room" in {
     val pageTemplate =
-      PageTemplate[FormattedString](List(ContentTemplate((0, 0), (50, 50))))
-    val page = CodexPage(pageTemplate)
+      PageTemplate[TestManContents](List(ContentTemplate((0, 0), (50, 50))))
+    val page = CodexPage[TestManContents](pageTemplate)
     val prevheadY = page.writeHead._2
 
-    fillPagesFromLines(List(singleLine), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(singleLine),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._2 > prevheadY =>
     }
   }
   it should "add text to a new section if there remains a section to add to" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 10)),
           ContentTemplate((100, 0), (50, 100))
         )
       )
-    val page = CodexPage(pageTemplate)
+    val page = CodexPage[TestManContents](pageTemplate)
 
-    fillPagesFromLines(List(singleLine, singleLine), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(singleLine, singleLine),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._1 == 100 =>
     }
   }
   it should "add text to a new page if there are no free sections left" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 20))
         )
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
       List(singleLine, singleLine, singleLine),
       List(page)
-    )(using
-      None,
-      pageTemplate
     ) should matchPattern { case List(_: CodexPage[?], _: CodexPage[?]) =>
     }
   }
   it should "add space to the current section if there is room" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 20))
         )
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(5, 0, 0)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(5, 0, 0)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._2 == 5 =>
     }
   }
   it should "skip to the top of the next section if there is no room" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 10)),
           ContentTemplate((100, 0), (50, 100))
@@ -215,32 +223,34 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(0, 0, 100000)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(0, 0, 100000)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
     }
   }
   it should "insert glue with stretchability to its full length if there is space" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 20))
         )
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(5, 0, 5)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(5, 0, 5)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._2 == 10 =>
     }
   }
   it should "break to the next segment if there is no space for the stretchability in" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 10)),
           ContentTemplate((100, 0), (50, 100))
@@ -248,64 +258,68 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(0, 0, 10000000)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(0, 0, 10000000)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
     }
   }
   it should "insert shrinkable glue as-is if there is no prior space" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 20))
         )
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(5, 10, 0)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(5, 10, 0)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._2 == 5 =>
     }
   }
   it should "have no effect if the prior space encompasses the shrinkable area" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 20))
         )
       )
     val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
 
-    fillPagesFromLines(List(Glue(5, 5, 0)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(5, 5, 0)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._2 == 7 =>
     }
   }
   it should "insert some glue if the prior space encompasses some of the shrinkable area" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 20))
         )
       )
     val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
 
-    fillPagesFromLines(List(Glue(5, 2, 0)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(5, 2, 0)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead._2 == 10 =>
     }
   }
   it should "begin the next section with an offset if the remaining space is smaller than the shrinkable area" in {
     val pageTemplate =
-      PageTemplate[FormattedString](
+      PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 10)),
           ContentTemplate((100, 0), (50, 100))
@@ -313,70 +327,78 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       )
     val page = CodexPage(pageTemplate)
 
-    fillPagesFromLines(List(Glue(12, 12, 0)), List(page))(using
-      None,
-      pageTemplate
+    defaultFillPagesFromLines(
+      TestWriteHead(template = pageTemplate),
+      List(Glue(12, 12, 0)),
+      List(page)
     ) should matchPattern {
       case List(c: CodexPage[?]) if c.writeHead == (100, 12) =>
     }
   }
 
-  type TestManContents = FormattedString | BreakElement | Track
-  class TestComplexManuscript
-      extends Manuscript[TestManContents, TestComplexManuscript]
-  case class TestWriteHead(
-      man: TestComplexManuscript,
-      setContents: Queue[VBoxElem[TestManContents]] = Queue(),
-      unfinishedParagraph: List[HBoxElem[TestManContents]] = Nil
-  ) extends ManuscriptContentsWriteHead[TestManContents]
-      with CodexStyleWriteHead[TestManContents, TestWriteHead]
-      with ElementSetterWriteHead[TestManContents, TestWriteHead]:
-
-    override def previousCodexSetting: Option[Codex[TestManContents]] = None
-
-    override def recordCodexSetting(c: Codex[TestManContents]): TestWriteHead =
-      this
-
-    override def getCodexWriteHead: CodexStyle[TestManContents] = CodexStyle()
-
-    override def updateCodexWriteHead(
-        cs: CodexStyle[TestManContents]
-    ): TestWriteHead = this
-
-    override def getManuscriptContents: List[TestManContents] =
-      man.contents.toList
-    override def withNewContents(
-        q: Queue[VBoxElem[TestManContents]],
-        p: List[HBoxElem[TestManContents]]
-    ): TestWriteHead = copy(setContents = q, unfinishedParagraph = p)
-
-    override def withManuscriptPress(m: ManuscriptPress): TestWriteHead = this
-    override def manuscriptPress: ManuscriptPress = DefaultManuscriptPress
-
-  def externalSetter: ElementToHBoxSetter[
-    TestManContents,
-    TestManContents,
-    TestWriteHead
-  ] = (m, elem) =>
-    elem match
-      case Track() =>
-        m :+ PrimitiveHBox(0, 0, 0, elem)
-
-      case FormattedString(text, formatting) =>
-        m :++ (text <# formatting).setAmong[TestManContents]
-      case BreakElement(size) =>
-        given ParagraphStyling = m.getCodexWriteHead.paragraphStyling
-        m updatingSetting (_ addingParagraph (m.unfinishedParagraph :+ PrimitiveHBox(
-          0,
-          0,
-          0,
-          BreakElement(size)
-        )) withSpaceAfter size) startingNewParagraphWith Nil
-
   // TODO Many more tests
   "manuscriptToCodex" should "use an external setter to produce contents" in {
-    val head = TestWriteHead(TestComplexManuscript())
+    val head = TestWriteHead(man = TestComplexManuscript())
     manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(
       head
     ) should matchPattern { case c: Codex[?] => }
   }
+
+type TestManContents = FormattedString | BreakElement | Track
+class TestComplexManuscript
+    extends Manuscript[TestManContents, TestComplexManuscript]
+case class TestWriteHead(
+    template: PageTemplate[TestManContents] = PageTemplate(Nil),
+    man: TestComplexManuscript = TestComplexManuscript(),
+    setContents: Queue[VBoxElem[TestManContents]] = Queue(),
+    unfinishedParagraph: List[HBoxElem[TestManContents]] = Nil
+) extends ManuscriptContentsWriteHead[TestManContents]
+    with CodexStyleWriteHead[TestManContents, TestWriteHead]
+    with ElementSetterWriteHead[TestManContents, TestWriteHead]
+    with PressWriteHead[TestManContents, TestWriteHead]:
+
+  override def previousCodexSetting: Option[Codex[TestManContents]] = None
+
+  override def recordCodexSetting(c: Codex[TestManContents]): TestWriteHead =
+    this
+
+  override def getCodexWriteHead: CodexStyle[TestManContents] =
+    CodexStyle().copy(pageTemplate = template)
+
+  override def updateCodexWriteHead(
+      cs: CodexStyle[TestManContents]
+  ): TestWriteHead = this
+
+  override def getManuscriptContents: List[TestManContents] =
+    man.contents.toList
+  override def withNewContents(
+      q: Queue[VBoxElem[TestManContents]],
+      p: List[HBoxElem[TestManContents]]
+  ): TestWriteHead = copy(setContents = q, unfinishedParagraph = p)
+
+  override def withManuscriptPress(
+      m: ManuscriptPress[TestManContents, TestWriteHead]
+  ): TestWriteHead = this
+  override def manuscriptPress
+      : ManuscriptPress[TestManContents, TestWriteHead] =
+    DefaultManuscriptPress[TestManContents, TestWriteHead]
+
+def externalSetter: ElementToHBoxSetter[
+  TestManContents,
+  TestManContents,
+  TestWriteHead
+] = (m, elem) =>
+  elem match
+    case Track() =>
+      m :+ PrimitiveHBox(0, 0, 0, elem)
+
+    case FormattedString(text, formatting) =>
+      m :++ (text <# formatting).setAmong[TestManContents]
+    case BreakElement(size) =>
+      given ParagraphStyling = m.getCodexWriteHead.paragraphStyling
+      m updatingSetting (_ addingParagraph (m.unfinishedParagraph :+ PrimitiveHBox(
+        0,
+        0,
+        0,
+        BreakElement(size)
+      )) withSpaceAfter size) startingNewParagraphWith Nil

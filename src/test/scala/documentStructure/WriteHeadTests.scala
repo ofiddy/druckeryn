@@ -14,7 +14,7 @@ class MiscWriteHeadSpec extends AnyFlatSpec with should.Matchers:
       def subElems: List[Combined] = ns
     type Combined = Elem | ContainerElem
 
-    class TestWriteHead extends ManuscriptContentsWriteHead[Combined]:
+    class ElemWriteHead extends ManuscriptContentsWriteHead[Combined]:
       override def getManuscriptContents: List[Combined] = List(
         Elem(1),
         ContainerElem(List(Elem(2), Elem(3))),
@@ -24,7 +24,7 @@ class MiscWriteHeadSpec extends AnyFlatSpec with should.Matchers:
         ContainerElem(List(Elem(8)))
       )
 
-    TestWriteHead().getExpandedContents shouldBe List(
+    ElemWriteHead().getExpandedContents shouldBe List(
       Elem(1),
       ContainerElem(List(Elem(2), Elem(3))),
       Elem(2),

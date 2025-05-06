@@ -44,6 +44,8 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     defaultParagraphStyle
   )
 
+  val wh = TestWriteHead()
+
   "KeepWiths" should "not affect setting of elements that fit on the same page" in {
 
     val pageTemplate =
@@ -54,7 +56,8 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     )
     given (String => Unit) = logger
 
-    paragraphsToCodex(List(p1, KeepWith(), p2)) shouldBe paragraphsToCodex(
+    paragraphsToCodex(wh, List(p1, KeepWith(), p2)) shouldBe paragraphsToCodex(
+      wh,
       List(p1, p2)
     )
   }
@@ -73,6 +76,7 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     given (String => Unit) = logger
 
     paragraphsToCodex(
+      wh,
       List(p1, KeepWith(), p2)
     ).getPages.head.getOrderedAndPositionedContent.foreach(p =>
       p.pos._1 shouldBe 40
@@ -92,6 +96,7 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     given (String => Unit) = logger
 
     paragraphsToCodex(
+      wh,
       List(p1, p1, p1, p1, p1, KeepWith(), p2)
     ).getPages.last.getOrderedAndPositionedContent.length shouldBe 2
   }
@@ -110,6 +115,7 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     given (String => Unit) = logger
 
     paragraphsToCodex(
+      wh,
       List(p1, KeepWith(), p2, KeepWith(), p1)
     ).getPages.head.getOrderedAndPositionedContent.foreach(p =>
       p.pos._1 shouldBe 40
@@ -130,6 +136,7 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     given (String => Unit) = logger
 
     paragraphsToCodex(
+      wh,
       List(p1, Glue(5, 0, 0), KeepWith(), p2)
     ).getPages.head.getOrderedAndPositionedContent.foreach(p =>
       p.pos._1 shouldBe 40

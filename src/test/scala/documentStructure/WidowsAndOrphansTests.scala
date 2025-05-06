@@ -18,6 +18,7 @@ import druckeryn.typesettingConstructs.Page.ContentTemplate
 import druckeryn.Codex.CodexStyle
 import druckeryn.DocumentStructure.paragraphsToCodex
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.test.documentStructure.TestWriteHead
 
 class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   val rsf = RichStringFormatting()
@@ -73,6 +74,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
       ),
       baseStyle
     )
+  val wh = TestWriteHead()
 
   "Two-line paragraphs" should "break across sections without any prevention" in {
     val ps = lines(2, baseStyle)
@@ -83,6 +85,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
       )
     given (String => Unit) = logger
     val page = paragraphsToCodex(
+      wh,
       List(
         fillingParagraph(1),
         ps
@@ -99,9 +102,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
   }
@@ -113,9 +115,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
   }
@@ -128,9 +129,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -143,9 +143,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -158,9 +157,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(2), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(2), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -173,9 +171,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -188,9 +185,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(2), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(2), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -203,9 +199,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(2), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(2), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -218,9 +213,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -234,9 +228,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -250,9 +243,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(3), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(3), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe 0
@@ -266,9 +258,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(1), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
@@ -282,9 +273,8 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
         pageTemplate = pageTemplate
       )
     given (String => Unit) = logger
-    val page = paragraphsToCodex(
-      List(fillingParagraph(3), ps)
-    ).getPages.head
+    val page =
+      paragraphsToCodex(wh, List(fillingParagraph(3), ps)).getPages.head
 
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
