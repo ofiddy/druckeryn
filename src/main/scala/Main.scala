@@ -25,4 +25,4 @@ import com.whitemagicsoftware.keentype.lib.KeenType
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
   mastersThesis.genBook("Master's Thesis.pdf", typesetter)
   // CitationsExample.genBook("Citation Example.pdf")
-  // MathsPlayground.genBook(typesetter)
+  MathsPlayground.genBook(typesetter)

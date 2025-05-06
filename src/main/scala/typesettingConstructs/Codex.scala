@@ -69,6 +69,8 @@ object Codex:
     this: W =>
     def getCodexWriteHead: CodexStyle[A]
     def updateCodexWriteHead(cs: CodexStyle[A]): W
+    infix def changingCodexStyle(f: CodexStyle[A] => CodexStyle[A]): W =
+      updateCodexWriteHead(f(getCodexWriteHead))
     def previousCodexSetting: Option[Codex[A]]
     def recordCodexSetting(c: Codex[A]): W
     def currentFormatting: RichStringFormatting =
@@ -120,6 +122,8 @@ object Codex:
       copy(paragraphStyling =
         paragraphStyling.copy(formatting = f(paragraphStyling.formatting))
       )
+    infix def changingImageStyling(f: ImageStyling => ImageStyling) =
+      copy(imageStyle = f(imageStyle))
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 

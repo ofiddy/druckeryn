@@ -34,17 +34,14 @@ object SettableEquations:
     val pointSize =
       wh.getCodexWriteHead.paragraphStyling.formatting.font.pointSize
     val DEFAULT_TEX_SIZE = 10
-    val newWh = wh.updateCodexWriteHead(
-      wh.getCodexWriteHead.copy(imageStyle =
-        if styleOverride.isDefined then styleOverride.get
-        else
-          wh.getCodexWriteHead.imageStyle
-            .copy(size =
-              EnforceHeight(
-                AbsoluteSize(i.size._2 * pointSize / DEFAULT_TEX_SIZE)
-              )
-            )
-      )
-    )
+    val newWh =
+      if styleOverride.isDefined then
+        wh changingCodexStyle (_.copy(imageStyle = styleOverride.get))
+      else
+        wh.changingCodexStyle(
+          _ changingImageStyling (_ withSize EnforceHeight(
+            AbsoluteSize(i.size._2 * pointSize / DEFAULT_TEX_SIZE)
+          ))
+        )
     val elemsWh = setter(newWh, i)
     wh takingElementsFrom elemsWh
