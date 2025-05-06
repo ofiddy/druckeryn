@@ -199,7 +199,7 @@ def defaultSetParagraph[
               )
             else (thirdResult, true)
 
-          case _ :: _ :: _ :: _ // 4 or more elements
+          case _ :: _ :: _ :: _ // 4 or more elements, or 3 elements and only 1 prevention
               if styling.preventOrphans || styling.preventWidows =>
             val firstResult =
               wh.manuscriptPress.fillPagesFromLines(
@@ -220,7 +220,16 @@ def defaultSetParagraph[
                 defaultSetParagraph(
                   wh,
                   lastState._1,
-                  (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                  (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ Paragraph(
+                    ContainerHBox(
+                      lines
+                        .take(2)
+                        .flatMap(
+                          _.flattenedContents :+ finishingPenalty // Reinsert glue so original breakpoints can be used
+                        )
+                    ),
+                    styling
+                  ),
                   keepWithLookahead,
                   (lastState._1, SectionBreak :: lastState._2)
                 )

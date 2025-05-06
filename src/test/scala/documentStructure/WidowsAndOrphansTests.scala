@@ -93,6 +93,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     ).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 3
   }
   it should "break together when widow prevention is enabled" in {
     val ps = lines(2, preventOnlyWidows)
@@ -106,6 +107,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
       paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 3
   }
   it should "break together when orphan prevention is enabled" in {
     val ps = lines(2, preventOnlyOrphans)
@@ -119,6 +121,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
       paragraphsToCodex(wh, List(fillingParagraph(1), ps)).getPages.head
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 3
   }
 
   "Three-line paragraphs" should "break across sections without any prevention" in {
@@ -134,6 +137,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
   it should "break before whole paragraph if all prevention is enabled and the second line would break" in {
     val ps = lines(3, preventBoth)
@@ -148,6 +152,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
   it should "break before whole paragraph if all prevention is enabled and the third line would break" in {
     val ps = lines(3, preventBoth)
@@ -162,6 +167,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
   it should "prevent orphans if orphan prevention is enabled" in {
     val ps = lines(3, preventOnlyOrphans)
@@ -176,6 +182,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
   it should "allow widows if orphan prevention is enabled" in {
     val ps = lines(3, preventOnlyOrphans)
@@ -190,6 +197,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
   it should "prevent widows if widow prevention is enabled" in {
     val ps = lines(3, preventOnlyWidows)
@@ -204,6 +212,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
   it should "allow orphans if widow prevention is enabled" in {
     val ps = lines(3, preventOnlyWidows)
@@ -218,6 +227,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(1).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 4
   }
 
   "Four-line paragraphs" should "allow orphans without orphan prevention" in {
@@ -234,6 +244,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 5
   }
   it should "allow widows without widow prevention" in {
     val ps = lines(4, preventOnlyOrphans)
@@ -249,6 +260,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 5
   }
   it should "prevent orphans with orphan prevention" in {
     val ps = lines(4, preventOnlyOrphans)
@@ -264,6 +276,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 5
   }
   it should "prevent widows with widow prevention" in {
     val ps = lines(4, preventOnlyWidows)
@@ -280,4 +293,5 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     page.getOrderedAndPositionedContent(2).pos._1 shouldBe 0
     page.getOrderedAndPositionedContent(3).pos._1 shouldBe BROKEN_AREA_START
     page.getOrderedAndPositionedContent(4).pos._1 shouldBe BROKEN_AREA_START
+    page.getOrderedAndPositionedContent.length shouldBe 5
   }
