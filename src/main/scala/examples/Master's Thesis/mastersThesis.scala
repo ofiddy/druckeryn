@@ -595,7 +595,7 @@ object mastersThesis:
           )} package includes commands for chapter and section typesetting and number generation. Other included packages help with automatic footnote setting, rotating arbitrary elements, and writing chords above lyrics."""
       }
       P {
-        set"""Multilingual content is touted as a large focus of SILE. Text with different directional runs is handled natively and without difficulty. Similarly, text that is written top-to-bottom or in an “ox-turning” layout is simply handled. Doing so in $LaTeX requires additional packages and markup around the counter-directional text. This example is perhaps emblematic of SILE's strenths. There is little it can do that truly cannot be done in other typesetting systems. However, it makes it much simpler to use common functionality without needing to use external packages, and simpler to define your own solutions to problems in Lua as opposed to grappling with an unfit-for-purpose macro language."""
+        set"""Multilingual content is touted as a large focus of SILE. Text with different directional runs is handled natively and without difficulty. Similarly, text that is written top-to-bottom or in an “ox-turning” layout is simply handled. Doing so in $LaTeX requires additional packages and markup around the counter-directional text. This example is perhaps emblematic of SILE's strengths. There is little it can do that truly cannot be done in other typesetting systems. However, it makes it much simpler to use common functionality without needing to use external packages, and simpler to define your own solutions to problems in Lua as opposed to grappling with an unfit-for-purpose macro language."""
       }
 
       Section("Descriptive Markup")

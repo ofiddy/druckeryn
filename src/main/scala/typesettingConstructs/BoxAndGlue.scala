@@ -186,7 +186,7 @@ object BoxAndGlue:
         s.text.length(),
         0
       )
-    val bounds = glyphs.getVisualBounds()
+    val bounds = glyphs.getLogicalBounds()
     PrimitiveHBox[A](
       Math.max(
         bounds.getHeight().toFloat * s.formatting.font.pointSize,

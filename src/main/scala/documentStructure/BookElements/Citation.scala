@@ -210,7 +210,7 @@ def citationNumber(
     Some("[" <# baseStyle.copy(kerning = 0.06f * fontsize)),
     Some(
       n.toString <# baseStyle.copy(kerning =
-        0.06f * fontsize
+        0.12f * fontsize
       ) -> (_ withColour Color(0, 0, 255))
     ),
     annotation.map(s => s <# baseStyle),
