@@ -159,38 +159,42 @@ object DocumentStructure:
           ): Codex[A] =
             val writeHead2 = writeHead.recordCodexSetting(latestCodex)
             val newCodex = paragraphsToCodex(
-              writeHead.manuscriptPress.paragraphsToVBoxes(
+              writeHead2,
+              writeHead2.manuscriptPress.paragraphsToVBoxes(
                 setter,
                 writeHead2.getManuscriptContents,
                 writeHead2
               )
-            )(using writeHead2.getCodexWriteHead, writeHead2.logError)
+            )
             if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
             else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
 
           val codex = attemptFilledGeneration(
             LOCATION_ATTEMPT_LIMIT,
-            paragraphsToCodex(paragraphs)(using
-              writeHead.getCodexWriteHead,
-              writeHead.logError
-            ),
+            paragraphsToCodex(writeHead, paragraphs),
             writeHead
           )
           println(writeHead.log.mkString("\n")); codex
 
-  def paragraphsToCodex[A >: FormattedString <: AnyRef](
+  def paragraphsToCodex[
+      A >: FormattedString <: AnyRef,
+      M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+        ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
+  ](
+      wh: M,
       paragraphs: List[VBoxElem[A]]
-  )(using cs: CodexStyle[A], errorLogger: String => Unit): Codex[A] =
-    given t: PageTemplate[A] = cs.pageTemplate
+  ): Codex[A] =
+    given t: PageTemplate[A] = wh.getCodexWriteHead.pageTemplate
     val initialPages: List[Page[A]] = List(CodexPage(t))
 
-    val setPages = setParagraph(
+    val setPages = wh.manuscriptPress.setParagraph(
+      wh,
       initialPages,
       paragraphs,
       5,
       (initialPages, paragraphs)
     )
-    Codex[A](setPages.reverse)(cs)
+    Codex[A](setPages.reverse)(wh.getCodexWriteHead)
 
   def recombineSpaceSeperated[A >: FormattedString](
       hboxes: List[HBoxElem[A]]

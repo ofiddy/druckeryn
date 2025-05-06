@@ -20,7 +20,12 @@ import druckeryn.BoxAndGlue.normalizeHboxes
 import druckeryn.DocumentStructure.recombineSpaceSeperated
 import druckeryn.BoxAndGlue.HBoxElem
 import druckeryn.BoxAndGlue.Glue
+import druckeryn.BoxAndGlue.KeepWith
+import druckeryn.BoxAndGlue.Penalty
 import druckeryn.Codex.CodexPage
+import druckeryn.BoxAndGlue.SectionBreak
+import druckeryn.paragraphStyling.CommonIndents.noIndent
+import druckeryn.DocumentStructure.alternatingKeepWithAndParagraph
 
 final case class ManuscriptPress[
     A >: FormattedString <: AnyRef,
@@ -38,11 +43,12 @@ final case class ManuscriptPress[
         M
     ) => List[VBoxElem[A]],
     setParagraph: (
+        M,
         List[Page[A]],
         List[VBoxElem[A]],
         Int,
         (List[Page[A]], List[VBoxElem[A]])
-    ) = ???,
+    ) => List[Page[A]],
     recombineSpaceSeparated: (List[HBoxElem[A]], M) => List[HBoxElem[A]] = ???,
     fillPagesFromLines: (
         M,
@@ -97,235 +103,236 @@ def defaultParagraphsToVBoxes[
   writeHead
 )
 
-// def defaultSetParagraph[
-//     A >: FormattedString <: AnyRef,
-//     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
-//       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
-// ](
-//     pagesAcc: List[Page[A]],
-//     vs: List[VBoxElem[A]],
-//     keepWithLookahead: Int,
-//     lastState: (List[Page[A]], List[VBoxElem[A]])
-// ): List[Page[A]] = vs match
-//   case Nil => pagesAcc
-//   case e :: vs2 => {
-//     val (plainSet, overwriteLastState) = e match
-
-//       case g @ Glue(ideal, shrink, stretch) =>
-//         (fillPagesFromLines(List(g), pagesAcc)(using None), false)
-
-//       case Paragraph(contents, styling) if contents.hasPrimitiveContent =>
-//         val getLineWidth =
-//           pagesAcc.head.predictTextWidth
-
-//         val lines1 = breakIntoLines(
-//           ContainerHBox(
-//             contents.contents.filter(c =>
-//               c match
-//                 case Penalty(_, true, _) => false
-//                 case _                   => true
-//             )
-//           ),
-//           lineLengths = getLineWidth,
-//           paragraphStyle = styling
-//         )
-//         val lines = (if lines1.isEmpty then
-//                        breakIntoLines(
-//                          contents,
-//                          lineLengths = getLineWidth,
-//                          paragraphStyle = styling
-//                        )
-//                      else lines1)
-//           .map(l =>
-//             // Normalize for final content generation
-//             val normal = normalizeHboxes(l)
-//             ContainerHBox(recombineSpaceSeperated(normal))
-//           )
-
-//         lines match
-//           case l1 :: l2 :: Nil
-//               if styling.preventOrphans || styling.preventWidows =>
-//             val firstResult =
-//               fillPagesFromLines(List(l1), pagesAcc)(using Some(styling))
-//             val secondResult =
-//               fillPagesFromLines(List(l2), firstResult)(using Some(styling))
-//             if secondResult.head isBrokenPostPageOf firstResult.head then
-//               (
-//                 setParagraph(
-//                   lastState._1,
-//                   (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
-//                   keepWithLookahead,
-//                   (lastState._1, SectionBreak :: lastState._2)
-//                 ),
-//                 true
-//               )
-//             else (secondResult, true)
-
-//           case l1 :: l2 :: l3 :: Nil
-//               if styling.preventOrphans && styling.preventWidows =>
-//             val firstResult =
-//               fillPagesFromLines(List(l1), pagesAcc)(using Some(styling))
-//             val secondResult =
-//               fillPagesFromLines(List(l2), firstResult)(using Some(styling))
-//             val thirdResult = fillPagesFromLines(List(l3), secondResult)(using
-//               Some(styling)
-//             )
-//             if (thirdResult.head isBrokenPostPageOf secondResult.head) || (secondResult.head isBrokenPostPageOf firstResult.head)
-//             then
-//               (
-//                 setParagraph(
-//                   lastState._1,
-//                   (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
-//                   keepWithLookahead,
-//                   (lastState._1, SectionBreak :: lastState._2)
-//                 ),
-//                 true
-//               )
-//             else (thirdResult, true)
-
-//           case _ :: _ :: _ :: _ // 4 or more elements
-//               if styling.preventOrphans || styling.preventWidows =>
-//             val firstResult =
-//               fillPagesFromLines(List(lines.head), pagesAcc)(using
-//                 Some(styling)
-//               )
-//             val secondResult =
-//               fillPagesFromLines(
-//                 if styling.preventOrphans then List(lines(1)) else Nil,
-//                 firstResult
-//               )(using
-//                 Some(styling)
-//               )
-
-//             val orphanPreventedSetting =
-//               if (secondResult.head isBrokenPostPageOf firstResult.head) && styling.preventOrphans
-//               then
-//                 setParagraph(
-//                   lastState._1,
-//                   (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
-//                   keepWithLookahead,
-//                   (lastState._1, SectionBreak :: lastState._2)
-//                 )
-//               else secondResult
-
-//             val startConsidered = if styling.preventOrphans then 2 else 1
-//             val intermediateResults =
-//               fillPagesFromLines(
-//                 lines.drop(startConsidered).dropRight(2),
-//                 orphanPreventedSetting
-//               )(using
-//                 Some(styling)
-//               )
-//             val penultimateResult = fillPagesFromLines(
-//               lines
-//                 .drop(startConsidered)
-//                 .dropRight(1)
-//                 .lastOption
-//                 .map(h => List(h))
-//                 .getOrElse(Nil),
-//               intermediateResults
-//             )(using
-//               Some(styling)
-//             )
-//             val lastResult =
-//               fillPagesFromLines(List(lines.last), penultimateResult)(using
-//                 Some(styling)
-//               )
-
-//             val widowPreventedSetting =
-//               if (lastResult.head isBrokenPostPageOf penultimateResult.head) && styling.preventWidows
-//               then
-//                 setParagraph(
-//                   intermediateResults,
-//                   List(
-//                     SectionBreak,
-//                     Paragraph(
-//                       ContainerHBox(
-//                         lines
-//                           .takeRight(2)
-//                           .flatMap(
-//                             _.flattenedContents :+ finishingPenalty // Reinsert glue so original breakpoints can be used
-//                           )
-//                       ),
-//                       styling.copy(indentationScheme = noIndent)
-//                     )
-//                   ),
-//                   keepWithLookahead,
-//                   lastState
-//                 )
-//               else lastResult
-//             (widowPreventedSetting, true)
-
-//           case _ =>
-//             (fillPagesFromLines(lines, pagesAcc)(using Some(styling)), true)
-
-//       case KeepWith() =>
-//         // Generally encountered after processing a maximal keepWithLookahead
-//         (pagesAcc, false)
-//       case Paragraph(contents, styling) => (pagesAcc, false)
-
-//     val nextConcrete = vs2.collect {
-//       case k @ KeepWith()      => k
-//       case p @ Paragraph(_, _) => p
-//     }
-//     val nextSavedState =
-//       if overwriteLastState then (plainSet, vs2) else lastState
-//     nextConcrete.headOption match
-//       case Some(KeepWith()) =>
-//         val finalElemInChain = alternatingKeepWithAndParagraph(
-//           nextConcrete.take(keepWithLookahead)
-//         ).last
-//         val (searchChainRough, remainderRough) =
-//           vs2.span(_ ne finalElemInChain)
-//         val (searchChain, remainder) =
-//           if !remainderRough.isEmpty then
-//             (
-//               searchChainRough :+ remainderRough.head,
-//               remainderRough.drop(1)
-//             )
-//           else (searchChainRough, remainderRough)
-//         val exploratoryFutureSet =
-//           setParagraph(
-//             plainSet,
-//             searchChain,
-//             keepWithLookahead,
-//             nextSavedState
-//           )
-//         if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
-//           // KeepWith promise is broken, so break preemptively
-//           setParagraph(
-//             lastState._1,
-//             SectionBreak :: lastState._2,
-//             keepWithLookahead,
-//             (lastState._1, SectionBreak :: lastState._2)
-//           )
-//         else
-//           setParagraph(
-//             exploratoryFutureSet,
-//             remainder,
-//             keepWithLookahead,
-//             (exploratoryFutureSet, remainder)
-//           )
-
-//       case _ =>
-//         setParagraph(
-//           plainSet,
-//           vs2,
-//           keepWithLookahead,
-//           nextSavedState
-//         )
-//   }
-
-def DefaultManuscriptPress[
+def defaultSetParagraph[
     A >: FormattedString <: AnyRef,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
-] =
-  ManuscriptPress[A, M](
-    contentsToHBoxes = defaultContentsToHBoxes,
-    paragraphsToVBoxes = defaultParagraphsToVBoxes[A, M],
-    fillPagesFromLines = defaultFillPagesFromLines
-  )
+](
+    wh: M,
+    pagesAcc: List[Page[A]],
+    vs: List[VBoxElem[A]],
+    keepWithLookahead: Int,
+    lastState: (List[Page[A]], List[VBoxElem[A]])
+): List[Page[A]] = vs match
+  case Nil => pagesAcc
+  case e :: vs2 => {
+    val (plainSet, overwriteLastState) = e match
+
+      case g @ Glue(ideal, shrink, stretch) =>
+        (
+          wh.manuscriptPress.fillPagesFromLines(wh, List(g), pagesAcc),
+          false
+        )
+
+      case Paragraph(contents, styling) if contents.hasPrimitiveContent =>
+        val getLineWidth =
+          pagesAcc.head.predictTextWidth
+
+        val lines1 = breakIntoLines(
+          ContainerHBox(
+            contents.contents.filter(c =>
+              c match
+                case Penalty(_, true, _) => false
+                case _                   => true
+            )
+          ),
+          lineLengths = getLineWidth,
+          paragraphStyle = styling
+        )
+        val lines = (if lines1.isEmpty then
+                       breakIntoLines(
+                         contents,
+                         lineLengths = getLineWidth,
+                         paragraphStyle = styling
+                       )
+                     else lines1)
+          .map(l =>
+            // Normalize for final content generation
+            val normal = normalizeHboxes(l)
+            ContainerHBox(recombineSpaceSeperated(normal))
+          )
+
+        lines match
+          case l1 :: l2 :: Nil
+              if styling.preventOrphans || styling.preventWidows =>
+            val firstResult =
+              wh.manuscriptPress.fillPagesFromLines(wh, List(l1), pagesAcc)
+            val secondResult =
+              wh.manuscriptPress.fillPagesFromLines(wh, List(l2), firstResult)
+            if secondResult.head isBrokenPostPageOf firstResult.head then
+              (
+                defaultSetParagraph(
+                  wh,
+                  lastState._1,
+                  (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                  keepWithLookahead,
+                  (lastState._1, SectionBreak :: lastState._2)
+                ),
+                true
+              )
+            else (secondResult, true)
+
+          case l1 :: l2 :: l3 :: Nil
+              if styling.preventOrphans && styling.preventWidows =>
+            val firstResult =
+              wh.manuscriptPress.fillPagesFromLines(wh, List(l1), pagesAcc)
+            val secondResult =
+              wh.manuscriptPress.fillPagesFromLines(wh, List(l2), firstResult)
+            val thirdResult =
+              wh.manuscriptPress.fillPagesFromLines(wh, List(l3), secondResult)
+            if (thirdResult.head isBrokenPostPageOf secondResult.head) || (secondResult.head isBrokenPostPageOf firstResult.head)
+            then
+              (
+                defaultSetParagraph(
+                  wh,
+                  lastState._1,
+                  (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                  keepWithLookahead,
+                  (lastState._1, SectionBreak :: lastState._2)
+                ),
+                true
+              )
+            else (thirdResult, true)
+
+          case _ :: _ :: _ :: _ // 4 or more elements
+              if styling.preventOrphans || styling.preventWidows =>
+            val firstResult =
+              wh.manuscriptPress.fillPagesFromLines(
+                wh,
+                List(lines.head),
+                pagesAcc
+              )
+            val secondResult =
+              wh.manuscriptPress.fillPagesFromLines(
+                wh,
+                if styling.preventOrphans then List(lines(1)) else Nil,
+                firstResult
+              )
+
+            val orphanPreventedSetting =
+              if (secondResult.head isBrokenPostPageOf firstResult.head) && styling.preventOrphans
+              then
+                defaultSetParagraph(
+                  wh,
+                  lastState._1,
+                  (SectionBreak :: lastState._2).takeWhile(_ ne e) :+ e,
+                  keepWithLookahead,
+                  (lastState._1, SectionBreak :: lastState._2)
+                )
+              else secondResult
+
+            val startConsidered = if styling.preventOrphans then 2 else 1
+            val intermediateResults =
+              wh.manuscriptPress.fillPagesFromLines(
+                wh,
+                lines.drop(startConsidered).dropRight(2),
+                orphanPreventedSetting
+              )
+            val penultimateResult = wh.manuscriptPress.fillPagesFromLines(
+              wh,
+              lines
+                .drop(startConsidered)
+                .dropRight(1)
+                .lastOption
+                .map(h => List(h))
+                .getOrElse(Nil),
+              intermediateResults
+            )
+            val lastResult =
+              wh.manuscriptPress.fillPagesFromLines(
+                wh,
+                List(lines.last),
+                penultimateResult
+              )
+
+            val widowPreventedSetting =
+              if (lastResult.head isBrokenPostPageOf penultimateResult.head) && styling.preventWidows
+              then
+                defaultSetParagraph(
+                  wh,
+                  intermediateResults,
+                  List(
+                    SectionBreak,
+                    Paragraph(
+                      ContainerHBox(
+                        lines
+                          .takeRight(2)
+                          .flatMap(
+                            _.flattenedContents :+ finishingPenalty // Reinsert glue so original breakpoints can be used
+                          )
+                      ),
+                      styling.copy(indentationScheme = noIndent)
+                    )
+                  ),
+                  keepWithLookahead,
+                  lastState
+                )
+              else lastResult
+            (widowPreventedSetting, true)
+
+          case _ =>
+            (wh.manuscriptPress.fillPagesFromLines(wh, lines, pagesAcc), true)
+
+      case KeepWith() =>
+        // Generally encountered after processing a maximal keepWithLookahead
+        (pagesAcc, false)
+      case Paragraph(contents, styling) => (pagesAcc, false)
+
+    val nextConcrete = vs2.collect {
+      case k @ KeepWith()      => k
+      case p @ Paragraph(_, _) => p
+    }
+    val nextSavedState =
+      if overwriteLastState then (plainSet, vs2) else lastState
+    nextConcrete.headOption match
+      case Some(KeepWith()) =>
+        val finalElemInChain = alternatingKeepWithAndParagraph(
+          nextConcrete.take(keepWithLookahead)
+        ).last
+        val (searchChainRough, remainderRough) =
+          vs2.span(_ ne finalElemInChain)
+        val (searchChain, remainder) =
+          if !remainderRough.isEmpty then
+            (
+              searchChainRough :+ remainderRough.head,
+              remainderRough.drop(1)
+            )
+          else (searchChainRough, remainderRough)
+        val exploratoryFutureSet =
+          defaultSetParagraph(
+            wh,
+            plainSet,
+            searchChain,
+            keepWithLookahead,
+            nextSavedState
+          )
+        if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
+          // KeepWith promise is broken, so break preemptively
+          defaultSetParagraph(
+            wh,
+            lastState._1,
+            SectionBreak :: lastState._2,
+            keepWithLookahead,
+            (lastState._1, SectionBreak :: lastState._2)
+          )
+        else
+          defaultSetParagraph(
+            wh,
+            exploratoryFutureSet,
+            remainder,
+            keepWithLookahead,
+            (exploratoryFutureSet, remainder)
+          )
+
+      case _ =>
+        defaultSetParagraph(
+          wh,
+          plainSet,
+          vs2,
+          keepWithLookahead,
+          nextSavedState
+        )
+  }
 
 @tailrec
 def defaultFillPagesFromLines[
@@ -403,3 +410,15 @@ def defaultFillPagesFromLines[
                   p :: ps
                 )
               else defaultFillPagesFromLines(writeHead, ls, p :: ps)
+
+def DefaultManuscriptPress[
+    A >: FormattedString <: AnyRef,
+    M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+      ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
+] =
+  ManuscriptPress[A, M](
+    contentsToHBoxes = defaultContentsToHBoxes,
+    paragraphsToVBoxes = defaultParagraphsToVBoxes[A, M],
+    fillPagesFromLines = defaultFillPagesFromLines,
+    setParagraph = defaultSetParagraph
+  )
