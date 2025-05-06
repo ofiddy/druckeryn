@@ -49,7 +49,6 @@ final case class ManuscriptPress[
         Int,
         (List[Page[A]], List[VBoxElem[A]])
     ) => List[Page[A]],
-    recombineSpaceSeparated: (List[HBoxElem[A]], M) => List[HBoxElem[A]] = ???,
     fillPagesFromLines: (
         M,
         List[ContainerHBox[A] | Glue],
@@ -127,6 +126,7 @@ def defaultSetParagraph[
       case Paragraph(contents, styling) if contents.hasPrimitiveContent =>
         val getLineWidth =
           pagesAcc.head.predictTextWidth
+        val wh2 = wh.withParagraphStyling(_ => styling)
 
         val lines1 = breakIntoLines(
           ContainerHBox(
@@ -156,9 +156,9 @@ def defaultSetParagraph[
           case l1 :: l2 :: Nil
               if styling.preventOrphans || styling.preventWidows =>
             val firstResult =
-              wh.manuscriptPress.fillPagesFromLines(wh, List(l1), pagesAcc)
+              wh.manuscriptPress.fillPagesFromLines(wh2, List(l1), pagesAcc)
             val secondResult =
-              wh.manuscriptPress.fillPagesFromLines(wh, List(l2), firstResult)
+              wh.manuscriptPress.fillPagesFromLines(wh2, List(l2), firstResult)
             if secondResult.head isBrokenPostPageOf firstResult.head then
               (
                 defaultSetParagraph(
@@ -175,11 +175,11 @@ def defaultSetParagraph[
           case l1 :: l2 :: l3 :: Nil
               if styling.preventOrphans && styling.preventWidows =>
             val firstResult =
-              wh.manuscriptPress.fillPagesFromLines(wh, List(l1), pagesAcc)
+              wh.manuscriptPress.fillPagesFromLines(wh2, List(l1), pagesAcc)
             val secondResult =
-              wh.manuscriptPress.fillPagesFromLines(wh, List(l2), firstResult)
+              wh.manuscriptPress.fillPagesFromLines(wh2, List(l2), firstResult)
             val thirdResult =
-              wh.manuscriptPress.fillPagesFromLines(wh, List(l3), secondResult)
+              wh.manuscriptPress.fillPagesFromLines(wh2, List(l3), secondResult)
             if (thirdResult.head isBrokenPostPageOf secondResult.head) || (secondResult.head isBrokenPostPageOf firstResult.head)
             then
               (
@@ -198,13 +198,13 @@ def defaultSetParagraph[
               if styling.preventOrphans || styling.preventWidows =>
             val firstResult =
               wh.manuscriptPress.fillPagesFromLines(
-                wh,
+                wh2,
                 List(lines.head),
                 pagesAcc
               )
             val secondResult =
               wh.manuscriptPress.fillPagesFromLines(
-                wh,
+                wh2,
                 if styling.preventOrphans then List(lines(1)) else Nil,
                 firstResult
               )
@@ -224,12 +224,12 @@ def defaultSetParagraph[
             val startConsidered = if styling.preventOrphans then 2 else 1
             val intermediateResults =
               wh.manuscriptPress.fillPagesFromLines(
-                wh,
+                wh2,
                 lines.drop(startConsidered).dropRight(2),
                 orphanPreventedSetting
               )
             val penultimateResult = wh.manuscriptPress.fillPagesFromLines(
-              wh,
+              wh2,
               lines
                 .drop(startConsidered)
                 .dropRight(1)
@@ -240,7 +240,7 @@ def defaultSetParagraph[
             )
             val lastResult =
               wh.manuscriptPress.fillPagesFromLines(
-                wh,
+                wh2,
                 List(lines.last),
                 penultimateResult
               )
@@ -271,7 +271,7 @@ def defaultSetParagraph[
             (widowPreventedSetting, true)
 
           case _ =>
-            (wh.manuscriptPress.fillPagesFromLines(wh, lines, pagesAcc), true)
+            (wh.manuscriptPress.fillPagesFromLines(wh2, lines, pagesAcc), true)
 
       case KeepWith() =>
         // Generally encountered after processing a maximal keepWithLookahead

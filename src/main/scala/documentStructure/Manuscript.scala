@@ -148,8 +148,6 @@ object DocumentStructure:
           )
 
           val LOCATION_ATTEMPT_LIMIT = 5
-          given PageTemplate[A] = writeHead.getCodexWriteHead.pageTemplate
-          given CodexStyle[A] = writeHead.getCodexWriteHead
 
           @tailrec
           def attemptFilledGeneration(
