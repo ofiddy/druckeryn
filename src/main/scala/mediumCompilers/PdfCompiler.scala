@@ -29,6 +29,8 @@ import druckeryn.RichText.FormattedString
 import druckeryn.SmallCaps.toSmallCaps
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.view.ViewBox
+import com.lowagie.text.pdf.PdfContentByte
+import druckeryn.BoxAndGlue.HBoxElem
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -69,7 +71,23 @@ object PdfCompiler:
 
     outputDoc.close()
 
-  def paginatedToPdf[A <: AnyRef](document: Paginated[A], filepath: String) =
+  case class SupplementalSettingParameters(
+      cb: PdfContentByte,
+      outputDoc: Document,
+      lineSpaceDiff: Float,
+      underlining: Boolean
+  )
+
+  type SupplementalSettingFunc[A] = PartialFunction[
+    HBoxElem[A],
+    (SupplementalSettingParameters => Unit)
+  ]
+
+  def paginatedToPdf[A <: AnyRef](
+      document: Paginated[A],
+      filepath: String,
+      supplementalFunc: SupplementalSettingFunc[A] = PartialFunction.empty
+  ) =
     val outputDoc = Document()
     if !LayoutProcessor.isEnabled then LayoutProcessor.enableKernLiga()
     val instance =
@@ -175,6 +193,16 @@ object PdfCompiler:
                 ) // , ViewBox(0, 0, x + width, y + height))
                 g2d.dispose()
                 cb.addTemplate(tp, x, y)
+
+              case a if supplementalFunc.isDefinedAt(a) =>
+                supplementalFunc(a)(
+                  SupplementalSettingParameters(
+                    cb,
+                    outputDoc,
+                    spaceDiff,
+                    underlining
+                  )
+                )
 
               case a =>
           )
