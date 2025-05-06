@@ -204,7 +204,7 @@ object mastersThesis:
       P {
         -"The plan is to create a DSL within Scala, tentatively named ";
         -Druckeryn
-        -" , to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography."
+        -", to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography. "
         -"The intent is for a user to describe a source text once. Markup will imbue the text with semantic meaning. Then, the writer specifies typesetting rules and logic for each semantic object per output medium."
       }
       P {
@@ -255,20 +255,14 @@ object mastersThesis:
         -"i’ is frequently replaced with the ligature glyph ‘fi’."
       }
       P {
-        -"Typesetting is also method of making typographical choices on the scale of sentences and paragraphs. "
+        -"Typesetting also concerns the method of making typographical choices on the scale of sentences and paragraphs. "
         -"Traditional pages have a fixed area in which content can be placed (defined by the page's size and the choice of margin size), and sentences longer than this area must be ";
         -em("broken"); -". "
         -"The typesetter must choose where to break sentences, minimising space between words and characters, avoiding sequential lines with the same starting word, and breaking individual words with hyphens in accordance with the conventions of their working language."
       }
       P {
-        -"Typesetting is also method of making typographical choices on the scale of sentences and paragraphs. "
-        -"Traditional pages have a fixed area in which content can be placed (defined by the page's size and the choice of margin size), and sentences longer than this area must be ";
-        -em("broken. ")
-        -"The typesetter must choose where to break sentences, minimising space between words and characters, avoiding sequential lines with the same starting word, and breaking individual words with hyphens in accordance with the conventions of their working language."
-      }
-      P {
         -"Once sentences have been broken, the typesetter chooses the distance between the sentences, usually determined relative to the font's size. "
-        -"Indentation (of a width of the typesetter's choice) is added to the start of every paragraph that comes after another, to aid legibility."
+        -"Indentation (of a width of the typesetter's choice) is typically added to the start of every paragraph that comes after another, to aid legibility."
       }
       P {
         -"Paragraphs too must be carefully arranged, page by page. ";
@@ -308,8 +302,8 @@ object mastersThesis:
         -Cite(writerImmortality); -". "
         -"A slightly more recent example lies in the works of Terry Pratchett: one character's dialogue is set in ";
         -SmallCaps(
-          "small caps , and usually eschews speech marks while retaining other punctuation "
-        ); Cite(reaperMan); -". "
+          "small caps , and usually eschews speech marks while retaining other punctuation"
+        ); -Cite(reaperMan); -". "
         -"Small caps were chosen for this character's dialogue due to the effect the font's shape has on the reader. "
         -"It could not be so easily substituted without affecting the artistic intent of the work, while the choice of italics or bold for emphasis could be considered a more utilitarian concern."
       }
@@ -317,7 +311,7 @@ object mastersThesis:
       Section("Digital Typesetting")
       P {
         NoIndent
-        -"If typesetting is solely the process of arranging text and glyphs (and therefore also the space around them), a minimal piece of software to ``do typesetting'' is easy to imagine. "
+        -"If typesetting is solely the process of arranging text and glyphs (and therefore also the space around them), a minimal piece of software to “do typesetting” is easy to imagine. "
         -"The data would likely consist of a list of pages and their corresponding sizes and contents, where the contents are specific glyphs at specific positions from specific fonts. "
         -"The user interface would either be a textual format, entering glyph IDs and font IDs in order, or a simple drag-and-drop WYSIWYG GUI. "
         -"Using this software would be not far removed from the original practice of typesetting, moving blocks of metal type in a physical frame to a configuration suitable for printing, and that also produces appealing typography. "
@@ -331,7 +325,7 @@ object mastersThesis:
         -"Such software can be referred to as a “typesetting system” to account for the additional responsibilities ";
         -Cite(texbook, ", p.91")
         -"The purpose of such systems is “to produce beautiful printed documents from raw content” ";
-        -Cite(sileManual, ", p.91"); -". "
+        -Cite(sileManual, ", p.1"); -". "
         -"In other words, a typesetting system applies principles of typography to a source file, consisting of textual content and ";
         -em("markup");
         -" (typographical instructions), to produce a fully typeset document with appealing typography."
@@ -409,7 +403,7 @@ object mastersThesis:
           +;
           P {
             -"The Knuth–Liang Hyphenation Algorithm ";
-            Cite(liangHyphenation)
+            -Cite(liangHyphenation)
             -" determines (for the English language) appropriate points at which a hyphen can be inserted into words, and thereby preventing the typesetter from having to make this judgement manually."
           }
           +;
@@ -420,7 +414,7 @@ object mastersThesis:
           }
           +;
           P {
-            -"The Knuth–Plass Line-breaking Algorithmn ";
+            -"The Knuth–Plass Line-breaking Algorithm ";
             -Cite(breakingParagraphs)
             -" uses both prior advances to appropriately break a source text into paragraphs fitting a specified width. The stretching of glue elements required contributes to a badness function in various potential layouts, of which the badness-minimising layout is chosen."
           }
@@ -430,7 +424,7 @@ object mastersThesis:
         NoIndent
         set"The ${TeX} language, used to specify input to the ${TeX} engine, was also originally created by Knuth. "
         set"Thanks to the space and power constraints of the systems it was designed to work on, it was necessarily designed as an imperative language ${Cite(latexLegacy)}. "
-        set"Inside a ${Monospace(".tex ")} source text file, the text itself is annotated with various markup constructs to control the typography. "
+        set"Inside a ${Monospace(".tex")} source text file, the text itself is annotated with various markup constructs to control the typography. "
         -"For instance, the user can specify font size, phrase emphasis, paragraph structure and non-breaking spaces. "
         set"It provides access to symbols not found on a keyboard, whether creating accented Latin characters (such as é with ${Monospace(
             "\\'e"
@@ -487,7 +481,7 @@ object mastersThesis:
             "document classes"
           )}. ${LaTeX} comes equipped with multiple, such as ${Monospace(
             "report"
-          )} (seen before you now), ${Monospace(
+          )} for essays and articles, ${Monospace(
             "beamer"
           )} to produce presentation slides, and ${Monospace(
             "letter"
@@ -554,7 +548,7 @@ object mastersThesis:
       }
       P {
         set"""Unlike $TeX , there is little control over the specifics of the final output. There is no concept of glue, decreasing control over precise symbol placement. $eqn makes no effort to improve ${Monospace(
-            "troff "
+            "troff"
           )}’s existing controls over margins and other structural elements, delegating responsibility to its parent."""
       }
 
