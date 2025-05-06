@@ -26,19 +26,19 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   val LINE_HEIGHT = 10
   val BROKEN_AREA_START = 200
   val lines = (numLines: Int, style: ParagraphStyling) =>
-    Paragraph[FormattedString](
+    Paragraph[TestManContents](
       ContainerHBox(
         Range(0, numLines)
           .flatMap(i =>
             List(
-              PrimitiveHBox[FormattedString](
+              PrimitiveHBox[TestManContents](
                 LINE_HEIGHT,
                 8,
                 0,
                 i.toString() <# rsf
               ),
               finishingGlue,
-              finishingPenalty[FormattedString]
+              finishingPenalty[TestManContents]
             )
           )
           .toList
@@ -47,7 +47,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     )
   val logger = (_: String) => ()
   val pageTemplate =
-    PageTemplate[FormattedString](
+    PageTemplate[TestManContents](
       List(
         ContentTemplate((0, 0), (100, HEIGHT_BEFORE_BREAK)),
         ContentTemplate((BROKEN_AREA_START, BROKEN_AREA_START), (100, 100))
@@ -62,7 +62,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
     Paragraph(
       ContainerHBox(
         List(
-          PrimitiveHBox(
+          PrimitiveHBox[TestManContents](
             HEIGHT_BEFORE_BREAK - linesToSpare * LINE_HEIGHT,
             1,
             0,
@@ -74,11 +74,11 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
       ),
       baseStyle
     )
-  val wh = TestWriteHead()
+  val wh = TestWriteHead(template = pageTemplate)
 
   "Two-line paragraphs" should "break across sections without any prevention" in {
     val ps = lines(2, baseStyle)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = baseStyle,
         pageTemplate = pageTemplate
@@ -96,7 +96,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "break together when widow prevention is enabled" in {
     val ps = lines(2, preventOnlyWidows)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyWidows,
         pageTemplate = pageTemplate
@@ -109,7 +109,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "break together when orphan prevention is enabled" in {
     val ps = lines(2, preventOnlyOrphans)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyOrphans,
         pageTemplate = pageTemplate
@@ -123,7 +123,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
 
   "Three-line paragraphs" should "break across sections without any prevention" in {
     val ps = lines(3, baseStyle)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = baseStyle,
         pageTemplate = pageTemplate
@@ -137,7 +137,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "break before whole paragraph if all prevention is enabled and the second line would break" in {
     val ps = lines(3, preventBoth)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventBoth,
         pageTemplate = pageTemplate
@@ -151,7 +151,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "break before whole paragraph if all prevention is enabled and the third line would break" in {
     val ps = lines(3, preventBoth)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventBoth,
         pageTemplate = pageTemplate
@@ -165,7 +165,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "prevent orphans if orphan prevention is enabled" in {
     val ps = lines(3, preventOnlyOrphans)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyOrphans,
         pageTemplate = pageTemplate
@@ -179,7 +179,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "allow widows if orphan prevention is enabled" in {
     val ps = lines(3, preventOnlyOrphans)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyOrphans,
         pageTemplate = pageTemplate
@@ -193,7 +193,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "prevent widows if widow prevention is enabled" in {
     val ps = lines(3, preventOnlyWidows)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyWidows,
         pageTemplate = pageTemplate
@@ -207,7 +207,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "allow orphans if widow prevention is enabled" in {
     val ps = lines(3, preventOnlyWidows)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyWidows,
         pageTemplate = pageTemplate
@@ -222,7 +222,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
 
   "Four-line paragraphs" should "allow orphans without orphan prevention" in {
     val ps = lines(4, preventOnlyWidows)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyWidows,
         pageTemplate = pageTemplate
@@ -237,7 +237,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "allow widows without widow prevention" in {
     val ps = lines(4, preventOnlyOrphans)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyOrphans,
         pageTemplate = pageTemplate
@@ -252,7 +252,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "prevent orphans with orphan prevention" in {
     val ps = lines(4, preventOnlyOrphans)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyOrphans,
         pageTemplate = pageTemplate
@@ -267,7 +267,7 @@ class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:
   }
   it should "prevent widows with widow prevention" in {
     val ps = lines(4, preventOnlyWidows)
-    given CodexStyle[FormattedString] =
+    given CodexStyle[TestManContents] =
       CodexStyle().copy(
         paragraphStyling = preventOnlyWidows,
         pageTemplate = pageTemplate

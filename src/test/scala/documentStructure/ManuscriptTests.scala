@@ -348,7 +348,9 @@ type TestManContents = FormattedString | BreakElement | Track
 class TestComplexManuscript
     extends Manuscript[TestManContents, TestComplexManuscript]
 case class TestWriteHead(
-    template: PageTemplate[TestManContents] = PageTemplate(Nil),
+    template: PageTemplate[TestManContents] = PageTemplate(
+      List(ContentTemplate((0, 0), (600, 600)))
+    ),
     man: TestComplexManuscript = TestComplexManuscript(),
     setContents: Queue[VBoxElem[TestManContents]] = Queue(),
     unfinishedParagraph: List[HBoxElem[TestManContents]] = Nil
