@@ -38,6 +38,7 @@ import documentStructure.BookElements.AbsoluteSize
 import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.maths.SettableEquations.equationSet
 import druckeryn.maths.SettableEquations.Equation
+import druckeryn.typesettingConstructs.DefaultManuscriptPress
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
@@ -154,7 +155,11 @@ object MathsPlayground:
       ]]
     )(
       BookToCodexWriteHead(
-        ManuscriptToCodexWriteHead(codexStyle, text.contents.toList)
+        ManuscriptToCodexWriteHead(codexStyle, text.contents.toList),
+        manuscriptPress =
+          DefaultManuscriptPress[TotalElements, BookToCodexWriteHead[
+            TotalElements
+          ]]
       )
     )
 

@@ -63,7 +63,7 @@ import druckeryn.DocumentStructure.PressWriteHead
 
 object Codex:
   trait CodexStyleWriteHead[
-      A >: FormattedString <: AnyRef,
+      A <: AnyRef,
       W <: CodexStyleWriteHead[A, W]
   ] extends WriteHead:
     this: W =>

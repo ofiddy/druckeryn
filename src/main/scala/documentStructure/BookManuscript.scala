@@ -473,7 +473,7 @@ object BookManuscript:
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic),
-      manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]]
+      manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]] = DefaultManuscriptPress[A, BookToCodexWriteHead[A]]
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]

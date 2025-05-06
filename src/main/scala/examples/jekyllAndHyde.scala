@@ -45,6 +45,7 @@ import documentStructure.BookElements.EnforceWidth
 import documentStructure.BookElements.RatioOfInitialPage
 import com.whitemagicsoftware.keentype.lib.KeenType;
 import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.typesettingConstructs.DefaultManuscriptPress
 
 object jekyllAndHyde {
   def genBook(path: String) =
@@ -165,7 +166,14 @@ object jekyllAndHyde {
       ]]
     )(
       BookToCodexWriteHead(
-        ManuscriptToCodexWriteHead(CodexStyle(), text.contents.toList)
+        ManuscriptToCodexWriteHead(
+          CodexStyle(),
+          text.contents.toList
+        ),
+        manuscriptPress =
+          DefaultManuscriptPress[CombinedElements, BookToCodexWriteHead[
+            CombinedElements
+          ]]
       )
     )
 
