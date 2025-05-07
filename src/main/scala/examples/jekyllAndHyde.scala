@@ -28,7 +28,6 @@ import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
 import java.awt.Color
 import druckeryn.Fonts.FontWeightCommands
 import druckeryn.BookManuscript.CombinedElements
-import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.DocumentStructure.manuscriptToCodex
 import druckeryn.BookManuscript.BookToCodexWriteHead

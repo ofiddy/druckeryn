@@ -8,7 +8,6 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.BookManuscript.CombinedElements
 import druckeryn.Codex.defaultCodexStyle
 import druckeryn.PdfCompiler.paginatedToPdf
-import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.citation.Article
 import druckeryn.citation.Booklet
 import druckeryn.citation.InBook
@@ -22,6 +21,7 @@ import druckeryn.citation.Proceedings
 import druckeryn.citation.TechReport
 import druckeryn.citation.Unpublished
 import druckeryn.RichText.RichStringFormatting
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.SingleColumnPageWithNumbers
 
 object CitationsExample:
   val exampleBook = Book(

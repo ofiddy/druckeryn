@@ -9,7 +9,6 @@ import druckeryn.InlinableTextElementResolverWriteHead
 import druckeryn.DocumentStructure.ElementToHBoxSetter
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
 import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
-import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.typesettingConstructs.Page.ContentTemplate
 import druckeryn.paragraphStyling.ParagraphStyling
 import com.whitemagicsoftware.keentype.lib.KeenType
@@ -39,6 +38,7 @@ import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.maths.SettableEquations.equationSet
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.SingleColumnPageWithNumbers
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =

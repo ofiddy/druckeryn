@@ -6,7 +6,6 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.Codex.defaultCodexStyle
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.Codex.SingleColumnPageWithNumbers
 import druckeryn.BookManuscript.CombinedElements
 import druckeryn.examples.mastersCitations.wordBible
 import scala.collection.mutable
@@ -113,6 +112,7 @@ import druckeryn.maths.given_RegnellExp_EmptyExpression
 import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.maths.SettableEquations.equationSet
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.SingleColumnPageWithNumbers
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =

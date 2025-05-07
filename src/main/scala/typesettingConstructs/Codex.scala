@@ -458,13 +458,3 @@ object Codex:
         RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
       )[A]
     )
-
-  def SingleColumnPageWithNumbers[A >: FormattedString] =
-    PageTemplate(
-      List(ContentTemplate((30, 30), (535, 730))),
-      A4Portrait,
-      withFolio(
-        (297.5f, 800),
-        RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
-      )[A]
-    )
