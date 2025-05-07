@@ -10,9 +10,22 @@ import druckeryn.Fonts.Font
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 
 object ProvidedPageTemplates:
-  def SingleColumnPageWithNumbers[A >: FormattedString] =
+  def A4SingleColumnPageWithNumbers[A >: FormattedString] =
     PageTemplate(
-      List(ContentTemplate((30, 30), (535, 730))),
+      List(ContentTemplate((50, 30), (495, 730))),
+      A4Portrait,
+      withFolio(
+        (297.5f, 800),
+        RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
+      )[A]
+    )
+
+  def A4DoubleColumnPageWithNumbers[A >: FormattedString] =
+    PageTemplate(
+      List(
+        ContentTemplate((50, 30), (235, 730)),
+        ContentTemplate((310, 30), (235, 730))
+      ),
       A4Portrait,
       withFolio(
         (297.5f, 800),

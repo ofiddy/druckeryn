@@ -38,7 +38,7 @@ import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.maths.SettableEquations.equationSet
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
-import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
@@ -53,7 +53,7 @@ object MathsPlayground:
 
     val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
-        pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
+        pageTemplate = A4SingleColumnPageWithNumbers.copy(contentAreas =
           List(ContentTemplate((50, 30), (495, 730)))
         ),
         paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8)

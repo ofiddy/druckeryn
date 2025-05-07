@@ -21,7 +21,7 @@ import druckeryn.citation.Proceedings
 import druckeryn.citation.TechReport
 import druckeryn.citation.Unpublished
 import druckeryn.RichText.RichStringFormatting
-import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 
 object CitationsExample:
   val exampleBook = Book(
@@ -178,7 +178,7 @@ object CitationsExample:
     }
 
     val codexStyle: CodexStyle[CombinedElements] =
-      CodexStyle().copy(pageTemplate = SingleColumnPageWithNumbers)
+      CodexStyle().copy(pageTemplate = A4SingleColumnPageWithNumbers)
     val codex =
       druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, path)

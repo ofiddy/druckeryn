@@ -112,7 +112,8 @@ import druckeryn.maths.given_RegnellExp_EmptyExpression
 import druckeryn.DocumentStructure.ElementSetterWriteHead
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.maths.SettableEquations.equationSet
-import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4DoubleColumnPageWithNumbers
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -1209,9 +1210,7 @@ object mastersThesis:
 
     val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
-        pageTemplate = SingleColumnPageWithNumbers.copy(contentAreas =
-          List(ContentTemplate((50, 30), (495, 730)))
-        ),
+        pageTemplate = A4DoubleColumnPageWithNumbers,
         paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8),
         listBulletStyling = BulletListStyling(
           bulletTextSpacing = 40,
