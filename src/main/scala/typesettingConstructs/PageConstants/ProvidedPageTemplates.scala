@@ -10,18 +10,9 @@ import druckeryn.Fonts.Font
 import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.PageSizes.PageSize
 import druckeryn.typesettingConstructs.PageConstants.PageSetup.given_Conversion_PageSize_PageSetup
+import druckeryn.PageSizes.A5Portrait
 
 object ProvidedPageTemplates:
-  // def A4SingleColumnPageWithNumbers[A >: FormattedString] =
-  //   PageTemplate(
-  //     List(ContentTemplate((50, 30), (495, 730))),
-  //     A4Portrait,
-  //     withFolio(
-  //       (297.5f, 800),
-  //       RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
-  //     )[A]
-  //   )
-
   def A4SingleColumnPageWithNumbers[A >: FormattedString] =
     (A4Portrait withMargins (30, 50, 82, 50) withPageNumberPositionAndFormatting (
       (
@@ -32,14 +23,19 @@ object ProvidedPageTemplates:
     )).asTemplateHolding[A]
 
   def A4DoubleColumnPageWithNumbers[A >: FormattedString] =
-    PageTemplate(
-      List(
-        ContentTemplate((50, 30), (235, 730)),
-        ContentTemplate((310, 30), (235, 730))
+    (A4Portrait withMargins (30, 50, 82, 50) withTwoColumnsAndGutter 25 withPageNumberPositionAndFormatting (
+      (
+        297.5f,
+        800
       ),
-      A4Portrait,
-      withFolio(
-        (297.5f, 800),
-        RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
-      )[A]
-    )
+      RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
+    )).asTemplateHolding[A]
+
+  def A5PageWithNumbers[A >: FormattedString] =
+    (A5Portrait withMargins (15, 25, 41, 25) withPageNumberPositionAndFormatting (
+      (
+        185,
+        575
+      ),
+      RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
+    )).asTemplateHolding[A]
