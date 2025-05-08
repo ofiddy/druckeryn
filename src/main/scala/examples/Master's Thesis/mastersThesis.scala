@@ -1210,7 +1210,7 @@ object mastersThesis:
 
     val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
-        pageTemplate = A4DoubleColumnPageWithNumbers,
+        pageTemplate = A4SingleColumnPageWithNumbers,
         paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8),
         listBulletStyling = BulletListStyling(
           bulletTextSpacing = 40,
