@@ -40,7 +40,6 @@ import druckeryn.SemanticChannels.PositionedHBox
 import druckeryn.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.Page.CompletePageInspection
 import druckeryn.Codex.CodexPage
-import druckeryn.Codex.TwoColumnPageWithNumbers
 import scala.collection.mutable
 import druckeryn.SmallCaps.toSmallCaps
 import druckeryn.citation.Citation

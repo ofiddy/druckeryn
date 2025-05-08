@@ -115,6 +115,8 @@ import druckeryn.maths.SettableEquations.equationSet
 import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4DoubleColumnPageWithNumbers
 import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A5PageWithNumbers
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.RoyalOctavoWithNumbers
+import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.CrownQuartoWithNumbers
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =

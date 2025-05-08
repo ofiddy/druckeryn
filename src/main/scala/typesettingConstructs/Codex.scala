@@ -60,6 +60,7 @@ import druckeryn.BoxAndGlue.VBoxElem
 import druckeryn.typesettingConstructs.ManuscriptPress
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.DocumentStructure.PressWriteHead
+import druckeryn.BoxAndGlue.finishingGlue
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -419,10 +420,6 @@ object Codex:
             template
           )
 
-  def leftCol =
-    ContentTemplate((30, 10), (250, 700)) // Actual width is 595
-  def rightCol = ContentTemplate((315, 10), (250, 700))
-
   def withFolio(
       folioCentredPos: (Float, Float),
       formatting: RichStringFormatting
@@ -437,7 +434,9 @@ object Codex:
         val folioHBox = ContainerHBox(
           normalizeHboxes(
             List(
-              wordToHBox[A](FormattedString(pageNum.toString(), formatting))
+              finishingGlue,
+              wordToHBox[A](FormattedString(pageNum.toString(), formatting)),
+              finishingGlue
             )
           )
         )
@@ -448,13 +447,3 @@ object Codex:
             folioHBox
           )
         positionedFolioBox +: regularContent
-
-  def TwoColumnPageWithNumbers[A >: FormattedString] =
-    PageTemplate(
-      List(leftCol, rightCol),
-      A4Portrait,
-      withFolio(
-        (297.5f, 800),
-        RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
-      )[A]
-    )

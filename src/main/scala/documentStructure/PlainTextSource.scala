@@ -22,7 +22,6 @@ import druckeryn.BoxAndGlue.totalWidth
 import druckeryn.BoxAndGlue.wordFragmentToHBox
 import druckeryn.CharacterStream.CharacterStream
 import druckeryn.Codex.CodexPage
-import druckeryn.Codex.leftCol
 import druckeryn.DocumentStructure.Manuscript
 import druckeryn.DocumentStructure.paragraphsToCodex
 import druckeryn.Fonts.Font
@@ -53,7 +52,6 @@ import druckeryn.Codex.CodexStyle
 import druckeryn.paragraphStyling.TextAlignment._
 import druckeryn.BoxAndGlue.Paragraph
 import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.Codex.TwoColumnPageWithNumbers
 import druckeryn.Codex.CodexStyleWriteHead
 import druckeryn.Codex.ManuscriptToCodexWriteHead
 import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
