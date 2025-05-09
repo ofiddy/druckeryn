@@ -55,9 +55,9 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     val page1 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
         Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 10), 290, line1),
-          PositionedHBox((10, 30), 290, line2),
-          PositionedHBox((10, 50), 290, line3)
+          PositionedHBox((10, 10), 290, line1, None),
+          PositionedHBox((10, 30), 290, line2, None),
+          PositionedHBox((10, 50), 290, line3, None)
         )
       )
     Codex(List(page1))(
@@ -103,19 +103,19 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     val page1 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
         Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 10), 290, line1)
+          PositionedHBox((10, 10), 290, line1, None)
         )
       )
     val page2 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
         Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 30), 290, line2)
+          PositionedHBox((10, 30), 290, line2, None)
         )
       )
     val page3 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
         Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 50), 290, line3)
+          PositionedHBox((10, 50), 290, line3, None)
         )
       )
 
@@ -169,7 +169,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
                       )
                     )
                   )
-                )
+                ),
+                _
               )
             )
           ) =>

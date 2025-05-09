@@ -10,6 +10,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
 import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.font.Fonts.Font
+import java.awt.Color
 
 enum TextAlignment:
   case LeftRagged
@@ -29,7 +30,8 @@ case class ParagraphStyling(
     ),
     indentationScheme: IndentationFunc = firstLineLeftIndent(12),
     preventWidows: Boolean = true,
-    preventOrphans: Boolean = true
+    preventOrphans: Boolean = true,
+    bgColour: Option[Color] = Some(Color(255, 0, 0, 30))
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 

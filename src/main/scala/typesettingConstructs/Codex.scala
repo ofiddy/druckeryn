@@ -279,7 +279,8 @@ object Codex:
         l: ContainerHBox[A],
         neededHeight: Float,
         leftMargin: Float,
-        rightMargin: Float
+        rightMargin: Float,
+        nonTextStyling: Option[ParagraphStyling] = None
     ): Either[CodexPage[A], Error] =
       remainingAreas match
         case Nil =>
@@ -297,7 +298,8 @@ object Codex:
                 currentContent enqueue PositionedHBox(
                   contentHead,
                   width - leftMargin - rightMargin,
-                  l
+                  l,
+                  nonTextStyling
                 ),
                 t :: ts,
                 sizeInPoints,
@@ -444,6 +446,7 @@ object Codex:
           PositionedHBox(
             (x - (folioHBox.width / 2), y),
             folioHBox.width,
-            folioHBox
+            folioHBox,
+            None
           )
         positionedFolioBox +: regularContent

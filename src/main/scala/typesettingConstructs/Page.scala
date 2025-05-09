@@ -15,7 +15,8 @@ object Page:
         l: ContainerHBox[A],
         neededHeight: Float,
         leftMargin: Float = 0,
-        rightMargin: Float = 0
+        rightMargin: Float = 0,
+        nonTextStyling: Option[ParagraphStyling] = None
     ): Either[Page[A], Error]
     def addVerticalSpace(space: Float): Either[Page[A], Error]
     def getCurrentSpacing: Float

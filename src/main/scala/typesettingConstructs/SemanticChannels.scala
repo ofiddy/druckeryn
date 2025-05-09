@@ -22,5 +22,6 @@ object SemanticChannels:
   case class PositionedHBox[A](
       pos: (Float, Float),
       intendedWidth: Float,
-      contents: ContainerHBox[A]
+      contents: ContainerHBox[A],
+      nonTextStyling: Option[ParagraphStyling]
   )

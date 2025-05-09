@@ -380,7 +380,13 @@ def defaultFillPagesFromLines[
             writeHead.getCodexWriteHead.paragraphStyling.marginRight
           )
 
-          p.addLine(l, l.overallHeightNeeded, leftMargin, rightMargin) match
+          p.addLine(
+            l,
+            l.overallHeightNeeded,
+            leftMargin,
+            rightMargin,
+            Some(writeHead.getCodexWriteHead.paragraphStyling)
+          ) match
             case Right(_) =>
               writeHead.logError(s"Failed to set line ${l}")
               defaultFillPagesFromLines(

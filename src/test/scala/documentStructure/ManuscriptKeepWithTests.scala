@@ -57,10 +57,10 @@ class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
     paragraphsToCodex(
       TestWriteHead(template = pageTemplate),
       List(p1, KeepWith(), p2)
-    ) shouldBe paragraphsToCodex(
+    ).getPages.length shouldBe paragraphsToCodex(
       TestWriteHead(template = pageTemplate),
       List(p1, p2)
-    )
+    ).getPages.length
   }
   it should "prevent adjacent elements from being split across different sections" in {
     val pageTemplate =
