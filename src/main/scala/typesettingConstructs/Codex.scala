@@ -436,9 +436,7 @@ object Codex:
         val folioHBox = ContainerHBox(
           normalizeHboxes(
             List(
-              finishingGlue,
-              wordToHBox[A](FormattedString(pageNum.toString(), formatting)),
-              finishingGlue
+              wordToHBox[A](FormattedString(pageNum.toString(), formatting))
             )
           )
         )
