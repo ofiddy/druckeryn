@@ -111,6 +111,22 @@ object PdfCompiler:
           val lineShrink = totalShrink(l.contents.contents)
           val (x, y) = l.pos
           cb.setTextMatrix(x, pageHeight - y)
+
+          if l.nonTextStyling.isDefined then
+            // Coloured background
+            l.nonTextStyling.get.bgColour match
+              case Some(colour, (n, s, e, w)) =>
+                val height = l.contents.height
+                cb.rectangle(
+                  x - e,
+                  pageHeight - y - n,
+                  l.intendedWidth + w,
+                  height + s
+                )
+                cb.setColorFill(colour)
+                cb.fill()
+              case None =>
+
           l.contents.flattenedContents.foreach(c =>
             c match
               case PrimitiveHBox(

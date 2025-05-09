@@ -20,6 +20,8 @@ enum TextAlignment:
 
 type IndentationFunc = [A] => (Int, List[HBoxElem[A]]) => List[HBoxElem[A]]
 
+type PaddingNESW = (Float, Float, Float, Float)
+
 case class ParagraphStyling(
     justification: TextAlignment = TextAlignment.Justified,
     interParagraphSkip: Float = 0,
@@ -31,7 +33,8 @@ case class ParagraphStyling(
     indentationScheme: IndentationFunc = firstLineLeftIndent(12),
     preventWidows: Boolean = true,
     preventOrphans: Boolean = true,
-    bgColour: Option[Color] = Some(Color(255, 0, 0, 30))
+    bgColour: Option[(Color, PaddingNESW)] =
+      Some(Color(255, 0, 0, 30), (20, 20, 20, 20))
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
