@@ -1,27 +1,27 @@
-package documentStructure.BookElements
+package druckeryn.documentStructure.BookElements
 
-import druckeryn.BookElements.SectionTitle
-import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
 import scala.collection.immutable.Queue
-import druckeryn.BoxAndGlue.VBoxElem
-import druckeryn.RichText.FormattedString
-import druckeryn.Codex.CodexStyleWriteHead
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
-import druckeryn.InlinableTextElementResolverWriteHead
-import druckeryn.BoxAndGlue.Paragraph
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.BoxAndGlue.finishingPenalty
-import druckeryn.InspectionElements.PageNumberOf
-import druckeryn.RichText.formattedStringToHBoxes
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.Fonts.FontWeightCommands
+import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
+import druckeryn.typesettingConstructs.InspectionElements.PageNumberOf
+import druckeryn.documentStructure.RichText.formattedStringToHBoxes
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.typesettingConstructs.DslAdditions._
-import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.DocumentStructure.ElementSetterWriteHead
-import druckeryn.BoxAndGlue.VerticalSpace
-import druckeryn.BoxAndGlue.SectionBreak
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
 
 type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
   A,

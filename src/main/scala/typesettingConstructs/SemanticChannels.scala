@@ -1,7 +1,7 @@
-package druckeryn
+package druckeryn.typesettingConstructs
 
-import druckeryn.BoxAndGlue.HBox
-import druckeryn.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.HBox
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.Page.Page
 
 object SemanticChannels:

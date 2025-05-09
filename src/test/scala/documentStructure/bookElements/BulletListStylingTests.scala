@@ -3,13 +3,13 @@ package druckeryn.test.documentStructure.bookElements
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.BookElements.numberedListFunc
-import druckeryn.RichText.FormattedString
-import druckeryn.BookElements.bulletToGlues
-import druckeryn.BookElements.BulletListStyling
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.Glue
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.BookElements.numberedListFunc
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.BookElements.bulletToGlues
+import druckeryn.documentStructure.BookElements.BulletListStyling
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 
 class BulletListStylingSpec extends AnyFlatSpec with should.Matchers:
   val formatting = RichStringFormatting()

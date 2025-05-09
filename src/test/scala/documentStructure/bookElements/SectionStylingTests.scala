@@ -3,8 +3,8 @@ package druckeryn.test.documentStructure.bookElements
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.BookElements.getSectionOccurencesString
-import druckeryn.BookElements.SectionTitle
+import druckeryn.documentStructure.BookElements.getSectionOccurencesString
+import druckeryn.documentStructure.BookElements.SectionTitle
 import izumi.reflect.Tag
 
 class SectionStylingSpec extends AnyFlatSpec with should.Matchers:

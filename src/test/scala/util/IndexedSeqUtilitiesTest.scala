@@ -3,7 +3,7 @@ package druckeryn.test.util
 import org.scalatest._
 import flatspec._
 import matchers._
-import _root_.druckeryn.IndexedSeqUtilities.getSubSlices
+import druckeryn.util.IndexedSeqUtilities.getSubSlices
 
 class IndexedSeqUtilitiesSpec extends AnyFlatSpec with should.Matchers:
   "getSubSlices" should "perform no operations on empty input" in {

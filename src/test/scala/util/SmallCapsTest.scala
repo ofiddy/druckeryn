@@ -3,7 +3,7 @@ package druckeryn.test.util
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.SmallCaps.toSmallCaps
+import druckeryn.util.SmallCaps.toSmallCaps
 
 class SmallCapsSpec extends AnyFlatSpec with should.Matchers:
   "SmallCaps" should "not affect empty string" in {

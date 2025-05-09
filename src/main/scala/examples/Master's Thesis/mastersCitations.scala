@@ -7,7 +7,7 @@ import druckeryn.citation.InProceedings
 import druckeryn.citation.TechReport
 import druckeryn.citation.Manual
 import druckeryn.citation.Article
-import druckeryn.NonLatinSymbols.nu
+import druckeryn.util.NonLatinSymbols.nu
 import druckeryn.citation.MastersThesis
 import druckeryn.citation.InBook
 

@@ -1,24 +1,25 @@
-package druckeryn
+package druckeryn.font
 
 import java.awt.Font as awtFont
 import java.io.File
-import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 import java.awt.font.FontRenderContext
 import java.awt.geom.AffineTransform
-import druckeryn.BoxAndGlue.HBox
+import druckeryn.typesettingConstructs.BoxAndGlue.HBox
 import scala.compiletime.uninitialized
 import com.lowagie.text.pdf.BaseFont
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.RichText.FormattedString
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.Fonts.FontWeightCommands._
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.BoxAndGlue.Penalty
-import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
-import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.Fonts.FontWeightCommands._
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.Penalty
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
 import com.lowagie.text.pdf.PdfColor
 import java.awt.Color
 import java.awt.geom.Rectangle2D
+import druckeryn.util.SettableOnce
 
 object Fonts:
   enum FontWeightCommands:

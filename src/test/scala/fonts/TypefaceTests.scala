@@ -3,7 +3,7 @@ package druckeryn.test.fonts
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.Typeface
+import druckeryn.font.Typeface
 
 class TypefaceSpec extends AnyFlatSpec with should.Matchers:
   val gluemap: PartialFunction[Char, (Float, Float, Float)] =

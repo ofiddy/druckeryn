@@ -1,11 +1,11 @@
-package druckeryn
+package druckeryn.typesettingConstructs
 
-import druckeryn.SemanticChannels.TextualContent
-import druckeryn.SemanticChannels.Paragraphed
-import druckeryn.IntermediateRepresentation.IntermediateRepresentation
+import druckeryn.typesettingConstructs.SemanticChannels.TextualContent
+import druckeryn.typesettingConstructs.SemanticChannels.Paragraphed
+import druckeryn.typesettingConstructs.IntermediateRepresentation.IntermediateRepresentation
 import scala.annotation.tailrec
-import druckeryn.DocumentStructure.BreakElement
-import druckeryn.ListUtilities.splitByDelimiter
+import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.util.ListUtilities.splitByDelimiter
 
 object CharacterStream:
   // As basic an internal representation as possible: a wrapper around some ASCII characters

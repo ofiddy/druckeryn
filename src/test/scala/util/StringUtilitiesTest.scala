@@ -3,7 +3,7 @@ package druckeryn.test.util
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.StringUtilities.getSubStrings
+import druckeryn.util.StringUtilities.getSubStrings
 
 class StringUtilitiesTest extends AnyFlatSpec with should.Matchers:
   "string getSubStrings" should "perform no operations on empty input" in {

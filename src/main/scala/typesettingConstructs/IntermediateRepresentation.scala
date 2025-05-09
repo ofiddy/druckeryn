@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.typesettingConstructs
 
 object IntermediateRepresentation {
   trait IntermediateRepresentation[A]:

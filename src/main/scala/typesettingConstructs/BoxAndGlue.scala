@@ -1,21 +1,21 @@
-package druckeryn
+package druckeryn.typesettingConstructs
 
 import java.awt.font.GlyphVector
 import scala.compiletime.ops.boolean
 import java.awt.font.FontRenderContext
 import com.lowagie.text.pdf.hyphenation.Hyphenator
 import com.lowagie.text.pdf.hyphenation.Hyphenation
-import druckeryn.StringUtilities.getSubStrings
-import druckeryn.Fonts.Font
+import druckeryn.util.StringUtilities.getSubStrings
+import druckeryn.font.Fonts.Font
 import java.awt.geom.AffineTransform
 import scala.collection.mutable
-import druckeryn.IndexedSeqUtilities.getSubSlices
+import druckeryn.util.IndexedSeqUtilities.getSubSlices
 import scala.annotation.tailrec
-import druckeryn.RichText.FormattedString
-import druckeryn.paragraphStyling.TextAlignment
-import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.SmallCaps.toSmallCaps
-import druckeryn.ListUtilities.splitByDelimiter
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.TextAlignment
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.util.SmallCaps.toSmallCaps
+import druckeryn.util.ListUtilities.splitByDelimiter
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties

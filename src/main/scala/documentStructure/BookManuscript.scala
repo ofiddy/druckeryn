@@ -1,68 +1,68 @@
-package druckeryn
+package druckeryn.documentStructure
 
-import druckeryn.Fonts.Font
-import druckeryn.PlainTextSource.PlainTextSource
-import druckeryn.DocumentStructure.manuscriptToCodex
-import druckeryn.PlainTextSource.Elements
-import druckeryn.PlainTextSource.elementToHBox
-import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.RichText.formattedStringToHBoxes
-import druckeryn.RichText.FormattedString
-import druckeryn.RichText.StringAwaitingFormatting
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.BoxAndGlue.finishingPenalty
-import druckeryn.DocumentStructure.Manuscript
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.Codex.CodexStyle
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
-import druckeryn.Fonts.FontWeightCommands._
-import druckeryn.BookElements._
-import druckeryn.BoxAndGlue.Paragraph
-import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.DocumentStructure.BreakElement
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.BoxAndGlue.VBoxElem
+import druckeryn.font.Fonts.Font
+import druckeryn.documentStructure.PlainTextSource.PlainTextSource
+import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
+import druckeryn.documentStructure.PlainTextSource.Elements
+import druckeryn.documentStructure.PlainTextSource.elementToHBox
+import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
+import druckeryn.documentStructure.RichText.formattedStringToHBoxes
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.RichText.StringAwaitingFormatting
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
+import druckeryn.documentStructure.DocumentStructure.Manuscript
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.font.Fonts.FontWeightCommands._
+import druckeryn.documentStructure.BookElements._
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
 import scala.collection.immutable.Queue
-import druckeryn.paragraphStyling.TextAlignment
-import druckeryn.BookElements.isStyleSetter
-import druckeryn.paragraphStyling.IndentationFunc
-import druckeryn.paragraphStyling.CommonIndents.noIndent
-import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import druckeryn.typesettingConstructs.TextAlignment
+import druckeryn.documentStructure.BookElements.isStyleSetter
+import druckeryn.typesettingConstructs.IndentationFunc
+import druckeryn.typesettingConstructs.CommonIndents.noIndent
+import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
 import scala.compiletime.ops.int
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
 import druckeryn.typesettingConstructs.Page.Page
 import druckeryn.typesettingConstructs.Page.ContentTemplate
 import druckeryn.typesettingConstructs.Page.PageTemplate
-import druckeryn.SemanticChannels.PositionedHBox
-import druckeryn.PageSizes.A4Portrait
+import druckeryn.typesettingConstructs.SemanticChannels.PositionedHBox
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.Page.CompletePageInspection
-import druckeryn.Codex.CodexPage
+import druckeryn.typesettingConstructs.Codex.CodexPage
 import scala.collection.mutable
-import druckeryn.SmallCaps.toSmallCaps
+import druckeryn.util.SmallCaps.toSmallCaps
 import druckeryn.citation.Citation
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
-import druckeryn.presetFonts.Galdeano.galdeano_regular_face
-import druckeryn.Codex.CodexStyleWriteHead
-import druckeryn.Codex.ManuscriptToCodexWriteHead
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
-import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
-import druckeryn.Fonts.FontWeightCommands
-import druckeryn.ListUtilities.mixFlatten
-import druckeryn.InspectionElements.PageNumberOf
-import druckeryn.Codex.Codex
+import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
+import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
+import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.util.ListUtilities.mixFlatten
+import druckeryn.typesettingConstructs.InspectionElements.PageNumberOf
+import druckeryn.typesettingConstructs.Codex.Codex
 import izumi.reflect.Tag
 import izumi.reflect.macrortti.LightTypeTag
-import druckeryn.BoxAndGlue.SectionBreak
+import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
 import druckeryn.typesettingConstructs.DslAdditions._
-import documentStructure.BookElements.getImageWidthAndHeight
-import documentStructure.BookElements.SvgImageHelpers.ImageFromSVG
+import druckeryn.documentStructure.BookElements.getImageWidthAndHeight
+import druckeryn.documentStructure.BookElements.SvgImageHelpers.ImageFromSVG
 import java.awt.Graphics2D
 import java.awt.image.BufferedImage
 import com.github.weisj.jsvg.SVGDocument
-import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
+import druckeryn.documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
 import druckeryn.maths.ManualTexExpression
 import druckeryn.maths.RegnellExp
 import druckeryn.maths.given_RegnellExp_ManualTexExpression
@@ -73,11 +73,12 @@ import druckeryn.maths.given_RegnellExp_NumberExpression
 import druckeryn.maths.given_RegnellExp_SymbolExpression
 import druckeryn.maths.given_RegnellExp_BinaryOpExpression
 import druckeryn.maths.toTex
-import druckeryn.DocumentStructure.ElementSetterWriteHead
-import druckeryn.RichText.<#
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
+import druckeryn.documentStructure.RichText.<#
 import druckeryn.typesettingConstructs.ManuscriptPress
-import druckeryn.DocumentStructure.PressWriteHead
+import druckeryn.documentStructure.DocumentStructure.PressWriteHead
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
+import druckeryn.util.SettableOnce
 
 object BookManuscript:
 
@@ -304,7 +305,7 @@ object BookManuscript:
         "Druckeryn",
         rsf =>
           rsf.copy(font =
-            druckeryn.Fonts.Font(galdeano_regular_face, rsf.font.pointSize)
+            druckeryn.font.Fonts.Font(galdeano_regular_face, rsf.font.pointSize)
           )
       )
 
@@ -454,7 +455,7 @@ object BookManuscript:
           )) :# imgStyle.spaceAfter) startingNewParagraphWith Nil
 
         case e: Elements =>
-          druckeryn.PlainTextSource
+          druckeryn.documentStructure.PlainTextSource
             .elementToHBox[A, B](writeHead, e)
 
         case t: TableOfContents =>

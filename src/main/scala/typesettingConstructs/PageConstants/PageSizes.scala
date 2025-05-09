@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.typesettingConstructs.pageConstants
 
 object PageSizes:
   type Points = Float

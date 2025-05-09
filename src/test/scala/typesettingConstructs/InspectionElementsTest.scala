@@ -3,19 +3,19 @@ package druckeryn.test.typesettingConstructs
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.SemanticChannels.Paginated
-import druckeryn.InspectionElements.Track
+import druckeryn.typesettingConstructs.SemanticChannels.Paginated
+import druckeryn.typesettingConstructs.InspectionElements.Track
 import druckeryn.typesettingConstructs.Page.Page
-import druckeryn.Codex.CodexPage
+import druckeryn.typesettingConstructs.Codex.CodexPage
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
 import java.awt.Container
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.InspectionElements.PageNumberOf
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.FormattedString
-import druckeryn.SemanticChannels.SemanticChannel
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.InspectionElements.PageNumberOf
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.SemanticChannels.SemanticChannel
 
 class InspectionElementsSpec extends AnyFlatSpec with should.Matchers:
   val pageTemplate =

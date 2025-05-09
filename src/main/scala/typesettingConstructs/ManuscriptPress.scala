@@ -1,31 +1,31 @@
 package druckeryn.typesettingConstructs
 
-import druckeryn.RichText.FormattedString
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
-import druckeryn.Codex.CodexStyleWriteHead
-import druckeryn.DocumentStructure.ElementSetterWriteHead
-import druckeryn.BoxAndGlue.VBoxElem
-import druckeryn.BoxAndGlue.Paragraph
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
+import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.ParagraphStyling
 import scala.annotation.meta.setter
-import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
 import scala.annotation.tailrec
-import druckeryn.DocumentStructure.PressWriteHead
+import druckeryn.documentStructure.DocumentStructure.PressWriteHead
 import druckeryn.typesettingConstructs.Page.Page
-import druckeryn.BoxAndGlue.breakIntoLines
-import druckeryn.BoxAndGlue.normalizeHboxes
-import druckeryn.DocumentStructure.recombineSpaceSeperated
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.KeepWith
-import druckeryn.BoxAndGlue.Penalty
-import druckeryn.Codex.CodexPage
-import druckeryn.BoxAndGlue.SectionBreak
-import druckeryn.paragraphStyling.CommonIndents.noIndent
-import druckeryn.DocumentStructure.alternatingKeepWithAndParagraph
+import druckeryn.typesettingConstructs.BoxAndGlue.breakIntoLines
+import druckeryn.typesettingConstructs.BoxAndGlue.normalizeHboxes
+import druckeryn.documentStructure.DocumentStructure.recombineSpaceSeperated
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
+import druckeryn.typesettingConstructs.BoxAndGlue.Penalty
+import druckeryn.typesettingConstructs.Codex.CodexPage
+import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
+import druckeryn.typesettingConstructs.CommonIndents.noIndent
+import druckeryn.documentStructure.DocumentStructure.alternatingKeepWithAndParagraph
 
 final case class ManuscriptPress[
     A >: FormattedString <: AnyRef,

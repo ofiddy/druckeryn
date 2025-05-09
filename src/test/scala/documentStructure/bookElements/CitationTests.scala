@@ -4,9 +4,9 @@ import org.scalatest._
 import flatspec._
 import matchers._
 import druckeryn.citation.Book
-import druckeryn.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.citation.citationNumber
-import druckeryn.RichText.FormattedString
+import druckeryn.documentStructure.RichText.FormattedString
 
 class CitationSpec extends AnyFlatSpec with should.Matchers:
   val cite = Book("Fake book", "fake author", "fake publisher", 1907)

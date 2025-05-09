@@ -1,10 +1,10 @@
 package druckeryn.citation
 
-import druckeryn.RichText.FormattedString
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.Fonts.FontWeightCommands
-import druckeryn.RichText.<#
-import druckeryn.ListUtilities.insertBetweenElements
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.documentStructure.RichText.<#
+import druckeryn.util.ListUtilities.insertBetweenElements
 import java.awt.Color
 
 sealed trait Citation:

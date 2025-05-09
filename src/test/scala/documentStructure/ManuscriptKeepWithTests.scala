@@ -3,20 +3,20 @@ package druckeryn.test.documentStructure
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.BoxAndGlue.Paragraph
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.RichText.FormattedString
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.paragraphStyling.ParagraphDefaultStyling
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.DocumentStructure.paragraphsToCodex
-import druckeryn.BoxAndGlue.KeepWith
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.ParagraphDefaultStyling
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.DocumentStructure.paragraphsToCodex
+import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.Codex.CodexStyle
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.BoxAndGlue.finishingPenalty
-import druckeryn.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 
 class ManuscriptKeepWithSpec extends AnyFlatSpec with should.Matchers:
   val defaultParagraphStyle =

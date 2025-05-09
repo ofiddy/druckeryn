@@ -1,15 +1,15 @@
-package druckeryn.paragraphStyling
+package druckeryn.typesettingConstructs
 
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
-import druckeryn.BoxAndGlue.Paragraph
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
 import scala.collection.immutable.Queue
-import druckeryn.BoxAndGlue.VBoxElem
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
-import druckeryn.Fonts.Font
+import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.font.Fonts.Font
 
 enum TextAlignment:
   case LeftRagged

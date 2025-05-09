@@ -1,18 +1,18 @@
-package druckeryn.typesettingConstructs.PageConstants
+package druckeryn.typesettingConstructs.pageConstants
 
-import druckeryn.RichText.FormattedString
+import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.PageSizes.A4Portrait
-import druckeryn.Codex.withFolio
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.Fonts.Font
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
-import druckeryn.PageSizes.PageSize
-import druckeryn.typesettingConstructs.PageConstants.PageSetup.given_Conversion_PageSize_PageSetup
-import druckeryn.PageSizes.A5Portrait
-import druckeryn.PageSizes.royalOctavoPortrait
-import druckeryn.PageSizes.crownQuartoPortrait
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
+import druckeryn.typesettingConstructs.Codex.withFolio
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.Fonts.Font
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.PageSize
+import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.A5Portrait
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.royalOctavoPortrait
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.crownQuartoPortrait
 
 object ProvidedPageTemplates:
   def A4SingleColumnPageWithNumbers[A >: FormattedString] =

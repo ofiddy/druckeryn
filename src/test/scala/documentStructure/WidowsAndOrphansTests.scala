@@ -3,21 +3,21 @@ package druckeryn.test.documentStructure
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.BoxAndGlue.Paragraph
-import druckeryn.RichText.FormattedString
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.<#
-import druckeryn.paragraphStyling.ParagraphDefaultStyling
-import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.BoxAndGlue.finishingPenalty
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.<#
+import druckeryn.typesettingConstructs.ParagraphDefaultStyling
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.Codex.CodexStyle
-import druckeryn.DocumentStructure.paragraphsToCodex
-import druckeryn.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.documentStructure.DocumentStructure.paragraphsToCodex
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.test.documentStructure.TestWriteHead
 
 class WidowsAndOrphansSpec extends AnyFlatSpec with should.Matchers:

@@ -1,6 +1,6 @@
-package documentStructure.BookElements
+package druckeryn.documentStructure.BookElements
 
-import druckeryn.BookElements.Image
+import druckeryn.documentStructure.BookElements.Image
 import com.github.weisj.jsvg.parser.SVGLoader
 import java.io.File
 import java.io.ByteArrayInputStream

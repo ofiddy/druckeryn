@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.util
 
 object NonLatinSymbols:
   def alpha = "α"

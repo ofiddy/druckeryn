@@ -1,10 +1,10 @@
-package druckeryn
+package druckeryn.typesettingConstructs
 
-import druckeryn.SemanticChannels.SemanticChannel
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.FormattedString
-import druckeryn.SemanticChannels.Paginated
-import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.SemanticChannels.SemanticChannel
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.SemanticChannels.Paginated
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 
 object InspectionElements {
   // Targets for Inspection Elements and also breaks in text

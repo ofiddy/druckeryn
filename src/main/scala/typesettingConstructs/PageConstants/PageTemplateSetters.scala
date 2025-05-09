@@ -1,14 +1,14 @@
-package druckeryn.typesettingConstructs.PageConstants
+package druckeryn.typesettingConstructs.pageConstants
 
-import druckeryn.PageSizes.PageSize
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.PageSize
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.Codex.withFolio
-import druckeryn.Fonts.Font
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
-import druckeryn.PageSizes.Points
-import druckeryn.RichText.FormattedString
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.typesettingConstructs.Codex.withFolio
+import druckeryn.font.Fonts.Font
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.Points
+import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.Page.CompletePageInspection
 import druckeryn.typesettingConstructs.Page.Page
 

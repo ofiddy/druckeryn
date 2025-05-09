@@ -4,14 +4,14 @@ import org.scalatest._
 import flatspec._
 import matchers._
 import druckeryn.typesettingConstructs.Page.PageTemplate
-import documentStructure.BookElements.AbsoluteSize
-import documentStructure.BookElements.RatioOfInitialPage
-import documentStructure.BookElements.getWidth
-import documentStructure.BookElements.getHeight
-import documentStructure.BookElements.EnforceWidth
-import documentStructure.BookElements.getImageWidthAndHeight
-import documentStructure.BookElements.EnforceHeight
-import documentStructure.BookElements.EnforceBothDimensions
+import druckeryn.documentStructure.BookElements.AbsoluteSize
+import druckeryn.documentStructure.BookElements.RatioOfInitialPage
+import druckeryn.documentStructure.BookElements.getWidth
+import druckeryn.documentStructure.BookElements.getHeight
+import druckeryn.documentStructure.BookElements.EnforceWidth
+import druckeryn.documentStructure.BookElements.getImageWidthAndHeight
+import druckeryn.documentStructure.BookElements.EnforceHeight
+import druckeryn.documentStructure.BookElements.EnforceBothDimensions
 
 class ImageStylingSpec extends AnyFlatSpec with should.Matchers:
 

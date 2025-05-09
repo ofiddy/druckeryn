@@ -3,21 +3,21 @@ package druckeryn.test.typesettingConstructs
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.Codex.Codex
-import druckeryn.Codex.CodexPage
+import druckeryn.typesettingConstructs.Codex.Codex
+import druckeryn.typesettingConstructs.Codex.CodexPage
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.typesettingConstructs.Page.ContentTemplate
 import scala.collection.immutable.Queue
-import druckeryn.SemanticChannels.PositionedHBox
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.<#
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.RichText.FormattedString
-import druckeryn.Codex.CodexStyle
-import druckeryn.DocumentStructure.BreakElement
-import druckeryn.Codex.withFolio
+import druckeryn.typesettingConstructs.SemanticChannels.PositionedHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.<#
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.typesettingConstructs.Codex.withFolio
 
 class CodexSpec extends AnyFlatSpec with should.Matchers:
   val a4PageTemplate =

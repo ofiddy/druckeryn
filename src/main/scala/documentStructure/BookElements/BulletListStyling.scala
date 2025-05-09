@@ -1,13 +1,13 @@
-package druckeryn.BookElements
+package druckeryn.documentStructure.BookElements
 
-import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.RichText.FormattedString
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.wordFragmentToHBox
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.RichText.formattedStringToHBoxes
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.wordFragmentToHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.documentStructure.RichText.formattedStringToHBoxes
 
 case class BulletListStyling(
     bulletFunc: (List[Int], RichStringFormatting) => List[FormattedString] =

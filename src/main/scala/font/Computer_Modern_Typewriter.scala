@@ -1,8 +1,8 @@
-package druckeryn.presetFonts
+package druckeryn.font.presetFonts
 
-import druckeryn.Typeface
-import druckeryn.Fonts.Font
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_gluemap
+import druckeryn.font.Typeface
+import druckeryn.font.Fonts.Font
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_gluemap
 
 object Computer_Modern_Typewriter:
   val gluemap = eb_garamond_gluemap

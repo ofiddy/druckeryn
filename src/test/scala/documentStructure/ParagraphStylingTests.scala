@@ -3,17 +3,17 @@ package druckeryn.test.documentStructure
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.paragraphStyling.ParagraphDefaultStyling
-import druckeryn.Fonts.FontWeightCommands
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
-import druckeryn.paragraphStyling.ParagraphStyling
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
-import druckeryn.Fonts.Font
-import druckeryn.paragraphStyling.CommonIndents.noIndent
-import druckeryn.RichText.FormattedString
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import druckeryn.typesettingConstructs.ParagraphDefaultStyling
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
+import druckeryn.font.Fonts.Font
+import druckeryn.typesettingConstructs.CommonIndents.noIndent
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
 
 class ParagraphStylingSpec extends AnyFlatSpec with should.Matchers:
   val font = eb_garamond_regular

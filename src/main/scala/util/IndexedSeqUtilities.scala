@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.util
 
 object IndexedSeqUtilities:
   extension [A](i: IndexedSeq[A])

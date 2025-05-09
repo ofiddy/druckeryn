@@ -3,8 +3,8 @@ package druckeryn.test.documentStructure
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.HoldsOtherElements
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.documentStructure.HoldsOtherElements
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 
 class MiscWriteHeadSpec extends AnyFlatSpec with should.Matchers:
   "ManuscriptContentsWriteHead" should "get expanded contents if expandable contents are present" in {

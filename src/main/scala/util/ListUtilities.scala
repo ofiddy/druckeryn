@@ -1,7 +1,7 @@
-package druckeryn
+package druckeryn.util
 
 import scala.annotation.tailrec
-import druckeryn.DocumentStructure.BreakElement
+import druckeryn.documentStructure.DocumentStructure.BreakElement
 
 object ListUtilities:
   @tailrec

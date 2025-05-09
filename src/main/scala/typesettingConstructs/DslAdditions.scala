@@ -1,16 +1,15 @@
 package druckeryn.typesettingConstructs
 
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.ParagraphStyling
 import scala.collection.immutable.Queue
-import druckeryn.BoxAndGlue.VBoxElem
-import druckeryn.BoxAndGlue.Paragraph
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.finishingGlue
-import druckeryn.BoxAndGlue.finishingPenalty
-import scala.compiletime.ops.float
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 
 object DslAdditions:
   extension [A](q: Queue[VBoxElem[A]])

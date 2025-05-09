@@ -1,15 +1,15 @@
 package druckeryn.maths
 
-import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.DocumentStructure.ElementSetterWriteHead
-import druckeryn.BookElements.Image
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
-import documentStructure.BookElements.ImageStyling
+import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
+import druckeryn.documentStructure.BookElements.Image
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.documentStructure.BookElements.ImageStyling
 import com.whitemagicsoftware.keentype.lib.KeenType
-import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
-import druckeryn.Codex.CodexStyleWriteHead
-import documentStructure.BookElements.EnforceHeight
-import documentStructure.BookElements.AbsoluteSize
+import druckeryn.documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
+import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
+import druckeryn.documentStructure.BookElements.EnforceHeight
+import druckeryn.documentStructure.BookElements.AbsoluteSize
 
 object SettableEquations:
   // https://stackoverflow.com/questions/49239911/list-of-classes-implementing-a-certain-typeclass

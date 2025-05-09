@@ -1,11 +1,11 @@
 package druckeryn.examples
 
-import druckeryn.PlainTextSource.PlainTextSource
-import druckeryn.PlainTextSource.defaultCharacterStreamSet
-import druckeryn.DocumentStructure.BreakElement
-import druckeryn.PdfCompiler.paragraphedToPdf
+import druckeryn.documentStructure.PlainTextSource.PlainTextSource
+import druckeryn.documentStructure.PlainTextSource.defaultCharacterStreamSet
+import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.mediumCompilers.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
-import druckeryn.PlainTextSource.PlainTextConcrete
+import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
 
 object longWords {
   def genBook() =

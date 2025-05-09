@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.mediumCompilers
 
 import com.lowagie.text.Chunk
 import com.lowagie.text.Document
@@ -14,23 +14,23 @@ import com.lowagie.text.pdf.PdfName
 import com.lowagie.text.pdf.PdfString
 import com.lowagie.text.pdf.PdfWriter
 import com.lowagie.text.pdf.hyphenation.Hyphenator
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.BoxAndGlue.totalShrink
-import druckeryn.BoxAndGlue.totalStretch
-import druckeryn.SemanticChannels.Paginated
-import druckeryn.SemanticChannels.Paragraphed
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
-import druckeryn.BookElements.Image
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.totalShrink
+import druckeryn.typesettingConstructs.BoxAndGlue.totalStretch
+import druckeryn.typesettingConstructs.SemanticChannels.Paginated
+import druckeryn.typesettingConstructs.SemanticChannels.Paragraphed
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.documentStructure.BookElements.Image
 
 import java.awt.font.FontRenderContext
 import java.io.FileOutputStream
-import druckeryn.RichText.FormattedString
-import druckeryn.SmallCaps.toSmallCaps
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.util.SmallCaps.toSmallCaps
 import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.view.ViewBox
 import com.lowagie.text.pdf.PdfContentByte
-import druckeryn.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(

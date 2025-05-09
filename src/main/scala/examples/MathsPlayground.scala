@@ -1,24 +1,24 @@
 package druckeryn.examples
 
-import druckeryn.BookManuscript.BookConcrete
+import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.maths.RegnellExp
-import druckeryn.BookManuscript.CombinedElements
-import druckeryn.Codex.CodexStyle
-import druckeryn.Codex.CodexStyleWriteHead
-import druckeryn.InlinableTextElementResolverWriteHead
-import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
-import documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
+import druckeryn.documentStructure.BookManuscript.CombinedElements
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
+import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
+import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString
 import druckeryn.typesettingConstructs.Page.ContentTemplate
-import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.typesettingConstructs.ParagraphStyling
 import com.whitemagicsoftware.keentype.lib.KeenType
-import documentStructure.BookElements.EnforceHeight
-import documentStructure.BookElements.RatioOfInitialPage
-import druckeryn.BookManuscript.elementToHBox
-import druckeryn.BookManuscript.BookToCodexWriteHead
-import druckeryn.DocumentStructure.manuscriptToCodex
-import druckeryn.Codex.ManuscriptToCodexWriteHead
-import druckeryn.PdfCompiler.paginatedToPdf
+import druckeryn.documentStructure.BookElements.EnforceHeight
+import druckeryn.documentStructure.BookElements.RatioOfInitialPage
+import druckeryn.documentStructure.BookManuscript.elementToHBox
+import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
+import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
+import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
+import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
 import druckeryn.maths.TexPredefinedSymbols._
 import druckeryn.maths.TexPredefinedExpressions._
 import druckeryn.maths.given_RegnellExp_SymbolExpression
@@ -33,12 +33,12 @@ import druckeryn.maths.given_RegnellExp_RootExpression
 import druckeryn.maths.given_RegnellExp_SuperAndSubscriptedExpression
 import druckeryn.maths.given_RegnellExp_BracketedExpression
 import druckeryn.maths.given_RegnellExp_RomanNameExpression
-import documentStructure.BookElements.AbsoluteSize
-import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.documentStructure.BookElements.AbsoluteSize
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.maths.SettableEquations.equationSet
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
-import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =

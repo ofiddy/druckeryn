@@ -1,11 +1,11 @@
 package druckeryn.typesettingConstructs
 
-import druckeryn.SemanticChannels.PositionedHBox
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.Codex.CodexPage
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.PageSizes.A4Portrait
-import druckeryn.PageSizes.PageSize
+import druckeryn.typesettingConstructs.SemanticChannels.PositionedHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.Codex.CodexPage
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.PageSize
 
 object Page:
   trait Page[A]:

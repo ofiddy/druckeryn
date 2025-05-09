@@ -1,10 +1,9 @@
-package druckeryn
+package druckeryn.font
 
 import com.lowagie.text.pdf.BaseFont
 import java.awt.Font as awtFont
 import java.io.File
-
-type TypefacePro
+import druckeryn.util.SettableOnce
 
 case class Typeface(
     filepath: String,

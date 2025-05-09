@@ -3,14 +3,14 @@ package druckeryn.test.documentStructure
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.FormattedString
-import druckeryn.Fonts.FontWeightCommands
-import druckeryn.RichText.<#
-import druckeryn.RichText.formattedStringToHBoxes
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.Glue
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.documentStructure.RichText.<#
+import druckeryn.documentStructure.RichText.formattedStringToHBoxes
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 
 class RichTextSpec extends AnyFlatSpec with should.Matchers:
   "FormattedString addition" should "combine text of both elements" in {

@@ -1,17 +1,11 @@
-package druckeryn.BookElements
+package druckeryn.documentStructure.BookElements
 
-import druckeryn.paragraphStyling.ParagraphStyling
+import druckeryn.documentStructure.InlinableElements
+import druckeryn.documentStructure.HoldsOtherElements
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.citation.Citation
-import druckeryn.RichText.FormattedString
-import druckeryn.InlinableElements
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.StringAwaitingFormatting
-import druckeryn.BookManuscript.Book
-import izumi.reflect.Tag
-import java.awt.Graphics2D
 import com.github.weisj.jsvg.SVGDocument
-import druckeryn.HoldsOtherElements
 
 sealed trait BookElements
 class SectionTitle[A](val level: Int)(

@@ -1,7 +1,7 @@
-package druckeryn.presetFonts
+package druckeryn.font.presetFonts
 
-import druckeryn.Typeface
-import druckeryn.Fonts.Font
+import druckeryn.font.Typeface
+import druckeryn.font.Fonts.Font
 
 object EB_Garamond_Font:
   val eb_garamond_gluemap: PartialFunction[Char, (Float, Float, Float)] =

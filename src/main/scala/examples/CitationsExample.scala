@@ -1,13 +1,13 @@
 package druckeryn.examples
 
 import druckeryn.citation.Book
-import druckeryn.BookManuscript.BookConcrete
+import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.citation.Citation
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
-import druckeryn.Codex.CodexStyle
-import druckeryn.BookManuscript.CombinedElements
-import druckeryn.Codex.defaultCodexStyle
-import druckeryn.PdfCompiler.paginatedToPdf
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.documentStructure.BookManuscript.CombinedElements
+import druckeryn.typesettingConstructs.Codex.defaultCodexStyle
+import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
 import druckeryn.citation.Article
 import druckeryn.citation.Booklet
 import druckeryn.citation.InBook
@@ -20,8 +20,8 @@ import druckeryn.citation.PhdThesis
 import druckeryn.citation.Proceedings
 import druckeryn.citation.TechReport
 import druckeryn.citation.Unpublished
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.typesettingConstructs.PageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 
 object CitationsExample:
   val exampleBook = Book(
@@ -180,5 +180,6 @@ object CitationsExample:
     val codexStyle: CodexStyle[CombinedElements] =
       CodexStyle().copy(pageTemplate = A4SingleColumnPageWithNumbers)
     val codex =
-      druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
+      druckeryn.documentStructure.BookManuscript
+        .defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, path)

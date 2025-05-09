@@ -3,15 +3,15 @@ package druckeryn.test.typesettingConstructs
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.Codex.ManuscriptToCodexWriteHead
-import druckeryn.Codex.defaultCodexStyle
-import druckeryn.RichText.FormattedString
-import druckeryn.RichText.StringAwaitingFormatting
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.Fonts.FontWeightCommands
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BookElements.Emphasis
-import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
+import druckeryn.typesettingConstructs.Codex.defaultCodexStyle
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.RichText.StringAwaitingFormatting
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.documentStructure.BookElements.Emphasis
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
 
 class ManuscriptToCodexWriteHeadSpec extends AnyFlatSpec with should.Matchers:
   val codexStyle =

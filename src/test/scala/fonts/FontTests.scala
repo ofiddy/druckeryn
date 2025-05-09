@@ -3,9 +3,9 @@ package druckeryn.test.fonts
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.Fonts.FontWeightCommands
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.font.Fonts.FontWeightCommands
 import java.awt.Color
 
 class FontSpec extends AnyFlatSpec with should.Matchers:

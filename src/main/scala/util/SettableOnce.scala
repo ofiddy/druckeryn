@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.util
 
 final case class SettableOnce[A](private var value: Option[A] = None):
   def get = value

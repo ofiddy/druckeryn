@@ -4,10 +4,10 @@ import collection.mutable.Stack
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.ListUtilities.splitByDelimiter
+import druckeryn.util.ListUtilities.splitByDelimiter
 import scala.compiletime.ops.boolean
-import druckeryn.ListUtilities.insertBetweenElements
-import druckeryn.ListUtilities.mixFlatten
+import druckeryn.util.ListUtilities.insertBetweenElements
+import druckeryn.util.ListUtilities.mixFlatten
 
 class ListUtilitiesSpec extends AnyFlatSpec with should.Matchers:
   "splitByDelimiter" should "return empty on empty input" in {

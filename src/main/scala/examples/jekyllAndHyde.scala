@@ -1,49 +1,49 @@
 package druckeryn.examples
 
-import druckeryn.PlainTextSource.PlainTextSource
-import druckeryn.PlainTextSource.defaultCharacterStreamSet
-import druckeryn.PdfCompiler.paragraphedToPdf
+import druckeryn.documentStructure.PlainTextSource.PlainTextSource
+import druckeryn.documentStructure.PlainTextSource.defaultCharacterStreamSet
+import druckeryn.mediumCompilers.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
-import druckeryn.PdfCompiler.paginatedToPdf
-import druckeryn.RichText.FormattedString
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
-import druckeryn.InspectionElements.Track
-import druckeryn.InspectionElements.InspectionElement
-import druckeryn.InspectionElements.PageNumberOf
-import druckeryn.BookManuscript.Book
-import druckeryn.PlainTextSource.PlainTextConcrete
-import druckeryn.PlainTextSource.defaultCodexSet
-import druckeryn.BookManuscript.BookConcrete
-import druckeryn.Codex.defaultCodexStyle
-import druckeryn.Codex.CodexStyle
-import druckeryn.DocumentStructure.BreakElement
-import druckeryn.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
-import druckeryn.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
-import druckeryn.BookElements._
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
-import druckeryn.paragraphStyling.TextAlignment
-import druckeryn.paragraphStyling.CommonIndents.noIndent
-import druckeryn.paragraphStyling.CommonIndents.firstLineLeftIndent
+import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.typesettingConstructs.InspectionElements.Track
+import druckeryn.typesettingConstructs.InspectionElements.InspectionElement
+import druckeryn.typesettingConstructs.InspectionElements.PageNumberOf
+import druckeryn.documentStructure.BookManuscript.Book
+import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
+import druckeryn.documentStructure.PlainTextSource.defaultCodexSet
+import druckeryn.documentStructure.BookManuscript.BookConcrete
+import druckeryn.typesettingConstructs.Codex.defaultCodexStyle
+import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
+import druckeryn.documentStructure.BookElements._
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
+import druckeryn.typesettingConstructs.TextAlignment
+import druckeryn.typesettingConstructs.CommonIndents.noIndent
+import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
 import java.awt.Color
-import druckeryn.Fonts.FontWeightCommands
-import druckeryn.BookManuscript.CombinedElements
-import druckeryn.RichText.given_Conversion_String_StringAwaitingFormatting
-import druckeryn.DocumentStructure.manuscriptToCodex
-import druckeryn.BookManuscript.BookToCodexWriteHead
-import druckeryn.Codex.CodexStyleWriteHead
-import druckeryn.InlinableTextElementResolverWriteHead
-import druckeryn.DocumentStructure.ElementToHBoxSetter
-import druckeryn.DocumentStructure.ManuscriptContentsWriteHead
-import druckeryn.SettableOnce
-import documentStructure.BookElements.EnforceHeight
-import documentStructure.BookElements.AbsoluteSize
-import druckeryn.BookManuscript.elementToHBox
-import druckeryn.Codex.ManuscriptToCodexWriteHead
-import documentStructure.BookElements.EnforceWidth
-import documentStructure.BookElements.RatioOfInitialPage
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.documentStructure.BookManuscript.CombinedElements
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
+import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
+import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
+import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
+import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.util.SettableOnce
+import druckeryn.documentStructure.BookElements.EnforceHeight
+import druckeryn.documentStructure.BookElements.AbsoluteSize
+import druckeryn.documentStructure.BookManuscript.elementToHBox
+import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
+import druckeryn.documentStructure.BookElements.EnforceWidth
+import druckeryn.documentStructure.BookElements.RatioOfInitialPage
 import com.whitemagicsoftware.keentype.lib.KeenType;
-import druckeryn.DocumentStructure.ElementSetterWriteHead
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 
 object jekyllAndHyde {
@@ -59,7 +59,6 @@ object jekyllAndHyde {
       (text) => > { -Font(_ withSize size)(text) }
 
     val eofTrack = Track()
-    var imgHandle: Option[Image[CombinedElements]] = None
 
     val formula = "$\\sigma=\\sqrt{\\sum\\limits_{i=1}^{k} p_i(x_i-\\mu)^2}$"
     val typesetter = new KeenType(false)
@@ -142,19 +141,6 @@ object jekyllAndHyde {
           ElementSetterWriteHead[A, B]
     ]: ElementToHBoxSetter[CombinedElements, A, B] = (wh, e) =>
       e match
-        case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
-          val ia = i.asInstanceOf[Image[CombinedElements]]
-          val newWh = wh.updateCodexWriteHead(
-            wh.getCodexWriteHead.copy(imageStyle =
-              wh.getCodexWriteHead.imageStyle
-                .copy(size = EnforceWidth(RatioOfInitialPage(0.4)))
-            )
-          )
-          val elemWh = elementToHBox(newWh, ia)
-          wh.withNewContents(
-            elemWh.setContents,
-            elemWh.unfinishedParagraph
-          )
         case _ => elementToHBox(wh, e)
 
     val codex = manuscriptToCodex[CombinedElements, BookToCodexWriteHead[

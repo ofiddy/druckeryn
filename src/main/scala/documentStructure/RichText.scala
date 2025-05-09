@@ -1,18 +1,18 @@
-package druckeryn
+package druckeryn.documentStructure
 
-import druckeryn.Fonts.Font
-import druckeryn.BoxAndGlue.HBoxElem
-import druckeryn.BoxAndGlue.wordToHBox
-import druckeryn.BoxAndGlue.ContainerHBox
-import druckeryn.BoxAndGlue.PrimitiveHBox
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.Penalty
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.font.Fonts.Font
+import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.wordToHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.Penalty
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import scala.annotation.tailrec
 import java.text.Normalizer.Form
-import druckeryn.RichText.RichStringFormatting
-import druckeryn.RichText.FormattedString
-import druckeryn.DocumentStructure.WriteHead
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.documentStructure.RichText.FormattedString
+import druckeryn.documentStructure.DocumentStructure.WriteHead
 import izumi.reflect.Tag
 
 trait InlinableElements

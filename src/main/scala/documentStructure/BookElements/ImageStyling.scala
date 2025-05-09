@@ -1,8 +1,8 @@
-package documentStructure.BookElements
+package druckeryn.documentStructure.BookElements
 
-import druckeryn.BoxAndGlue.Glue
-import druckeryn.BoxAndGlue.GuaranteedVerticalSpaceAbove
-import druckeryn.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.typesettingConstructs.Page.PageTemplate
 
 final case class ImageStyling(

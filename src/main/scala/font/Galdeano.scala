@@ -1,10 +1,10 @@
-package druckeryn.presetFonts
+package druckeryn.font.presetFonts
 
-import druckeryn.Typeface
-import druckeryn.Fonts.Font
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_gluemap
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_interwordGlue
-import druckeryn.presetFonts.EB_Garamond_Font.eb_garamond_interlineDistance
+import druckeryn.font.Typeface
+import druckeryn.font.Fonts.Font
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_gluemap
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_interwordGlue
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_interlineDistance
 
 object Galdeano:
   val gluemap = eb_garamond_gluemap

@@ -1,6 +1,6 @@
-package druckeryn
+package druckeryn.mediumCompilers
 
-import druckeryn.SemanticChannels.TextualContent
+import druckeryn.typesettingConstructs.SemanticChannels.TextualContent
 
 object TxtCompiler:
   def printToTxt(document: TextualContent) = document.getSourcePlainText

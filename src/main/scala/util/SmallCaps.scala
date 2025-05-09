@@ -1,4 +1,4 @@
-package druckeryn
+package druckeryn.util
 
 object SmallCaps:
   val smallCapsLatinAlphabet = "ᴀʙᴄᴅᴇꜰɢʜɪᴊᴋʟᴍɴᴏᴩꞯʀꜱᴛᴜᴠᴡxʏᴢ".toIndexedSeq

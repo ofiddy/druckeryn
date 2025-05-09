@@ -3,7 +3,7 @@ package druckeryn.test.util
 import org.scalatest._
 import flatspec._
 import matchers._
-import druckeryn.SettableOnce
+import druckeryn.util.SettableOnce
 
 class SettableOnceSpec extends AnyFlatSpec with should.Matchers:
   "settableOnce" should "return empty on a get before a set" in {
