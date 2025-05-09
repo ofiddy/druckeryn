@@ -31,6 +31,7 @@ import com.github.weisj.jsvg.SVGDocument
 import com.github.weisj.jsvg.view.ViewBox
 import com.lowagie.text.pdf.PdfContentByte
 import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import java.awt.geom.AffineTransform
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -116,13 +117,25 @@ object PdfCompiler:
           if l.nonTextStyling.isDefined then
             // Coloured background
             l.nonTextStyling.get.bgColour match
-              case Some(colour, (n, s, e, w)) =>
+              case Some(colour, (n, e, s, w)) =>
                 val height = l.contents.height
+                val sizedTransform = new AffineTransform()
+                val font = l.nonTextStyling.get.formatting.font
+                sizedTransform.setToScale(font.pointSize, font.pointSize)
+                val maxBounds = l.nonTextStyling.get.formatting.font.getAwtFont
+                  .getMaxCharBounds(
+                    new FontRenderContext(sizedTransform, true, true)
+                  )
+
                 cbu.rectangle(
-                  x - e,
-                  pageHeight - y - n,
-                  l.intendedWidth + w,
-                  height + s
+                  x - e - maxBounds.getWidth().toFloat,
+                  pageHeight - y + n - 2 * maxBounds
+                    .getHeight()
+                    .toFloat - 0.3f * font.pointSize,
+                  l.intendedWidth + e + w + 2 * maxBounds.getWidth().toFloat,
+                  height + s + n + maxBounds
+                    .getHeight()
+                    .toFloat + 0.3f * font.pointSize
                 )
                 cbu.setColorFill(colour)
                 cbu.fill()
