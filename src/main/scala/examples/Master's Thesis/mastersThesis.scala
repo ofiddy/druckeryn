@@ -198,6 +198,9 @@ object mastersThesis:
         -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
       }
       P {
+        -ParagraphStyleSetter(
+          _ withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
+        )
         -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
         -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
@@ -206,6 +209,9 @@ object mastersThesis:
         -Cite(dslsWithScala); -"."
       }
       P {
+        -ParagraphStyleSetter(
+          _ withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
+        )
         -"The plan is to create a DSL within Scala, tentatively named ";
         -Druckeryn
         -", to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography. "

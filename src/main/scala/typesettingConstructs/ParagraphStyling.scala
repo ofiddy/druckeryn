@@ -33,8 +33,7 @@ case class ParagraphStyling(
     indentationScheme: IndentationFunc = firstLineLeftIndent(12),
     preventWidows: Boolean = true,
     preventOrphans: Boolean = true,
-    bgColour: Option[(Color, PaddingNESW)] =
-      Some(Color(255, 249, 206, 255), (0, 20, 0, 20))
+    bgColour: Option[(Color, PaddingNESW)] = None
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
@@ -42,6 +41,9 @@ case class ParagraphStyling(
   infix def changeMarginLeftBy(f: Float) = copy(marginLeft = marginLeft + f)
   infix def withMarginRight(f: Float) = copy(marginRight = f)
   infix def changeMarginRightBy(f: Float) = copy(marginRight = marginRight + f)
+
+  infix def withBgColour(c_nesw: Option[(Color, PaddingNESW)]) =
+    copy(bgColour = c_nesw)
 
 object CommonIndents:
   val noIndent: IndentationFunc = [A] => (n, e) => e

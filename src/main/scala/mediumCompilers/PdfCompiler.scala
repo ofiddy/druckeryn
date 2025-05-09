@@ -104,7 +104,8 @@ object PdfCompiler:
       outputDoc.setPageSize(new Rectangle(pageWidth, pageHeight))
       outputDoc.newPage()
       cb.beginText()
-      p.getStyledContent(document.getPages)
+      val styledContent = p.getStyledContent(document.getPages)
+      styledContent
         .foreach(l =>
           val projectedWidth = l.contents.width
 
@@ -127,16 +128,28 @@ object PdfCompiler:
                     new FontRenderContext(sizedTransform, true, true)
                   )
 
+                val nextElemStretcher =
+                  styledContent.dropWhile(_ ne l).drop(1).headOption match
+                    case Some(l)
+                        if l.pos._2 > y && l.nonTextStyling.isDefined && l.nonTextStyling.get.bgColour == Some(
+                          colour,
+                          (n, e, s, w)
+                        ) =>
+                      println(y - l.pos._2)
+                      l.pos._2 - y
+                    case _ => 0
+
                 cbu.rectangle(
                   x - e - maxBounds.getWidth().toFloat,
                   pageHeight - y + n - 2 * maxBounds
                     .getHeight()
-                    .toFloat - 0.3f * font.pointSize,
+                    .toFloat - 0.3f * font.pointSize - nextElemStretcher,
                   l.intendedWidth + e + w + 2 * maxBounds.getWidth().toFloat,
                   height + s + n + maxBounds
                     .getHeight()
-                    .toFloat + 0.3f * font.pointSize
+                    .toFloat + 0.3f * font.pointSize + nextElemStretcher
                 )
+
                 cbu.setColorFill(colour)
                 cbu.fill()
               case None =>
