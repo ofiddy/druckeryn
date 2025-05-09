@@ -309,7 +309,7 @@ object BookManuscript:
         CombinedElements
       ]]
     )(
-      BookToCodexWriteHead(
+      BookToCodexWriteHead[CombinedElements](
         ManuscriptToCodexWriteHead(
           startStyle,
           book.contents.toList
@@ -455,7 +455,13 @@ object BookManuscript:
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic),
       manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]] =
-        DefaultManuscriptPress[A, BookToCodexWriteHead[A]]
+        DefaultManuscriptPress[A, BookToCodexWriteHead[A]],
+      inlineResolve: (
+          BookToCodexWriteHead[A]
+      ) => PartialFunction[InlinableElements & A, List[
+        HBoxElem[A]
+      ]] = (_: BookToCodexWriteHead[A]) =>
+        PartialFunction.empty[InlinableElements & A, List[HBoxElem[A]]]
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]
@@ -465,6 +471,8 @@ object BookManuscript:
     def resolve(
         i: InlinableElements & A
     ): List[HBoxElem[A]] = i match
+      case e if inlineResolve(this).isDefinedAt(e) => inlineResolve(this)(e)
+
       case e @ Emphasis(is) =>
         val is2 = is.asInstanceOf[List[InlinableElements & A]]
         val writeHead = updateCodexWriteHead(

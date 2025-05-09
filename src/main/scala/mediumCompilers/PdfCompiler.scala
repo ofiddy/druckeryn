@@ -135,7 +135,6 @@ object PdfCompiler:
                           colour,
                           (n, e, s, w)
                         ) =>
-                      println(y - l.pos._2)
                       l.pos._2 - y
                     case _ => 0
 
