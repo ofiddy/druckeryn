@@ -94,6 +94,7 @@ object PdfCompiler:
       PdfWriter.getInstance(outputDoc, FileOutputStream(filepath))
     outputDoc.open()
     val cb = instance.getDirectContent()
+    val cbu = instance.getDirectContentUnder()
 
     var underlining = false
 
@@ -117,14 +118,14 @@ object PdfCompiler:
             l.nonTextStyling.get.bgColour match
               case Some(colour, (n, s, e, w)) =>
                 val height = l.contents.height
-                cb.rectangle(
+                cbu.rectangle(
                   x - e,
                   pageHeight - y - n,
                   l.intendedWidth + w,
                   height + s
                 )
-                cb.setColorFill(colour)
-                cb.fill()
+                cbu.setColorFill(colour)
+                cbu.fill()
               case None =>
 
           l.contents.flattenedContents.foreach(c =>

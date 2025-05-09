@@ -34,7 +34,7 @@ case class ParagraphStyling(
     preventWidows: Boolean = true,
     preventOrphans: Boolean = true,
     bgColour: Option[(Color, PaddingNESW)] =
-      Some(Color(255, 0, 0, 30), (20, 20, 20, 20))
+      Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
