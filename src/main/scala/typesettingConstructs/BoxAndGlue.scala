@@ -401,8 +401,9 @@ object BoxAndGlue:
               l.lastOption match
                 case Some(Penalty(_, true, Some(insertionHBox))) =>
                   l :+ insertionHBox
-                case Some(Glue(_, _, _)) => l.dropRight(1)
-                case _                   => l
+                case Some(Glue(_, _, _))    => l.dropRight(1)
+                case Some(Penalty(_, _, _)) => l.dropRight(1)
+                case _                      => l
             )
             .zipWithIndex
             .map((l, i) => paragraphStyle.indentationScheme[A](i, l))

@@ -48,6 +48,10 @@ import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.documentStructure.BookElements.BookElements
 import druckeryn.documentStructure.RichText.StringAwaitingFormatting
 import druckeryn.documentStructure.RichText.<#
+import druckeryn.util.SmallCaps.toSmallCaps
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
+import druckeryn.font.Fonts.Font
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -65,36 +69,53 @@ def generateTabletopGameBook(path: String) =
       }
 
   val text = manuscript write {
-    Chapter("Adventuring Rules")
-    itP {
-      set"“There's a chance, you know,” Balan began, pressing the blade close to the grindstone. "
-      set"“The far off catacombs, the kingdoms of eld.” "
-      set"Rorston, a gentleman of fancy and studies, shifted uncomfortably in the heat of the smithery. "
-      set"“A few chances— weapons— perhaps opportunities is best— to make something of this whole expedition. To ensure it doesn’t fail. To avoid all of us having our reputations ruined forever.”"
-    }
-    itP {
-      set"“The Key.” The gentleman took his glasses off, and rubbed the rapidly-condensating steam off them. "
-      set"“I know of it. I’ve known of it for years. There’s no need to be cryptic: this quest has had enough riddles already.”"
-    }
-    itP {
-      set"“Ah, oh, well, a Key is certainly one way of looking at it,” Balan replies with a smirk on his face. "
-      set"“But that’s a shadow of the full picture.” "
-      set"The glow of the forge had died, and of the cooling weapons, and so only his grin could be seen, flickering as sparks flew from the metal and stone. "
-      set"“I’ve heard people call it a weapon, perhaps like a sword; others have called it a sceptre, fit for a ruler of realms; and one traveller, wayward long ago, said to me that it was like a banner, a war standard, to lead others onwards.”"
-    }
-    itP {
-      set"There was no choice but to play along, no matter how much the smith would say that Rorstroy already knew. In his long journey, he was well accustomed to the metaphorical, almost religious, overtones with which people had described the object of his desire. "
-      set"“And,” he started impatiently, brushing stray metal shavings from his cloak, “if it is all of those and none of those, everything and nothing, what is it, in the end?”"
-    }
-    itP {
-      set"For a second, Balan considered, looking Rorstroy in the eye, before returning to the stone. He had a far-away look on his face, as if he had forgotten Rorstroy was there: as if he was answering the question for someone else."
-    }
-    itP {
-      set"“Magic,” he softly replied."
-    }
-    -BreakElement(Integer.MAX_VALUE)
+    Chapter("Spellcasting")
     P {
-      set"${em("Eightfold Quest")} is a high fantasy roleplaying game for one Games Master and two to six other players."
+      set"Magic permeates the worlds of D&D and most often appears in the form of a spell. This chapter provides the rules for casting spells. Different character classes have distinctive ways of learning and preparing their spells, and monsters use spells in unique ways. Regardless of its source, a spell follows the rules here."
+    }
+    Section("What Is a Spell?")
+    P {
+      set"""A spell is a discrete magical effect, a single shaping of the magical energies that suffuse the multiverse into a specific, limited expression. In casting a spell, a character carefully plucks at the invisible strands of raw magic suffusing the world, pins them in place in a particular pattern, sets them vibrating in a specific way, and then releases them to unleash the desired effect — in most cases, all in the span of seconds."""
+    }
+    P {
+      set"""Spells can be versatile tools, weapons, or protective wards. They can deal damage or undo it, impose or remove conditions, drain life energy away, and restore life to the dead."""
+    }
+    P {
+      set"""Uncounted thousands of spells have been created over the course of the multiverse’s history, and many of them are long forgotten. Some might yet lie recorded in crumbling spellbooks hidden in ancient ruins or trapped in the minds of dead gods. Or they might someday be reinvented by a character who has amassed enough power and wisdom to do so."""
+    }
+    SubSection("Spell Level")
+    P {
+      set"""Every spell has a level from 0 to 9. A spell’s level is a general indicator of how powerful it is, with the lowly (but still impressive) magic missile at 1st level and the earth-shaking wish at 9th. Cantrips — simple but powerful spells that characters can cast almost by rote — are level 0. The higher a spell’s level, the higher level a spellcaster must be to use that spell."""
+    }
+    P {
+      set"""Spell level and character level don’t correspond directly. Typically, a character has to be at least 17th level, not 9th level, to cast a 9th-level spell."""
+    }
+    SubSection("Known and Prepared Spells")
+    P {
+      set"""Before a spellcaster can use a spell, he or she must have the spell firmly fixed in mind, or must have access to the spell in a magic item. Members of a few classes, including bards and sorcerers, have a limited list of spells they know that are always fixed in mind. The same thing is true of many magic-using monsters. Other spellcasters, such as clerics and wizards, undergo a process of preparing spells. This process varies for different classes, as detailed in their descriptions."""
+    }
+    P {
+      set"""In every case, the number of spells a caster can have fixed in mind at any given time depends on the character’s level."""
+    }
+    SubSection("Spell Slots")
+    P {
+      set"""Regardless of how many spells a caster knows or prepares, he or she can cast only a limited number of spells before resting. Manipulating the fabric of magic and channeling its energy into even a simple spell is physically and mentally taxing, and higher- level spells are even more so. Thus, each spellcasting class’s description (except that of the warlock) includes a table showing how many spell slots of each spell level a character can use at each character level. For example, the 3rd-level wizard Umara has four 1st-level spell slots and two 2nd-level slots."""
+    }
+    P {
+      set"""When a character casts a spell, he or she expends a slot of that spell’s level or higher, effectively "filling" a slot with the spell. You can think of a spell slot as a groove of a certain size — small for a 1st-level slot, larger for a spell of higher level. A 1st-level spell fits into a slot of any size, but a 9th-level spell fits only in a 9th-level slot. So when Umara casts magic missile, a 1st-level spell, she spends one of her four 1st-level slots and has three remaining."""
+    }
+    P {
+      set"""Finishing a long rest restores any expended spell slots (see chapter 8 for the rules on resting)."""
+    }
+    P {
+      set"""Some characters and monsters have special abilities that let them cast spells without using spell slots. For example, a monk who follows the Way of the Four Elements, a warlock who chooses certain eldritch invocations, and a pit fiend from the Nine Hells can all cast spells in such a way."""
+    }
+    SubSubSection("Casting a Spell at a Higher Level")
+    P {
+      set"""When a spellcaster casts a spell using a slot that is of a higher level than the spell, the spell assumes the higher level for that casting. For instance, if Umara casts magic missile using one of her 2nd-level slots, that magic missile is 2nd level. Effectively, the spell expands to fill the slot it is put into."""
+    }
+    P {
+      set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
   }
 
@@ -115,16 +136,17 @@ def generateTabletopGameBook(path: String) =
         //   .indexOf(sectionTitle)
         val n = 10
         given ParagraphStyling = styling.contentStyling
-        val wh =
-          ((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove) updatingSetting (
-            _ addingParagraph ((s"Chapter $n: " <# styling.contentStyling.formatting)
-              .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
-              writeHead
-                .withParagraphStyling(_ => styling.contentStyling)
-                .resolve(i)
-            )) withSpaceAfter styling.spaceBelow
-          );
-        wh
+        (
+          (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
+        ) updatingSetting (
+          _ addingParagraph ((s"Chapter $n: "
+            <# styling.contentStyling.formatting)
+            .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
+            writeHead
+              .withParagraphStyling(_ => styling.contentStyling)
+              .resolve(i)
+          )) withSpaceAfter styling.spaceBelow
+      )
 
   def gameBookStylingFunc =
     (ss: SectionStyling) =>
@@ -182,7 +204,13 @@ def generateTabletopGameBook(path: String) =
     _ withSize EnforceWidth(
       RatioOfInitialPage(0.37)
     )
-  ) changingSectionStyling (1, (_ withDisplayFunc ChapterDisplayFunc))
+  ) changingSectionStyling (1, (
+      (ss: SectionStyling) =>
+        (ss withDisplayFunc ChapterDisplayFunc) changeStyling (_ withFormatting (_.copy(
+          smallCaps = true,
+          font = druckeryn.font.Fonts.Font(eb_garamond_bold_face, 18)
+        )))
+  ))
 
   def setFunc[
       A >: BookElems <: AnyRef,

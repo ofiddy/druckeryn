@@ -45,6 +45,9 @@ case class ParagraphStyling(
   infix def withBgColour(c_nesw: Option[(Color, PaddingNESW)]) =
     copy(bgColour = c_nesw)
 
+  infix def withFormatting(f: RichStringFormatting => RichStringFormatting) =
+    copy(formatting = f(formatting))
+
 object CommonIndents:
   val noIndent: IndentationFunc = [A] => (n, e) => e
 

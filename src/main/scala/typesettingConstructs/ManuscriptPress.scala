@@ -323,7 +323,7 @@ def defaultSetParagraph[
             plainSet,
             searchChain,
             keepWithLookahead,
-            nextSavedState
+            lastState
           )
         if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
           // KeepWith promise is broken, so break preemptively
