@@ -36,6 +36,11 @@ import druckeryn.documentStructure.BookElements.EnforceBothDimensions
 import druckeryn.documentStructure.BookElements.AbsoluteSize
 import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 import druckeryn.documentStructure.BookElements.Image
+import druckeryn.typesettingConstructs.Page.Page
+import druckeryn.typesettingConstructs.SemanticChannels.PositionedHBox
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -48,7 +53,6 @@ def generateTabletopGameBook(path: String) =
     P {
       set"You wanna adventure? Well, you's gotta learn some rules first!"
     }
-    -ImageFromSVG("images/sum_example.svg")
   }
 
   val chapterLineDifferencePoints = 10
@@ -74,10 +78,33 @@ def generateTabletopGameBook(path: String) =
           ImageFromSVG("images/straight_line.svg")
         ))
 
+  val pageTemp = A4DoubleColumnPageWithNumbers.copy(pageContentFunc =
+    (ps: List[Page[BookElems]]) =>
+      (p: Page[BookElems]) =>
+        PositionedHBox(
+          (0, A4Portrait._2),
+          A4Portrait._1,
+          ContainerHBox(
+            List(
+              PrimitiveHBox(
+                A4Portrait._2,
+                A4Portrait._1,
+                0,
+                Image(
+                  com.lowagie.text.Image.getInstance("images/pageBG.jpg"),
+                  Nil
+                )
+              )
+            )
+          ),
+          None
+        ) +: A4DoubleColumnPageWithNumbers.pageContentFunc(ps)(p)
+  )
+
   val style = CodexStyle[BookElems](
-    pageTemplate = A4DoubleColumnPageWithNumbers,
+    pageTemplate = pageTemp,
     paragraphStyling = ParagraphDefaultStyling.copy(
-      interParagraphSkip = 12,
+      interParagraphSkip = 8,
       justification = TextAlignment.RightRagged,
       indentationScheme = noIndent
     )
