@@ -27,7 +27,7 @@ case class PageSetup(
       rsf: RichStringFormatting
   ) = copy(folio = Some((pos, rsf)))
 
-  def asTemplateHolding[A >: FormattedString] =
+  def asEmptyTemplate[A] =
     val contentWidth = size._1 - marginsNesw._2 - marginsNesw._4
     val contentHeight = size._2 - marginsNesw._1 - marginsNesw._3
     val content = gutter match
@@ -50,14 +50,19 @@ case class PageSetup(
             (colWidth, contentHeight)
           )
         )
+    PageTemplate[A](
+      contentAreas = content,
+      size = size
+    )
+
+  def asTemplateHolding[A >: FormattedString] =
+    val withoutFolios = asEmptyTemplate[A]
     val pageDisplayFunc: CompletePageInspection[A] = folio match
       case None =>
         (ps: List[Page[A]]) => (p: Page[A]) => p.getOrderedAndPositionedContent
       case Some((x, y), rsf) => withFolio((x, y), rsf)
 
-    PageTemplate(
-      contentAreas = content,
-      size = size,
+    withoutFolios.copy(
       pageContentFunc = pageDisplayFunc
     )
 

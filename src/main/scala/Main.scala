@@ -20,11 +20,13 @@ import druckeryn.maths.given_RegnellExp_ManualTexExpression
 import druckeryn.examples.MathsPlayground
 import com.whitemagicsoftware.keentype.lib.KeenType
 import druckeryn.examples.VirgilAntionScene
+import druckeryn.examples.generateTabletopGameBook
 
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
   mastersThesis.genBook("Master's Thesis.pdf", typesetter)
-  VirgilAntionScene.genBook()
+  // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)
+  generateTabletopGameBook("Tabletop Game Book.pdf")

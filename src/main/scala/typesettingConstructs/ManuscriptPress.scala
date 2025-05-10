@@ -302,9 +302,10 @@ def defaultSetParagraph[
       case Some(KeepWith()) =>
         val finalElemInChain = alternatingKeepWithAndParagraph(
           nextConcrete.take(keepWithLookahead)
-        ).last
+        ).lastOption
         val (searchChainRough, remainderRough) =
-          vs2.span(_ ne finalElemInChain)
+          if finalElemInChain.isDefined then vs2.span(_ ne finalElemInChain.get)
+          else (Nil, Nil)
         val (searchChain, remainder) =
           if !remainderRough.isEmpty then
             (

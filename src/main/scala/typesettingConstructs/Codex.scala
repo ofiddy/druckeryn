@@ -63,6 +63,8 @@ import druckeryn.documentStructure.DocumentStructure.PressWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
 import druckeryn.documentStructure.InlinableElements
 import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
+import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
+import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -87,9 +89,8 @@ object Codex:
       )
 
   case class CodexStyle[A](
-      pageTemplate: PageTemplate[A] = PageTemplate[A](
-        List(ContentTemplate((10, 10), (585, 842)))
-      ),
+      pageTemplate: PageTemplate[A] =
+        (A4Portrait withMargins (30, 50, 82, 50)).asEmptyTemplate[A],
       defaultFont: Font = eb_garamond_regular,
       paragraphStyling: ParagraphStyling = ParagraphStyling(),
       emphasis: Font => Font = _ printed FontWeightCommands.Italic,
