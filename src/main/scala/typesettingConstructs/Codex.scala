@@ -65,6 +65,8 @@ import druckeryn.documentStructure.InlinableElements
 import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
+import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -226,38 +228,71 @@ object Codex:
         case _               => false
       splitByDelimiter(unboxedContents, Nil, isBreakElem)
 
+  case class ContentSegment[A](
+      startY: Float,
+      contents: List[PositionedHBox[A] | Glue]
+  ):
+    def contentHeightUsed: Float = contents
+      .map(c =>
+        c match
+          case Glue(ideal, shrink, stretch) => ideal
+          case PositionedHBox(_, _, c, _)   => c.height
+      )
+      .sum
+    def positionContents(
+        startX: Float,
+        startY: Float,
+        width: Float
+    ): List[PositionedHBox[A]] =
+      var y = startY
+      contents.reverse.collect { case p: PositionedHBox[?] =>
+        p.asInstanceOf[PositionedHBox[A]]
+      }
+    def addLine(l: PositionedHBox[A]) =
+      val spaceGap = l.pos._2 - (startY + contentHeightUsed + l.contents.height)
+      if spaceGap != 0 then
+        copy(
+          contents = l :: Glue(spaceGap, 0, 0) :: contents
+        )
+      else copy(contents = l :: contents)
+    def addSpace(f: Float) = copy(contents = VerticalSpace(f) :: contents)
+
   case class CodexPage[A](
-      writeHead: (Float, Float),
-      currentContent: Queue[PositionedHBox[A]],
-      remainingAreas: List[ContentTemplate],
+      currentContent: List[ContentSegment[A]],
+      templateAreas: List[ContentTemplate],
       sizeInPoints: (Float, Float),
       pageContentFunc: CompletePageInspection[A],
       successorTemplate: PageTemplate[A]
   ) extends Page[A]:
 
+    def getNearestTemplate: ContentTemplate = templateAreas(
+      currentContent.length - 1
+    )
+    def getCurrentArea: ContentSegment[A] = currentContent.head
+    def canGenerateArea: Boolean = currentContent.length == templateAreas.length
+    def getSpaceRemainingInHotSegment: Float =
+      getNearestTemplate.size._2 - getCurrentArea.contentHeightUsed
+    def withNewArea: CodexPage[A] =
+      copy(currentContent =
+        ContentSegment(getNearestTemplate.pos._2, Nil) :: currentContent
+      )
+
     override def isBrokenPostPageOf(p: Page[A]): Boolean = p match
-      case p @ CodexPage(_, _, _, _, _, _) =>
-        p.remainingAreas.exists(
-          !this.remainingAreas.contains(_)
-        ) // Section Breaks
-        || p.currentContent.exists(
-          !this.currentContent.contains(_)
-        )
+      case p @ (_: CodexPage[?]) =>
+        p.currentContent.length != currentContent.length
       case _ => false
 
-    override def getCurrentSpacing: Float = remainingAreas match
-      case Nil => 0
-      case ContentTemplate((_, ty), (_, height)) :: ts =>
-        val (_, y) = writeHead
-        val mostRecentElemY =
-          currentContent.lastOption.map(p => p.pos._2).getOrElse(ty)
-        return Math.max(
-          0,
-          y - mostRecentElemY
-        ) // If mostRecentElemY > y, we can assume that a new section has been started, and so the space already set aside is 0
+    override def getCurrentSpacing: Float =
+      getCurrentArea.contents.headOption match
+        case Some(Glue(s, _, _)) => s
+        case _                   => 0
 
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
-      currentContent.toList
+      currentContent.reverse.zipWithIndex.flatMap((seg, i) =>
+        val area = templateAreas(i)
+        seg.positionContents(area.pos._1, area.pos._2, area.size._2)
+      )
+
     def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]] =
       pageContentFunc(allPages)(this)
 
@@ -267,15 +302,10 @@ object Codex:
         neededHeight: Float,
         constrainToSingleArea: Boolean = false
     ): Boolean =
-      remainingAreas match
-        case Nil => false
-        case ContentTemplate((_, ty), (_, height)) :: ts =>
-          val verticalSpaceNeeded = neededHeight
-          val (_, y) = writeHead
-          val spaceAvailable = (ty + height) - y
-          spaceAvailable >= verticalSpaceNeeded || (!constrainToSingleArea && !ts.isEmpty)
+      (getSpaceRemainingInHotSegment > neededHeight) || (
+        !constrainToSingleArea && canGenerateArea
+      )
 
-    // TODO: Can definitely patternise this repeated 3-branch code somehow
     def addLine(
         l: ContainerHBox[A],
         neededHeight: Float,
@@ -283,86 +313,50 @@ object Codex:
         rightMargin: Float,
         nonTextStyling: Option[ParagraphStyling] = None
     ): Either[CodexPage[A], Error] =
-      remainingAreas match
-        case Nil =>
-          Right(Error("No space remaining to add line on Page"))
-        case (t @ ContentTemplate((_, ty), (width, height))) :: ts =>
-          val verticalSpaceNeeded = neededHeight
-          val (x, y) = writeHead
-          val spaceAvailable = (ty + height) - y
-          if spaceAvailable >= verticalSpaceNeeded then
-            val newHead = (x, y + neededHeight)
-            val contentHead = (x + leftMargin, y + neededHeight)
-            Left(
-              CodexPage(
-                newHead,
-                currentContent enqueue PositionedHBox(
-                  contentHead,
-                  width - leftMargin - rightMargin,
-                  l,
-                  nonTextStyling
-                ),
-                t :: ts,
-                sizeInPoints,
-                pageContentFunc,
-                successorTemplate
-              )
-            )
-          else
-            ts match
-              case Nil =>
-                Right(Error("No space remaining to add line on Page"))
-              case ContentTemplate(pos, _) :: ts2 =>
-                val newPos = CodexPage(
-                  pos,
-                  currentContent,
-                  ts,
-                  sizeInPoints,
-                  pageContentFunc,
-                  successorTemplate
-                )
-                newPos.addLine(l, neededHeight, leftMargin, rightMargin)
+      if (getSpaceRemainingInHotSegment > neededHeight) then
+        // TODO Watch how height works
+        val box = PositionedHBox(
+          (
+            getNearestTemplate.pos._1 - leftMargin,
+            getNearestTemplate.pos._2 + neededHeight + getCurrentArea.contentHeightUsed
+          ),
+          getNearestTemplate.size._1 - leftMargin - rightMargin,
+          l,
+          nonTextStyling
+        )
+        Left(
+          copy(currentContent =
+            currentContent.head
+              .addLine(box) :: currentContent.tail
+          )
+        )
+      else if canGenerateArea then
+        val newPage = withNewArea
+        newPage.addLine(
+          l,
+          neededHeight,
+          leftMargin,
+          rightMargin,
+          nonTextStyling
+        )
+      else Right(Error("No space remaining to add line to page"))
 
-    def addVerticalSpace(space: Float): Either[Page[A], Error] =
-      remainingAreas match
-        case Nil =>
-          Right(Error("No space remaining to add vertical space on Page"))
-        case (t @ ContentTemplate((_, ty), (width, height))) :: ts =>
-          val verticalSpaceNeeded = space
-          val (x, y) = writeHead
-          val spaceAvailable = (ty + height) - y
-          if spaceAvailable >= verticalSpaceNeeded then
-            val newHead = (x, y + space)
-            Left(
-              CodexPage(
-                newHead,
-                currentContent,
-                t :: ts,
-                sizeInPoints,
-                pageContentFunc,
-                successorTemplate
-              )
-            )
-          else
-            ts match
-              case Nil => Right(Error("No space remaining to add line on Page"))
-              case ContentTemplate(pos, size) :: ts2 =>
-                Left(
-                  CodexPage(
-                    pos,
-                    currentContent,
-                    ts,
-                    sizeInPoints,
-                    pageContentFunc,
-                    successorTemplate
-                  )
-                )
+    def addVerticalSpace(space: Float): Either[CodexPage[A], Error] =
+      if (getSpaceRemainingInHotSegment > space) then
+        Left(
+          copy(currentContent =
+            currentContent.head
+              .addSpace(space) :: currentContent.tail
+          )
+        )
+      else if canGenerateArea then Left(withNewArea)
+      else Right(Error("No space remaining to add vertical space on page"))
 
     // override def toString(): String = currentContent.mkString("\n")
 
     def generateSuccessor: Page[A] = CodexPage.apply(successorTemplate)
 
-    def predictTextWidth(
+    override def predictTextWidth(
         candidateHeights: List[Float],
         consideredHeight: Float
     ): Float = predictTextWidth(candidateHeights, consideredHeight, false)
@@ -372,59 +366,24 @@ object Codex:
         requiredSpace: Float,
         freshPage: Boolean
     ): Float =
-      val heightToFit = candidateHeights.headOption.getOrElse(requiredSpace)
-      remainingAreas match
-        case Nil if !freshPage =>
-          generateSuccessor match
-            case c: CodexPage[?] =>
-              c.predictTextWidth(candidateHeights, requiredSpace, true)
-            case c @ _ => c.predictTextWidth(candidateHeights, requiredSpace)
-        case Nil => 0
-        case t :: ts if canFit(heightToFit, true) =>
-          candidateHeights match
-            case Nil =>
-              val (width, _) = t.size
-              width
-            case h :: hs =>
-              val (x, y) = writeHead
-              CodexPage(
-                (x, y + h),
-                currentContent,
-                remainingAreas,
-                sizeInPoints,
-                pageContentFunc,
-                successorTemplate
-              )
-                .predictTextWidth(hs, requiredSpace, freshPage)
-
-        // Implicitly cannot fit, must generate new template area
-        case t :: ts =>
-          ts match
-            case Nil if !freshPage =>
-              generateSuccessor match
-                case c: CodexPage[?] =>
-                  c.predictTextWidth(
-                    candidateHeights,
-                    requiredSpace,
-                    true
+      (candidateHeights :+ requiredSpace)
+        .foldLeft(this)((page, line) =>
+          if page.canFit(line, true) then page.addVerticalSpace(line).left.get
+          else
+            page.withNewArea.addVerticalSpace(line) match
+              case Right(_) =>
+                val newPage = CodexPage.apply(successorTemplate)
+                if newPage.templateAreas.exists(_.size._2 > line) then newPage
+                else
+                  // If the contents cant possibly fit on the next page, add a dummy page that can fit any contents but always has width 0
+                  newPage.copy(templateAreas =
+                    List(ContentTemplate((0, 0), (0, Integer.MAX_VALUE)))
                   )
-                case c @ _ =>
-                  c.predictTextWidth(candidateHeights, requiredSpace)
-            case Nil => 0
-            case ContentTemplate(pos, size) :: _ =>
-              CodexPage(
-                pos,
-                currentContent,
-                ts,
-                size,
-                pageContentFunc,
-                successorTemplate
-              )
-                .predictTextWidth(
-                  candidateHeights,
-                  requiredSpace,
-                  freshPage
-                )
+              case Left(newPage) => newPage
+        )
+        .getNearestTemplate
+        .size
+        ._1
 
   object CodexPage:
     def apply[A](template: PageTemplate[A]) =
@@ -434,8 +393,7 @@ object Codex:
         case a :: as =>
           val ContentTemplate(pos, _) = a
           new CodexPage[A](
-            pos,
-            Queue(),
+            List(ContentSegment(pos._2, Nil)),
             a :: as,
             size,
             pageContentFunc,

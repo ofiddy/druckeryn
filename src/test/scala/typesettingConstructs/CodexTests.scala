@@ -18,6 +18,8 @@ import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.Codex.CodexStyle
 import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.typesettingConstructs.Codex.withFolio
+import druckeryn.typesettingConstructs.Codex.ContentSegment
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 class CodexSpec extends AnyFlatSpec with should.Matchers:
   val a4PageTemplate =
@@ -54,12 +56,18 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
 
     val page1 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
-        Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 10), 290, line1, None),
-          PositionedHBox((10, 30), 290, line2, None),
-          PositionedHBox((10, 50), 290, line3, None)
+        List(
+          ContentSegment(
+            10,
+            List[PositionedHBox[FormattedString | BreakElement]](
+              PositionedHBox((10, 10), 290, line1, None),
+              PositionedHBox((10, 30), 290, line2, None),
+              PositionedHBox((10, 50), 290, line3, None)
+            )
+          )
         )
       )
+
     Codex(List(page1))(
       CodexStyle[FormattedString | BreakElement]()
     ).getSourceContentSegments shouldBe List(
@@ -102,20 +110,35 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
 
     val page1 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
-        Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 10), 290, line1, None)
+        List(
+          ContentSegment(
+            10,
+            List(
+              PositionedHBox((10, 10), 290, line1, None)
+            )
+          )
         )
       )
     val page2 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
-        Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 30), 290, line2, None)
+        List(
+          ContentSegment(
+            10,
+            List(
+              PositionedHBox((10, 30), 290, line2, None)
+            )
+          )
         )
       )
     val page3 = CodexPage[FormattedString | BreakElement](a4PageTemplate)
       .copy(currentContent =
-        Queue[PositionedHBox[FormattedString | BreakElement]](
-          PositionedHBox((10, 50), 290, line3, None)
+        List(
+          ContentSegment(
+            10,
+            List(
+              PositionedHBox((10, 50), 290, line3, None)
+            )
+          )
         )
       )
 
@@ -220,7 +243,10 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       5
     ) should matchPattern {
       case Left(c: CodexPage[?])
-          if c.currentContent.head.contents.contents == cs =>
+          // if c.currentContent.head.contents.contents == cs =>
+          if c.currentContent.head.contents.head
+            .asInstanceOf[PositionedHBox[FormattedString]]
+            .contents == cs =>
     }
   }
   it should "chain to add multiple lines where there is space" in {
@@ -240,7 +266,9 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       .get
       .addLine(ContainerHBox(cs2), 6) should matchPattern {
       case Left(c: CodexPage[?])
-          if c.currentContent.map(_.contents.contents) == Queue(cs1, cs2) =>
+          if c.currentContent.map(
+            _.contents.asInstanceOf[PositionedHBox[FormattedString]].contents
+          ) == Queue(cs1, cs2) =>
     }
   }
   it should "add a line to a new segment if there us no space in the present segment" in {
@@ -260,7 +288,9 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       5
     ) should matchPattern {
       case Left(c: CodexPage[?])
-          if c.currentContent.head.contents.contents == cs =>
+          if c.currentContent.head.contents
+            .asInstanceOf[PositionedHBox[FormattedString]]
+            .contents == cs =>
     }
   }
   it should "error if it is impossible to fit content on templated page" in {
@@ -280,7 +310,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     }
   }
 
-  "CodexPage addVerticalSpace" should "move writehead if there is space" in {
+  "CodexPage addVerticalSpace" should "add space to the current segment if there is space" in {
     val template = PageTemplate[FormattedString](
       List(
         ContentTemplate((10, 10), (30, 30))
@@ -288,7 +318,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     )
     val page = CodexPage(template)
     page.addVerticalSpace(5) should matchPattern {
-      case Left(c: CodexPage[?]) if c.writeHead == (10, 15) =>
+      case Left(c: CodexPage[?])
+          if c.currentContent.head.contents.head == VerticalSpace(5) =>
     }
   }
   it should "start the next segment if space cannot fit on this segment" in {
@@ -300,7 +331,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     )
     val page = CodexPage(template)
     page.addVerticalSpace(40) should matchPattern {
-      case Left(c: CodexPage[?]) if c.writeHead == (40, 10) =>
+      case Left(c: CodexPage[?])
+          if c.currentContent.length == 2 && c.currentContent.head.contents.isEmpty =>
     }
   }
 

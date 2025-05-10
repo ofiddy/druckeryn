@@ -152,14 +152,13 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
     val pageTemplate =
       PageTemplate[TestManContents](List(ContentTemplate((0, 0), (50, 50))))
     val page = CodexPage[TestManContents](pageTemplate)
-    val prevheadY = page.writeHead._2
 
     defaultFillPagesFromLines(
       TestWriteHead(template = pageTemplate),
       List(singleLine),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._2 > prevheadY =>
+      case List(c: CodexPage[?]) if !c.currentContent.head.contents.isEmpty =>
     }
   }
   it should "add text to a new section if there remains a section to add to" in {
@@ -177,7 +176,8 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(singleLine, singleLine),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._1 == 100 =>
+      case List(c: CodexPage[?])
+          if c.currentContent.length == 2 && c.currentContent.head.contents.length == 1 =>
     }
   }
   it should "add text to a new page if there are no free sections left" in {
@@ -210,7 +210,9 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(Glue(5, 0, 0)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._2 == 5 =>
+      case List(c: CodexPage[?])
+          if c.currentContent.head.contents.head
+            .asInstanceOf[Glue] == Glue(5, 0, 0) =>
     }
   }
   it should "skip to the top of the next section if there is no room" in {
@@ -218,7 +220,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 10)),
-          ContentTemplate((100, 0), (50, 100))
+          ContentTemplate((100, 100), (50, 100))
         )
       )
     val page = CodexPage(pageTemplate)
@@ -228,7 +230,8 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(Glue(0, 0, 100000)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
+      case List(c: CodexPage[?])
+          if c.currentContent.length == 2 && c.currentContent.head.startY == 100 =>
     }
   }
   it should "insert glue with stretchability to its full length if there is space" in {
@@ -245,7 +248,9 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(Glue(5, 0, 5)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._2 == 10 =>
+      case List(c: CodexPage[?])
+          if c.currentContent.length == 1 && c.currentContent.head.contents.head
+            .asInstanceOf[Glue] == Glue(10, 0, 0) =>
     }
   }
   it should "break to the next segment if there is no space for the stretchability in" in {
@@ -253,7 +258,7 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       PageTemplate[TestManContents](
         List(
           ContentTemplate((0, 0), (50, 10)),
-          ContentTemplate((100, 0), (50, 100))
+          ContentTemplate((100, 70), (50, 100))
         )
       )
     val page = CodexPage(pageTemplate)
@@ -263,7 +268,8 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(Glue(0, 0, 10000000)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead == (100, 0) =>
+      case List(c: CodexPage[?])
+          if c.currentContent.length == 2 && c.currentContent.head.contents.length == 0 =>
     }
   }
   it should "insert shrinkable glue as-is if there is no prior space" in {
@@ -280,7 +286,9 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(Glue(5, 10, 0)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._2 == 5 =>
+      case List(c: CodexPage[?])
+          if c.currentContent.head.contents.head
+            .asInstanceOf[Glue] == Glue(5, 0, 0) =>
     }
   }
   it should "have no effect if the prior space encompasses the shrinkable area" in {
@@ -290,14 +298,17 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
           ContentTemplate((0, 0), (50, 20))
         )
       )
-    val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
+    val page =
+      CodexPage(pageTemplate).addVerticalSpace(7).left.get
 
     defaultFillPagesFromLines(
       TestWriteHead(template = pageTemplate),
       List(Glue(5, 5, 0)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._2 == 7 =>
+      case List(c: CodexPage[?])
+          if c.currentContent.head.contents.head
+            .asInstanceOf[Glue] == Glue(7, 0, 0) =>
     }
   }
   it should "insert some glue if the prior space encompasses some of the shrinkable area" in {
@@ -307,14 +318,15 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
           ContentTemplate((0, 0), (50, 20))
         )
       )
-    val page = CodexPage(pageTemplate).copy(writeHead = (0, 7))
+    val page = CodexPage(pageTemplate).addVerticalSpace(7).left.get
 
     defaultFillPagesFromLines(
       TestWriteHead(template = pageTemplate),
       List(Glue(5, 2, 0)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead._2 == 10 =>
+      case List(c: CodexPage[?])
+          if c.currentContent.head.contentHeightUsed == 10 =>
     }
   }
   it should "begin the next section with an offset if the remaining space is smaller than the shrinkable area" in {
@@ -332,7 +344,8 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
       List(Glue(12, 12, 0)),
       List(page)
     ) should matchPattern {
-      case List(c: CodexPage[?]) if c.writeHead == (100, 12) =>
+      case List(c: CodexPage[?])
+          if c.currentContent.length == 2 && c.currentContent.head.contents.length == 1 && c.currentContent.head.contentHeightUsed == 12 =>
     }
   }
 
