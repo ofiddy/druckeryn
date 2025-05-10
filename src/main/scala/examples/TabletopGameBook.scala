@@ -41,6 +41,13 @@ import druckeryn.typesettingConstructs.SemanticChannels.PositionedHBox
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
+import druckeryn.documentStructure.BookElements.WithFormatting
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.documentStructure.BookElements.BookElements
+import druckeryn.documentStructure.RichText.StringAwaitingFormatting
+import druckeryn.documentStructure.RichText.<#
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -48,15 +55,75 @@ def generateTabletopGameBook(path: String) =
 
   type BookElems = CombinedElements
 
+  def itP(
+      init: (BookConcrete[Nothing] ?=> ?)
+  ): BookConcrete[Nothing] ?=> ParagraphStyleSetter =
+    (b: BookConcrete[Nothing]) ?=>
+      manuscript.P {
+        ChangeFont(_ printed FontWeightCommands.Italic)
+        init
+      }
+
   val text = manuscript write {
     Chapter("Adventuring Rules")
+    itP {
+      set"“There's a chance, you know,” Balan began, pressing the blade close to the grindstone. "
+      set"“The far off catacombs, the kingdoms of eld.” "
+      set"Rorston, a gentleman of fancy and studies, shifted uncomfortably in the heat of the smithery. "
+      set"“A few chances— weapons— perhaps opportunities is best— to make something of this whole expedition. To ensure it doesn’t fail. To avoid all of us having our reputations ruined forever.”"
+    }
+    itP {
+      set"“The Key.” The gentleman took his glasses off, and rubbed the rapidly-condensating steam off them. "
+      set"“I know of it. I’ve known of it for years. There’s no need to be cryptic: this quest has had enough riddles already.”"
+    }
+    itP {
+      set"“Ah, oh, well, a Key is certainly one way of looking at it,” Balan replies with a smirk on his face. "
+      set"“But that’s a shadow of the full picture.” "
+      set"The glow of the forge had died, and of the cooling weapons, and so only his grin could be seen, flickering as sparks flew from the metal and stone. "
+      set"“I’ve heard people call it a weapon, perhaps like a sword; others have called it a sceptre, fit for a ruler of realms; and one traveller, wayward long ago, said to me that it was like a banner, a war standard, to lead others onwards.”"
+    }
+    itP {
+      set"There was no choice but to play along, no matter how much the smith would say that Rorstroy already knew. In his long journey, he was well accustomed to the metaphorical, almost religious, overtones with which people had described the object of his desire. "
+      set"“And,” he started impatiently, brushing stray metal shavings from his cloak, “if it is all of those and none of those, everything and nothing, what is it, in the end?”"
+    }
+    itP {
+      set"For a second, Balan considered, looking Rorstroy in the eye, before returning to the stone. He had a far-away look on his face, as if he had forgotten Rorstroy was there: as if he was answering the question for someone else."
+    }
+    itP {
+      set"“Magic,” he softly replied."
+    }
+    -BreakElement(Integer.MAX_VALUE)
     P {
-      set"You wanna adventure? Well, you's gotta learn some rules first!"
+      set"${em("Eightfold Quest")} is a high fantasy roleplaying game for one Games Master and two to six other players."
     }
   }
 
   val chapterLineDifferencePoints = 10
   val afterLinePoints = 25
+
+  def ChapterDisplayFunc: SectionDisplayFuncType = [
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+        ElementSetterWriteHead[A, M] & InlinableTextElementResolverWriteHead[A]
+  ] =>
+    (styling: SectionStyling) =>
+      (writeHead, sectionTitle) =>
+        val n = (writeHead.getManuscriptContents
+          .collect {
+            case x: SectionTitle[?] if x.level == 1 => x
+          })
+          .indexOf(sectionTitle)
+        given ParagraphStyling = styling.contentStyling
+        val wh =
+          ((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove) updatingSetting (
+            _ addingParagraph ((s"Chapter $n: " <# styling.contentStyling.formatting)
+              .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
+              writeHead
+                .withParagraphStyling(_ => styling.contentStyling)
+                .resolve(i)
+            )) withSpaceAfter styling.spaceBelow
+          )
+        wh
 
   def gameBookStylingFunc =
     (ss: SectionStyling) =>
@@ -114,7 +181,7 @@ def generateTabletopGameBook(path: String) =
     _ withSize EnforceWidth(
       RatioOfInitialPage(0.37)
     )
-  )
+  ) changingSectionStyling (1, (_ withDisplayFunc ChapterDisplayFunc))
 
   def setFunc[
       A >: BookElems <: AnyRef,

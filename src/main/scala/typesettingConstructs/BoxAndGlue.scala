@@ -396,7 +396,14 @@ object BoxAndGlue:
           leastDemeritNode.followIndices.tail.reverse.map(_ + 1)
         val lines =
           hboxes
-            .getSubSlices(breakIndices :+ hboxes.size, excludeSliced = true)
+            .getSubSlices(breakIndices :+ hboxes.size, excludeSliced = false)
+            .map(l =>
+              l.lastOption match
+                case Some(Penalty(_, true, Some(insertionHBox))) =>
+                  l :+ insertionHBox
+                case Some(Glue(_, _, _)) => l.dropRight(1)
+                case _                   => l
+            )
             .zipWithIndex
             .map((l, i) => paragraphStyle.indentationScheme[A](i, l))
         paragraphStyle.justification match

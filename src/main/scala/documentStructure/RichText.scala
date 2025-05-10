@@ -9,7 +9,6 @@ import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.typesettingConstructs.BoxAndGlue.Penalty
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import scala.annotation.tailrec
-import java.text.Normalizer.Form
 import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.documentStructure.DocumentStructure.WriteHead

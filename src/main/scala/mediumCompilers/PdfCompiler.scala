@@ -213,7 +213,6 @@ object PdfCompiler:
                   ) =>
                 val x = cb.getXTLM()
                 val y = cb.getYTLM()
-                println(s"$x $y")
                 src.setAbsolutePosition(x, y)
                 src.scaleAbsolute(width, height)
                 outputDoc.add(src)
