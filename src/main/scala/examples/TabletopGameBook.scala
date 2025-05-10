@@ -108,11 +108,12 @@ def generateTabletopGameBook(path: String) =
   ] =>
     (styling: SectionStyling) =>
       (writeHead, sectionTitle) =>
-        val n = (writeHead.getManuscriptContents
-          .collect {
-            case x: SectionTitle[?] if x.level == 1 => x
-          })
-          .indexOf(sectionTitle)
+        // val n = (writeHead.getManuscriptContents
+        //   .collect {
+        //     case x: SectionTitle[?] if x.level == 1 => x
+        //   })
+        //   .indexOf(sectionTitle)
+        val n = 10
         given ParagraphStyling = styling.contentStyling
         val wh =
           ((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove) updatingSetting (
@@ -122,7 +123,7 @@ def generateTabletopGameBook(path: String) =
                 .withParagraphStyling(_ => styling.contentStyling)
                 .resolve(i)
             )) withSpaceAfter styling.spaceBelow
-          )
+          );
         wh
 
   def gameBookStylingFunc =

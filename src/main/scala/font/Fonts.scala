@@ -52,7 +52,7 @@ object Fonts:
         sizedTransform.setToScale(pointSize, pointSize)
         val ctx = new FontRenderContext(sizedTransform, true, true)
         val glyphs =
-          awtFont.layoutGlyphVector(ctx, Array('—'), 0, 1, 0)
+          awtFont.layoutGlyphVector(ctx, Array('-'), 0, 1, 0)
         val bounds = glyphs.getVisualBounds()
         hyphenHBox.set(bounds)
       val bounds = hyphenHBox.get.get
@@ -60,7 +60,7 @@ object Fonts:
         bounds.getHeight().toFloat,
         bounds.getWidth().toFloat,
         0,
-        FormattedString("—", RichStringFormatting(font = this))
+        FormattedString("-", RichStringFormatting(font = this))
       )
 
     def justifiedInterwordGlue =
