@@ -324,7 +324,7 @@ object Codex:
         // TODO Watch how height works
         val box = PositionedHBox(
           (
-            getNearestTemplate.pos._1 - leftMargin,
+            getNearestTemplate.pos._1 + leftMargin,
             getNearestTemplate.pos._2 + neededHeight + getCurrentArea.contentHeightUsed
           ),
           getNearestTemplate.size._1 - leftMargin - rightMargin,
