@@ -364,12 +364,22 @@ object Codex:
 
     def predictTextWidth(
         candidateHeights: List[Float],
-        requiredSpace: Float
+        consideredHeight: Float
+    ): Float = predictTextWidth(candidateHeights, consideredHeight, false)
+
+    def predictTextWidth(
+        candidateHeights: List[Float],
+        requiredSpace: Float,
+        freshPage: Boolean
     ): Float =
       val heightToFit = candidateHeights.headOption.getOrElse(requiredSpace)
       remainingAreas match
-        case Nil =>
-          generateSuccessor.predictTextWidth(candidateHeights, requiredSpace)
+        case Nil if !freshPage =>
+          generateSuccessor match
+            case c: CodexPage[?] =>
+              c.predictTextWidth(candidateHeights, requiredSpace, true)
+            case c @ _ => c.predictTextWidth(candidateHeights, requiredSpace)
+        case Nil => 0
         case t :: ts if canFit(heightToFit, true) =>
           candidateHeights match
             case Nil =>
@@ -385,16 +395,22 @@ object Codex:
                 pageContentFunc,
                 successorTemplate
               )
-                .predictTextWidth(hs, requiredSpace)
+                .predictTextWidth(hs, requiredSpace, freshPage)
 
         // Implicitly cannot fit, must generate new template area
         case t :: ts =>
           ts match
-            case Nil =>
-              generateSuccessor.predictTextWidth(
-                candidateHeights,
-                requiredSpace
-              )
+            case Nil if !freshPage =>
+              generateSuccessor match
+                case c: CodexPage[?] =>
+                  c.predictTextWidth(
+                    candidateHeights,
+                    requiredSpace,
+                    true
+                  )
+                case c @ _ =>
+                  c.predictTextWidth(candidateHeights, requiredSpace)
+            case Nil => 0
             case ContentTemplate(pos, size) :: _ =>
               CodexPage(
                 pos,
@@ -406,7 +422,8 @@ object Codex:
               )
                 .predictTextWidth(
                   candidateHeights,
-                  requiredSpace
+                  requiredSpace,
+                  freshPage
                 )
 
   object CodexPage:
