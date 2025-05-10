@@ -274,7 +274,10 @@ object Codex:
       getNearestTemplate.size._2 - getCurrentArea.contentHeightUsed
     def withNewArea: CodexPage[A] =
       copy(currentContent =
-        ContentSegment(templateAreas(currentContent.length).pos._2, Nil) :: currentContent
+        ContentSegment(
+          templateAreas(currentContent.length).pos._2,
+          Nil
+        ) :: currentContent
       )
 
     override def isBrokenPostPageOf(p: Page[A]): Boolean = p match
@@ -342,7 +345,8 @@ object Codex:
       else Right(Error("No space remaining to add line to page"))
 
     def addVerticalSpace(space: Float): Either[CodexPage[A], Error] =
-      if (getSpaceRemainingInHotSegment >= space) then
+      if space == 0 then Left(this)
+      else if (getSpaceRemainingInHotSegment >= space) then
         Left(
           copy(currentContent =
             currentContent.head
