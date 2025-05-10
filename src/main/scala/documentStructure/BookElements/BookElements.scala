@@ -8,7 +8,7 @@ import druckeryn.citation.Citation
 import com.github.weisj.jsvg.SVGDocument
 
 sealed trait BookElements
-class SectionTitle[A](val level: Int)(
+case class SectionTitle[A](val level: Int)(
     val titleBody: List[InlinableElements & A]
 ) extends BookElements
     with HoldsOtherElements[A]:
@@ -44,13 +44,22 @@ class CitationElement(
 
 class TableOfContents() extends BookElements
 
+class SvgImage(val source: AnyRef, val doc: SVGDocument):
+  override def equals(that: Any): Boolean = that match
+    case i2: SvgImage => i2.source == source
+    case _            => false
+  override def hashCode(): Int = source.hashCode()
+
+given Conversion[SvgImage, SVGDocument] with
+  def apply(x: SvgImage): SVGDocument = x.doc
+
 case class Image[+A](
-    img: com.lowagie.text.Image | SVGDocument,
+    img: com.lowagie.text.Image | SvgImage,
     caption: List[InlinableElements & A]
 ) extends BookElements:
   def size: (Float, Float) = img match
     case i: com.lowagie.text.Image => (i.getPlainWidth(), i.getPlainHeight())
-    case s: SVGDocument =>
+    case s: SvgImage =>
       (s.size().getWidth().toFloat, s.size().getHeight().toFloat)
 
 def isStyleSetter(x: Any) = x match

@@ -325,7 +325,9 @@ def defaultSetParagraph[
             keepWithLookahead,
             lastState
           )
-        if exploratoryFutureSet.head isBrokenPostPageOf plainSet.head then
+        if exploratoryFutureSet.length > plainSet.length || (exploratoryFutureSet.head isBrokenPostPageOf plainSet.head)
+        then
+          // println(s"${plainSet.length}")
           // KeepWith promise is broken, so break preemptively
           defaultSetParagraph(
             wh,

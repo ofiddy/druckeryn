@@ -413,7 +413,8 @@ object BookManuscript:
           val dims = src match
             case i: com.lowagie.text.Image =>
               (i.getPlainWidth(), i.getPlainHeight())
-            case g: SVGDocument =>
+            case g2: SvgImage =>
+              val g = g2.doc
               (g.size().width, g.size().height)
 
           val (width, height) = getImageWidthAndHeight(

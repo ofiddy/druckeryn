@@ -11,7 +11,7 @@ object SvgImageHelpers:
   def ImageFromSVG[A](filepath: String): Image[A] =
     val loader = SVGLoader()
     val svgDoc = loader.load(File(filepath).toURI().toURL())
-    Image[A](svgDoc, Nil)
+    Image[A](SvgImage(filepath, svgDoc), Nil)
 
   def ImageFromSVGString[A](str: String): Image[A] =
     val loader = SVGLoader()
@@ -19,4 +19,4 @@ object SvgImageHelpers:
       str.getBytes(StandardCharsets.UTF_8)
     );
     val svgDoc = loader.load(stream, null, LoaderContext.createDefault())
-    Image[A](svgDoc, Nil)
+    Image[A](SvgImage(str, svgDoc), Nil)

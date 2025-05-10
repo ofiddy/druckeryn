@@ -32,6 +32,7 @@ import com.github.weisj.jsvg.view.ViewBox
 import com.lowagie.text.pdf.PdfContentByte
 import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
 import java.awt.geom.AffineTransform
+import druckeryn.documentStructure.BookElements.SvgImage
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -222,13 +223,13 @@ object PdfCompiler:
                     height,
                     width,
                     depth,
-                    Image(src: SVGDocument, caption)
+                    Image(src: SvgImage, caption)
                   ) =>
                 val x = cb.getXTLM()
                 val y = cb.getYTLM()
                 val tp = cb.createTemplate(width, height)
                 val g2d = tp.createGraphics(width, height)
-                src.render(
+                src.doc.render(
                   null,
                   g2d,
                   ViewBox(0, 0, width, height)
