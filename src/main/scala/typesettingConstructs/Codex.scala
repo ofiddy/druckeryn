@@ -269,12 +269,12 @@ object Codex:
       currentContent.length - 1
     )
     def getCurrentArea: ContentSegment[A] = currentContent.head
-    def canGenerateArea: Boolean = currentContent.length == templateAreas.length
+    def canGenerateArea: Boolean = currentContent.length < templateAreas.length
     def getSpaceRemainingInHotSegment: Float =
       getNearestTemplate.size._2 - getCurrentArea.contentHeightUsed
     def withNewArea: CodexPage[A] =
       copy(currentContent =
-        ContentSegment(getNearestTemplate.pos._2, Nil) :: currentContent
+        ContentSegment(templateAreas(currentContent.length).pos._2, Nil) :: currentContent
       )
 
     override def isBrokenPostPageOf(p: Page[A]): Boolean = p match
@@ -302,7 +302,7 @@ object Codex:
         neededHeight: Float,
         constrainToSingleArea: Boolean = false
     ): Boolean =
-      (getSpaceRemainingInHotSegment > neededHeight) || (
+      (getSpaceRemainingInHotSegment >= neededHeight) || (
         !constrainToSingleArea && canGenerateArea
       )
 
@@ -313,7 +313,7 @@ object Codex:
         rightMargin: Float,
         nonTextStyling: Option[ParagraphStyling] = None
     ): Either[CodexPage[A], Error] =
-      if (getSpaceRemainingInHotSegment > neededHeight) then
+      if (getSpaceRemainingInHotSegment >= neededHeight) then
         // TODO Watch how height works
         val box = PositionedHBox(
           (
@@ -342,7 +342,7 @@ object Codex:
       else Right(Error("No space remaining to add line to page"))
 
     def addVerticalSpace(space: Float): Either[CodexPage[A], Error] =
-      if (getSpaceRemainingInHotSegment > space) then
+      if (getSpaceRemainingInHotSegment >= space) then
         Left(
           copy(currentContent =
             currentContent.head
@@ -369,17 +369,22 @@ object Codex:
       (candidateHeights :+ requiredSpace)
         .foldLeft(this)((page, line) =>
           if page.canFit(line, true) then page.addVerticalSpace(line).left.get
+          else if !page.canGenerateArea || page.withNewArea
+              .addVerticalSpace(line)
+              .isRight
+          then
+            val newPage = CodexPage.apply(page.successorTemplate)
+            if newPage.templateAreas.exists(_.size._2 > line) then newPage
+            else
+              // If the contents cant possibly fit on the next page, add a dummy page that can fit any contents but always has width 0
+              newPage.copy(templateAreas =
+                List(ContentTemplate((0, 0), (0, Integer.MAX_VALUE)))
+              )
           else
-            page.withNewArea.addVerticalSpace(line) match
-              case Right(_) =>
-                val newPage = CodexPage.apply(successorTemplate)
-                if newPage.templateAreas.exists(_.size._2 > line) then newPage
-                else
-                  // If the contents cant possibly fit on the next page, add a dummy page that can fit any contents but always has width 0
-                  newPage.copy(templateAreas =
-                    List(ContentTemplate((0, 0), (0, Integer.MAX_VALUE)))
-                  )
-              case Left(newPage) => newPage
+            page.withNewArea
+              .addVerticalSpace(line)
+              .left
+              .get
         )
         .getNearestTemplate
         .size

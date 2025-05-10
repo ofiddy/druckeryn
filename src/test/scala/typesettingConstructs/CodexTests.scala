@@ -60,9 +60,9 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
           ContentSegment(
             10,
             List[PositionedHBox[FormattedString | BreakElement]](
-              PositionedHBox((10, 10), 290, line1, None),
+              PositionedHBox((10, 50), 290, line3, None),
               PositionedHBox((10, 30), 290, line2, None),
-              PositionedHBox((10, 50), 290, line3, None)
+              PositionedHBox((10, 10), 290, line1, None)
             )
           )
         )
@@ -246,6 +246,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
           // if c.currentContent.head.contents.contents == cs =>
           if c.currentContent.head.contents.head
             .asInstanceOf[PositionedHBox[FormattedString]]
+            .contents
             .contents == cs =>
     }
   }
@@ -266,16 +267,16 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       .get
       .addLine(ContainerHBox(cs2), 6) should matchPattern {
       case Left(c: CodexPage[?])
-          if c.currentContent.map(
-            _.contents.asInstanceOf[PositionedHBox[FormattedString]].contents
-          ) == Queue(cs1, cs2) =>
+          if c.getOrderedAndPositionedContent.map(
+            _.contents.contents
+          ) == List(cs1, cs2) =>
     }
   }
   it should "add a line to a new segment if there us no space in the present segment" in {
     val template =
       PageTemplate[FormattedString](
         List(
-          ContentTemplate((10, 10), (30, 5)),
+          ContentTemplate((10, 10), (30, 4)),
           ContentTemplate((10, 50), (30, 30))
         )
       )
@@ -288,8 +289,9 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       5
     ) should matchPattern {
       case Left(c: CodexPage[?])
-          if c.currentContent.head.contents
+          if c.currentContent.length == 2 && c.currentContent.head.contents.head
             .asInstanceOf[PositionedHBox[FormattedString]]
+            .contents
             .contents == cs =>
     }
   }
