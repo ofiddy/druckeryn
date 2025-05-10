@@ -35,6 +35,7 @@ import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
 import druckeryn.documentStructure.BookElements.EnforceBothDimensions
 import druckeryn.documentStructure.BookElements.AbsoluteSize
 import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
+import druckeryn.documentStructure.BookElements.Image
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -47,6 +48,7 @@ def generateTabletopGameBook(path: String) =
     P {
       set"You wanna adventure? Well, you's gotta learn some rules first!"
     }
+    -ImageFromSVG("images/sum_example.svg")
   }
 
   val chapterLineDifferencePoints = 10
