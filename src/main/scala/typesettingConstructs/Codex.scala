@@ -282,7 +282,11 @@ object Codex:
 
     override def isBrokenPostPageOf(p: Page[A]): Boolean = p match
       case p @ (_: CodexPage[?]) =>
-        p.currentContent.length != currentContent.length
+        p.currentContent.length != currentContent.length || currentContent
+          .zip(p.currentContent)
+          .exists((ourSegment, theirSegment) =>
+            theirSegment.contents.exists(c => !ourSegment.contents.contains(c))
+          )
       case _ => false
 
     override def getCurrentSpacing: Float =
