@@ -41,7 +41,7 @@ import language.postfixOps
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
-type DisplayFuncType =
+type SectionDisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
@@ -51,10 +51,10 @@ type DisplayFuncType =
 final case class SectionStyling(
     contentStyling: ParagraphStyling = ParagraphStyling(),
     // Overrides the interparagraph skip in styling
-    spaceAbove: Glue = GuaranteedVerticalSpaceAbove(8), // Unimplemented
-    spaceBelow: Glue = VerticalSpace(18), // Unimplemented
+    spaceAbove: Glue = GuaranteedVerticalSpaceAbove(8),
+    spaceBelow: Glue = VerticalSpace(18),
     inlined: Boolean = false,
-    displayFunc: DisplayFuncType,
+    displayFunc: SectionDisplayFuncType,
     sectionBreakBefore: Boolean = false,
     keepWithAfter: Boolean = true
 ):
@@ -77,7 +77,7 @@ final case class SectionStyling(
 
   infix def withInlined(b: Boolean) = copy(inlined = b)
 
-  infix def withDisplayFunc(f: DisplayFuncType) = copy(displayFunc = f)
+  infix def withDisplayFunc(f: SectionDisplayFuncType) = copy(displayFunc = f)
   infix def withSectionBreakBefore(b: Boolean) = copy(sectionBreakBefore = b)
   infix def keepWithAfter(b: Boolean) = copy(keepWithAfter = b)
 
@@ -167,6 +167,23 @@ def getSectionOccurencesString[A >: SectionTitle[?]](
     .foldLeft(List[Int]())((as, i) => levelMap.getOrElse(i, 0) :: as)
     .reverse
 
+def PureTextSectionDisplay: SectionDisplayFuncType = [
+    A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+    M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+      ElementSetterWriteHead[A, M] & InlinableTextElementResolverWriteHead[A]
+] =>
+  (styling: SectionStyling) =>
+    (writeHead, sectionTitle) =>
+      val whSection =
+        writeHead withParagraphStyling (_ => styling.contentStyling)
+      val cbox = sectionTitle.titleBody.flatMap(whSection.resolve)
+      given style: ParagraphStyling =
+        writeHead.getCodexWriteHead.paragraphStyling
+      val wh2 = (writeHead commitWithStyle (style)) :# styling.spaceAbove
+      if styling.inlined then wh2 :++ cbox
+      else
+        (wh2 updatingSetting (_ addingParagraph cbox withSpaceAfter styling.spaceBelow)) :# KeepWith()
+
 def singleLineDisplay[
     A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
@@ -221,7 +238,7 @@ def singleLineDisplay[
         )
     wh.withNewContents(q, p)
 
-def DefaultSectionDisplay: DisplayFuncType =
+def DefaultSectionDisplay: SectionDisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
@@ -241,7 +258,7 @@ def DefaultSectionDisplay: DisplayFuncType =
             .flatMap(i => writeHead2.resolve(i))
       singleLineDisplay[A, M](dottedSections)(ss)
 
-def TwoLineDisplay: DisplayFuncType =
+def TwoLineDisplay: SectionDisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &

@@ -35,6 +35,7 @@ import druckeryn.typesettingConstructs.CommonIndents.noIndent
 import druckeryn.typesettingConstructs.BoxAndGlue.EmptyGlue
 import druckeryn.typesettingConstructs.BoxAndGlue.Penalty
 import druckeryn.typesettingConstructs.ManuscriptPress
+import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 
 object DocumentStructure:
   trait WriteHead
@@ -68,6 +69,12 @@ object DocumentStructure:
       withNewContents(f(setContents), unfinishedParagraph)
     infix def :#(e: VBoxElem[A]): E =
       withNewContents(setContents enqueue e, unfinishedParagraph)
+    infix def commitWithStyle(style: ParagraphStyling) =
+      given ParagraphStyling = style
+      withNewContents(
+        setContents addingParagraph unfinishedParagraph withSpaceAfter style.interParagraphSkip,
+        Nil
+      )
 
     infix def startingNewParagraphWith(p: List[HBoxElem[A]]): E =
       withNewContents(setContents, p)

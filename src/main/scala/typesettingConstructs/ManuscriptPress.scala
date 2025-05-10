@@ -158,6 +158,10 @@ def defaultSetParagraph[
           )
 
         lines match
+          case Nil =>
+            wh.logError(s"Failed to set $contents")
+            (pagesAcc, false)
+
           case l1 :: l2 :: Nil
               if styling.preventOrphans || styling.preventWidows =>
             val firstResult =

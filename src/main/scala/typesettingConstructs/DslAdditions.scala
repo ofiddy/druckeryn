@@ -36,3 +36,5 @@ object DslAdditions:
       if willAddSkip && space != 0 then internalQueue enqueue Glue(space, 0, 0)
       else internalQueue
     def withNoSpaceAfter = internalQueue
+    infix def withSpaceAfter(space: Glue): Queue[VBoxElem[A]] =
+      if willAddSkip then internalQueue enqueue space else internalQueue
