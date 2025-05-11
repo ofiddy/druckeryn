@@ -176,7 +176,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     )
     val page = CodexPage(template)
     Codex(List(page))(
-      CodexStyle[FormattedString]()
+      CodexStyle[FormattedString | BreakElement]()
     ).getPages.map(_.getStyledContent(List(page))) should matchPattern {
       case List(
             List(
