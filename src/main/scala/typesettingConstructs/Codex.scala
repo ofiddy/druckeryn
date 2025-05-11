@@ -230,15 +230,10 @@ object Codex:
 
   case class ContentSegment[A](
       startY: Float,
-      contents: List[PositionedHBox[A] | Glue]
+      contents: List[PositionedHBox[A] | Glue],
+      internalHeight: Float
   ):
-    def contentHeightUsed: Float = contents
-      .map(c =>
-        c match
-          case Glue(ideal, shrink, stretch) => ideal
-          case PositionedHBox(_, _, c, _)   => c.height
-      )
-      .sum
+    def contentHeightUsed: Float = internalHeight
     def positionContents(
         startX: Float,
         startY: Float,
@@ -252,10 +247,14 @@ object Codex:
       val spaceGap = l.pos._2 - (startY + contentHeightUsed + l.contents.height)
       if spaceGap != 0 then
         copy(
-          contents = l :: Glue(spaceGap, 0, 0) :: contents
+          contents = l :: Glue(spaceGap, 0, 0) :: contents,
+          internalHeight = startY - l.pos._2
         )
       else copy(contents = l :: contents)
-    def addSpace(f: Float) = copy(contents = VerticalSpace(f) :: contents)
+    def addSpace(f: Float) = copy(
+      contents = VerticalSpace(f) :: contents,
+      internalHeight = f + internalHeight
+    )
 
   case class CodexPage[A](
       currentContent: List[ContentSegment[A]],
@@ -273,10 +272,11 @@ object Codex:
     def getSpaceRemainingInHotSegment: Float =
       getNearestTemplate.size._2 - getCurrentArea.contentHeightUsed
     def withNewArea: CodexPage[A] =
-      copy(currentContent =
-        ContentSegment(
+      copy(
+        currentContent = ContentSegment(
           templateAreas(currentContent.length).pos._2,
-          Nil
+          Nil,
+          0
         ) :: currentContent
       )
 
@@ -406,7 +406,7 @@ object Codex:
         case a :: as =>
           val ContentTemplate(pos, _) = a
           new CodexPage[A](
-            List(ContentSegment(pos._2, Nil)),
+            List(ContentSegment(pos._2, Nil, 0)),
             a :: as,
             size,
             pageContentFunc,

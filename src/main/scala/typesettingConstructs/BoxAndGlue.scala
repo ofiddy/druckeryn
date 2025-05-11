@@ -58,7 +58,7 @@ object BoxAndGlue:
     override def prettyPrint = ""
 
   case class ContainerHBox[A](contents: List[HBoxElem[A]]) extends HBox[A]:
-    override def height: Float =
+    lazy val height: Float =
       contents
         .collect {
           case p: PrimitiveHBox[_] => p.height
@@ -67,7 +67,7 @@ object BoxAndGlue:
         .maxOption
         .getOrElse(0)
 
-    override def width: Float = contents
+    lazy val width: Float = contents
       .collect {
         case p: PrimitiveHBox[_] => p.width
         case c: ContainerHBox[_] => c.width
@@ -76,7 +76,7 @@ object BoxAndGlue:
       }
       .sum()
 
-    override def depth: Float = contents
+    lazy val depth: Float = contents
       .collect {
         case p: PrimitiveHBox[_] => p.depth
         case c: ContainerHBox[_] => c.depth
@@ -88,8 +88,11 @@ object BoxAndGlue:
 
     def overallHeightNeeded = height + depth
 
-    override def flattenedContents: List[HBoxElem[A]] =
+    override lazy val flattenedContents: List[HBoxElem[A]] =
       contents.map(hb => hb.flattenedContents).flatten
+
+    lazy val memoTotalStretch = totalStretch(contents)
+    lazy val memoTotalShrink = totalShrink(contents)
 
     def hasPrimitiveContent: Boolean = contents.exists(_ match
       case _: PrimitiveHBox[?] => true
@@ -122,18 +125,18 @@ object BoxAndGlue:
   def totalShrink(bs: List[HBoxElem[?]]): Float = bs
     .map(b =>
       b match
-        case ContainerHBox(contents) => totalShrink(contents)
-        case Glue(_, shrink, _)      => shrink
-        case _                       => 0
+        case c: ContainerHBox[?] => c.memoTotalShrink
+        case Glue(_, shrink, _)  => shrink
+        case _                   => 0
     )
     .sum()
 
   def totalStretch(bs: List[HBoxElem[?]]): Float = bs
     .map(b =>
       b match
-        case ContainerHBox(contents) => totalStretch(contents)
-        case Glue(_, _, stretch)     => stretch
-        case _                       => 0
+        case c: ContainerHBox[?] => c.memoTotalStretch
+        case Glue(_, _, stretch) => stretch
+        case _                   => 0
     )
     .sum()
 
