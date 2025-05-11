@@ -143,13 +143,13 @@ val SubSubSectionDefaultStyle = SectionStyling(
 def onlyText(_x: Any, t: String) = t
 def numeralsFirst(xs: List[Int], t: String) = xs.mkString(".") + " - " + t
 
-def getSectionOccurencesString[A >: SectionTitle[?]](
+def getSectionOccurencesString[A >: SectionTitle[?] <: AnyRef](
     prevElems: List[A],
     thisElement: SectionTitle[?]
 ): List[Int] =
   val emptyMap = Map[Int, Int]()
   val levelMap = prevElems
-    .span(_ != thisElement)
+    .span(_ ne thisElement)
     ._1
     .appended(thisElement)
     .foldLeft(Map[Int, Int]())((m, e) =>

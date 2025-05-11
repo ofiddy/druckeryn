@@ -257,13 +257,20 @@ object Codex:
       internalHeight = f + internalHeight
     )
 
-  case class CodexPage[A](
+  final case class CodexPage[A](
       currentContent: List[ContentSegment[A]],
       templateAreas: List[ContentTemplate],
       sizeInPoints: (Float, Float),
       pageContentFunc: CompletePageInspection[A],
       successorTemplate: PageTemplate[A]
   ) extends Page[A]:
+
+    override def equals(that: Any): Boolean = that match
+      case CodexPage(cc2, ta2, sp2, _, st2) =>
+        currentContent == cc2 && templateAreas == ta2 && sizeInPoints == sp2 && st2 == successorTemplate
+    override def hashCode(): Int =
+      (currentContent, templateAreas, sizeInPoints, successorTemplate)
+        .hashCode()
 
     def getNearestTemplate: ContentTemplate = templateAreas(
       currentContent.length - 1
@@ -401,7 +408,7 @@ object Codex:
 
   object CodexPage:
     def apply[A](template: PageTemplate[A]) =
-      val PageTemplate(areas, size, pageContentFunc) = template
+      val PageTemplate(areas, size, pageContentFunc, succ) = template
       areas match
         case Nil => ???
         case a :: as =>
@@ -411,7 +418,7 @@ object Codex:
             a :: as,
             size,
             pageContentFunc,
-            template
+            succ.map(_()).getOrElse(template)
           )
 
   def withFolio(

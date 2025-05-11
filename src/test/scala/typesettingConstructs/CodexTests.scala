@@ -63,7 +63,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
               PositionedHBox((10, 50), 290, line3, None),
               PositionedHBox((10, 30), 290, line2, None),
               PositionedHBox((10, 10), 290, line1, None)
-            )
+            ),
+            90
           )
         )
       )
@@ -115,7 +116,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
             10,
             List(
               PositionedHBox((10, 10), 290, line1, None)
-            )
+            ),
+            10
           )
         )
       )
@@ -126,7 +128,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
             10,
             List(
               PositionedHBox((10, 30), 290, line2, None)
-            )
+            ),
+            30
           )
         )
       )
@@ -137,7 +140,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
             10,
             List(
               PositionedHBox((10, 50), 290, line3, None)
-            )
+            ),
+            50
           )
         )
       )

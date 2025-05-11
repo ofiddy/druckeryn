@@ -33,13 +33,20 @@ object Page:
     PositionedHBox[A]
   ]
 
-  case class PageTemplate[A](
+  final case class PageTemplate[A](
       contentAreas: List[ContentTemplate],
       size: PageSize = A4Portrait,
       pageContentFunc: CompletePageInspection[A] = (ps: List[Page[A]]) =>
-        (p: Page[A]) => p.getOrderedAndPositionedContent
-  )
-  case class ContentTemplate(
+        (p: Page[A]) => p.getOrderedAndPositionedContent,
+      successor: Option[() => PageTemplate[A]] = None
+  ):
+    override def equals(that: Any): Boolean = that match
+      case PageTemplate(contentAreas2, size2, _, _) =>
+        contentAreas2 == contentAreas && size2 == size
+      case _ => false
+    override def hashCode(): Int = (contentAreas, size).hashCode()
+
+  final case class ContentTemplate(
       pos: (Float, Float),
       size: (Float, Float)
   )

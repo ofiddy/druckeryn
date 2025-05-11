@@ -52,6 +52,9 @@ import druckeryn.util.SmallCaps.toSmallCaps
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.font.Fonts.Font
+import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
+import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.typesettingConstructs.Page.PageTemplate
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -191,8 +194,61 @@ def generateTabletopGameBook(path: String) =
         ) +: A4DoubleColumnPageWithNumbers.pageContentFunc(ps)(p)
   )
 
+  def withBg(pt: PageTemplate[BookElems]): PageTemplate[BookElems] =
+    pt.copy(pageContentFunc =
+      (ps: List[Page[BookElems]]) =>
+        (p: Page[BookElems]) =>
+          PositionedHBox(
+            (0, A4Portrait._2),
+            A4Portrait._1,
+            ContainerHBox(
+              List(
+                PrimitiveHBox(
+                  A4Portrait._2,
+                  A4Portrait._1,
+                  0,
+                  Image(
+                    com.lowagie.text.Image.getInstance("images/pageBG.jpg"),
+                    Nil
+                  )
+                )
+              )
+            ),
+            None
+          ) +: pt.pageContentFunc(ps)(p)
+    )
+
+  val pageMargins = (30f, 50f, 82f, 50f)
+  val pageGutter = 25
+  val pageFolioRsf = RichStringFormatting(font =
+    eb_garamond_regular withSize 10 printed FontWeightCommands.Italic
+  )
+
+  def leftPage: PageTemplate[BookElems] =
+    withBg(
+      (A4Portrait withMargins pageMargins withTwoColumnsAndGutter pageGutter withPageNumberPositionAndFormatting (
+        (
+          30f,
+          800
+        ),
+        pageFolioRsf
+      )).asTemplateHolding[BookElems]
+        .copy(successor = Some(() => rightPage))
+    )
+  def rightPage: PageTemplate[BookElems] =
+    withBg(
+      (A4Portrait withMargins pageMargins withTwoColumnsAndGutter pageGutter withPageNumberPositionAndFormatting (
+        (
+          565f,
+          800
+        ),
+        pageFolioRsf
+      )).asTemplateHolding[BookElems]
+        .copy(successor = Some(() => leftPage))
+    )
+
   val style = CodexStyle[BookElems](
-    pageTemplate = pageTemp,
+    pageTemplate = leftPage,
     paragraphStyling = ParagraphDefaultStyling.copy(
       interParagraphSkip = 8,
       justification = TextAlignment.RightRagged,
