@@ -245,12 +245,13 @@ object Codex:
       }
     def addLine(l: PositionedHBox[A]) =
       val spaceGap = l.pos._2 - (startY + contentHeightUsed + l.contents.height)
+      val newInternalHeight = l.pos._2 - startY
       if spaceGap != 0 then
         copy(
           contents = l :: Glue(spaceGap, 0, 0) :: contents,
-          internalHeight = startY - l.pos._2
+          internalHeight = newInternalHeight
         )
-      else copy(contents = l :: contents)
+      else copy(contents = l :: contents, internalHeight = newInternalHeight)
     def addSpace(f: Float) = copy(
       contents = VerticalSpace(f) :: contents,
       internalHeight = f + internalHeight
