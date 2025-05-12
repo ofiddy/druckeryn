@@ -138,7 +138,6 @@ def defaultSetParagraph[
             val newElems = asIfSetNormally.reverse.zipWithIndex
               .foldLeft(List(originPage))((setPages, p_i) =>
                 val (page, i) = p_i
-                println((i, setPages.length))
                 val matchingPage =
                   setPages.lift(i).getOrElse(setPages(i - 1).generateSuccessor)
                 val pageWithColumn = matchingPage.addColumnContents(

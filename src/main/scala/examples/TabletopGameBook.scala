@@ -122,27 +122,6 @@ def generateTabletopGameBook(path: String) =
     P {
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
-    SubSubSection("Casting a Spell at a Higher Level")
-    P {
-      set"""When a spellcaster casts a spell using a slot that is of a higher level than the spell, the spell assumes the higher level for that casting. For instance, if Umara casts magic missile using one of her 2nd-level slots, that magic missile is 2nd level. Effectively, the spell expands to fill the slot it is put into."""
-    }
-    P {
-      set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
-    }
-    SubSubSection("Casting a Spell at a Higher Level")
-    P {
-      set"""When a spellcaster casts a spell using a slot that is of a higher level than the spell, the spell assumes the higher level for that casting. For instance, if Umara casts magic missile using one of her 2nd-level slots, that magic missile is 2nd level. Effectively, the spell expands to fill the slot it is put into."""
-    }
-    P {
-      set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
-    }
-    SubSubSection("Casting a Spell at a Higher Level")
-    P {
-      set"""When a spellcaster casts a spell using a slot that is of a higher level than the spell, the spell assumes the higher level for that casting. For instance, if Umara casts magic missile using one of her 2nd-level slots, that magic missile is 2nd level. Effectively, the spell expands to fill the slot it is put into."""
-    }
-    // P {
-    //   set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
-    // }
     -Table(
       // List(
       //   Row(
@@ -153,7 +132,7 @@ def generateTabletopGameBook(path: String) =
       //   ),
       //   Row(List(mix"Tell em ".toList, mix"Jack!".toList))
       // )
-      Range(0, 100)
+      Range(0, 500)
         .map(i =>
           Row(
             List(
