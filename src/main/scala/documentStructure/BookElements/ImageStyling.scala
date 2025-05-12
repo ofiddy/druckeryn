@@ -44,16 +44,15 @@ final case class ImageStyling(
 
 sealed trait ImageSizeEnforcer
 final case class EnforceBothDimensions(
-    width: ImageSizeGetter,
-    height: ImageSizeGetter
+    width: SizeGetter,
+    height: SizeGetter
 ) extends ImageSizeEnforcer
-final case class EnforceWidth(width: ImageSizeGetter) extends ImageSizeEnforcer
-final case class EnforceHeight(height: ImageSizeGetter)
-    extends ImageSizeEnforcer
+final case class EnforceWidth(width: SizeGetter) extends ImageSizeEnforcer
+final case class EnforceHeight(height: SizeGetter) extends ImageSizeEnforcer
 
-sealed trait ImageSizeGetter
-final case class AbsoluteSize(sizeInPoints: Float) extends ImageSizeGetter
-final case class RatioOfInitialPage(ratio: Float) extends ImageSizeGetter
+sealed trait SizeGetter
+final case class AbsoluteSize(sizeInPoints: Float) extends SizeGetter
+final case class RatioOfInitialPage(ratio: Float) extends SizeGetter
 
 val DefaultImageStyling = ImageStyling()
 
@@ -81,12 +80,12 @@ val getImageWidthAndHeight =
         val absHeight = getHeight(height, consideredPage)
         (absWidth, absHeight)
 
-val getWidth = (size: ImageSizeGetter, consideredPage: PageTemplate[?]) =>
+val getWidth = (size: SizeGetter, consideredPage: PageTemplate[?]) =>
   size match
     case AbsoluteSize(sizeInPoints) => sizeInPoints
     case RatioOfInitialPage(ratio)  => ratio * consideredPage.size._1
 
-val getHeight = (size: ImageSizeGetter, consideredPage: PageTemplate[?]) =>
+val getHeight = (size: SizeGetter, consideredPage: PageTemplate[?]) =>
   size match
     case AbsoluteSize(sizeInPoints) => sizeInPoints
     case RatioOfInitialPage(ratio)  => ratio * consideredPage.size._2

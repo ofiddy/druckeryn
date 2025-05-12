@@ -55,6 +55,8 @@ import druckeryn.font.Fonts.Font
 import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
 import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.typesettingConstructs.Page.PageTemplate
+import druckeryn.documentStructure.BookElements.Table
+import druckeryn.documentStructure.BookElements.Row
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -120,6 +122,12 @@ def generateTabletopGameBook(path: String) =
     P {
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
+    -Table(
+      List(
+        Row(List(mix"Beebo".toList, mix"Scrimblo".toList)),
+        Row(List(mix"Tell em ".toList, mix"Jack!".toList))
+      )
+    )
   }
 
   val chapterLineDifferencePoints = 10

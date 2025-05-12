@@ -79,6 +79,8 @@ import druckeryn.typesettingConstructs.ManuscriptPress
 import druckeryn.documentStructure.DocumentStructure.PressWriteHead
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.util.SettableOnce
+import druckeryn.typesettingConstructs.TableRowStyling
+import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
 
 object BookManuscript:
 
@@ -348,6 +350,33 @@ object BookManuscript:
         case s: String =>
           writeHead addingElements (s <# writeHead.currentFormatting)
             .setAmong[A]
+
+        case Table(contentRows) =>
+          val safe =
+            writeHead commitWithStyle writeHead.getCodexWriteHead.paragraphStyling
+          val tableStyle = writeHead.getCodexWriteHead.tableStyling
+          val unsetRows = contentRows
+            .asInstanceOf[List[Row[A]]]
+            .zipWithIndex
+            .map((r, i) =>
+              val style = tableStyle.rowStyles(i)
+              val paras = r.cols.zipWithIndex.map((c, i) =>
+                val set = c.flatMap(writeHead.resolve)
+                (
+                  Paragraph[A](
+                    ContainerHBox(set),
+                    style._1(writeHead.getCodexWriteHead.paragraphStyling)
+                  ),
+                  tableStyle.getColumnWidthTransformer(
+                    i,
+                    r.cols.length,
+                    writeHead.getCodexWriteHead.pageTemplate.size._1
+                  )
+                )
+              )
+              TableRow[A](paras, TableRowStyling())
+            )
+          writeHead :## unsetRows
 
         case s2: SectionTitle[?] =>
           val s = s2.asInstanceOf[SectionTitle[A]]

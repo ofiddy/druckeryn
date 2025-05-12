@@ -26,6 +26,7 @@ import druckeryn.typesettingConstructs.Codex.CodexPage
 import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
 import druckeryn.typesettingConstructs.CommonIndents.noIndent
 import druckeryn.documentStructure.DocumentStructure.alternatingKeepWithAndParagraph
+import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
 
 final case class ManuscriptPress[
     A >: FormattedString <: AnyRef,
@@ -121,6 +122,9 @@ def defaultSetParagraph[
   case Nil => pagesAcc
   case e :: vs2 => {
     val (plainSet, overwriteLastState) = e match
+      case TableRow(unsetCols, styl) =>
+        println(unsetCols)
+        (pagesAcc, false)
 
       case g @ Glue(ideal, shrink, stretch) =>
         (

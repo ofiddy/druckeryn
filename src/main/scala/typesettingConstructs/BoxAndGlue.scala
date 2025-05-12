@@ -109,6 +109,11 @@ object BoxAndGlue:
 
   case class KeepWith() extends VBoxElem
 
+  case class TableRow[A](
+      unsetCols: List[(Paragraph[A], Float => Float)],
+      styling: TableRowStyling
+  ) extends VBoxElem[A]
+
   def finishingGlue: Glue = Glue(0, 0, 100000)
 
   def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)

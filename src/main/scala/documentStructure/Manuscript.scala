@@ -69,6 +69,8 @@ object DocumentStructure:
       withNewContents(f(setContents), unfinishedParagraph)
     infix def :#(e: VBoxElem[A]): E =
       withNewContents(setContents enqueue e, unfinishedParagraph)
+    infix def :##(es: List[VBoxElem[A]]): E =
+      withNewContents(setContents enqueueAll es, unfinishedParagraph)
     infix def commitWithStyle(style: ParagraphStyling) =
       given ParagraphStyling = style
       withNewContents(

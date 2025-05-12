@@ -67,6 +67,8 @@ import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4Sin
 import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
 import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.documentStructure.BookElements.TableStyling
+import druckeryn.documentStructure.BookElements.DefaultTableStyling
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -122,7 +124,8 @@ object Codex:
         unsrtnat_citationToFormattedStrings,
       listTextIndent: Float = 48,
       tableOfContentsStyling: TableOfContentsStyling = TableOfContentsStyling(),
-      imageStyle: ImageStyling = DefaultImageStyling
+      imageStyle: ImageStyling = DefaultImageStyling,
+      tableStyling: TableStyling = DefaultTableStyling
   ):
     def changeWorkingStyle(f: RichStringFormatting => RichStringFormatting) =
       copy(paragraphStyling =

@@ -65,3 +65,7 @@ case class Image[+A](
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)
   case _                       => None
+
+final case class Row[A](cols: List[List[InlinableElements & A]])
+
+final case class Table[A](rows: List[Row[A]]) extends BookElements
