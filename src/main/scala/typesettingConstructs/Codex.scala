@@ -69,6 +69,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.documentStructure.BookElements.TableStyling
 import druckeryn.documentStructure.BookElements.DefaultTableStyling
+import druckeryn.maths.TexPredefinedSymbols.max
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -237,6 +238,7 @@ object Codex:
       internalHeight: Float
   ):
     def contentHeightUsed: Float = internalHeight
+    def yOfLatest: Float = startY + internalHeight
     def positionContents(
         startX: Float,
         startY: Float,
@@ -265,14 +267,21 @@ object Codex:
       templateAreas: List[ContentTemplate],
       sizeInPoints: (Float, Float),
       pageContentFunc: CompletePageInspection[A],
-      successorTemplate: PageTemplate[A]
+      successorTemplate: PageTemplate[A],
+      currentTableRowColumns: List[(List[PositionedHBox[A]], Float => Float)] =
+        Nil
   ) extends Page[A]:
 
     override def equals(that: Any): Boolean = that match
-      case CodexPage(cc2, ta2, sp2, _, st2) =>
+      case CodexPage(cc2, ta2, sp2, _, st2, cco2) =>
         currentContent == cc2 && templateAreas == ta2 && sizeInPoints == sp2 && st2 == successorTemplate
     override def hashCode(): Int =
-      (currentContent, templateAreas, sizeInPoints, successorTemplate)
+      (
+        currentContent,
+        templateAreas,
+        sizeInPoints,
+        successorTemplate
+      )
         .hashCode()
 
     def getNearestTemplate: ContentTemplate = templateAreas(
@@ -408,6 +417,67 @@ object Codex:
         .getNearestTemplate
         .size
         ._1
+
+    override def addColumnContents(
+        pHboxes: List[PositionedHBox[A]],
+        widthFunc: Float => Float
+    ): Page[A] =
+      copy(currentTableRowColumns =
+        currentTableRowColumns :+ (pHboxes.map(hb =>
+          hb.copy(intendedWidth = widthFunc(hb.intendedWidth))
+        ), widthFunc)
+      )
+
+    override def finishTableRow: Page[A] =
+      currentTableRowColumns
+        .foldLeft((this, (f: Float) => 0f))((page_mf, column_f) =>
+          val (page, marginFunc) = page_mf
+          val (column, widthFunc) = column_f
+          val setSegments = column
+            .foldLeft(page)((page, pbox) =>
+              val requiresNewArea = currentContent.head
+                .addLine(pbox)
+                .contentHeightUsed > getNearestTemplate.size._2
+              val newPage =
+                if requiresNewArea then page.withNewArea
+                else page
+              newPage.copy(currentContent =
+                newPage.currentContent.head.addLine(
+                  pbox.copy(pos =
+                    (
+                      marginFunc(
+                        newPage.getNearestTemplate.size._1
+                      ) + newPage.getNearestTemplate.pos._1,
+                      pbox.pos._2
+                    )
+                  )
+                ) :: newPage.currentContent.tail
+              )
+            )
+            .currentContent
+            .reverse
+          val extantSegments = page.currentContent.reverse
+
+          val withNewColumn = setSegments.zipWithIndex.map((segment, i) =>
+            val extantSegment = extantSegments
+              .lift(i)
+              .getOrElse(ContentSegment(segment.startY, Nil, 0))
+            val greatestY =
+              Math.max(segment.internalHeight, extantSegment.internalHeight)
+            val segmentDiff =
+              segment.contents diff extantSegment.contents
+            extantSegment.copy(
+              contents = extantSegment.contents ++ segmentDiff,
+              internalHeight = greatestY
+            )
+          )
+          (
+            page.copy(currentContent = withNewColumn.reverse),
+            (width) => marginFunc(width) + widthFunc(width)
+          )
+        )
+        ._1
+        .copy(currentTableRowColumns = Nil)
 
   object CodexPage:
     def apply[A](template: PageTemplate[A]) =

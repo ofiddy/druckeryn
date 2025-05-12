@@ -164,7 +164,6 @@ object DocumentStructure:
               latestCodex: Codex[A],
               writeHead: M
           ): Codex[A] =
-            println(attemptsLeft)
             val writeHead2 = writeHead.recordCodexSetting(latestCodex)
             val newCodex = paragraphsToCodex(
               writeHead2,

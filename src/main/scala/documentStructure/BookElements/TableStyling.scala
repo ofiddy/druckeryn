@@ -32,6 +32,7 @@ final case class TableStyling(
           )
         val absoluteTotalWidth =
           abs.collect { case x: SizeGetter => toAbs(x) }.sum
+        val remaining = pageWidth - absoluteTotalWidth
         (segmentWidth) =>
           (segmentWidth - absoluteTotalWidth) * (thisRatio / ratios.sum)
 

@@ -364,7 +364,7 @@ object BookManuscript:
                 val set = c.flatMap(writeHead.resolve)
                 (
                   Paragraph[A](
-                    ContainerHBox(set),
+                    ContainerHBox(set :+ finishingGlue :+ finishingPenalty),
                     style._1(writeHead.getCodexWriteHead.paragraphStyling)
                   ),
                   tableStyle.getColumnWidthTransformer(

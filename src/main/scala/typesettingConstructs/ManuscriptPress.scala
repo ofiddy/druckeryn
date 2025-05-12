@@ -118,13 +118,41 @@ def defaultSetParagraph[
     vs: List[VBoxElem[A]],
     keepWithLookahead: Int,
     lastState: (List[Page[A]], List[VBoxElem[A]])
-): List[Page[A]] = vs match
+)(using pageWidthModifier: Float => Float): List[Page[A]] = vs match
   case Nil => pagesAcc
   case e :: vs2 => {
     val (plainSet, overwriteLastState) = e match
-      case TableRow(unsetCols, styl) =>
-        println(unsetCols)
-        (pagesAcc, false)
+      case TableRow(unsetCols, style) =>
+        val pagesWithSetColumns = unsetCols
+          .asInstanceOf[List[(Paragraph[A], Float => Float)]]
+          .foldLeft(List(pagesAcc.head))((pages, p_wf) =>
+            val (para, widthFunc) = p_wf
+            val originPage = pages.last
+            val asIfSetNormally = defaultSetParagraph(
+              wh,
+              List(originPage),
+              List(para),
+              keepWithLookahead,
+              lastState
+            )(using widthFunc)
+            val newElems = asIfSetNormally.reverse.zipWithIndex
+              .foldLeft(pages)((setPages, p_i) =>
+                val (page, i) = p_i
+                val matchingPage =
+                  setPages.lift(i).getOrElse(setPages(i - 1).generateSuccessor)
+                val pageWithColumn = matchingPage.addColumnContents(
+                  page.getOrderedAndPositionedContent diff matchingPage.getOrderedAndPositionedContent,
+                  widthFunc
+                )
+                if i >= setPages.length then setPages :+ pageWithColumn
+                else setPages.updated(i, pageWithColumn)
+              )
+            newElems
+          )
+          .map(_.finishTableRow)
+          .reverse
+
+        (pagesWithSetColumns ++ pagesAcc.tail, false)
 
       case g @ Glue(ideal, shrink, stretch) =>
         (
@@ -145,13 +173,13 @@ def defaultSetParagraph[
                 case _                   => true
             )
           ),
-          getLineWidth,
+          (l, f) => pageWidthModifier(getLineWidth(l, f)),
           styling
         )
         val lines = (if lines1.isEmpty then
                        wh.manuscriptPress.breakIntoLines(
                          contents.asInstanceOf[ContainerHBox[A]],
-                         getLineWidth,
+                         (l, f) => pageWidthModifier(getLineWidth(l, f)),
                          styling
                        )
                      else lines1)
@@ -331,7 +359,6 @@ def defaultSetParagraph[
           )
         if exploratoryFutureSet.length > plainSet.length || (exploratoryFutureSet.head isBrokenPostPageOf plainSet.head)
         then
-          // println(s"${plainSet.length}")
           // KeepWith promise is broken, so break preemptively
           defaultSetParagraph(
             wh,

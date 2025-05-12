@@ -28,6 +28,11 @@ object Page:
     ): Float
     def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]]
     infix def isBrokenPostPageOf(p: Page[A]): Boolean
+    def addColumnContents(
+        pHboxes: List[PositionedHBox[A]],
+        widthTransform: Float => Float
+    ): Page[A]
+    def finishTableRow: Page[A]
 
   type CompletePageInspection[A] = List[Page[A]] => Page[A] => List[
     PositionedHBox[A]
