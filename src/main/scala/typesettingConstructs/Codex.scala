@@ -431,16 +431,21 @@ object Codex:
     override def finishTableRow: Page[A] =
       currentTableRowColumns
         .foldLeft((this, (f: Float) => 0f))((page_mf, column_f) =>
-          val (page, marginFunc) = page_mf
+          val (accPage, marginFunc) = page_mf
           val (column, widthFunc) = column_f
           val setSegments = column
-            .foldLeft(page)((page, pbox) =>
-              val requiresNewArea = currentContent.head
+            .foldLeft(this)((page, pbox) =>
+              val added = page.currentContent.head
                 .addLine(pbox)
-                .contentHeightUsed > getNearestTemplate.size._2
+              val requiresNewArea =
+                !page.canFit(
+                  pbox.contents.height,
+                  true
+                )
+              // val requiresNewArea =
+              //   added.contentHeightUsed > getNearestTemplate.size._2
               val newPage =
-                if requiresNewArea then page.withNewArea
-                else page
+                if requiresNewArea then page.withNewArea else page
               newPage.copy(currentContent =
                 newPage.currentContent.head.addLine(
                   pbox.copy(pos =
@@ -456,7 +461,7 @@ object Codex:
             )
             .currentContent
             .reverse
-          val extantSegments = page.currentContent.reverse
+          val extantSegments = accPage.currentContent.reverse
 
           val withNewColumn = setSegments.zipWithIndex.map((segment, i) =>
             val extantSegment = extantSegments
@@ -466,13 +471,14 @@ object Codex:
               Math.max(segment.internalHeight, extantSegment.internalHeight)
             val segmentDiff =
               segment.contents diff extantSegment.contents
+            // println(segmentDiff)
             extantSegment.copy(
               contents = extantSegment.contents ++ segmentDiff,
               internalHeight = greatestY
             )
           )
           (
-            page.copy(currentContent = withNewColumn.reverse),
+            accPage.copy(currentContent = withNewColumn.reverse),
             (width) => marginFunc(width) + widthFunc(width)
           )
         )
