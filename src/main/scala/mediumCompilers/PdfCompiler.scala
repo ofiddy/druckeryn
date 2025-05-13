@@ -206,6 +206,8 @@ object PdfCompiler:
                   cb.stroke()
                 cb.moveText(+width, 0)
 
+                cb.moveText(-xOffset, yOffset)
+
               case Glue(ideal, shrink, stretch) =>
                 val x = cb.getXTLM()
                 val y = cb.getYTLM()

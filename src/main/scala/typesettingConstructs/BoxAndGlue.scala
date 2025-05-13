@@ -170,11 +170,10 @@ object BoxAndGlue:
     // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
     // and kerning should those be across penalties. In addition, re-glyphing will be needed in
     // the final render - which should restore these artifacts.
-    val SPLIT_AND_INCLUDE_HYPHEN = "(?<=(-|/))"
     val wordFragments =
       w.getSubStrings(hyphenPoints)
-        .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
-        .map(_.mkString)
+      // .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
+      // .map(_.mkString)
     val subBoxes =
       wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
@@ -213,7 +212,12 @@ object BoxAndGlue:
   def intersperseHBoxesWithPenalties[A >: FormattedString](hs: List[HBox[A]])(
       using f: Font
   ): List[HBoxElem[A]] =
+    val SPLITTABLE_CHARS = "/-"
     hs match
+      case (p @ (PrimitiveHBox(_, _, _, FormattedString(t, _)))) :: hs
+          if SPLITTABLE_CHARS.contains(t.last) =>
+        p :: Penalty[A](20, false, None) :: hs
+
       case h1 :: h2 :: hs2 =>
         h1 :: Penalty[A](
           130,

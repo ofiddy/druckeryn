@@ -229,6 +229,7 @@ object BookManuscript:
     def b(is: MixedInline*) = Bolded(is*)
     // def i(is: MixedInline*) = Italicised(is*)
     def Monospace(is: MixedInline*) = Font(_ printed UnstyledMono)(is*)
+
     def SmallCaps(is: MixedInline*) =
       WithFormatting(_.copy(smallCaps = true))(
         mixFlatten(is).toList
