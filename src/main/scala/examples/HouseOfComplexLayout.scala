@@ -16,6 +16,7 @@ import druckeryn.documentStructure.BookElements.Row
 import druckeryn.typesettingConstructs.TextAlignment
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.interlineDistance
+import java.awt.Color
 
 object HouseOfComplexLayout:
   def generate(path: String) =
@@ -68,7 +69,10 @@ object HouseOfComplexLayout:
           f.copy(face = f.face.copy(size12InterlineDistance = 16)) withSize 7
         )
         -ParagraphStyleSetter(
-          _.copy(preventOrphans = false, preventWidows = false)
+          _.copy(
+            preventOrphans = false,
+            preventWidows = false
+          ) withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
         )
         set"${SuperScript("182")}"
         set"Obviously, the tradition of documentary filmmaking is a long and valuable one, especially when considering those contributions made by "

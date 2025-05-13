@@ -123,6 +123,7 @@ object PdfCompiler:
           val sin = Math.sin(clockwiseRotationInRadians).toFloat
 
           cb.setTextMatrix(cos, -sin, sin, cos, x, pageHeight - y)
+          cbu.setTextMatrix(cos, -sin, sin, cos, x, pageHeight - y)
 
           if l.nonTextStyling.isDefined then
             // Coloured background
@@ -147,16 +148,44 @@ object PdfCompiler:
                       l.pos._2 - y
                     case _ => 0
 
-                cbu.rectangle(
-                  x - e - maxBounds.getWidth().toFloat,
-                  pageHeight - y + n - 2 * maxBounds
-                    .getHeight()
-                    .toFloat - 0.3f * font.pointSize - nextElemStretcher,
-                  l.intendedWidth + e + w + 2 * maxBounds.getWidth().toFloat,
-                  height + s + n + maxBounds
-                    .getHeight()
-                    .toFloat + 0.3f * font.pointSize + nextElemStretcher
+                val rectBlX = x - e - maxBounds.getWidth().toFloat
+                val rectBlY = pageHeight - y - (0.8f * font.pointSize)
+                val rectHorizontalVector = rotateAboutPoint(
+                  (0, 0),
+                  (
+                    l.intendedWidth + e + w + 2 * maxBounds
+                      .getWidth()
+                      .toFloat,
+                    0
+                  ),
+                  clockwiseRotationInRadians
                 )
+                val rectVerticalVector = rotateAboutPoint(
+                  (0, 0),
+                  (
+                    0,
+                    height + s + n + nextElemStretcher
+                  ),
+                  clockwiseRotationInRadians
+                )
+
+                val bl = (rectBlX, rectBlY)
+                val tl =
+                  (bl._1 + rectVerticalVector._1, bl._2 + rectVerticalVector._2)
+                val tr = (
+                  tl._1 + rectHorizontalVector._1,
+                  tl._2 + rectHorizontalVector._2
+                )
+                val br =
+                  (
+                    bl._1 + rectHorizontalVector._1,
+                    bl._2 + rectHorizontalVector._2
+                  )
+                cbu.moveTo(tl._1, tl._2)
+                cbu.lineTo(tr._1, tr._2)
+                cbu.lineTo(br._1, br._2)
+                cbu.lineTo(bl._1, bl._2)
+                cbu.closePath()
 
                 cbu.setColorFill(colour)
                 cbu.fill()
