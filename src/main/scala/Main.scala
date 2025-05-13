@@ -21,6 +21,7 @@ import druckeryn.examples.MathsPlayground
 import com.whitemagicsoftware.keentype.lib.KeenType
 import druckeryn.examples.VirgilAntionScene
 import druckeryn.examples.generateTabletopGameBook
+import druckeryn.examples.HouseOfComplexLayout
 
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
@@ -30,3 +31,4 @@ import druckeryn.examples.generateTabletopGameBook
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)
   // generateTabletopGameBook("Tabletop Game Book.pdf")
+  HouseOfComplexLayout.generate("House of Complex Layout.pdf")

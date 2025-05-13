@@ -507,9 +507,8 @@ object Codex:
       areas match
         case Nil => ???
         case a :: as =>
-          val ContentTemplate(pos, _) = a
           new CodexPage[A](
-            List(ContentSegment(pos, Nil, 0)),
+            List(ContentSegment(a.pos, Nil, 0)),
             a :: as,
             size,
             pageContentFunc,

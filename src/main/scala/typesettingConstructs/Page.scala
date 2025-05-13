@@ -53,5 +53,10 @@ object Page:
 
   final case class ContentTemplate(
       pos: (Float, Float),
-      size: (Float, Float)
+      size: (Float, Float),
+      clockwiseRotationInRadians: Float = 0
   )
+
+  object ContentTemplate:
+    def unapply(ct: ContentTemplate): Option[((Float, Float), (Float, Float))] =
+      Some(ct.pos, ct.size)
