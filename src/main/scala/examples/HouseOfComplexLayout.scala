@@ -16,11 +16,17 @@ object HouseOfComplexLayout:
     val manuscript = BookConcrete[Nothing]
     import manuscript._
 
-    val text = manuscript write { P { set"Wow! Got some stuff!" } }
+    val text = manuscript write {
+      P {
+        set"Wow! Got some stuff! The plan is basically to have a ton of content, all Johnny Traunt-like, to fill this box and this page with pure CONTENT."
+      }
+    }
 
     val page = A4SingleColumnPageWithNumbers[CombinedElements].copy(
-      contentAreas =
-        List(ContentTemplate((120, 420), (300, 300), Math.PI.toFloat * 0.75f))
+      contentAreas = List(
+        ContentTemplate((120, 420), (150, 50), 2 * Math.PI.toFloat * 0.1f),
+        ContentTemplate((420, 420), (150, 50), -2 * Math.PI.toFloat * 0.1f)
+      )
     )
     paginatedToPdf(
       defaultCodexSet(manuscript, CodexStyle(pageTemplate = page)),

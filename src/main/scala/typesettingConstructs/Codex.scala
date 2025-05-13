@@ -250,7 +250,6 @@ object Codex:
     def rotatedAndPositionedContents: List[PositionedHBox[A]] =
       val unrotated = positionContents
       if clockwiseRotationInRadians != 0 then
-        println("ayo?")
         unrotated.map(phb =>
           val newPos =
             rotateAboutPoint(origin, phb.pos, clockwiseRotationInRadians)

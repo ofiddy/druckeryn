@@ -115,11 +115,14 @@ object PdfCompiler:
           val lineStretch = totalStretch(l.contents.contents)
           val lineShrink = totalShrink(l.contents.contents)
           val (x, y) = l.pos
-          cb.setTextMatrix(x, pageHeight - y)
 
-          var clockwiseRotationInRadians =
+          val clockwiseRotationInRadians =
             l.nonTextStyling.map(_.clockwiseRotationInRadians).getOrElse(0f)
-          if clockwiseRotationInRadians != 0 then println("WOW")
+
+          val cos = Math.cos(clockwiseRotationInRadians).toFloat
+          val sin = Math.sin(clockwiseRotationInRadians).toFloat
+
+          cb.setTextMatrix(cos, -sin, sin, cos, x, pageHeight - y)
 
           if l.nonTextStyling.isDefined then
             // Coloured background
@@ -185,10 +188,7 @@ object PdfCompiler:
                 //   clockwiseRotationInRadians
                 // )
                 // cb.setTextMatrix(x + xOffset, y - yOffset)
-                cb.transform(
-                  AffineTransform.getRotateInstance(clockwiseRotationInRadians)
-                )
-                cb.setTextMatrix(x + xOffset, y - yOffset)
+                cb.moveText(xOffset, -yOffset)
 
                 val text =
                   if contents.formatting.smallCaps then
@@ -204,7 +204,7 @@ object PdfCompiler:
                   cb.setLineWidth(0.4f)
                   cb.lineTo(x + width, y - 0.5f)
                   cb.stroke()
-                cb.setTextMatrix(x + width, y)
+                cb.moveText(+width, 0)
 
               case Glue(ideal, shrink, stretch) =>
                 val x = cb.getXTLM()
@@ -217,7 +217,7 @@ object PdfCompiler:
                   cb.setLineWidth(0.4f)
                   cb.lineTo(x + ideal + glueDiff, y - 0.5f)
                   cb.stroke()
-                cb.setTextMatrix(x + ideal + glueDiff, y)
+                cb.moveText(ideal + glueDiff, 0)
 
               case PrimitiveHBox(
                     height,
@@ -230,7 +230,7 @@ object PdfCompiler:
                 src.setAbsolutePosition(x, y)
                 src.scaleAbsolute(width, height)
                 outputDoc.add(src)
-                cb.setTextMatrix(x + width, y)
+                cb.moveText(width, 0)
 
               case PrimitiveHBox(
                     height,
