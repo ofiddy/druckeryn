@@ -133,40 +133,43 @@ object PdfCompiler:
                 val sizedTransform = new AffineTransform()
                 val font = l.nonTextStyling.get.formatting.font
                 sizedTransform.setToScale(font.pointSize, font.pointSize)
-                val maxBounds = l.nonTextStyling.get.formatting.font.getAwtFont
-                  .getMaxCharBounds(
-                    new FontRenderContext(sizedTransform, true, true)
-                  )
+                val descenderHeight =
+                  l.nonTextStyling.get.formatting.font.getAwtFont
+                    .getLineMetrics(
+                      "q",
+                      new FontRenderContext(sizedTransform, true, true)
+                    )
+                    .getDescent() * font.pointSize
 
-                val nextElemStretcher =
-                  styledContent.dropWhile(_ ne l).drop(1).headOption match
-                    case Some(l)
-                        if l.pos._2 > y && l.nonTextStyling.isDefined && l.nonTextStyling.get.bgColour == Some(
-                          colour,
-                          (n, e, s, w)
-                        ) =>
-                      l.pos._2 - y
-                    case _ => 0
-
-                val rectBlX = x - e - maxBounds.getWidth().toFloat
-                val rectBlY = pageHeight - y - (0.8f * font.pointSize)
+                val nextElemStretcher = 0
+                // styledContent.dropWhile(_ ne l).drop(1).headOption match
+                //   case Some(l)
+                //       if l.pos._2 > y && l.nonTextStyling.isDefined && l.nonTextStyling.get.bgColour == Some(
+                //         colour,
+                //         (n, e, s, w)
+                //       ) =>
+                //     l.pos._2 - y
+                //   case _ => 0
+                val xOffset = -e
+                val yOffset = -s - descenderHeight
+                val rectBlX = x + cos * xOffset + sin * yOffset
+                val rectBlY =
+                  pageHeight - y + (-sin) * xOffset + cos * yOffset
                 val rectHorizontalVector = rotateAboutPoint(
                   (0, 0),
                   (
-                    l.intendedWidth + e + w + 2 * maxBounds
-                      .getWidth()
-                      .toFloat,
+                    l.intendedWidth + e + w,
                     0
                   ),
-                  clockwiseRotationInRadians
+                  -clockwiseRotationInRadians
                 )
                 val rectVerticalVector = rotateAboutPoint(
                   (0, 0),
                   (
                     0,
-                    height + s + n + nextElemStretcher
+                    height + s + n
                   ),
-                  clockwiseRotationInRadians
+                  -clockwiseRotationInRadians
                 )
 
                 val bl = (rectBlX, rectBlY)

@@ -31,8 +31,11 @@ object HouseOfComplexLayout:
 
     val text = manuscript write {
       P {
+        -ParagraphStyleSetter(
+          _ withBgColour Some(Color(255, 249, 206, 255), (0, 0, 0, 0))
+        )
         set"For one thing, Hollywood films rely on sets, actors, expensive film stock, and lush effects to produce a story. "
-        set"Production value coupled with the cultural saturation of trade gossip help ensure a modicum of disbelief, thus reaffirming for the audience that no matter how moving, reviting, or terrifying a film may be, it is still only entertainment. "
+        set"Production value coupled with the cultural saturation of trade gossip help ensure a modicum of disbelief, thus reaffirming for the audience that no matter how moving, riveting, or terrifying a film may be, it is still only entertainment. "
         set"Documentaries, however, rely on interviews, inferior equipment, and virtually no effects to document real events.${SuperScript("181")} "
         set"Audiences are not allowed the safety net of disbelief and so must turn to more challenging mechanisms of interpretation which, as is sometimes the case, may lead to denial and aversion.${SuperScript("182")}"
       }
@@ -72,7 +75,7 @@ object HouseOfComplexLayout:
           _.copy(
             preventOrphans = false,
             preventWidows = false
-          ) withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
+          ) withBgColour Some(Color(255, 249, 206, 255), (0, 0, 0, 0))
         )
         set"${SuperScript("182")}"
         set"Obviously, the tradition of documentary filmmaking is a long and valuable one, especially when considering those contributions made by "
@@ -115,7 +118,7 @@ object HouseOfComplexLayout:
     val page = A4SingleColumnPageWithNumbers[CombinedElements].copy(
       size = size,
       contentAreas = List(
-        ContentTemplate((20, 60), (100, 350), 0),
+        ContentTemplate((20, 60), (100, 350), 0.1f),
         ContentTemplate((20, 440), (400, 200), 0),
         ContentTemplate((150, 360), (150, 60), Math.PI.toFloat * 1.5f),
         ContentTemplate((206, 360), (70, 170), Math.PI.toFloat * 1.5f),
