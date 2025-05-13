@@ -30,5 +30,5 @@ import druckeryn.examples.HouseOfComplexLayout
   // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)
-  // generateTabletopGameBook("Tabletop Game Book.pdf")
+  generateTabletopGameBook("Tabletop Game Book.pdf")
   HouseOfComplexLayout.generate("House of Complex Layout.pdf")

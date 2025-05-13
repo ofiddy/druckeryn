@@ -33,6 +33,7 @@ import com.lowagie.text.pdf.PdfContentByte
 import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
 import java.awt.geom.AffineTransform
 import druckeryn.documentStructure.BookElements.SvgImage
+import druckeryn.util.MathUtilities.rotateAboutPoint
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -116,6 +117,10 @@ object PdfCompiler:
           val (x, y) = l.pos
           cb.setTextMatrix(x, pageHeight - y)
 
+          var clockwiseRotationInRadians =
+            l.nonTextStyling.map(_.clockwiseRotationInRadians).getOrElse(0f)
+          if clockwiseRotationInRadians != 0 then println("WOW")
+
           if l.nonTextStyling.isDefined then
             // Coloured background
             l.nonTextStyling.get.bgColour match
@@ -174,6 +179,15 @@ object PdfCompiler:
 
                 val xOffset = contents.formatting.xPointOffset
                 val yOffset = contents.formatting.yPointOffset
+                // val (xOffset, yOffset) = rotateAboutPoint(
+                //   (0, 0),
+                //   (linearXOffset, linearYOffset),
+                //   clockwiseRotationInRadians
+                // )
+                // cb.setTextMatrix(x + xOffset, y - yOffset)
+                cb.transform(
+                  AffineTransform.getRotateInstance(clockwiseRotationInRadians)
+                )
                 cb.setTextMatrix(x + xOffset, y - yOffset)
 
                 val text =
@@ -190,7 +204,6 @@ object PdfCompiler:
                   cb.setLineWidth(0.4f)
                   cb.lineTo(x + width, y - 0.5f)
                   cb.stroke()
-
                 cb.setTextMatrix(x + width, y)
 
               case Glue(ideal, shrink, stretch) =>

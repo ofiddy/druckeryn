@@ -19,7 +19,8 @@ object HouseOfComplexLayout:
     val text = manuscript write { P { set"Wow! Got some stuff!" } }
 
     val page = A4SingleColumnPageWithNumbers[CombinedElements].copy(
-      contentAreas = List(ContentTemplate((20, 20), (300, 300), 270))
+      contentAreas =
+        List(ContentTemplate((120, 420), (300, 300), Math.PI.toFloat * 0.75f))
     )
     paginatedToPdf(
       defaultCodexSet(manuscript, CodexStyle(pageTemplate = page)),

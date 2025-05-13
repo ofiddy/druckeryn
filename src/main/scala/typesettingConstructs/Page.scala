@@ -10,6 +10,7 @@ import druckeryn.typesettingConstructs.pageConstants.PageSizes.PageSize
 object Page:
   trait Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]]
+    def getFinalDisplayContents: List[PositionedHBox[A]]
     def canFit(neededHeight: Float): Boolean
     def addLine(
         l: ContainerHBox[A],
@@ -42,7 +43,7 @@ object Page:
       contentAreas: List[ContentTemplate],
       size: PageSize = A4Portrait,
       pageContentFunc: CompletePageInspection[A] = (ps: List[Page[A]]) =>
-        (p: Page[A]) => p.getOrderedAndPositionedContent,
+        (p: Page[A]) => p.getFinalDisplayContents,
       successor: Option[() => PageTemplate[A]] = None
   ):
     override def equals(that: Any): Boolean = that match

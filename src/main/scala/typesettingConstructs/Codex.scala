@@ -250,6 +250,7 @@ object Codex:
     def rotatedAndPositionedContents: List[PositionedHBox[A]] =
       val unrotated = positionContents
       if clockwiseRotationInRadians != 0 then
+        println("ayo?")
         unrotated.map(phb =>
           val newPos =
             rotateAboutPoint(origin, phb.pos, clockwiseRotationInRadians)
@@ -312,7 +313,9 @@ object Codex:
         currentContent = ContentSegment(
           templateAreas(currentContent.length).pos,
           Nil,
-          0
+          0,
+          clockwiseRotationInRadians =
+            templateAreas(currentContent.length).clockwiseRotationInRadians
         ) :: currentContent
       )
 
@@ -331,10 +334,9 @@ object Codex:
         case _                   => 0
 
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
-      currentContent.reverse.zipWithIndex.flatMap((seg, i) =>
-        val area = templateAreas(i)
-        seg.positionContents
-      )
+      currentContent.reverse.flatMap(_.positionContents)
+    override def getFinalDisplayContents: List[PositionedHBox[A]] =
+      currentContent.reverse.flatMap(_.rotatedAndPositionedContents)
 
     def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]] =
       pageContentFunc(allPages)(this)
@@ -482,7 +484,15 @@ object Codex:
           val withNewColumn = setSegments.zipWithIndex.map((segment, i) =>
             val extantSegment = extantSegments
               .lift(i)
-              .getOrElse(ContentSegment(segment.origin, Nil, 0))
+              .getOrElse(
+                ContentSegment(
+                  segment.origin,
+                  Nil,
+                  0,
+                  clockwiseRotationInRadians =
+                    segment.clockwiseRotationInRadians
+                )
+              )
             val greatestY =
               Math.max(segment.internalHeight, extantSegment.internalHeight)
             val segmentDiff =
@@ -508,7 +518,14 @@ object Codex:
         case Nil => ???
         case a :: as =>
           new CodexPage[A](
-            List(ContentSegment(a.pos, Nil, 0)),
+            List(
+              ContentSegment(
+                a.pos,
+                Nil,
+                0,
+                clockwiseRotationInRadians = a.clockwiseRotationInRadians
+              )
+            ),
             a :: as,
             size,
             pageContentFunc,
@@ -524,7 +541,7 @@ object Codex:
         thisPage: Page[A]
       ) =>
         val (x, y) = folioCentredPos
-        val regularContent = thisPage.getOrderedAndPositionedContent
+        val regularContent = thisPage.getFinalDisplayContents
         val pageNum = pages.indexWhere(p => p eq thisPage) + 1
         val folioHBox = ContainerHBox(
           normalizeHboxes(
