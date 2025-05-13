@@ -58,13 +58,17 @@ given [O: RegnellExp, E: RegnellExp]: RegnellExp[UnaryOpExpression[O, E]] with
 case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
     symbol: O,
     left: A,
-    right: B
+    right: B,
+    encapsulated: Boolean = true
 )
 
 given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
     : RegnellExp[BinaryOpExpression[A, B, O]] with
   def toTex(e: BinaryOpExpression[A, B, O]): String =
-    s"{{${e.left.toTex}}" + " {" + e.symbol.toTex + "} " + s"{${e.right.toTex}}}"
+    s"{{${e.left.toTex}}" + " " + (if e.encapsulated then s"{${e.symbol.toTex}}"
+                                   else
+                                     e.symbol.toTex
+    ) + " " + s"{${e.right.toTex}}}"
 
 case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
     symbol: O,

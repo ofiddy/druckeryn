@@ -233,10 +233,12 @@ object Codex:
       splitByDelimiter(unboxedContents, Nil, isBreakElem)
 
   case class ContentSegment[A](
-      startY: Float,
+      origin: (Float, Float),
       contents: List[PositionedHBox[A] | Glue],
-      internalHeight: Float
+      internalHeight: Float,
+      clockwiseRotationInRadians: Float = 0
   ):
+    def startY = origin._2
     def contentHeightUsed: Float = internalHeight
     def yOfLatest: Float = startY + internalHeight
     def positionContents(
@@ -294,7 +296,7 @@ object Codex:
     def withNewArea: CodexPage[A] =
       copy(
         currentContent = ContentSegment(
-          templateAreas(currentContent.length).pos._2,
+          templateAreas(currentContent.length).pos,
           Nil,
           0
         ) :: currentContent
@@ -466,7 +468,7 @@ object Codex:
           val withNewColumn = setSegments.zipWithIndex.map((segment, i) =>
             val extantSegment = extantSegments
               .lift(i)
-              .getOrElse(ContentSegment(segment.startY, Nil, 0))
+              .getOrElse(ContentSegment(segment.origin, Nil, 0))
             val greatestY =
               Math.max(segment.internalHeight, extantSegment.internalHeight)
             val segmentDiff =
@@ -493,7 +495,7 @@ object Codex:
         case a :: as =>
           val ContentTemplate(pos, _) = a
           new CodexPage[A](
-            List(ContentSegment(pos._2, Nil, 0)),
+            List(ContentSegment(pos, Nil, 0)),
             a :: as,
             size,
             pageContentFunc,

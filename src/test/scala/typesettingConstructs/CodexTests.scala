@@ -58,7 +58,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       .copy(currentContent =
         List(
           ContentSegment(
-            10,
+            (10, 10),
             List[PositionedHBox[FormattedString | BreakElement]](
               PositionedHBox((10, 50), 290, line3, None),
               PositionedHBox((10, 30), 290, line2, None),
@@ -113,7 +113,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       .copy(currentContent =
         List(
           ContentSegment(
-            10,
+            (10, 10),
             List(
               PositionedHBox((10, 10), 290, line1, None)
             ),
@@ -125,7 +125,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       .copy(currentContent =
         List(
           ContentSegment(
-            10,
+            (10, 10),
             List(
               PositionedHBox((10, 30), 290, line2, None)
             ),
@@ -137,7 +137,7 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
       .copy(currentContent =
         List(
           ContentSegment(
-            10,
+            (10, 10),
             List(
               PositionedHBox((10, 50), 290, line3, None)
             ),

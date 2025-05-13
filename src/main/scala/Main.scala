@@ -25,7 +25,7 @@ import druckeryn.examples.generateTabletopGameBook
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  // mastersThesis.genBook("Master's Thesis.pdf", typesetter)
+  mastersThesis.genBook("Master's Thesis.pdf", typesetter)
   // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)

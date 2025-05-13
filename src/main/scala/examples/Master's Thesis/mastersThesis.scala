@@ -532,7 +532,7 @@ object mastersThesis:
       }
       // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
       -Equation.toEq(
-        (sum to infinity from (i :=: !0))((x __ i) :=: (+"π" over !2))
+        (sum to infinity from (i :=: !0))((x __ i) :=: (+"π" over (!2)))
       )
 
       P {

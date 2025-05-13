@@ -298,7 +298,7 @@ object TexPredefinedExpressions:
     infix def <--[E2: RegnellExp](e2: E2) = BinaryOpExpression(`(<--)`, e, e2)
     infix def leftSingleArrowLong[E2: RegnellExp](e2: E2) = e <-- e2
 
-    infix def over[E2: RegnellExp](e2: E2) = BinaryOpExpression(+"\\over", e, e2)
+    infix def over[E2: RegnellExp](e2: E2) = BinaryOpExpression(+"\\over", e, e2, false)
 
     infix def ^[E2: RegnellExp](e2: E2) = SuperAndSubscriptedExpression(e, e2, EmptyExpression())
     infix def __[E2: RegnellExp](e2: E2) = SuperAndSubscriptedExpression(e, EmptyExpression(), e2)
