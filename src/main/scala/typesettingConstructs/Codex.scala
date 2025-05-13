@@ -70,6 +70,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.documentStructure.BookElements.TableStyling
 import druckeryn.documentStructure.BookElements.DefaultTableStyling
 import druckeryn.maths.TexPredefinedSymbols.max
+import druckeryn.util.MathUtilities.rotateAboutPoint
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -241,15 +242,28 @@ object Codex:
     def startY = origin._2
     def contentHeightUsed: Float = internalHeight
     def yOfLatest: Float = startY + internalHeight
-    def positionContents(
-        startX: Float,
-        startY: Float,
-        width: Float
-    ): List[PositionedHBox[A]] =
+    def positionContents: List[PositionedHBox[A]] =
       var y = startY
       contents.reverse.collect { case p: PositionedHBox[?] =>
         p.asInstanceOf[PositionedHBox[A]]
       }
+    def rotatedAndPositionedContents: List[PositionedHBox[A]] =
+      val unrotated = positionContents
+      if clockwiseRotationInRadians != 0 then
+        unrotated.map(phb =>
+          val newPos =
+            rotateAboutPoint(origin, phb.pos, clockwiseRotationInRadians)
+          phb.copy(
+            pos = newPos,
+            nonTextStyling = Some(
+              phb.nonTextStyling
+                .getOrElse(ParagraphDefaultStyling)
+                .copy(clockwiseRotationInRadians = clockwiseRotationInRadians)
+            )
+          )
+        )
+      else unrotated
+
     def addLine(l: PositionedHBox[A]) =
       val spaceGap = l.pos._2 - (startY + contentHeightUsed + l.contents.height)
       val newInternalHeight = l.pos._2 - startY
@@ -319,7 +333,7 @@ object Codex:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]] =
       currentContent.reverse.zipWithIndex.flatMap((seg, i) =>
         val area = templateAreas(i)
-        seg.positionContents(area.pos._1, area.pos._2, area.size._2)
+        seg.positionContents
       )
 
     def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]] =

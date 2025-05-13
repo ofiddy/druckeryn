@@ -33,7 +33,8 @@ case class ParagraphStyling(
     indentationScheme: IndentationFunc = firstLineLeftIndent(12),
     preventWidows: Boolean = true,
     preventOrphans: Boolean = true,
-    bgColour: Option[(Color, PaddingNESW)] = None
+    bgColour: Option[(Color, PaddingNESW)] = None,
+    clockwiseRotationInRadians: Float = 0
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
