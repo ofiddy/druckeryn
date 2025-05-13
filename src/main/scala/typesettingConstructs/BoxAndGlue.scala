@@ -170,10 +170,11 @@ object BoxAndGlue:
     // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
     // and kerning should those be across penalties. In addition, re-glyphing will be needed in
     // the final render - which should restore these artifacts.
+    val SPLIT_AND_INCLUDE_HYPHEN = "(?<=(-|/))"
     val wordFragments =
       w.getSubStrings(hyphenPoints)
-      // .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
-      // .map(_.mkString)
+        .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
+        .map(_.mkString)
     val subBoxes =
       wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
     val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
@@ -216,7 +217,7 @@ object BoxAndGlue:
     hs match
       case (p @ (PrimitiveHBox(_, _, _, FormattedString(t, _)))) :: hs
           if SPLITTABLE_CHARS.contains(t.last) =>
-        p :: Penalty[A](20, false, None) :: hs
+        p :: Penalty[A](10, false, None) :: intersperseHBoxesWithPenalties(hs)
 
       case h1 :: h2 :: hs2 =>
         h1 :: Penalty[A](
@@ -415,7 +416,11 @@ object BoxAndGlue:
                   l :+ insertionHBox
                 case Some(Glue(_, _, _))    => l.dropRight(1)
                 case Some(Penalty(_, _, _)) => l.dropRight(1)
-                case _                      => l
+                case None =>
+                  logger(
+                    s"Failed to find any breakpoints to set line $paragraph"
+                  ); l
+                case _ => l
             )
             .zipWithIndex
             .map((l, i) => paragraphStyle.indentationScheme[A](i, l))
