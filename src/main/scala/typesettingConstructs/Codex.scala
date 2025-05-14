@@ -420,7 +420,7 @@ object Codex:
     ): Either[CodexPage[A], Error] =
       if (getSpaceRemainingInHotSegment >= neededHeight) then
         val postShape =
-          if nonTextStyling.isDefined
+          if nonTextStyling.isDefined && hasGraphics(nonTextStyling.get)
           then
             val defStyle = nonTextStyling.get
             val width =
@@ -509,6 +509,8 @@ object Codex:
             )
       GraphicsFunc(lastFunc)
 
+    def hasGraphics(style: ParagraphStyling): Boolean = style.bgColour.isDefined
+
     def addVerticalSpace(
         space: Float,
         style: Option[ParagraphStyling]
@@ -516,7 +518,7 @@ object Codex:
       if space == 0 then Left(this)
       else if (getSpaceRemainingInHotSegment >= space) then
         val postShape =
-          if style.isDefined
+          if style.isDefined && hasGraphics(style.get)
           then
             val defStyle = style.get
             val width =
