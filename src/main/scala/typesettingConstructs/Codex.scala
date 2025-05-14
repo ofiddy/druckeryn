@@ -589,8 +589,6 @@ object Codex:
                   pbox.contents.height,
                   true
                 )
-              // val requiresNewArea =
-              //   added.contentHeightUsed > getNearestTemplate.size._2
               val newPage =
                 if requiresNewArea then page.withNewArea else page
               newPage.copy(currentContent =
