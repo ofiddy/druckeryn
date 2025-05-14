@@ -10,6 +10,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
 import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
 import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object DslAdditions:
   extension [A](q: Queue[VBoxElem[A]])
@@ -37,4 +38,6 @@ object DslAdditions:
       else internalQueue
     def withNoSpaceAfter = internalQueue
     infix def withSpaceAfter(space: Glue): Queue[VBoxElem[A]] =
-      if willAddSkip then internalQueue enqueue space else internalQueue
+      if willAddSkip && (space != VerticalSpace(0)) then
+        internalQueue enqueue space
+      else internalQueue
