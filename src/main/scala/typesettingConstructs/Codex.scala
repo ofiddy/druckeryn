@@ -399,6 +399,37 @@ object Codex:
         nonTextStyling: Option[ParagraphStyling] = None
     ): Either[CodexPage[A], Error] =
       if (getSpaceRemainingInHotSegment >= neededHeight) then
+        val postShape =
+          if nonTextStyling.isDefined
+          then
+            val defStyle = nonTextStyling.get
+            val width =
+              getNearestTemplate.size._1 - defStyle.marginLeft - defStyle.marginRight
+            val height = neededHeight
+            val yOrigin = getCurrentArea.yOfLatest + height
+            val xOrigin = getNearestTemplate.pos._1 + defStyle.marginLeft
+            val func =
+              getGraphicsFunc(xOrigin, yOrigin, width, height, defStyle)
+
+            currentContent.head
+              .addFloatingShape(
+                PositionedHBox(
+                  (xOrigin, yOrigin),
+                  width,
+                  ContainerHBox(
+                    List(
+                      PrimitiveHBox[GraphicsFunc](
+                        height,
+                        width,
+                        0,
+                        func
+                      )
+                    )
+                  ),
+                  nonTextStyling
+                )
+              )
+          else currentContent.head
         val box = PositionedHBox(
           (
             getNearestTemplate.pos._1 + leftMargin,
@@ -410,7 +441,7 @@ object Codex:
         )
         Left(
           copy(currentContent =
-            currentContent.head
+            postShape
               .addLine(box) :: currentContent.tail
           )
         )
@@ -465,7 +496,6 @@ object Codex:
             val height = space
             val yOrigin = getCurrentArea.yOfLatest + space
             val xOrigin = getNearestTemplate.pos._1 + defStyle.marginLeft
-
             val func =
               getGraphicsFunc(xOrigin, yOrigin, width, height, defStyle)
 
