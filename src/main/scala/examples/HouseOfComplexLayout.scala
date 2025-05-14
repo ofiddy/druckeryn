@@ -31,9 +31,6 @@ object HouseOfComplexLayout:
 
     val text = manuscript write {
       P {
-        -ParagraphStyleSetter(
-          _ withBgColour Some(Color(255, 249, 206, 255), (0, 0, 0, 0))
-        )
         set"For one thing, Hollywood films rely on sets, actors, expensive film stock, and lush effects to produce a story. "
         set"Production value coupled with the cultural saturation of trade gossip help ensure a modicum of disbelief, thus reaffirming for the audience that no matter how moving, riveting, or terrifying a film may be, it is still only entertainment. "
         set"Documentaries, however, rely on interviews, inferior equipment, and virtually no effects to document real events.${SuperScript("181")} "
@@ -75,7 +72,7 @@ object HouseOfComplexLayout:
           _.copy(
             preventOrphans = false,
             preventWidows = false
-          ) withBgColour Some(Color(255, 249, 206, 255), (0, 0, 0, 0))
+          )
         )
         set"${SuperScript("182")}"
         set"Obviously, the tradition of documentary filmmaking is a long and valuable one, especially when considering those contributions made by "

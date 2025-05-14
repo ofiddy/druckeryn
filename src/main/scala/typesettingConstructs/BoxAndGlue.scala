@@ -161,24 +161,27 @@ object BoxAndGlue:
   ): HBox[A] =
     Hyphenator.setHyphenDir("hyphendir")
     val FormattedString(w, f) = s
-    given Font = f.font
-    val hyphenator = new Hyphenator("en", "GB", 2, 2);
-    val hyphenPoints = hyphenator.hyphenate(w) match
-      case null => Nil
-      case h: Hyphenation =>
-        (0 :: (h.getHyphenationPoints().toList)) :+ w.length()
-    // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
-    // and kerning should those be across penalties. In addition, re-glyphing will be needed in
-    // the final render - which should restore these artifacts.
-    val SPLIT_AND_INCLUDE_HYPHEN = "(?<=(-|/))"
-    val wordFragments =
-      w.getSubStrings(hyphenPoints)
-        .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
-        .map(_.mkString)
-    val subBoxes =
-      wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
-    val penaltiesApplied = intersperseHBoxesWithPenalties(subBoxes)
-    ContainerHBox(if w.isEmpty then Nil else penaltiesApplied)
+    ContainerHBox(
+      if w.isEmpty then Nil
+      else
+        given Font = f.font
+        val hyphenator = new Hyphenator("en", "GB", 2, 2);
+        val hyphenPoints = hyphenator.hyphenate(w) match
+          case null => Nil
+          case h: Hyphenation =>
+            (0 :: (h.getHyphenationPoints().toList)) :+ w.length()
+        // Taking a word-fragment approach means the measurements will be slightly off w.r.t. ligatures
+        // and kerning should those be across penalties. In addition, re-glyphing will be needed in
+        // the final render - which should restore these artifacts.
+        val SPLIT_AND_INCLUDE_HYPHEN = "(?<=(-|/))"
+        val wordFragments =
+          w.getSubStrings(hyphenPoints)
+            .flatMap(s => s.split((SPLIT_AND_INCLUDE_HYPHEN)))
+            .map(_.mkString)
+        val subBoxes =
+          wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
+        intersperseHBoxesWithPenalties(subBoxes)
+    )
 
   def wordFragmentToHBox[A >: FormattedString](
       s: FormattedString
