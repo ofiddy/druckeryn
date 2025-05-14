@@ -293,17 +293,14 @@ object PdfCompiler:
                     depth,
                     contents: GraphicsFunc
                   ) =>
-                println(s"Interpreting graphics! ${c}")
                 val x = cbu.getXTLM()
                 val y = cbu.getYTLM()
-                val tp = cbu.createTemplate(width, height)
-                val g2d = tp.createGraphics(width, height)
+                val tp = cbu.createTemplate(pageWidth, pageHeight)
+                val g2d = tp.createGraphics(pageWidth, pageHeight)
+                // g2d.rotate(clockwiseRotationInRadians, x, y + height)
                 contents.f(g2d)
                 g2d.dispose()
-                println(pageHeight)
-                println(pageHeight - l.pos._2)
-                println(y)
-                cbu.addTemplate(tp, cos, -sin, sin, cos, x, y)
+                cbu.addTemplate(tp, 0, 0)
 
               case a if supplementalFunc.isDefinedAt(a) =>
                 supplementalFunc(a)(

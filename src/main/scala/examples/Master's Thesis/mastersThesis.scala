@@ -199,7 +199,7 @@ object mastersThesis:
       }
       P {
         -ParagraphStyleSetter(
-          _ withBgColour Some(Color(255, 249, 206, 255), (100, 5, 100, 5))
+          _ withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
         )
         -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "

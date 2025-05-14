@@ -274,16 +274,36 @@ object Codex:
         p.asInstanceOf[PositionedHBox[A | GraphicsFunc]]
       }
       if clockwiseRotationInRadians != 0 then
-        unrotated.map(phb =>
-          phb match
+        unrotated.map(phb1 =>
+          val phb = phb1 match
             case PositionedHBox(
                   _,
-                  _,
-                  ContainerHBox(List(GraphicsFunc(_))),
+                  i,
+                  ContainerHBox(
+                    List(PrimitiveHBox(h, w, d, GraphicsFunc(f)))
+                  ),
                   _
-                ) =>
-              println("Goodstuff")
-            case _ =>
+                ) if clockwiseRotationInRadians != 0 =>
+              phb1.copy(contents =
+                ContainerHBox(
+                  List(
+                    PrimitiveHBox(
+                      h,
+                      w,
+                      d,
+                      GraphicsFunc((g) => {
+                        g.rotate(
+                          clockwiseRotationInRadians,
+                          origin._1,
+                          origin._2
+                        ); f(g)
+                      })
+                    )
+                  )
+                )
+              )
+            case _ => phb1
+
           val newPos =
             rotateAboutPoint(origin, phb.pos, clockwiseRotationInRadians)
           phb.copy(
@@ -471,19 +491,18 @@ object Codex:
         style: ParagraphStyling,
         rotation: Float
     ): GraphicsFunc =
-      val baseGraphicsFunc = (g: Graphics2D) => () // (g.rotate(rotation))
+      val baseGraphicsFunc = (g: Graphics2D) => ()
+      // (g.rotate(rotation, xOrigin, yOrigin - height))
       val lastFunc = style.bgColour match
         case None => baseGraphicsFunc
         case Some((col, (n, e, s, w))) =>
           (g: Graphics2D) =>
             baseGraphicsFunc(g)
             g.setColor(col)
-            println(col)
-            println(yOrigin)
             g.fill(
               Rectangle2D.Float(
-                -w,
-                -s,
+                xOrigin - w,
+                yOrigin - height - n,
                 width + e + w,
                 height + n + s
               )

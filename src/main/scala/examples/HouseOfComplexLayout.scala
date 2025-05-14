@@ -32,7 +32,7 @@ object HouseOfComplexLayout:
     val text = manuscript write {
       P {
         -ParagraphStyleSetter(
-          _ withBgColour (Some((Color(255, 0, 0), (0, 0, 0, 0))))
+          _ withBgColour (Some((Color(255, 0, 0), (-4, 0, 10, 0))))
         )
         set"For one thing, Hollywood films rely on sets, actors, expensive film stock, and lush effects to produce a story. "
         set"Production value coupled with the cultural saturation of trade gossip help ensure a modicum of disbelief, thus reaffirming for the audience that no matter how moving, riveting, or terrifying a film may be, it is still only entertainment. "
