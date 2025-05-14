@@ -59,7 +59,7 @@ case class PageSetup(
     val withoutFolios = asEmptyTemplate[A]
     val pageDisplayFunc: CompletePageInspection[A] = folio match
       case None =>
-        (ps: List[Page[A]]) => (p: Page[A]) => p.getOrderedAndPositionedContent
+        (ps: List[Page[A]]) => (p: Page[A]) => p.getFinalDisplayContents
       case Some((x, y), rsf) => withFolio((x, y), rsf)
 
     withoutFolios.copy(

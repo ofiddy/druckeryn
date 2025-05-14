@@ -34,6 +34,8 @@ import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
 import java.awt.geom.AffineTransform
 import druckeryn.documentStructure.BookElements.SvgImage
 import druckeryn.util.MathUtilities.rotateAboutPoint
+import java.awt.Shape
+import druckeryn.typesettingConstructs.Codex.GraphicsFunc
 
 object PdfCompiler:
   def paragraphedToPdf(pagesize: Rectangle)(
@@ -89,7 +91,8 @@ object PdfCompiler:
   def paginatedToPdf[A <: AnyRef](
       document: Paginated[A],
       filepath: String,
-      supplementalFunc: SupplementalSettingFunc[A] = PartialFunction.empty
+      supplementalFunc: SupplementalSettingFunc[A | GraphicsFunc] =
+        PartialFunction.empty
   ) =
     val outputDoc = Document()
     if !LayoutProcessor.isEnabled then LayoutProcessor.enableKernLiga()
@@ -125,74 +128,74 @@ object PdfCompiler:
           cb.setTextMatrix(cos, -sin, sin, cos, x, pageHeight - y)
           cbu.setTextMatrix(cos, -sin, sin, cos, x, pageHeight - y)
 
-          if l.nonTextStyling.isDefined then
-            // Coloured background
-            l.nonTextStyling.get.bgColour match
-              case Some(colour, (n, e, s, w)) =>
-                val height = l.contents.height
-                val sizedTransform = new AffineTransform()
-                val font = l.nonTextStyling.get.formatting.font
-                sizedTransform.setToScale(font.pointSize, font.pointSize)
-                val descenderHeight =
-                  l.nonTextStyling.get.formatting.font.getAwtFont
-                    .getLineMetrics(
-                      "q",
-                      new FontRenderContext(sizedTransform, true, true)
-                    )
-                    .getDescent() * font.pointSize
+          // if l.nonTextStyling.isDefined then
+          //   // Coloured background
+          //   l.nonTextStyling.get.bgColour match
+          //     case Some(colour, (n, e, s, w)) =>
+          //       val height = l.contents.height
+          //       val sizedTransform = new AffineTransform()
+          //       val font = l.nonTextStyling.get.formatting.font
+          //       sizedTransform.setToScale(font.pointSize, font.pointSize)
+          //       val descenderHeight =
+          //         l.nonTextStyling.get.formatting.font.getAwtFont
+          //           .getLineMetrics(
+          //             "q",
+          //             new FontRenderContext(sizedTransform, true, true)
+          //           )
+          //           .getDescent() * font.pointSize
 
-                val nextElemStretcher = 0
-                // styledContent.dropWhile(_ ne l).drop(1).headOption match
-                //   case Some(l)
-                //       if l.pos._2 > y && l.nonTextStyling.isDefined && l.nonTextStyling.get.bgColour == Some(
-                //         colour,
-                //         (n, e, s, w)
-                //       ) =>
-                //     l.pos._2 - y
-                //   case _ => 0
-                val xOffset = -e
-                val yOffset = -s - descenderHeight
-                val rectBlX = x + cos * xOffset + sin * yOffset
-                val rectBlY =
-                  pageHeight - y + (-sin) * xOffset + cos * yOffset
-                val rectHorizontalVector = rotateAboutPoint(
-                  (0, 0),
-                  (
-                    l.intendedWidth + e + w,
-                    0
-                  ),
-                  -clockwiseRotationInRadians
-                )
-                val rectVerticalVector = rotateAboutPoint(
-                  (0, 0),
-                  (
-                    0,
-                    height + s + n
-                  ),
-                  -clockwiseRotationInRadians
-                )
+          //       val nextElemStretcher = 0
+          //       // styledContent.dropWhile(_ ne l).drop(1).headOption match
+          //       //   case Some(l)
+          //       //       if l.pos._2 > y && l.nonTextStyling.isDefined && l.nonTextStyling.get.bgColour == Some(
+          //       //         colour,
+          //       //         (n, e, s, w)
+          //       //       ) =>
+          //       //     l.pos._2 - y
+          //       //   case _ => 0
+          //       val xOffset = -e
+          //       val yOffset = -s - descenderHeight
+          //       val rectBlX = x + cos * xOffset + sin * yOffset
+          //       val rectBlY =
+          //         pageHeight - y + (-sin) * xOffset + cos * yOffset
+          //       val rectHorizontalVector = rotateAboutPoint(
+          //         (0, 0),
+          //         (
+          //           l.intendedWidth + e + w,
+          //           0
+          //         ),
+          //         -clockwiseRotationInRadians
+          //       )
+          //       val rectVerticalVector = rotateAboutPoint(
+          //         (0, 0),
+          //         (
+          //           0,
+          //           height + s + n
+          //         ),
+          //         -clockwiseRotationInRadians
+          //       )
 
-                val bl = (rectBlX, rectBlY)
-                val tl =
-                  (bl._1 + rectVerticalVector._1, bl._2 + rectVerticalVector._2)
-                val tr = (
-                  tl._1 + rectHorizontalVector._1,
-                  tl._2 + rectHorizontalVector._2
-                )
-                val br =
-                  (
-                    bl._1 + rectHorizontalVector._1,
-                    bl._2 + rectHorizontalVector._2
-                  )
-                cbu.moveTo(tl._1, tl._2)
-                cbu.lineTo(tr._1, tr._2)
-                cbu.lineTo(br._1, br._2)
-                cbu.lineTo(bl._1, bl._2)
-                cbu.closePath()
+          //       val bl = (rectBlX, rectBlY)
+          //       val tl =
+          //         (bl._1 + rectVerticalVector._1, bl._2 + rectVerticalVector._2)
+          //       val tr = (
+          //         tl._1 + rectHorizontalVector._1,
+          //         tl._2 + rectHorizontalVector._2
+          //       )
+          //       val br =
+          //         (
+          //           bl._1 + rectHorizontalVector._1,
+          //           bl._2 + rectHorizontalVector._2
+          //         )
+          //       cbu.moveTo(tl._1, tl._2)
+          //       cbu.lineTo(tr._1, tr._2)
+          //       cbu.lineTo(br._1, br._2)
+          //       cbu.lineTo(bl._1, bl._2)
+          //       cbu.closePath()
 
-                cbu.setColorFill(colour)
-                cbu.fill()
-              case None =>
+          //       cbu.setColorFill(colour)
+          //       cbu.fill()
+          //     case None =>
 
           l.contents.flattenedContents.foreach(c =>
             c match
@@ -283,6 +286,20 @@ object PdfCompiler:
                 ) // , ViewBox(0, 0, x + width, y + height))
                 g2d.dispose()
                 cb.addTemplate(tp, x, y)
+
+              case PrimitiveHBox(
+                    height,
+                    width,
+                    depth,
+                    contents: GraphicsFunc
+                  ) =>
+                println("Interpreting graphics!")
+                val x = cb.getXTLM()
+                val y = cb.getYTLM()
+                val tp = cb.createTemplate(width, height)
+                val g2d = tp.createGraphics(width, height)
+                contents.f(g2d)
+                g2d.dispose()
 
               case a if supplementalFunc.isDefinedAt(a) =>
                 supplementalFunc(a)(

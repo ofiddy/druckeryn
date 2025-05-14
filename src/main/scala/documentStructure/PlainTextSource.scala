@@ -60,6 +60,7 @@ import druckeryn.typesettingConstructs.InspectionElements.StringInspector
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.documentStructure.RichText.<#
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object PlainTextSource:
   type Elements = BreakElement | String | StringInspector | Track |
@@ -86,13 +87,16 @@ object PlainTextSource:
       x match
 
         case BreakElement(size) =>
-          given ParagraphStyling = wh.getCodexWriteHead.paragraphStyling
+          given ps: ParagraphStyling = wh.getCodexWriteHead.paragraphStyling
           wh updatingSetting (_ addingParagraph (wh.unfinishedParagraph :+ PrimitiveHBox(
             0,
             0,
             0,
             BreakElement(size)
-          )) withSpaceAfter size) startingNewParagraphWith Nil
+          )) withSpaceAfter VerticalSpace(
+            size,
+            Some(ps)
+          )) startingNewParagraphWith Nil
 
         case (s: String) =>
           wh :++ (s <# wh.getCodexWriteHead.paragraphStyling.formatting)

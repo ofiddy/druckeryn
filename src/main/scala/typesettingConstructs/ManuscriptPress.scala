@@ -456,7 +456,7 @@ def defaultFillPagesFromLines[
         // And if it does, just add a spacing
         case p :: ps =>
           val usedShrink = Math.min(p.getCurrentSpacing, shrink)
-          p.addVerticalSpace(i - usedShrink + stretch) match
+          p.addVerticalSpace(i - usedShrink + stretch, g.format) match
             case Right(_) =>
               writeHead.logError(s"Failed to insert space ${i}"); Nil
             case Left(p) =>
@@ -464,7 +464,7 @@ def defaultFillPagesFromLines[
               then // Indicating a new section has been started
                 defaultFillPagesFromLines(
                   writeHead,
-                  Glue(i, 0, 0) +: ls,
+                  Glue(i, 0, 0)(g.format) +: ls,
                   p :: ps
                 )
               else defaultFillPagesFromLines(writeHead, ls, p :: ps)

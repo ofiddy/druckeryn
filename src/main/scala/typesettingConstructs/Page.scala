@@ -6,11 +6,12 @@ import druckeryn.typesettingConstructs.Codex.CodexPage
 import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.PageSize
+import druckeryn.typesettingConstructs.Codex.GraphicsFunc
 
 object Page:
   trait Page[A]:
     def getOrderedAndPositionedContent: List[PositionedHBox[A]]
-    def getFinalDisplayContents: List[PositionedHBox[A]]
+    def getFinalDisplayContents: List[PositionedHBox[A | GraphicsFunc]]
     def canFit(neededHeight: Float): Boolean
     def addLine(
         l: ContainerHBox[A],
@@ -19,7 +20,10 @@ object Page:
         rightMargin: Float = 0,
         nonTextStyling: Option[ParagraphStyling] = None
     ): Either[Page[A], Error]
-    def addVerticalSpace(space: Float): Either[Page[A], Error]
+    def addVerticalSpace(
+        space: Float,
+        style: Option[ParagraphStyling] = None
+    ): Either[Page[A], Error]
     def getCurrentSpacing: Float
     def sizeInPoints: (Float, Float)
     def generateSuccessor: Page[A]
@@ -27,7 +31,9 @@ object Page:
         candidateHeights: List[Float],
         consideredHeight: Float
     ): Float
-    def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A]]
+    def getStyledContent(
+        allPages: List[Page[A]]
+    ): List[PositionedHBox[A | GraphicsFunc]]
     infix def isBrokenPostPageOf(p: Page[A]): Boolean
     def addColumnContents(
         pHboxes: List[PositionedHBox[A]],
@@ -36,7 +42,7 @@ object Page:
     def finishTableRow: Page[A]
 
   type CompletePageInspection[A] = List[Page[A]] => Page[A] => List[
-    PositionedHBox[A]
+    PositionedHBox[A | GraphicsFunc]
   ]
 
   final case class PageTemplate[A](

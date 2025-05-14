@@ -39,8 +39,9 @@ object BoxAndGlue:
     override def prettyPrint = contents.toString()
   // override def toString(): String = contents.toString()
 
-  case class Glue(ideal: Float, shrink: Float, stretch: Float)
-      extends HBoxElem
+  case class Glue(ideal: Float, shrink: Float, stretch: Float)(
+      val format: Option[ParagraphStyling] = None
+  ) extends HBoxElem
       with VBoxElem:
     // override def toString(): String = " "
     def +(g: Glue): Glue = Glue(
@@ -49,6 +50,12 @@ object BoxAndGlue:
       this.stretch + g.stretch
     )
     override def prettyPrint = " "
+    infix def withStyle(style: ParagraphStyling) =
+      this.copy()(format = Some(style))
+
+  object Glue:
+    def apply(ideal: Float, shrink: Float, stretch: Float): Glue =
+      Glue(ideal, shrink, stretch)(None)
 
   case class Penalty[A](
       value: Int,
@@ -154,6 +161,8 @@ object BoxAndGlue:
   def SectionBreak = Glue(0, 0, Integer.MAX_VALUE)
   def EmptyGlue = Glue(0, 0, 0)
   def VerticalSpace(space: Float) = Glue(space, 0, 0)
+  def VerticalSpace(space: Float, style: Option[ParagraphStyling]) =
+    Glue(space, 0, 0)(style)
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   def wordToHBox[A >: FormattedString](

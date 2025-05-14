@@ -81,6 +81,7 @@ import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.util.SettableOnce
 import druckeryn.typesettingConstructs.TableRowStyling
 import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object BookManuscript:
 
@@ -346,7 +347,10 @@ object BookManuscript:
             if writeHead.unfinishedParagraph.isEmpty then Nil
             else
               writeHead.unfinishedParagraph :+ ghostElement(BreakElement(size))
-          writeHead updatingSetting (_ addingParagraph ps withSpaceAfter style.interParagraphSkip) startingNewParagraphWith Nil
+          writeHead updatingSetting (_ addingParagraph ps withSpaceAfter VerticalSpace(
+            style.interParagraphSkip,
+            Some(style)
+          )) startingNewParagraphWith Nil
 
         case s: String =>
           writeHead addingElements (s <# writeHead.currentFormatting)
@@ -398,7 +402,10 @@ object BookManuscript:
               lb.depths,
               style.formatting
             )
-          writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter style.interParagraphSkip) startingNewParagraphWith (bulletAndGlues.flattenedContents)
+          writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpace(
+            style.interParagraphSkip,
+            Some(style)
+          )) startingNewParagraphWith (bulletAndGlues.flattenedContents)
 
         case bib: Bibliography =>
           val overall = writeHead.setContents
@@ -465,7 +472,7 @@ object BookManuscript:
               )
             ),
             summon[ParagraphStyling]
-          )) :# imgStyle.spaceAfter) startingNewParagraphWith Nil
+          )) :# (imgStyle.spaceAfter withStyle pStyle)) startingNewParagraphWith Nil
 
         case e: Elements =>
           druckeryn.documentStructure.PlainTextSource
@@ -479,7 +486,7 @@ object BookManuscript:
           val wh = sections.foldLeft(
             writeHead
           )((wh, section) => style.stylingFunc(wh, section))
-          wh :# SectionBreak
+          wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
       manuWriteHead: ManuscriptToCodexWriteHead[A],

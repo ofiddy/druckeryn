@@ -57,6 +57,7 @@ import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.documentStructure.BookElements.Table
 import druckeryn.documentStructure.BookElements.Row
+import druckeryn.typesettingConstructs.Codex.GraphicsFunc
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -193,29 +194,6 @@ def generateTabletopGameBook(path: String) =
           preLine,
           ImageFromSVG("images/straight_line.svg")
         ))
-
-  val pageTemp = A4DoubleColumnPageWithNumbers.copy(pageContentFunc =
-    (ps: List[Page[BookElems]]) =>
-      (p: Page[BookElems]) =>
-        PositionedHBox(
-          (0, A4Portrait._2),
-          A4Portrait._1,
-          ContainerHBox(
-            List(
-              PrimitiveHBox(
-                A4Portrait._2,
-                A4Portrait._1,
-                0,
-                Image(
-                  com.lowagie.text.Image.getInstance("images/pageBG.jpg"),
-                  Nil
-                )
-              )
-            )
-          ),
-          None
-        ) +: A4DoubleColumnPageWithNumbers.pageContentFunc(ps)(p)
-  )
 
   def withBg(pt: PageTemplate[BookElems]): PageTemplate[BookElems] =
     pt.copy(pageContentFunc =
