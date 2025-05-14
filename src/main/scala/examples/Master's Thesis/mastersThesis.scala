@@ -199,7 +199,7 @@ object mastersThesis:
       }
       P {
         -ParagraphStyleSetter(
-          _ withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
+          _ withBgColour Some(Color(255, 249, 206, 255), (100, 5, 100, 5))
         )
         -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
@@ -224,7 +224,7 @@ object mastersThesis:
         -"Other typesetting tasks such as replacing character sequences with appropriate ligatures have been documented for decades, and are similarly not new."
       }
       P {
-        -"Instead, "; Druckeryn;
+        -"Instead, "; -Druckeryn;
         -" seeks to advance the possibilities in a typesetting system's ";
         -em("usability"); -" and "; -em("extensibility"); -". "
 

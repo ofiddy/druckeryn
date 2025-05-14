@@ -236,7 +236,11 @@ object Codex:
         case _               => false
       splitByDelimiter(unboxedContents, Nil, isBreakElem)
 
-  case class GraphicsFunc(f: Graphics2D => Unit)
+  case class GraphicsFunc(f: Graphics2D => Unit):
+    override def equals(that: Any): Boolean = that match
+      case GraphicsFunc(f) => true
+      case _               => false
+    override def hashCode(): Int = "function".hashCode()
 
   case class ContentSegment[A](
       origin: (Float, Float),
@@ -271,6 +275,15 @@ object Codex:
       }
       if clockwiseRotationInRadians != 0 then
         unrotated.map(phb =>
+          phb match
+            case PositionedHBox(
+                  _,
+                  _,
+                  ContainerHBox(List(GraphicsFunc(_))),
+                  _
+                ) =>
+              println("Goodstuff")
+            case _ =>
           val newPos =
             rotateAboutPoint(origin, phb.pos, clockwiseRotationInRadians)
           phb.copy(
@@ -363,7 +376,9 @@ object Codex:
         : List[PositionedHBox[A | GraphicsFunc]] =
       currentContent.reverse.flatMap(_.rotatedAndPositionedContents)
 
-    def getStyledContent(allPages: List[Page[A]]): List[PositionedHBox[A | GraphicsFunc]] =
+    def getStyledContent(
+        allPages: List[Page[A]]
+    ): List[PositionedHBox[A | GraphicsFunc]] =
       pageContentFunc(allPages)(this)
 
     def canFit(neededHeight: Float): Boolean = canFit(neededHeight, false)
@@ -384,7 +399,6 @@ object Codex:
         nonTextStyling: Option[ParagraphStyling] = None
     ): Either[CodexPage[A], Error] =
       if (getSpaceRemainingInHotSegment >= neededHeight) then
-        // TODO Watch how height works
         val box = PositionedHBox(
           (
             getNearestTemplate.pos._1 + leftMargin,
@@ -411,31 +425,52 @@ object Codex:
         )
       else Right(Error("No space remaining to add line to page"))
 
+    def getGraphicsFunc(
+        xOrigin: Float,
+        yOrigin: Float,
+        width: Float,
+        height: Float,
+        style: ParagraphStyling
+    ): GraphicsFunc =
+      val emptyGraphicsFunc = (_: Graphics2D) => ()
+      val lastFunc = style.bgColour match
+        case None => emptyGraphicsFunc
+        case Some((col, (n, e, s, w))) =>
+          (g: Graphics2D) =>
+            g.setColor(col)
+            println(col)
+            println(yOrigin)
+            g.fill(
+              Rectangle2D.Float(
+                -w,
+                0,
+                width + e + w,
+                height + n + s
+              )
+            )
+      GraphicsFunc(lastFunc)
+
     def addVerticalSpace(
         space: Float,
         style: Option[ParagraphStyling]
     ): Either[CodexPage[A], Error] =
       if space == 0 then Left(this)
       else if (getSpaceRemainingInHotSegment >= space) then
-        val postShape = if style.isDefined then
-          val defStyle = style.get
-          val width =
-            getNearestTemplate.size._1 - defStyle.marginLeft - defStyle.marginRight
-          val height = space
-          val yOrigin = getCurrentArea.yOfLatest + space
-          val xOrigin = getNearestTemplate.pos._1 + defStyle.marginLeft
+        val postShape =
+          if style.isDefined
+          then
+            val defStyle = style.get
+            val width =
+              getNearestTemplate.size._1 - defStyle.marginLeft - defStyle.marginRight
+            val height = space
+            val yOrigin = getCurrentArea.yOfLatest + space
+            val xOrigin = getNearestTemplate.pos._1 + defStyle.marginLeft
 
-          val emptyGraphicsFunc = (_: Graphics2D) => ()
-          val bgFunc = defStyle.bgColour match
-            case None => emptyGraphicsFunc
-            case Some((col, nesw)) =>
-              (g: Graphics2D) =>
-                g.setColor(col)
-                g.draw(Rectangle2D.Float(xOrigin, yOrigin, width, height))
+            val func =
+              getGraphicsFunc(xOrigin, yOrigin, width, height, defStyle)
 
-          val current = defStyle.bgColour
-            .map((col, nesw) =>
-              currentContent.head.addFloatingShape(
+            currentContent.head
+              .addFloatingShape(
                 PositionedHBox(
                   (xOrigin, yOrigin),
                   width,
@@ -445,19 +480,17 @@ object Codex:
                         height,
                         width,
                         0,
-                        GraphicsFunc(bgFunc)
+                        func
                       )
                     )
                   ),
                   style
                 )
               )
-            )
-            .getOrElse(currentContent.head)
-        else currentContent.head
+          else currentContent.head
         Left(
           copy(currentContent =
-            currentContent.head
+            postShape
               .addSpace(space) :: currentContent.tail
           )
         )
@@ -612,7 +645,9 @@ object Codex:
         val folioHBox = ContainerHBox(
           normalizeHboxes(
             List(
-              wordToHBox[A | GraphicsFunc](FormattedString(pageNum.toString(), formatting))
+              wordToHBox[A | GraphicsFunc](
+                FormattedString(pageNum.toString(), formatting)
+              )
             )
           )
         )

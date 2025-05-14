@@ -74,6 +74,9 @@ object HouseOfComplexLayout:
             preventWidows = false
           )
         )
+        -ParagraphStyleSetter(
+          _ withBgColour (Some((Color(255, 0, 0), (0, 0, 0, 0))))
+        )
         set"${SuperScript("182")}"
         set"Obviously, the tradition of documentary filmmaking is a long and valuable one, especially when considering those contributions made by "
         -"Robert Flaherty, Herbert Kline, Ernest B. Schoedsack, Paul Rotha, Mary Lampson, Stuart Legg, D. W. Griffith, Henri Storck, John Ernest, Burton Benjamin, "
