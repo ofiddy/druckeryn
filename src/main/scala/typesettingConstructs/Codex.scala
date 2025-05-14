@@ -409,7 +409,14 @@ object Codex:
             val yOrigin = getCurrentArea.yOfLatest + height
             val xOrigin = getNearestTemplate.pos._1 + defStyle.marginLeft
             val func =
-              getGraphicsFunc(xOrigin, yOrigin, width, height, defStyle)
+              getGraphicsFunc(
+                xOrigin,
+                yOrigin,
+                width,
+                height,
+                defStyle,
+                getNearestTemplate.clockwiseRotationInRadians
+              )
 
             currentContent.head
               .addFloatingShape(
@@ -461,20 +468,22 @@ object Codex:
         yOrigin: Float,
         width: Float,
         height: Float,
-        style: ParagraphStyling
+        style: ParagraphStyling,
+        rotation: Float
     ): GraphicsFunc =
-      val emptyGraphicsFunc = (_: Graphics2D) => ()
+      val baseGraphicsFunc = (g: Graphics2D) => () // (g.rotate(rotation))
       val lastFunc = style.bgColour match
-        case None => emptyGraphicsFunc
+        case None => baseGraphicsFunc
         case Some((col, (n, e, s, w))) =>
           (g: Graphics2D) =>
+            baseGraphicsFunc(g)
             g.setColor(col)
             println(col)
             println(yOrigin)
             g.fill(
               Rectangle2D.Float(
                 -w,
-                0,
+                -s,
                 width + e + w,
                 height + n + s
               )
@@ -497,7 +506,14 @@ object Codex:
             val yOrigin = getCurrentArea.yOfLatest + space
             val xOrigin = getNearestTemplate.pos._1 + defStyle.marginLeft
             val func =
-              getGraphicsFunc(xOrigin, yOrigin, width, height, defStyle)
+              getGraphicsFunc(
+                xOrigin,
+                yOrigin,
+                width,
+                height,
+                defStyle,
+                getNearestTemplate.clockwiseRotationInRadians
+              )
 
             currentContent.head
               .addFloatingShape(

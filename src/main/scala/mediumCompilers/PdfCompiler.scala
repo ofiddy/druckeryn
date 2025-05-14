@@ -303,7 +303,7 @@ object PdfCompiler:
                 println(pageHeight)
                 println(pageHeight - l.pos._2)
                 println(y)
-                cbu.addTemplate(tp, x, y)
+                cbu.addTemplate(tp, cos, -sin, sin, cos, x, y)
 
               case a if supplementalFunc.isDefinedAt(a) =>
                 supplementalFunc(a)(
