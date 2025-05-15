@@ -63,23 +63,23 @@ import druckeryn.documentStructure.RichText.<#
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import scala.reflect.Typeable
 import scala.reflect.TypeTest
+import druckeryn.util.TypeTestHelpers.given_Typeable_|
+import druckeryn.util.TypeTestHelpers.UnionTypeable
 
 object PlainTextSource:
   type Elements = BreakElement | String | StringInspector | Track |
     FormattedString | StringAwaitingFormatting
-  given [A: Typeable]: Typeable[A | Elements] with
-    def unapply(x: Any): Option[x.type & (A | Elements)] = x match
-      case a: A        => summon[Typeable[A]].unapply(x)
-      case b: Elements => summon[Typeable[Elements]].unapply(x)
-      case _           => None
 
-  class PlainTextSource[A: Typeable, P <: PlainTextSource[A, P]]
-      extends Manuscript[A | Elements, P]:
+  class PlainTextSource[A, P <: PlainTextSource[A, P]](using
+      UnionTypeable[A, Elements]
+  ) extends Manuscript[A | Elements, P]:
     this: P =>
     def defaultStyle = CodexStyle()
 
   class PlainTextConcrete[A: Typeable]
-      extends PlainTextSource[A, PlainTextConcrete[A]]
+      extends PlainTextSource[A, PlainTextConcrete[A]](using
+        UnionTypeable[A, Elements]
+      )
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
 
   def defaultCodexSet(cs: ManuscriptToCodexWriteHead[Elements]) =

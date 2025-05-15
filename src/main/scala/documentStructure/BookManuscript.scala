@@ -84,20 +84,19 @@ import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import scala.reflect.Typeable
 import druckeryn.util.TypeTestHelpers.given
+import druckeryn.util.TypeTestHelpers.UnionTypeable
 
 object BookManuscript:
 
   val defaultChapterFont = Font(eb_garamond_regular_face, 24)
 
   type CombinedElements = BookElements | Elements
-  given [A: Typeable]: Typeable[A | CombinedElements] with
-    def unapply(x: Any): Option[x.type & (A | CombinedElements)] = x match
-      case a: A            => summon[Typeable[A]].unapply(x)
-      case b: BookElements => summon[Typeable[BookElements]].unapply(x)
-      case _               => None
 
-  class Book[A: Typeable, B <: Book[A, B]]
-      extends PlainTextSource[A | CombinedElements, B]:
+  class Book[A, B <: Book[A, B]](using
+      UnionTypeable[A, CombinedElements]
+  ) extends PlainTextSource[A | CombinedElements, B](using
+        UnionTypeable[A | CombinedElements, Elements]
+      ):
     this: B =>
     type Macro = B ?=> B
     type Inlinable = InlinableElements & (A | CombinedElements)
@@ -306,7 +305,8 @@ object BookManuscript:
       val cite = CitationElement(c, annotate);
       cite
 
-  class BookConcrete[A: Typeable] extends Book[A, BookConcrete[A]]
+  class BookConcrete[A: Typeable]
+      extends Book[A, BookConcrete[A]](using UnionTypeable[A, CombinedElements])
   class BasicBook extends BookConcrete[Nothing]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
