@@ -154,17 +154,30 @@ object BoxAndGlue:
 
   sealed trait VBoxElem[+A]
 
-  case class Paragraph[A](
+  case class Paragraph[A: Typeable](
       contents: ContainerHBox[A],
       styling: ParagraphStyling
   ) extends VBoxElem[A]
+  given [A: Typeable]: Typeable[Paragraph[A]] with
+    def unapply(x: Any): Option[x.type & Paragraph[A]] = x match
+      case Paragraph(summon[Typeable[ContainerHBox[A]]](_), _) =>
+        Some(x.asInstanceOf[x.type & Paragraph[A]])
+      case _ => None
 
   case class KeepWith() extends VBoxElem
 
-  case class TableRow[A](
+  case class TableRow[A: Typeable](
       unsetCols: List[(Paragraph[A], Float => Float)],
       styling: TableRowStyling
   ) extends VBoxElem[A]
+  given [A: Typeable]: Typeable[TableRow[A]] with
+    def unapply(x: Any): Option[x.type & TableRow[A]] =
+      given lptt: Typeable[List[Paragraph[A]]] =
+        IterableTypeable[Paragraph[A], List[Paragraph[A]]]
+      x match
+        case TableRow(lptt(_), _) =>
+          Some(x.asInstanceOf[x.type & TableRow[A]])
+        case _ => None
 
   def finishingGlue: Glue = Glue(0, 0, 100000)
 

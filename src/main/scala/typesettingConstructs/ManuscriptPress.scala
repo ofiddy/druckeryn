@@ -123,9 +123,8 @@ def defaultSetParagraph[
   case Nil => pagesAcc
   case e :: vs2 => {
     val (plainSet, overwriteLastState) = e match
-      case TableRow(unsetCols, style) =>
+      case summon[Typeable[TableRow[A]]](unsetCols, style) =>
         val pagesWithSetColumns = unsetCols
-          .asInstanceOf[List[(Paragraph[A], Float => Float)]]
           .foldLeft(List(pagesAcc.head))((pages, p_wf) =>
             val (para, widthFunc) = p_wf
             val originPage = pages.last
@@ -155,6 +154,7 @@ def defaultSetParagraph[
           .reverse
 
         (pagesWithSetColumns ++ pagesAcc.tail, false)
+      case _: TableRow[?] => (pagesAcc, false)
 
       case g @ Glue(ideal, shrink, stretch) =>
         (
@@ -162,7 +162,8 @@ def defaultSetParagraph[
           false
         )
 
-      case Paragraph(contents, styling) if contents.hasPrimitiveContent =>
+      case Paragraph(summon[Typeable[ContainerHBox[A]]](contents), styling)
+          if contents.hasPrimitiveContent =>
         val getLineWidth =
           pagesAcc.head.predictTextWidth
         val wh2 = wh.withParagraphStyling(_ => styling)
@@ -180,7 +181,7 @@ def defaultSetParagraph[
         )
         val lines = (if lines1.isEmpty then
                        wh.manuscriptPress.breakIntoLines(
-                         contents.asInstanceOf[ContainerHBox[A]],
+                         contents,
                          (l, f) => pageWidthModifier(getLineWidth(l, f)),
                          styling
                        )

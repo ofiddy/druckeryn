@@ -233,10 +233,10 @@ object Codex:
         case PrimitiveHBox(height, width, depth, contents) => List(contents)
         case Glue(ideal, shrink, stretch)                  => Nil
         case Penalty(value, consequentTag, insertionHBox)  => Nil
-        case c: ContainerHBox[?] =>
-          (c.asInstanceOf[ContainerHBox[A]])
-            .flattenedContents
+        case summon[Typeable[ContainerHBox[A]]](c) =>
+          c.flattenedContents
             .flatMap(getBoxContents)
+        case _: ContainerHBox[?] => Nil
 
       val unboxedContents = unpositionedContents.flatMap(getBoxContents)
 
@@ -275,8 +275,8 @@ object Codex:
             case _ => true
         }
         .reverse
-        .collect { case p: PositionedHBox[?] =>
-          p.asInstanceOf[PositionedHBox[A]]
+        .collect { case summon[Typeable[PositionedHBox[A]]](p) =>
+          p
         }
     def rotatedAndPositionedContents: List[PositionedHBox[A | GraphicsFunc]] =
       given Typeable[A | GraphicsFunc] = UnionTypeable[A, GraphicsFunc]

@@ -125,27 +125,27 @@ def generateTabletopGameBook(path: String) =
     P {
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
-    // -Table(
-    //   // List(
-    //   //   Row(
-    //   //     List(
-    //   //       mix"Beebo is just a really cool guy I admire him very much he's done a lot for us.".toList,
-    //   //       mix"Scrimblo".toList
-    //   //     )
-    //   //   ),
-    //   //   Row(List(mix"Tell em ".toList, mix"Jack!".toList))
-    //   // )
-    //   Range(0, 500)
-    //     .map(i =>
-    //       Row(
-    //         List(
-    //           mix"${i.toString()}".toList,
-    //           mix"${i.toString()}Tell ’em, Jack!".toList
-    //         )
-    //       )
-    //     )
-    //     .toList
-    // )
+    -Table(
+      // List(
+      //   Row(
+      //     List(
+      //       mix"Beebo is just a really cool guy I admire him very much he's done a lot for us.".toList,
+      //       mix"Scrimblo".toList
+      //     )
+      //   ),
+      //   Row(List(mix"Tell em ".toList, mix"Jack!".toList))
+      // )
+      Range(0, 500)
+        .map(i =>
+          Row(
+            List(
+              mix"${i.toString()}".toList,
+              mix"${i.toString()}Tell ’em, Jack!".toList
+            )
+          )
+        )
+        .toList
+    )
   }
 
   val chapterLineDifferencePoints = 10
