@@ -23,6 +23,7 @@ import druckeryn.documentStructure.RichText.<#
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
 import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import scala.reflect.Typeable
 
 object VirgilAntionScene:
   sealed trait ScriptObjects
@@ -113,7 +114,8 @@ object VirgilAntionScene:
 
           case Character(name, shortname) => wh
 
-          case a: CombinedElements => elementToHBox(wh, a)
+          case a: CombinedElements =>
+            elementToHBox[Elems, BookToCodexWriteHead[Elems]](wh, a)
 
     val characterResolver: BookToCodexWriteHead[Elems] => PartialFunction[
       Elems & InlinableElements,

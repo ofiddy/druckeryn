@@ -22,6 +22,7 @@ import druckeryn.citation.TechReport
 import druckeryn.citation.Unpublished
 import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
+import druckeryn.documentStructure.BookManuscript.BasicBook
 
 object CitationsExample:
   val exampleBook = Book(
@@ -145,7 +146,7 @@ object CitationsExample:
   )
 
   def genBook(path: String) =
-    val manuscript = new BookConcrete[Nothing]()
+    val manuscript = new BasicBook
     import manuscript.unary_-
     type Macro = manuscript.Macro
     def > : manuscript.MacroFactory = manuscript.>

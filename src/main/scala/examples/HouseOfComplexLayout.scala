@@ -17,10 +17,11 @@ import druckeryn.typesettingConstructs.TextAlignment
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.interlineDistance
 import java.awt.Color
+import druckeryn.documentStructure.BookManuscript.BasicBook
 
 object HouseOfComplexLayout:
   def generate(path: String) =
-    val manuscript = BookConcrete[Nothing]
+    val manuscript = BasicBook()
     import manuscript._
 
     def SuperScript(is: MixedInline*) = WithFormatting(rsf =>

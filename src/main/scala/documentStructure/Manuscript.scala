@@ -1,5 +1,6 @@
 package druckeryn.documentStructure
 
+import scala.reflect.Typeable
 import scala.collection.mutable
 import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.Codex.Codex
@@ -102,7 +103,7 @@ object DocumentStructure:
   case class BreakElement(size: Float):
     override def toString(): String = ""
 
-  trait Manuscript[A, M <: Manuscript[A, M]]:
+  trait Manuscript[A: Typeable, M <: Manuscript[A, M]]:
     this: M =>
 
     val contents = new mutable.ArrayBuffer[A]

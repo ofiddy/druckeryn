@@ -39,6 +39,7 @@ import druckeryn.maths.SettableEquations.equationSet
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
+import scala.reflect.Typeable
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
@@ -133,7 +134,7 @@ object MathsPlayground:
     }
 
     def setFunc[
-        A >: TotalElements <: AnyRef,
+        A >: TotalElements <: AnyRef: Typeable,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
           InlinableTextElementResolverWriteHead[A] &
           ElementSetterWriteHead[A, B]

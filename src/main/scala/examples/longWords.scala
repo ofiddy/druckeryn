@@ -6,6 +6,8 @@ import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.mediumCompilers.PdfCompiler.paragraphedToPdf
 import com.lowagie.text.PageSize
 import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
+import scala.reflect.TypeTest
+import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 
 object longWords {
   def genBook() =

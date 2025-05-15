@@ -61,16 +61,25 @@ import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.documentStructure.RichText.<#
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import scala.reflect.Typeable
+import scala.reflect.TypeTest
 
 object PlainTextSource:
   type Elements = BreakElement | String | StringInspector | Track |
     FormattedString | StringAwaitingFormatting
-  class PlainTextSource[A, P <: PlainTextSource[A, P]]
+  given [A: Typeable]: Typeable[A | Elements] with
+    def unapply(x: Any): Option[x.type & (A | Elements)] = x match
+      case a: A        => summon[Typeable[A]].unapply(x)
+      case b: Elements => summon[Typeable[Elements]].unapply(x)
+      case _           => None
+
+  class PlainTextSource[A: Typeable, P <: PlainTextSource[A, P]]
       extends Manuscript[A | Elements, P]:
     this: P =>
     def defaultStyle = CodexStyle()
 
-  class PlainTextConcrete[A] extends PlainTextSource[A, PlainTextConcrete[A]]
+  class PlainTextConcrete[A: Typeable]
+      extends PlainTextSource[A, PlainTextConcrete[A]]
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
 
   def defaultCodexSet(cs: ManuscriptToCodexWriteHead[Elements]) =

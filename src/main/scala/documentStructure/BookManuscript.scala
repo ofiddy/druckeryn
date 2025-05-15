@@ -82,20 +82,27 @@ import druckeryn.util.SettableOnce
 import druckeryn.typesettingConstructs.TableRowStyling
 import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import scala.reflect.Typeable
+import druckeryn.util.TypeTestHelpers.given
 
 object BookManuscript:
 
   val defaultChapterFont = Font(eb_garamond_regular_face, 24)
 
   type CombinedElements = BookElements | Elements
+  given [A: Typeable]: Typeable[A | CombinedElements] with
+    def unapply(x: Any): Option[x.type & (A | CombinedElements)] = x match
+      case a: A            => summon[Typeable[A]].unapply(x)
+      case b: BookElements => summon[Typeable[BookElements]].unapply(x)
+      case _               => None
 
-  class Book[A, B <: Book[A, B]]
+  class Book[A: Typeable, B <: Book[A, B]]
       extends PlainTextSource[A | CombinedElements, B]:
     this: B =>
     type Macro = B ?=> B
     type Inlinable = InlinableElements & (A | CombinedElements)
-    type MixedInline = Inlinable | List[Inlinable]
 
+    type MixedInline = Inlinable | List[Inlinable]
     extension (is: List[StringAwaitingFormatting])
       def unary_-(using m: B) =
         is.foreach(m.add(_))
@@ -299,11 +306,12 @@ object BookManuscript:
       val cite = CitationElement(c, annotate);
       cite
 
-  class BookConcrete[A] extends Book[A, BookConcrete[A]]
+  class BookConcrete[A: Typeable] extends Book[A, BookConcrete[A]]
+  class BasicBook extends BookConcrete[Nothing]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
   def defaultCodexSet(
-      book: BookResult[Nothing],
+      book: BookConcrete[Nothing],
       startStyle: CodexStyle[CombinedElements]
   ) =
     manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
@@ -326,7 +334,7 @@ object BookManuscript:
     )
 
   def elementToHBox[
-      A >: CombinedElements <: AnyRef,
+      A >: CombinedElements <: AnyRef: Typeable,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, B]
   ]: ElementToHBoxSetter[CombinedElements, A, B] =

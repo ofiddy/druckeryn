@@ -58,6 +58,8 @@ import druckeryn.typesettingConstructs.Page.PageTemplate
 import druckeryn.documentStructure.BookElements.Table
 import druckeryn.documentStructure.BookElements.Row
 import druckeryn.typesettingConstructs.Codex.GraphicsFunc
+import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+import scala.reflect.Typeable
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -270,7 +272,7 @@ def generateTabletopGameBook(path: String) =
   ))
 
   def setFunc[
-      A >: BookElems <: AnyRef,
+      A >: BookElems <: AnyRef: Typeable,
       B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, B]
   ]: ElementToHBoxSetter[BookElems, A, B] = (wh, e) =>

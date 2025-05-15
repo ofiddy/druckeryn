@@ -6,6 +6,7 @@ import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.citation.Citation
 import com.github.weisj.jsvg.SVGDocument
+import scala.reflect.Typeable
 
 sealed trait BookElements
 case class SectionTitle[A](val level: Int)(

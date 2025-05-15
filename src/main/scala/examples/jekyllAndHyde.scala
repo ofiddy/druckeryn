@@ -45,9 +45,11 @@ import druckeryn.documentStructure.BookElements.RatioOfInitialPage
 import com.whitemagicsoftware.keentype.lib.KeenType;
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
+import scala.reflect.Typeable
 
 object jekyllAndHyde {
   def genBook(path: String) =
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     val manuscript = new BookConcrete[Nothing]()
     import manuscript.unary_-
     type Macro = manuscript.Macro
@@ -135,13 +137,13 @@ object jekyllAndHyde {
       paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
 
     def setFunc[
-        A >: CombinedElements <: AnyRef,
+        A >: CombinedElements <: AnyRef: Typeable,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
           InlinableTextElementResolverWriteHead[A] &
           ElementSetterWriteHead[A, B]
     ]: ElementToHBoxSetter[CombinedElements, A, B] = (wh, e) =>
       e match
-        case _ => elementToHBox(wh, e)
+        case _ => elementToHBox[A, B](wh, e)
 
     val codex = manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
       CombinedElements

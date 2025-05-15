@@ -117,12 +117,15 @@ import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4Dou
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A5PageWithNumbers
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.RoyalOctavoWithNumbers
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.CrownQuartoWithNumbers
+import scala.reflect.Typeable
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
     type MastersAddedElements = Equation[?]
+    given tt: Typeable[MastersAddedElements] =
+      summon
 
-    val manuscript = BookConcrete[MastersAddedElements]()
+    val manuscript = BookConcrete[MastersAddedElements](using tt)()
     import manuscript._
     import manuscript.stringToInline
     import manuscript.unary_-
@@ -1229,7 +1232,7 @@ object mastersThesis:
       )
 
     def setFunc[
-        A >: TotalElements <: AnyRef,
+        A >: TotalElements <: AnyRef: Typeable,
         B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
           InlinableTextElementResolverWriteHead[A] &
           ElementSetterWriteHead[A, B]
@@ -1243,14 +1246,14 @@ object mastersThesis:
                 .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
             )
           )
-          wh takingElementsFrom elementToHBox(newWh, ia)
+          wh takingElementsFrom elementToHBox[A, B](newWh, ia)
 
         // Interpret as an SVG image
         case e: Equation[?] =>
           equationSet[A, B](setFunc, typesetter)(wh, e)
 
         case e: CombinedElements =>
-          elementToHBox(wh, e)
+          elementToHBox[A, B](wh, e)
 
     val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
       TotalElements
