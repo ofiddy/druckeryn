@@ -86,6 +86,7 @@ import scala.reflect.Typeable
 import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given
 import druckeryn.util.TypeTestHelpers.*
+import java.awt.Color
 
 object BookManuscript:
 
@@ -511,6 +512,28 @@ object BookManuscript:
             writeHead
           )((wh, section) => style.stylingFunc(wh, section))
           wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
+
+        case BorderBeginning() =>
+          writeHead :# Glue(5, 0, 0)(
+            Some(
+              writeHead.currentStyling withMarginStroke Some(
+                Color(0, 0, 0),
+                (2, 2, 0, 2),
+                (0, 5, 0, 2)
+              )
+            )
+          )
+
+        case BorderEnding() =>
+          writeHead :# Glue(5, 0, 0)(
+            Some(
+              writeHead.currentStyling withMarginStroke Some(
+                Color(0, 0, 0),
+                (0, 2, 2, 2),
+                (0, 5, 0, 2)
+              )
+            )
+          )
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
       manuWriteHead: ManuscriptToCodexWriteHead[A],

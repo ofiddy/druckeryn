@@ -118,6 +118,8 @@ import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A5Pag
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.RoyalOctavoWithNumbers
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.CrownQuartoWithNumbers
 import scala.reflect.Typeable
+import druckeryn.documentStructure.BookElements.BorderBeginning
+import druckeryn.documentStructure.BookElements.BorderEnding
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -176,18 +178,19 @@ object mastersThesis:
         -Cite(cssThesis); -"."
       }
       P {
-        -ParagraphStyleSetter(
-          _ withMarginStroke Some(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 5))
-        )
+        // -ParagraphStyleSetter(
+        //   _ withMarginStroke Some(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 5))
+        // )
         -"All extant systems share various faults to differing degrees. "
         -"All systems provide either a programming or a macro language, but these are frequently dynamically typed (leading to errors at runtime and inconsistencies in output) and are variously limited in their features and scope. "
         -"The syntax of the markup is frequently obtuse and difficult to understand at a glance, especially when using user-defined commands: a problem intensified when mathematical formulae must be written in a linear logical input syntax. "
         -"All of the provided languages are best used for specifying the layout of a source text who's content is largely known and generated: no system is yet apt at programatically generating and then setting content of any considerable complexity. "
         -"Packages may operate by overriding conflicting elements of the typesetting system, producing errors and erroneous output that is difficult to diagnose."
       }
+      -BorderBeginning()
       P {
         -ParagraphStyleSetter(
-          _ withMarginStroke Some(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 5))
+          _ withMarginStroke Some(Color(0, 0, 0), (0, 2, 0, 2), (0, 5, 0, 2))
         )
         -"Every typesetting system is aimed at a single medium of output (frequently ";
         -SmallCaps("pdf");
@@ -200,6 +203,7 @@ object mastersThesis:
         -". Scientific writers often write papers or books in "; -LaTeX;
         -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
       }
+      -BorderEnding()
       P {
         -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
         -em("Domain Specific Language"); -" (DSL) ";

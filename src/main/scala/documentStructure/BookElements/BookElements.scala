@@ -86,6 +86,9 @@ def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)
   case _                       => None
 
+final case class BorderBeginning() extends BookElements
+final case class BorderEnding() extends BookElements
+
 // Tables are under construction and somewhat experimental
 // Expect bugs and edge cases with complex / edge case page layouts
 final case class Row[A](cols: List[List[InlinableElements & A]])
