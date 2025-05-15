@@ -28,9 +28,10 @@ object ListUtilities:
 
   def mixFlatten[A: Typeable](xs: Seq[A | List[A]]): Seq[A] =
     val tt = IterableTypeable[A, List[A]]
-    xs.flatMap(_ match
-      case tt(x: List[A]) => x
-      case x: A           => List(x)
-      case _              => Nil
-    // Unreachable with a correct tt
+    xs.flatMap(
+      _ match
+        case x: A  => List(x)
+        case tt(x) => x
+        case _     => Nil
+      // Unreachable with a correct tt
     )

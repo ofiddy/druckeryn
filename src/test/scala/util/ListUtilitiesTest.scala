@@ -58,7 +58,7 @@ class ListUtilitiesSpec extends AnyFlatSpec with should.Matchers:
     mixFlatten(Seq(true)) shouldBe List(true)
   }
   it should "preserve Seq element" in {
-    mixFlatten(Seq(List(true, false))) shouldBe List(true, false)
+    mixFlatten[Boolean](Seq(List(true, false))) shouldBe List(true, false)
   }
   it should "combine non-Seq and Seq elements" in {
     mixFlatten(Seq('a', "BCD".toList, 'e')) shouldBe "aBCDe".toList
