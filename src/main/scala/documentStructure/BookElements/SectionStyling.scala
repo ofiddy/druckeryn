@@ -40,10 +40,11 @@ import druckeryn.typesettingConstructs.DslAdditions._
 import language.postfixOps
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import scala.reflect.Typeable
 
 type SectionDisplayFuncType =
   [
-      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef: Typeable,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
   ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[A], A, M]
@@ -185,7 +186,8 @@ def PureTextSectionDisplay: SectionDisplayFuncType = [
         (wh2 updatingSetting (_ addingParagraph cbox withSpaceAfter styling.spaceBelow)) :# KeepWith()
 
 def singleLineDisplay[
-    A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+    A >: BookElements | FormattedString |
+      StringAwaitingFormatting <: AnyRef: Typeable,
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
       ElementSetterWriteHead[A, M]
 ](
@@ -227,7 +229,7 @@ def singleLineDisplay[
           ) + styling.spaceAbove) enqueue Paragraph(
             ContainerHBox(
               (
-                cBox :+ finishingGlue :+ finishingPenalty
+                cBox :+ finishingGlue :+ finishingPenalty[A]
               )
             ),
             styling.contentStyling
@@ -240,7 +242,7 @@ def singleLineDisplay[
 
 def DefaultSectionDisplay: SectionDisplayFuncType =
   [
-      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef: Typeable,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
   ] =>
@@ -260,7 +262,7 @@ def DefaultSectionDisplay: SectionDisplayFuncType =
 
 def TwoLineDisplay: SectionDisplayFuncType =
   [
-      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef: Typeable,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
         InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
   ] =>
@@ -296,7 +298,7 @@ def TwoLineDisplay: SectionDisplayFuncType =
                     Nil,
                     "Chapter " + levels.mkString("."),
                     aboveSubTitle
-                  ) :+ finishingGlue :+ finishingPenalty
+                  ) :+ finishingGlue :+ finishingPenalty[A]
               ),
               ss.contentStyling.copy(formatting = aboveSubTitle)
             ) enqueue KeepWith() enqueue
@@ -304,7 +306,7 @@ def TwoLineDisplay: SectionDisplayFuncType =
               ContainerHBox(
                 sectionTitle.titleBody.flatMap(i =>
                   writeHead2.resolve(i)
-                ) :+ finishingGlue :+ finishingPenalty
+                ) :+ finishingGlue :+ finishingPenalty[A]
               ),
               ss.contentStyling
             ) enqueue ss.spaceBelow enqueue KeepWith(),

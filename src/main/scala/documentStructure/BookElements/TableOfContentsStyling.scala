@@ -22,8 +22,9 @@ import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
+import scala.reflect.Typeable
 
-type TOCStyleFunc = [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
+type TOCStyleFunc = [A >: FormattedString <: AnyRef: Typeable, M <: CodexStyleWriteHead[
   A,
   M
 ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] => (
@@ -59,7 +60,7 @@ def uniformElementSetter
     afterLineSkip,
     format
 ) =>
-  [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
+  [A >: FormattedString <: AnyRef: Typeable, M <: CodexStyleWriteHead[
     A,
     M
   ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] =>

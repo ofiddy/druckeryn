@@ -36,17 +36,6 @@ given [A: Typeable]: Typeable[InlinableElements & A] =
 given [A: Typeable]: Typeable[List[InlinableElements & A]] =
   IterableTypeable[InlinableElements & A, List[InlinableElements & A]]
 
-given [A: Typeable]: Typeable[HoldsOtherElements[A]] with
-  def unapply(x: Any): Option[x.type & HoldsOtherElements[A]] =
-    x match
-      case es: HoldsOtherElements[?] if es.subElems.forall {
-            _ match
-              case _: A => true
-              case _    => false
-          } =>
-        Some(x.asInstanceOf[x.type & HoldsOtherElements[A]])
-      case _ => None
-
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
 case class Emphasis[A: Typeable](text: List[InlinableElements & A])
     extends BookElements

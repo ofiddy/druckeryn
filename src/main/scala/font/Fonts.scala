@@ -20,6 +20,7 @@ import com.lowagie.text.pdf.PdfColor
 import java.awt.Color
 import java.awt.geom.Rectangle2D
 import druckeryn.util.SettableOnce
+import scala.reflect.Typeable
 
 object Fonts:
   enum FontWeightCommands:
@@ -45,7 +46,7 @@ object Fonts:
     def getAwtFont = face.getAwtFont
     val hyphenHBox = SettableOnce[Rectangle2D](None)
 
-    def getHyphenHBox[A >: FormattedString]: PrimitiveHBox[A] =
+    def getHyphenHBox[A >: FormattedString: Typeable]: PrimitiveHBox[A] =
       if !hyphenHBox.get.isDefined then
         val awtFont = getAwtFont
         val sizedTransform = new AffineTransform()

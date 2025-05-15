@@ -8,6 +8,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.wordFragmentToHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.documentStructure.RichText.formattedStringToHBoxes
+import scala.reflect.Typeable
 
 case class BulletListStyling(
     bulletFunc: (List[Int], RichStringFormatting) => List[FormattedString] =
@@ -29,7 +30,7 @@ def numberedListFunc(
 ): List[FormattedString] =
   if depth.isEmpty then Nil else List(FormattedString(depth.mkString("."), f))
 
-def bulletToGlues[A >: FormattedString](
+def bulletToGlues[A >: FormattedString: Typeable](
     style: BulletListStyling,
     depth: List[Int],
     formatting: RichStringFormatting

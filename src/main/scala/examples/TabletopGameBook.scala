@@ -206,7 +206,7 @@ def generateTabletopGameBook(path: String) =
             A4Portrait._1,
             ContainerHBox(
               List(
-                PrimitiveHBox(
+                PrimitiveHBox[BookElems](
                   A4Portrait._2,
                   A4Portrait._1,
                   0,

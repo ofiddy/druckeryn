@@ -27,9 +27,10 @@ import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
 import druckeryn.typesettingConstructs.CommonIndents.noIndent
 import druckeryn.documentStructure.DocumentStructure.alternatingKeepWithAndParagraph
 import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
+import scala.reflect.Typeable
 
 final case class ManuscriptPress[
-    A >: FormattedString <: AnyRef,
+    A >: FormattedString <: AnyRef: Typeable,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M]
 ](
@@ -64,7 +65,7 @@ final case class ManuscriptPress[
 
 @tailrec
 def defaultContentsToHBoxes[
-    A >: FormattedString <: AnyRef,
+    A >: FormattedString <: AnyRef: Typeable,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M]
 ](
@@ -95,7 +96,7 @@ def defaultContentsToHBoxes[
       )
 
 def defaultParagraphsToVBoxes[
-    A >: FormattedString <: AnyRef,
+    A >: FormattedString <: AnyRef: Typeable,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
 ](
@@ -109,7 +110,7 @@ def defaultParagraphsToVBoxes[
 )
 
 def defaultSetParagraph[
-    A >: FormattedString <: AnyRef,
+    A >: FormattedString <: AnyRef: Typeable,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
 ](
@@ -128,13 +129,14 @@ def defaultSetParagraph[
           .foldLeft(List(pagesAcc.head))((pages, p_wf) =>
             val (para, widthFunc) = p_wf
             val originPage = pages.last
+            given (Float => Float) = widthFunc
             val asIfSetNormally = defaultSetParagraph(
               wh,
               List(originPage),
               List(para),
               keepWithLookahead,
               lastState
-            )(using widthFunc)
+            )
             val newElems = asIfSetNormally.reverse.zipWithIndex
               .foldLeft(List(originPage))((setPages, p_i) =>
                 val (page, i) = p_i
@@ -388,7 +390,7 @@ def defaultSetParagraph[
 
 @tailrec
 def defaultFillPagesFromLines[
-    A >: FormattedString <: AnyRef,
+    A >: FormattedString <: AnyRef: Typeable,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
 ](
@@ -470,7 +472,7 @@ def defaultFillPagesFromLines[
               else defaultFillPagesFromLines(writeHead, ls, p :: ps)
 
 def DefaultManuscriptPress[
-    A >: FormattedString <: AnyRef,
+    A >: FormattedString <: AnyRef: Typeable,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
 ] =

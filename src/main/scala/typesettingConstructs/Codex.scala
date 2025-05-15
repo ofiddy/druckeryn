@@ -74,6 +74,8 @@ import druckeryn.util.MathUtilities.rotateAboutPoint
 import java.awt.Shape
 import java.awt.geom.Rectangle2D
 import java.awt.Graphics2D
+import scala.reflect.Typeable
+import druckeryn.util.TypeTestHelpers.UnionTypeable
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -153,7 +155,7 @@ object Codex:
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
-  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef](
+  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
       codexStyle: CodexStyle[A],
       entireContents: List[A],
       prevAttempt: Option[Codex[A]] = None,
@@ -205,7 +207,7 @@ object Codex:
     ): ManuscriptToCodexWriteHead[A] =
       copy(manuscriptPress = m)
 
-  case class Codex[A <: AnyRef](
+  case class Codex[A <: AnyRef: Typeable](
       pages: List[Page[A]]
   )(factory: CodexStyle[A] = CodexStyle())
       extends Paginated[A]
@@ -242,7 +244,7 @@ object Codex:
       case _               => false
     override def hashCode(): Int = "function".hashCode()
 
-  case class ContentSegment[A](
+  case class ContentSegment[A: Typeable](
       origin: (Float, Float),
       contents: List[PositionedHBox[A] | PositionedHBox[GraphicsFunc] | Glue],
       internalHeight: Float,
@@ -270,8 +272,11 @@ object Codex:
           p.asInstanceOf[PositionedHBox[A]]
         }
     def rotatedAndPositionedContents: List[PositionedHBox[A | GraphicsFunc]] =
-      val unrotated = contents.reverse.collect { case p: PositionedHBox[?] =>
-        p.asInstanceOf[PositionedHBox[A | GraphicsFunc]]
+      given Typeable[A | GraphicsFunc] = UnionTypeable[A, GraphicsFunc]
+      val phbtt = druckeryn.typesettingConstructs.BoxAndGlue.given_Typeable_PrimitiveHBox
+      val unrotated = contents.reverse.collect {
+        case phbtt(p) =>
+          p.asInstanceOf[PositionedHBox[A | GraphicsFunc]]
       }
       if clockwiseRotationInRadians != 0 then
         unrotated.map(phb1 =>
@@ -336,7 +341,7 @@ object Codex:
         internalHeight = f + internalHeight
       )
 
-  final case class CodexPage[A](
+  final case class CodexPage[A: Typeable](
       currentContent: List[ContentSegment[A]],
       templateAreas: List[ContentTemplate],
       sizeInPoints: (Float, Float),
@@ -676,7 +681,7 @@ object Codex:
         .copy(currentTableRowColumns = Nil)
 
   object CodexPage:
-    def apply[A](template: PageTemplate[A]) =
+    def apply[A: Typeable](template: PageTemplate[A]) =
       val PageTemplate(areas, size, pageContentFunc, succ) = template
       areas match
         case Nil => ???
@@ -699,7 +704,8 @@ object Codex:
   def withFolio(
       folioCentredPos: (Float, Float),
       formatting: RichStringFormatting
-  )[A >: FormattedString]: CompletePageInspection[A] =
+  )[A >: FormattedString: Typeable]: CompletePageInspection[A] =
+    given Typeable[A | GraphicsFunc] = UnionTypeable[A, GraphicsFunc]
     (pages: List[Page[A]]) =>
       (
         thisPage: Page[A]

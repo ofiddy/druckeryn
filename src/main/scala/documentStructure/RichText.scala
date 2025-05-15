@@ -12,11 +12,22 @@ import scala.annotation.tailrec
 import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.documentStructure.DocumentStructure.WriteHead
-import izumi.reflect.Tag
+import scala.reflect.Typeable
 
 trait InlinableElements
 trait HoldsOtherElements[A]:
   def subElems: List[A]
+given [A: Typeable]: Typeable[HoldsOtherElements[A]] with
+  def unapply(x: Any): Option[x.type & HoldsOtherElements[A]] =
+    x match
+      case es: HoldsOtherElements[?] if es.subElems.forall {
+            _ match
+              case _: A => true
+              case _    => false
+          } =>
+        Some(x.asInstanceOf[x.type & HoldsOtherElements[A]])
+      case _ => None
+
 trait InlinableTextElementResolverWriteHead[A >: FormattedString]
     extends WriteHead:
   def resolve(i: InlinableElements & A): List[HBoxElem[A]]
@@ -27,7 +38,7 @@ object RichText:
     // Concatenates two formatted strings, overwriting the formatting of the second with the first's
     def +(f: FormattedString): FormattedString =
       FormattedString(text + f.text, formatting)
-    def setAmong[A >: FormattedString]: List[HBoxElem[A]] =
+    def setAmong[A >: FormattedString: Typeable]: List[HBoxElem[A]] =
       formattedStringToHBoxes(Nil, text, formatting)
 
   case class RichStringFormatting(
@@ -56,7 +67,7 @@ object RichText:
     def awaitFormatting = StringAwaitingFormatting(s, identity)
 
   @tailrec
-  def formattedStringToHBoxes[A >: FormattedString](
+  def formattedStringToHBoxes[A >: FormattedString: Typeable](
       acc: List[HBoxElem[A]],
       unspanned: String,
       formatting: RichStringFormatting

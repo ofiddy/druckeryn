@@ -40,24 +40,25 @@ import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 
 object DocumentStructure:
   trait WriteHead
-  trait ManuscriptContentsWriteHead[+A] extends WriteHead:
+  trait ManuscriptContentsWriteHead[+A: Typeable] extends WriteHead:
     val log =
       collection.mutable.ArrayBuffer[String]()
     def getManuscriptContents: List[A]
     def getExpandedContents: List[A] =
-      def getExpandedContentsHelper(a: A): List[A] = a match
-        case a2: HoldsOtherElements[?] =>
-          a :: a2
-            .asInstanceOf[HoldsOtherElements[A]]
-            .subElems
-            .flatMap(getExpandedContentsHelper)
-        case _ => List(a)
+      def getExpandedContentsHelper(a: A): List[A] =
+        val align =
+          druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+        a match
+          case align(a2: HoldsOtherElements[A]) =>
+            a :: a2.subElems
+              .flatMap(getExpandedContentsHelper)
+          case _ => List(a)
       getManuscriptContents.flatMap(getExpandedContentsHelper)
 
     def logError(s: String): Unit = log.addOne(s)
 
   trait ElementSetterWriteHead[
-      A <: AnyRef,
+      A <: AnyRef: Typeable,
       E <: ElementSetterWriteHead[A, E]
   ] extends WriteHead:
     this: E =>
@@ -143,7 +144,7 @@ object DocumentStructure:
 
   val manuscriptToCodex =
     [
-        A >: FormattedString <: AnyRef,
+        A >: FormattedString <: AnyRef: Typeable,
         M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
           ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
     ] =>
@@ -185,7 +186,7 @@ object DocumentStructure:
           println(writeHead.log.mkString("\n")); codex
 
   def paragraphsToCodex[
-      A >: FormattedString <: AnyRef,
+      A >: FormattedString <: AnyRef: Typeable,
       M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
         ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
   ](
@@ -204,7 +205,7 @@ object DocumentStructure:
     )
     Codex[A](setPages.reverse)(wh.getCodexWriteHead)
 
-  def recombineSpaceSeperated[A >: FormattedString](
+  def recombineSpaceSeperated[A >: FormattedString: Typeable](
       hboxes: List[HBoxElem[A]]
   ): List[HBoxElem[A]] = hboxes match
     case h1 :: h2 :: hs =>

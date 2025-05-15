@@ -16,11 +16,13 @@ import druckeryn.typesettingConstructs.TextAlignment
 import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.util.SmallCaps.toSmallCaps
 import druckeryn.util.ListUtilities.splitByDelimiter
+import scala.reflect.Typeable
+import druckeryn.util.TypeTestHelpers.IterableTypeable
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
   // Implements the Knuth-Liang-Plass algorithms
-  sealed trait HBoxElem[+A]:
+  sealed trait HBoxElem[+A: Typeable]:
     def flattenedContents: List[HBoxElem[A]] = List(this)
     def prettyPrint: String
 
@@ -30,7 +32,7 @@ object BoxAndGlue:
     def depth: Float
 
   // For single glyphs or inseperable glyph strings: atomic but not necessarily single
-  case class PrimitiveHBox[A](
+  case class PrimitiveHBox[A: Typeable](
       height: Float,
       width: Float,
       depth: Float,
@@ -39,9 +41,17 @@ object BoxAndGlue:
     override def prettyPrint = contents.toString()
   // override def toString(): String = contents.toString()
 
+  given [A: Typeable]: Typeable[PrimitiveHBox[A]] with
+    def unapply(x: Any): Option[x.type & PrimitiveHBox[A]] = x match
+      case PrimitiveHBox(_, _, _, _: A) =>
+        Some(x.asInstanceOf[x.type & PrimitiveHBox[A]])
+      case _ => None
+
   case class Glue(ideal: Float, shrink: Float, stretch: Float)(
       val format: Option[ParagraphStyling] = None
-  ) extends HBoxElem
+  ) extends HBoxElem(using
+        druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+      )
       with VBoxElem:
     // override def toString(): String = " "
     def +(g: Glue): Glue = Glue(
@@ -57,14 +67,25 @@ object BoxAndGlue:
     def apply(ideal: Float, shrink: Float, stretch: Float): Glue =
       Glue(ideal, shrink, stretch)(None)
 
-  case class Penalty[A](
+  case class Penalty[A: Typeable](
       value: Int,
       consequentTag: Boolean,
       insertionHBox: Option[PrimitiveHBox[A]] = None
   ) extends HBoxElem[A]:
     override def prettyPrint = ""
 
-  case class ContainerHBox[A](contents: List[HBoxElem[A]]) extends HBox[A]:
+  given [A: Typeable]: Typeable[Penalty[A]] with
+    def unapply(x: Any): Option[x.type & Penalty[A]] = x match
+      case p: Penalty[?] if p.insertionHBox.forall {
+            _ match
+              case summon[Typeable[PrimitiveHBox[A]]](_) => true
+              case _                                     => false
+          } =>
+        Some(x.asInstanceOf[x.type & Penalty[A]])
+      case _ => None
+
+  case class ContainerHBox[A: Typeable](contents: List[HBoxElem[A]])
+      extends HBox[A]:
     lazy val height: Float =
       contents
         .collect {
@@ -107,6 +128,13 @@ object BoxAndGlue:
       case _                   => false
     )
 
+  given [A: Typeable]: Typeable[ContainerHBox[A]] with
+    def unapply(x: Any): Option[x.type & ContainerHBox[A]] = x match
+      case ContainerHBox(contents)
+          if IterableTypeable[A, List[A]].unapply(contents).isDefined =>
+        Some(x.asInstanceOf[x.type & ContainerHBox[A]])
+      case _ => None
+
   sealed trait VBoxElem[+A]
 
   case class Paragraph[A](
@@ -123,7 +151,8 @@ object BoxAndGlue:
 
   def finishingGlue: Glue = Glue(0, 0, 100000)
 
-  def finishingPenalty[A]: Penalty[A] = Penalty(Integer.MIN_VALUE, false)
+  def finishingPenalty[A: Typeable]: Penalty[A] =
+    Penalty(Integer.MIN_VALUE, false)
 
   def totalWidth(bs: List[HBoxElem[?]]): Float = bs
     .map(b =>
@@ -165,7 +194,7 @@ object BoxAndGlue:
     Glue(space, 0, 0)(style)
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
-  def wordToHBox[A >: FormattedString](
+  def wordToHBox[A >: FormattedString: Typeable](
       s: FormattedString
   ): HBox[A] =
     Hyphenator.setHyphenDir("hyphendir")
@@ -192,7 +221,7 @@ object BoxAndGlue:
         intersperseHBoxesWithPenalties(subBoxes)
     )
 
-  def wordFragmentToHBox[A >: FormattedString](
+  def wordFragmentToHBox[A >: FormattedString: Typeable](
       s: FormattedString
   ): PrimitiveHBox[A] =
     val awtFont = s.formatting.font.getAwtFont
@@ -222,8 +251,10 @@ object BoxAndGlue:
       s.copy(text = s.text)
     )
 
-  def intersperseHBoxesWithPenalties[A >: FormattedString](hs: List[HBox[A]])(
-      using f: Font
+  def intersperseHBoxesWithPenalties[A >: FormattedString: Typeable](
+      hs: List[HBox[A]]
+  )(using
+      f: Font
   ): List[HBoxElem[A]] =
     val SPLITTABLE_CHARS = "/-"
     hs match
@@ -241,7 +272,7 @@ object BoxAndGlue:
       case Nil      => Nil
 
   // Calculates r_i as dictated in the Knuth-Plass algorithm
-  def lineAdjustmentRatio[A](
+  def lineAdjustmentRatio[A: Typeable](
       contents: List[HBoxElem[A]],
       desiredLineLength: Float
   ): Float =
@@ -281,7 +312,7 @@ object BoxAndGlue:
 
   // Implements the Knuth-Plass linebreaking algorithm on a single arbirtarily long ContainerHBox.
   // Initial values taken from the TeX algorithm used for the TeXbook
-  def breakIntoLines[A](
+  def breakIntoLines[A: Typeable](
       paragraph: ContainerHBox[A],
       consecutiveDemerit: Float = 3000,
       threshold: Float = 1.26,
@@ -312,9 +343,10 @@ object BoxAndGlue:
 
     val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
 
+    val penaltyAlign = summon[Typeable[Penalty[A]]]
     def getGlueOrPenalty(i: Int): Glue | Penalty[A] = hboxes(i) match
-      case p: Penalty[?] => p.asInstanceOf[Penalty[A]]
-      case g: Glue       => g
+      case penaltyAlign(p) => p
+      case g: Glue         => g
       case _ =>
         logger(
           "Attempted to index into non-breakpoint: ensure hboxes list in your line-breaking function is not mutated"
@@ -377,10 +409,12 @@ object BoxAndGlue:
         val additionalDemerit = hboxes(b) match
           case Penalty(value, consequentTag, _) =>
             if value >= 0 then Math.pow(1 + badness + value, 2)
-            else if value >= 0 && consequentTag && a.previous.isDefined && a.previous.get.e
-                .isInstanceOf[Penalty[?]] && a.previous.get.e
-                .asInstanceOf[Penalty[?]]
-                .consequentTag
+            else if value >= 0 && consequentTag
+              && a.previous.isDefined
+              && penaltyAlign
+                .unapply(a.previous)
+                .map(_.consequentTag)
+                .getOrElse(false)
             then consecutiveDemerit.toDouble
             else if value != Integer.MIN_VALUE then
               Math.pow(1 + badness, 2) - Math.pow(value, 2)

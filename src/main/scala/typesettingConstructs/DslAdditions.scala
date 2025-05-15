@@ -11,9 +11,10 @@ import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
 import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import scala.reflect.Typeable
 
 object DslAdditions:
-  extension [A](q: Queue[VBoxElem[A]])
+  extension [A: Typeable](q: Queue[VBoxElem[A]])
     infix def addingParagraph(hs: List[HBoxElem[A]])(using
         styling: ParagraphStyling
     ): ParagraphRequiringSkip[A] =
@@ -27,7 +28,7 @@ object DslAdditions:
           true
         )
 
-  def ghostElement[A](a: A) = PrimitiveHBox[A](0, 0, 0, a)
+  def ghostElement[A: Typeable](a: A) = PrimitiveHBox[A](0, 0, 0, a)
 
   case class ParagraphRequiringSkip[A](
       internalQueue: Queue[VBoxElem[A]],

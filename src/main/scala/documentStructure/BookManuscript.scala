@@ -388,7 +388,9 @@ object BookManuscript:
                     val set = c.flatMap(writeHead.resolve)
                     (
                       Paragraph[A](
-                        ContainerHBox(set :+ finishingGlue :+ finishingPenalty),
+                        ContainerHBox[A](
+                          set :+ finishingGlue :+ finishingPenalty[A]
+                        ),
                         style._1(writeHead.getCodexWriteHead.paragraphStyling)
                       ),
                       tableStyle.getColumnWidthTransformer(
@@ -487,9 +489,9 @@ object BookManuscript:
             ContainerHBox(
               List(
                 imgStyle.spacingLeft,
-                PrimitiveHBox(height, width, 0, Image(src, caption)),
+                PrimitiveHBox[A](height, width, 0, Image(src, caption)),
                 imgStyle.spacingRight,
-                finishingPenalty
+                finishingPenalty[A]
               )
             ),
             summon[ParagraphStyling]
@@ -532,7 +534,7 @@ object BookManuscript:
         i: InlinableElements & A
     ): List[HBoxElem[A]] =
       val aligned =
-        druckeryn.documentStructure.BookElements.given_Typeable_HoldsOtherElements
+        druckeryn.documentStructure.given_Typeable_HoldsOtherElements
 
       i match
         case e if inlineResolve(this).isDefinedAt(e) => inlineResolve(this)(e)

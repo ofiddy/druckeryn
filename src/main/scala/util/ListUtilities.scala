@@ -1,7 +1,9 @@
 package druckeryn.util
 
 import scala.annotation.tailrec
+import scala.reflect.Typeable
 import druckeryn.documentStructure.DocumentStructure.BreakElement
+import druckeryn.util.TypeTestHelpers.IterableTypeable
 
 object ListUtilities:
   @tailrec
@@ -24,7 +26,11 @@ object ListUtilities:
   def insertBetweenElements[A](l: List[A], a: A): List[A] =
     l.flatMap(e => List(e, a)).dropRight(1)
 
-  def mixFlatten[A](xs: Seq[A | List[A]]): Seq[A] = xs.flatMap(_ match
-    case x: List[?] => x.asInstanceOf[List[A]]
-    case x          => List(x.asInstanceOf[A])
-  )
+  def mixFlatten[A: Typeable](xs: Seq[A | List[A]]): Seq[A] =
+    val tt = IterableTypeable[A, List[A]]
+    xs.flatMap(_ match
+      case tt(x: List[A]) => x
+      case x: A           => List(x)
+      case _              => Nil
+    // Unreachable with a correct tt
+    )
