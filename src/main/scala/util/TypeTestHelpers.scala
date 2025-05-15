@@ -25,12 +25,12 @@ object TypeTestHelpers:
   class IterableTypeable[A: Typeable, B <: Iterable[A]] extends Typeable[B]:
     def unapply(x: Any): Option[x.type & B] =
       x match
-        case a: Iterable[?] =>
-          if a.isEmpty then Some(x.asInstanceOf[x.type & B])
-          else
-            a.head match
-              case b: A => Some(x.asInstanceOf[x.type & B])
-              case _    => None
+        case as: Iterable[?] if as.forall {
+              _ match
+                case _: A => true
+                case _    => false
+            } =>
+          Some(x.asInstanceOf[x.type & B])
         case _ => None
 
   class IntersectTypeable[A: Typeable, B: Typeable] extends Typeable[A & B]:

@@ -347,6 +347,8 @@ object BookManuscript:
         InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, B]
   ]: ElementToHBoxSetter[CombinedElements, A, B] =
     (writeHead, x) =>
+      import druckeryn.documentStructure.BookElements.given
+
       x match
         case p: ParagraphStyleSetter =>
           writeHead.updateCodexWriteHead(
@@ -372,42 +374,45 @@ object BookManuscript:
           writeHead addingElements (s <# writeHead.currentFormatting)
             .setAmong[A]
 
-        case Table(contentRows) =>
-          val safe =
-            writeHead commitWithStyle writeHead.getCodexWriteHead.paragraphStyling
-          val tableStyle = writeHead.getCodexWriteHead.tableStyling
-          val unsetRows = contentRows
-            .asInstanceOf[List[Row[A]]]
-            .zipWithIndex
-            .map((r, i) =>
-              val style = tableStyle.rowStyles(i)
-              val paras = r.cols.zipWithIndex.map((c, i) =>
-                val set = c.flatMap(writeHead.resolve)
-                (
-                  Paragraph[A](
-                    ContainerHBox(set :+ finishingGlue :+ finishingPenalty),
-                    style._1(writeHead.getCodexWriteHead.paragraphStyling)
-                  ),
-                  tableStyle.getColumnWidthTransformer(
-                    i,
-                    r.cols.length,
-                    writeHead.getCodexWriteHead.pageTemplate.size._1
+        case t: Table[?] =>
+          summon[Typeable[Table[A]]].unapply(t) match
+            case None => writeHead
+            case Some(Table[A](contentRows)) =>
+              val safe =
+                writeHead commitWithStyle writeHead.getCodexWriteHead.paragraphStyling
+              val tableStyle = writeHead.getCodexWriteHead.tableStyling
+              val unsetRows = contentRows.zipWithIndex
+                .map((r, i) =>
+                  val style = tableStyle.rowStyles(i)
+                  val paras = r.cols.zipWithIndex.map((c, i) =>
+                    val set = c.flatMap(writeHead.resolve)
+                    (
+                      Paragraph[A](
+                        ContainerHBox(set :+ finishingGlue :+ finishingPenalty),
+                        style._1(writeHead.getCodexWriteHead.paragraphStyling)
+                      ),
+                      tableStyle.getColumnWidthTransformer(
+                        i,
+                        r.cols.length,
+                        writeHead.getCodexWriteHead.pageTemplate.size._1
+                      )
+                    )
                   )
+                  TableRow[A](paras, TableRowStyling())
                 )
-              )
-              TableRow[A](paras, TableRowStyling())
-            )
-          writeHead :## unsetRows
+              writeHead :## unsetRows
 
         case s2: SectionTitle[?] =>
-          val s = s2.asInstanceOf[SectionTitle[A]]
-          val styling =
-            writeHead.getCodexWriteHead.sectionStyleMap
-              .getOrElse(s.level, SubSubSectionDefaultStyle)
-          styling.displayFunc[A, B](styling)(
-            writeHead,
-            s
-          )
+          summon[Typeable[SectionTitle[A]]].unapply(s2) match
+            case None => writeHead
+            case Some(s) =>
+              val styling =
+                writeHead.getCodexWriteHead.sectionStyleMap
+                  .getOrElse(s.level, SubSubSectionDefaultStyle)
+              styling.displayFunc[A, B](styling)(
+                writeHead,
+                s
+              )
 
         case lb: ListBulletpoint =>
           given style: ParagraphStyling =
@@ -496,8 +501,9 @@ object BookManuscript:
 
         case t: TableOfContents =>
           val style = writeHead.getCodexWriteHead.tableOfContentsStyling
-          val sections = writeHead.getManuscriptContents.collect {
-            case s: SectionTitle[?] => s.asInstanceOf[SectionTitle[A]]
+          val tt = summon[Typeable[SectionTitle[A]]]
+          val sections = writeHead.getManuscriptContents.collect { case tt(s) =>
+            s
           }
           val wh = sections.foldLeft(
             writeHead

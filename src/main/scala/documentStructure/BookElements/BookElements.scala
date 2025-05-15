@@ -12,11 +12,20 @@ import druckeryn.util.TypeTestHelpers.IterableTypeable
 import druckeryn.util.TypeTestHelpers.IntersectTypeable
 
 sealed trait BookElements
-case class SectionTitle[A](val level: Int)(
+case class SectionTitle[A: Typeable](val level: Int)(
     val titleBody: List[InlinableElements & A]
 ) extends BookElements
     with HoldsOtherElements[A]:
   def subElems: List[A] = titleBody
+given [A: Typeable]: Typeable[SectionTitle[A]] with
+  def unapply(x: Any): Option[x.type & SectionTitle[A]] =
+    x match
+      case s: SectionTitle[?]
+          if summon[Typeable[List[InlinableElements & A]]]
+            .unapply(s.titleBody)
+            .isDefined =>
+        Some(x.asInstanceOf[x.type & SectionTitle[A]])
+      case _ => None
 
 case class ParagraphStyleSetter(
     styleFunc: ParagraphStyling => ParagraphStyling
@@ -30,12 +39,12 @@ given [A: Typeable]: Typeable[List[InlinableElements & A]] =
 given [A: Typeable]: Typeable[HoldsOtherElements[A]] with
   def unapply(x: Any): Option[x.type & HoldsOtherElements[A]] =
     x match
-      case es: HoldsOtherElements[?] =>
-        val text = es.subElems
-        text match
-          case Nil         => Some(x.asInstanceOf[x.type & Emphasis[A]])
-          case (_: A) :: _ => Some(x.asInstanceOf[x.type & Emphasis[A]])
-          case _           => None
+      case es: HoldsOtherElements[?] if es.subElems.forall {
+            _ match
+              case _: A => true
+              case _    => false
+          } =>
+        Some(x.asInstanceOf[x.type & HoldsOtherElements[A]])
       case _ => None
 
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
@@ -91,5 +100,25 @@ def isStyleSetter(x: Any) = x match
 // Tables are under construction and somewhat experimental
 // Expect bugs and edge cases with complex / edge case page layouts
 final case class Row[A](cols: List[List[InlinableElements & A]])
+given [A: Typeable]: Typeable[Row[A]] with
+  def unapply(x: Any): Option[x.type & Row[A]] = x match
+    case Row(cols) if cols.forall(_.forall {
+          _ match
+            case _: A => true
+            case _    => false
+        }) =>
+      Some(x.asInstanceOf[x.type & Row[A]])
+    case _ => None
 
 final case class Table[A](rows: List[Row[A]]) extends BookElements
+given [A: Typeable]: Typeable[Table[A]] with
+  def unapply(x: Any): Option[x.type & Table[A]] =
+    val tt = summon[Typeable[Row[A]]]
+    x match
+      case Table(rows) if rows.forall {
+            _ match
+              case tt(_) => true
+              case _     => false
+          } =>
+        Some(x.asInstanceOf[x.type & Table[A]])
+      case _ => None
