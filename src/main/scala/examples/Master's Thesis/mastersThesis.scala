@@ -1262,7 +1262,7 @@ object mastersThesis:
         TotalElements
       ]]
     )(
-      BookToCodexWriteHead(
+      BookToCodexWriteHead[TotalElements](
         ManuscriptToCodexWriteHead(codexStyle, text.contents.toList)
       )
     )

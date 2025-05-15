@@ -7,6 +7,9 @@ import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.citation.Citation
 import com.github.weisj.jsvg.SVGDocument
 import scala.reflect.Typeable
+import scala.reflect.TypeTest
+import druckeryn.util.TypeTestHelpers.IterableTypeable
+import druckeryn.util.TypeTestHelpers.IntersectTypeable
 
 sealed trait BookElements
 case class SectionTitle[A](val level: Int)(
@@ -19,8 +22,24 @@ case class ParagraphStyleSetter(
     styleFunc: ParagraphStyling => ParagraphStyling
 ) extends BookElements
 
+given [A: Typeable]: Typeable[InlinableElements & A] =
+  IntersectTypeable[A, InlinableElements]
+given [A: Typeable]: Typeable[List[InlinableElements & A]] =
+  IterableTypeable[InlinableElements & A, List[InlinableElements & A]]
+
+given [A: Typeable]: Typeable[HoldsOtherElements[A]] with
+  def unapply(x: Any): Option[x.type & HoldsOtherElements[A]] =
+    x match
+      case es: HoldsOtherElements[?] =>
+        val text = es.subElems
+        text match
+          case Nil         => Some(x.asInstanceOf[x.type & Emphasis[A]])
+          case (_: A) :: _ => Some(x.asInstanceOf[x.type & Emphasis[A]])
+          case _           => None
+      case _ => None
+
 // The formatted strings composing the emphasis text are assumed to be of the surrounding style
-case class Emphasis[A](text: List[InlinableElements & A])
+case class Emphasis[A: Typeable](text: List[InlinableElements & A])
     extends BookElements
     with InlinableElements
     with HoldsOtherElements[A]:
@@ -32,6 +51,8 @@ case class WithFormatting[A](
     val is: List[InlinableElements & A]
 ) extends BookElements
     with InlinableElements
+    with HoldsOtherElements[A]:
+  def subElems = is
 
 case class ListBulletpoint(depths: List[Int]) extends BookElements
 case class ListStyleBeginning() extends BookElements

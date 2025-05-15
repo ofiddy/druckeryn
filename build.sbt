@@ -15,5 +15,8 @@ lazy val root = project
     libraryDependencies += "org.scalactic" %% "scalactic" % "3.2.19",
     libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test",
     libraryDependencies += "dev.zio" %% "izumi-reflect" % "3.0.2",
+    libraryDependencies ++= Seq(
+      "org.typelevel" %% "shapeless3-deriving" % "3.4.0"
+    ),
     assembly / assemblyJarName := "druckeryn.jar"
   )

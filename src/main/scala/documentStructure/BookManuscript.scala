@@ -83,8 +83,9 @@ import druckeryn.typesettingConstructs.TableRowStyling
 import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import scala.reflect.Typeable
+import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given
-import druckeryn.util.TypeTestHelpers.UnionTypeable
+import druckeryn.util.TypeTestHelpers.*
 
 object BookManuscript:
 
@@ -100,8 +101,15 @@ object BookManuscript:
     this: B =>
     type Macro = B ?=> B
     type Inlinable = InlinableElements & (A | CombinedElements)
+    given Typeable[Inlinable] =
+      IntersectTypeable[InlinableElements, A | CombinedElements]
 
     type MixedInline = Inlinable | List[Inlinable]
+    given Typeable[MixedInline] =
+      given Typeable[List[Inlinable]] =
+        IterableTypeable[Inlinable, List[Inlinable]]
+      UnionTypeable[Inlinable, List[Inlinable]]
+
     extension (is: List[StringAwaitingFormatting])
       def unary_-(using m: B) =
         is.foreach(m.add(_))
@@ -496,7 +504,7 @@ object BookManuscript:
           )((wh, section) => style.stylingFunc(wh, section))
           wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
 
-  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef](
+  case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic),
@@ -516,46 +524,48 @@ object BookManuscript:
 
     def resolve(
         i: InlinableElements & A
-    ): List[HBoxElem[A]] = i match
-      case e if inlineResolve(this).isDefinedAt(e) => inlineResolve(this)(e)
+    ): List[HBoxElem[A]] =
+      val aligned =
+        druckeryn.documentStructure.BookElements.given_Typeable_HoldsOtherElements
 
-      case e @ Emphasis(is) =>
-        val is2 = is.asInstanceOf[List[InlinableElements & A]]
-        val writeHead = updateCodexWriteHead(
-          getCodexWriteHead.copy(paragraphStyling =
-            getCodexWriteHead.paragraphStyling.copy(formatting =
-              emphasisFunc(getCodexWriteHead.paragraphStyling.formatting)
+      i match
+        case e if inlineResolve(this).isDefinedAt(e) => inlineResolve(this)(e)
+
+        case aligned(Emphasis(is2)) =>
+          val writeHead = updateCodexWriteHead(
+            getCodexWriteHead.copy(paragraphStyling =
+              getCodexWriteHead.paragraphStyling.copy(formatting =
+                emphasisFunc(getCodexWriteHead.paragraphStyling.formatting)
+              )
             )
           )
-        )
-        is2.flatMap(i => writeHead.resolve(i))
+          is2.flatMap(i => writeHead.resolve(i))
 
-      case w2: WithFormatting[?] =>
-        val w = w2.asInstanceOf[WithFormatting[A & InlinableElements]]
-        val writeHead = updateCodexWriteHead(
-          getCodexWriteHead.copy(paragraphStyling =
-            getCodexWriteHead.paragraphStyling.copy(formatting =
-              w.f(getCodexWriteHead.paragraphStyling.formatting)
+        case aligned(w @ WithFormatting(f)) =>
+          val writeHead = updateCodexWriteHead(
+            getCodexWriteHead.copy(paragraphStyling =
+              getCodexWriteHead.paragraphStyling.copy(formatting =
+                f(getCodexWriteHead.paragraphStyling.formatting)
+              )
             )
           )
-        )
-        w.is.flatMap(i => writeHead.resolve(i))
+          w.is.flatMap(i => writeHead.resolve(i))
 
-      case c: CitationElement =>
-        val distinctCitations: List[Citation] =
-          getExpandedContents.collect { case c: CitationElement =>
-            c.citation
-          }.distinct
-        val citationInline =
-          getCodexWriteHead.inlineCitationLabel(
-            c.citation,
-            distinctCitations,
-            getCodexWriteHead.paragraphStyling.formatting,
-            c.annotation
-          )
-        citationInline.flatMap(_.setAmong[A])
+        case c: CitationElement =>
+          val distinctCitations: List[Citation] =
+            getExpandedContents.collect { case c: CitationElement =>
+              c.citation
+            }.distinct
+          val citationInline =
+            getCodexWriteHead.inlineCitationLabel(
+              c.citation,
+              distinctCitations,
+              getCodexWriteHead.paragraphStyling.formatting,
+              c.annotation
+            )
+          citationInline.flatMap(_.setAmong[A])
 
-      case _ => manuWriteHead.resolve(i)
+        case _ => manuWriteHead.resolve(i)
 
     override def getCodexWriteHead: CodexStyle[A] =
       manuWriteHead.getCodexWriteHead
