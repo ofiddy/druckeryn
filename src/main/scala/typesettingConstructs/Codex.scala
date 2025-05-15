@@ -76,6 +76,9 @@ import java.awt.geom.Rectangle2D
 import java.awt.Graphics2D
 import scala.reflect.Typeable
 import druckeryn.util.TypeTestHelpers.UnionTypeable
+import java.awt.geom.Line2D
+import java.awt.Stroke
+import java.awt.BasicStroke
 
 object Codex:
   trait CodexStyleWriteHead[
@@ -505,7 +508,7 @@ object Codex:
     ): GraphicsFunc =
       val baseGraphicsFunc = (g: Graphics2D) => ()
       // (g.rotate(rotation, xOrigin, yOrigin - height))
-      val lastFunc = style.bgColour match
+      val bgFunc = style.bgColour match
         case None => baseGraphicsFunc
         case Some((col, (n, e, s, w))) =>
           (g: Graphics2D) =>
@@ -519,9 +522,52 @@ object Codex:
                 height + n + s
               )
             )
+      val lastFunc = style.marginStroke match
+        case None => bgFunc
+        case Some((col, (n, e, s, w), (padN, padE, padS, padW))) =>
+          println("Makin magic !")
+          (g: Graphics2D) =>
+            println("Makin magic 2!")
+            bgFunc(g)
+            g.setColor(col)
+            if n > 0 then
+              g.setStroke(BasicStroke(n))
+              g.draw(
+                Line2D.Float(
+                  xOrigin - padW,
+                  yOrigin - padN - height,
+                  xOrigin + padE + width,
+                  yOrigin - padN - height
+                )
+              )
+            if e > 0 then
+              g.setStroke(BasicStroke(e))
+              g.draw(
+                Line2D.Float(
+                  xOrigin + padE + width,
+                  yOrigin - height - padN,
+                  xOrigin +padE+ width,
+                  yOrigin + padS
+                )
+              )
+            if w > 0 then
+              g.setStroke(BasicStroke(w))
+              g.draw(Line2D.Float(xOrigin - padW, yOrigin - height - padN, xOrigin - padW, yOrigin + padS))
+            if s > 0 then
+              g.setStroke(BasicStroke(s))
+              g.draw(
+                Line2D.Float(
+                  xOrigin - padW,
+                  yOrigin + padS,
+                  xOrigin + width + padE,
+                  yOrigin + padS
+                )
+              )
+
       GraphicsFunc(lastFunc)
 
-    def hasGraphics(style: ParagraphStyling): Boolean = style.bgColour.isDefined
+    def hasGraphics(style: ParagraphStyling): Boolean =
+      style.bgColour.isDefined || style.marginStroke.isDefined
 
     def addVerticalSpace(
         space: Float,
