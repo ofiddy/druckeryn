@@ -13,9 +13,10 @@ import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.A5Portrait
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.royalOctavoPortrait
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.crownQuartoPortrait
+import scala.reflect.Typeable
 
 object ProvidedPageTemplates:
-  def A4SingleColumnPageWithNumbers[A >: FormattedString] =
+  def A4SingleColumnPageWithNumbers[A >: FormattedString: Typeable] =
     (A4Portrait withMargins (30, 50, 82, 50) withPageNumberPositionAndFormatting (
       (
         297.5f,
@@ -24,7 +25,7 @@ object ProvidedPageTemplates:
       RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
     )).asTemplateHolding[A]
 
-  def A4DoubleColumnPageWithNumbers[A >: FormattedString] =
+  def A4DoubleColumnPageWithNumbers[A >: FormattedString: Typeable] =
     (A4Portrait withMargins (30, 50, 82, 50) withTwoColumnsAndGutter 25 withPageNumberPositionAndFormatting (
       (
         297.5f,
@@ -33,7 +34,7 @@ object ProvidedPageTemplates:
       RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
     )).asTemplateHolding[A]
 
-  def A5PageWithNumbers[A >: FormattedString] =
+  def A5PageWithNumbers[A >: FormattedString: Typeable] =
     (A5Portrait withMargins (15, 25, 41, 25) withPageNumberPositionAndFormatting (
       (
         210,
@@ -42,7 +43,7 @@ object ProvidedPageTemplates:
       RichStringFormatting(font = Font(eb_garamond_regular_face, 10))
     )).asTemplateHolding[A]
 
-  def RoyalOctavoWithNumbers[A >: FormattedString] = (
+  def RoyalOctavoWithNumbers[A >: FormattedString: Typeable] = (
     royalOctavoPortrait withMargins (15, 25, 41, 25) withPageNumberPositionAndFormatting (
       (
         183,
@@ -52,7 +53,7 @@ object ProvidedPageTemplates:
     )
   ).asTemplateHolding[A]
 
-  def CrownQuartoWithNumbers[A >: FormattedString] = (
+  def CrownQuartoWithNumbers[A >: FormattedString: Typeable] = (
     crownQuartoPortrait withMargins (30, 50, 82, 50)
       withPageNumberPositionAndFormatting (
         (268, 677),

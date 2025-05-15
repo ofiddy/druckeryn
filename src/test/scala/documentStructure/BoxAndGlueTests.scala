@@ -45,6 +45,7 @@ class GlueAdditionSpec extends AnyFlatSpec with should.Matchers:
 
 class HBoxElemsAndContainersSpec extends AnyFlatSpec with should.Matchers:
   "ContainerHBox Height" should "be 0 when contents are empty" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     ContainerHBox(List()).height shouldBe 0
   }
   it should "be the single content's height when there is 1 content" in {
@@ -68,6 +69,7 @@ class HBoxElemsAndContainersSpec extends AnyFlatSpec with should.Matchers:
   }
 
   "ContainerHBox depth" should "be 0 when contents are empty" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     ContainerHBox(List()).depth shouldBe 0
   }
   it should "be the single content's depth when there is 1 content" in {
@@ -91,6 +93,7 @@ class HBoxElemsAndContainersSpec extends AnyFlatSpec with should.Matchers:
   }
 
   "ContainerHBox width" should "be 0 when contents are empty" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     ContainerHBox(List()).width shouldBe 0
   }
   it should "be the single content's width when there is 1 content" in {
@@ -148,6 +151,7 @@ class HBoxElemsAndContainersSpec extends AnyFlatSpec with should.Matchers:
   }
 
   "ContainerHBox flattenContents" should "return an empty list if the container is empty" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     ContainerHBox(List()).flattenedContents shouldBe Nil
   }
   it should "return itself when all contents are non-divisible" in {
@@ -287,15 +291,19 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
 
   "intersperseHBoxWithPenalties" should "not affect single inputs" in {
     val list = List(PrimitiveHBox(1, 1, 1, "hey" <# formatting))
-    intersperseHBoxesWithPenalties(list)(using formatting.font) shouldBe list
+    intersperseHBoxesWithPenalties[FormattedString](
+      list,
+      formatting.font
+    ) shouldBe list
   }
   it should "insert single penalty into two-element list" in {
-    intersperseHBoxesWithPenalties(
+    intersperseHBoxesWithPenalties[FormattedString](
       List(
         PrimitiveHBox(1, 1, 1, "1" <# formatting),
         PrimitiveHBox(2, 2, 2, "2" <# formatting)
-      )
-    )(using formatting.font) should matchPattern {
+      ),
+      formatting.font
+    ) should matchPattern {
       case List(
             PrimitiveHBox(1, 1, 1, _),
             Penalty(_, true, _),
@@ -304,17 +312,21 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
     }
   }
   it should "not effect empty inputs" in {
-    intersperseHBoxesWithPenalties(Nil)(using formatting.font) shouldBe Nil
+    intersperseHBoxesWithPenalties[FormattedString](
+      Nil,
+      formatting.font
+    ) shouldBe Nil
   }
   it should "insert penalities into complex lists correctly" in {
-    intersperseHBoxesWithPenalties(
+    intersperseHBoxesWithPenalties[FormattedString](
       List(
         PrimitiveHBox(1, 1, 1, "1" <# formatting),
         PrimitiveHBox(2, 2, 2, "2" <# formatting),
         PrimitiveHBox(2, 2, 2, "3" <# formatting),
         PrimitiveHBox(2, 2, 2, "4" <# formatting)
-      )
-    )(using formatting.font) should matchPattern {
+      ),
+      formatting.font
+    ) should matchPattern {
       case List(
             PrimitiveHBox(1, 1, 1, _),
             Penalty(_, true, _),
@@ -373,6 +385,7 @@ class BoxAndGlueFunctionsSpec extends AnyFlatSpec with should.Matchers:
     }
   }
   it should "return an empty HBox if input is empty" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     wordToHBox("" <# formatting) shouldBe ContainerHBox(Nil)
   }
 
@@ -495,6 +508,7 @@ class LineBreakingSpec extends AnyFlatSpec with should.Matchers:
     )
   }
   it should "return empty output on empty input" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     breakIntoLines(
       ContainerHBox(Nil),
       lineLengths = (_, _) => 1000,

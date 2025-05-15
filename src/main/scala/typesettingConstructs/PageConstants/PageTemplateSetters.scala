@@ -11,6 +11,7 @@ import druckeryn.typesettingConstructs.pageConstants.PageSizes.Points
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.Page.CompletePageInspection
 import druckeryn.typesettingConstructs.Page.Page
+import scala.reflect.Typeable
 
 case class PageSetup(
     size: PageSize,
@@ -55,7 +56,7 @@ case class PageSetup(
       size = size
     )
 
-  def asTemplateHolding[A >: FormattedString] =
+  def asTemplateHolding[A >: FormattedString: Typeable] =
     val withoutFolios = asEmptyTemplate[A]
     val pageDisplayFunc: CompletePageInspection[A] = folio match
       case None =>

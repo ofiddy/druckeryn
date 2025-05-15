@@ -40,10 +40,12 @@ import druckeryn.maths.SettableEquations.Equation
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 import scala.reflect.Typeable
+import druckeryn.util.TypeTestHelpers.UnionTypeable
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
     type TotalElements = CombinedElements | Equation[?]
+    given Typeable[TotalElements] = UnionTypeable[CombinedElements, Equation[?]]
 
     val manuscript = BookConcrete[Equation[?]]()
     import manuscript._
@@ -157,10 +159,10 @@ object MathsPlayground:
     )(
       BookToCodexWriteHead(
         ManuscriptToCodexWriteHead(codexStyle, text.contents.toList),
-        manuscriptPress =
+        untypedPress = (tt) =>
           DefaultManuscriptPress[TotalElements, BookToCodexWriteHead[
             TotalElements
-          ]]
+          ]](using tt)
       )
     )
 

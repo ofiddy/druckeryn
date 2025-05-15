@@ -142,9 +142,10 @@ object VirgilAntionScene:
           codexStyle,
           text.contents.toList
         ),
-        manuscriptPress = DefaultManuscriptPress[Elems, BookToCodexWriteHead[
-          Elems
-        ]],
+        untypedPress = (tt) =>
+          DefaultManuscriptPress[Elems, BookToCodexWriteHead[
+            Elems
+          ]](using tt),
         inlineResolve = characterResolver
       )
     )

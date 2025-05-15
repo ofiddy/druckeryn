@@ -155,19 +155,26 @@ object Codex:
 
   def defaultCodexStyle[A]: CodexStyle[A] = CodexStyle[A]()
 
-  case class ManuscriptToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
+  case class ManuscriptToCodexWriteHead[
+      A >: FormattedString <: AnyRef: Typeable
+  ](
       codexStyle: CodexStyle[A],
       entireContents: List[A],
       prevAttempt: Option[Codex[A]] = None,
       setContents: Queue[VBoxElem[A]] = Queue(),
       unfinishedParagraph: List[HBoxElem[A]] = Nil,
-      manuscriptPress: ManuscriptPress[A, ManuscriptToCodexWriteHead[A]] =
-        DefaultManuscriptPress[A, ManuscriptToCodexWriteHead[A]]
+      untypedPress: (
+          Typeable[A]
+      ) => ManuscriptPress[A, ManuscriptToCodexWriteHead[A]] = (tt) =>
+        DefaultManuscriptPress[A, ManuscriptToCodexWriteHead[A]](using tt)
   ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with InlinableTextElementResolverWriteHead[A]
       with ElementSetterWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with PressWriteHead[A, ManuscriptToCodexWriteHead[A]]:
+
+    def manuscriptPress: ManuscriptPress[A, ManuscriptToCodexWriteHead[A]] =
+      untypedPress(summon[Typeable[A]])
 
     override def previousCodexSetting: Option[Codex[A]] = prevAttempt
 
@@ -205,11 +212,11 @@ object Codex:
     override def withManuscriptPress(
         m: ManuscriptPress[A, ManuscriptToCodexWriteHead[A]]
     ): ManuscriptToCodexWriteHead[A] =
-      copy(manuscriptPress = m)
+      copy(untypedPress = (tt) => m)
 
   case class Codex[A <: AnyRef: Typeable](
       pages: List[Page[A]]
-  )(factory: CodexStyle[A] = CodexStyle())
+  )(factory: CodexStyle[A] = CodexStyle[A]())
       extends Paginated[A]
       with Paragraphed[A]
       with TextualContent:
@@ -273,10 +280,10 @@ object Codex:
         }
     def rotatedAndPositionedContents: List[PositionedHBox[A | GraphicsFunc]] =
       given Typeable[A | GraphicsFunc] = UnionTypeable[A, GraphicsFunc]
-      val phbtt = druckeryn.typesettingConstructs.BoxAndGlue.given_Typeable_PrimitiveHBox
-      val unrotated = contents.reverse.collect {
-        case phbtt(p) =>
-          p.asInstanceOf[PositionedHBox[A | GraphicsFunc]]
+      val phbtt: Typeable[PositionedHBox[A | GraphicsFunc]] =
+        druckeryn.typesettingConstructs.SemanticChannels.given_Typeable_PositionedHBox
+      val unrotated = contents.reverse.collect { case phbtt(p) =>
+        p
       }
       if clockwiseRotationInRadians != 0 then
         unrotated.map(phb1 =>

@@ -25,6 +25,20 @@ object BoxAndGlue:
   sealed trait HBoxElem[+A: Typeable]:
     def flattenedContents: List[HBoxElem[A]] = List(this)
     def prettyPrint: String
+  given [A: Typeable]: Typeable[HBoxElem[A]] with
+    def unapply(x: Any): Option[x.type & HBoxElem[A]] = x match
+      case h: HBoxElem[?] => {
+        h match
+          case summon[Typeable[PrimitiveHBox[A]]](_) =>
+            Some(x.asInstanceOf[x.type & HBoxElem[A]])
+          case Glue(_, _, _) => Some(x.asInstanceOf[x.type & HBoxElem[A]])
+          case summon[Typeable[Penalty[A]]](_) =>
+            Some(x.asInstanceOf[x.type & HBoxElem[A]])
+          case summon[Typeable[ContainerHBox[A]]](_) =>
+            Some(x.asInstanceOf[x.type & HBoxElem[A]])
+          case _ => None
+      }
+      case _ => None
 
   sealed trait HBox[+A] extends HBoxElem[A]:
     def height: Float
@@ -130,8 +144,11 @@ object BoxAndGlue:
 
   given [A: Typeable]: Typeable[ContainerHBox[A]] with
     def unapply(x: Any): Option[x.type & ContainerHBox[A]] = x match
-      case ContainerHBox(contents)
-          if IterableTypeable[A, List[A]].unapply(contents).isDefined =>
+      case ContainerHBox(contents) if contents.forall {
+            _ match
+              case summon[Typeable[HBoxElem[A]]](_) => true
+              case _                                => false
+          } =>
         Some(x.asInstanceOf[x.type & ContainerHBox[A]])
       case _ => None
 
@@ -202,7 +219,6 @@ object BoxAndGlue:
     ContainerHBox(
       if w.isEmpty then Nil
       else
-        given Font = f.font
         val hyphenator = new Hyphenator("en", "GB", 2, 2);
         val hyphenPoints = hyphenator.hyphenate(w) match
           case null => Nil
@@ -218,7 +234,7 @@ object BoxAndGlue:
             .map(_.mkString)
         val subBoxes =
           wordFragments.map(s => wordFragmentToHBox[A](FormattedString(s, f)))
-        intersperseHBoxesWithPenalties(subBoxes)
+        intersperseHBoxesWithPenalties(subBoxes, f.font)
     )
 
   def wordFragmentToHBox[A >: FormattedString: Typeable](
@@ -252,22 +268,24 @@ object BoxAndGlue:
     )
 
   def intersperseHBoxesWithPenalties[A >: FormattedString: Typeable](
-      hs: List[HBox[A]]
-  )(using
+      hs: List[HBox[A]],
       f: Font
   ): List[HBoxElem[A]] =
     val SPLITTABLE_CHARS = "/-"
     hs match
       case (p @ (PrimitiveHBox(_, _, _, FormattedString(t, _)))) :: hs
           if SPLITTABLE_CHARS.contains(t.last) =>
-        p :: Penalty[A](10, false, None) :: intersperseHBoxesWithPenalties(hs)
+        p :: Penalty[A](10, false, None) :: intersperseHBoxesWithPenalties(
+          hs,
+          f
+        )
 
       case h1 :: h2 :: hs2 =>
         h1 :: Penalty[A](
           130,
           true,
           Some(f.getHyphenHBox)
-        ) :: intersperseHBoxesWithPenalties(h2 :: hs2)
+        ) :: intersperseHBoxesWithPenalties(h2 :: hs2, f)
       case h :: Nil => List(h)
       case Nil      => Nil
 

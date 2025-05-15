@@ -334,7 +334,7 @@ object BookManuscript:
           startStyle,
           book.contents.toList
         ),
-        manuscriptPress =
+        untypedPress = (tt) =>
           DefaultManuscriptPress[CombinedElements, BookToCodexWriteHead[
             CombinedElements
           ]]
@@ -516,8 +516,10 @@ object BookManuscript:
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
         _ -> (_ printed FontWeightCommands.Italic),
-      manuscriptPress: ManuscriptPress[A, BookToCodexWriteHead[A]] =
-        DefaultManuscriptPress[A, BookToCodexWriteHead[A]],
+      untypedPress: (
+          Typeable[A]
+      ) => ManuscriptPress[A, BookToCodexWriteHead[A]] = (tt) =>
+        DefaultManuscriptPress[A, BookToCodexWriteHead[A]](using tt),
       inlineResolve: (
           BookToCodexWriteHead[A]
       ) => PartialFunction[InlinableElements & A, List[
@@ -529,6 +531,7 @@ object BookManuscript:
       with InlinableTextElementResolverWriteHead[A]
       with ElementSetterWriteHead[A, BookToCodexWriteHead[A]]
       with PressWriteHead[A, BookToCodexWriteHead[A]]:
+    val manuscriptPress = untypedPress(summon[Typeable[A]])
 
     def resolve(
         i: InlinableElements & A
@@ -601,4 +604,4 @@ object BookManuscript:
     override def withManuscriptPress(
         m: ManuscriptPress[A, BookToCodexWriteHead[A]]
     ): BookToCodexWriteHead[A] =
-      copy(manuscriptPress = m)
+      copy(untypedPress = (tt) => m)

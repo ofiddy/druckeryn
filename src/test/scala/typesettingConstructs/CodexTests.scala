@@ -19,6 +19,9 @@ import druckeryn.typesettingConstructs.Codex.CodexStyle
 import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.typesettingConstructs.Codex.withFolio
 import druckeryn.typesettingConstructs.Codex.ContentSegment
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
+import druckeryn.util.TypeTestHelpers.UnionTypeable
+import scala.reflect.Typeable
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 class CodexSpec extends AnyFlatSpec with should.Matchers:
@@ -28,7 +31,8 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
     )
 
   "getSomeContentElements" should "return empty with empty input" in {
-    Codex(Nil)().getSourceContentSegments shouldBe Nil
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+    Codex[Nothing](Nil)().getSourceContentSegments shouldBe Nil
   }
   it should "combine content in a single page" in {
     val line1 = ContainerHBox[FormattedString | BreakElement](
@@ -164,13 +168,16 @@ class CodexSpec extends AnyFlatSpec with should.Matchers:
   }
 
   "getStyledContent" should "return unchanged when no styling function is given" in {
-    Codex(Nil)().getPages.map(_.getStyledContent) shouldBe List()
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+    Codex[Nothing](Nil)().getPages.map(_.getStyledContent) shouldBe List()
     val page = CodexPage(a4PageTemplate)
     Codex(List(page))(
       CodexStyle[FormattedString | BreakElement]()
     ).getPages.map(_.getStyledContent(List(page))) shouldBe List(List())
   }
   it should "return a page with folio when the folio function is used" in {
+    given Typeable[FormattedString | BreakElement] =
+      UnionTypeable[FormattedString, BreakElement]
     val template = a4PageTemplate.copy(pageContentFunc =
       withFolio((15, 15), RichStringFormatting())
     )

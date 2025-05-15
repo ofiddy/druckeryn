@@ -51,6 +51,7 @@ class ListUtilitiesSpec extends AnyFlatSpec with should.Matchers:
   }
 
   "mixFlatten" should "handle appropriately empty lists" in {
+    import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
     mixFlatten(Nil) shouldBe Nil
   }
   it should "expand single non-Seq element" in {

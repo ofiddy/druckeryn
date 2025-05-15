@@ -33,8 +33,9 @@ object SemanticChannels:
         case PositionedHBox(
               _,
               _,
-              summon[Typeable[ContainerHBox[A]]](contents),
+              contents,
               _
-            ) =>
+            )
+            if summon[Typeable[ContainerHBox[A]]].unapply(contents).isDefined =>
           Some(x.asInstanceOf[x.type & PositionedHBox[A]])
         case _ => None

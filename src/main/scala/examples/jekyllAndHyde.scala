@@ -157,10 +157,10 @@ object jekyllAndHyde {
           CodexStyle(),
           text.contents.toList
         ),
-        manuscriptPress =
+        untypedPress = (tt: Typeable[CombinedElements]) =>
           DefaultManuscriptPress[CombinedElements, BookToCodexWriteHead[
             CombinedElements
-          ]]
+          ]](using tt)
       )
     )
 

@@ -5,15 +5,17 @@ import flatspec._
 import matchers._
 import druckeryn.documentStructure.HoldsOtherElements
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.util.TypeTestHelpers.UnionTypeable
+import scala.reflect.Typeable
 
 class MiscWriteHeadSpec extends AnyFlatSpec with should.Matchers:
-  "ManuscriptContentsWriteHead" should "get expanded contents if expandable contents are present" in {
-    case class Elem(n: Int)
-    case class ContainerElem(ns: List[Elem])
-        extends HoldsOtherElements[Combined]:
-      def subElems: List[Combined] = ns
-    type Combined = Elem | ContainerElem
+  case class Elem(n: Int)
+  case class ContainerElem(ns: List[Elem]) extends HoldsOtherElements[Combined]:
+    def subElems: List[Combined] = ns
+  type Combined = Elem | ContainerElem
+  given Typeable[Combined] = UnionTypeable[Elem, ContainerElem]
 
+  "ManuscriptContentsWriteHead" should "get expanded contents if expandable contents are present" in {
     class ElemWriteHead extends ManuscriptContentsWriteHead[Combined]:
       override def getManuscriptContents: List[Combined] = List(
         Elem(1),

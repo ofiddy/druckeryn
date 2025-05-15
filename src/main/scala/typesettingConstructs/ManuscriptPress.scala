@@ -472,10 +472,10 @@ def defaultFillPagesFromLines[
               else defaultFillPagesFromLines(writeHead, ls, p :: ps)
 
 def DefaultManuscriptPress[
-    A >: FormattedString <: AnyRef: Typeable,
+    A >: FormattedString <: AnyRef,
     M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
       ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
-] =
+](using Typeable[A]) =
   ManuscriptPress[A, M](
     contentsToHBoxes = defaultContentsToHBoxes,
     paragraphsToVBoxes = defaultParagraphsToVBoxes[A, M],
