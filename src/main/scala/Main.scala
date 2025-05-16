@@ -26,9 +26,9 @@ import druckeryn.examples.HouseOfComplexLayout
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  mastersThesis.genBook("Master's Thesis.pdf", typesetter)
+  // mastersThesis.genBook("Master's Thesis.pdf", typesetter)
   // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)
-  generateTabletopGameBook("Tabletop Game Book.pdf")
+  // generateTabletopGameBook("Tabletop Game Book.pdf")
   HouseOfComplexLayout.generate("House of Complex Layout.pdf")

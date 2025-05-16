@@ -189,38 +189,34 @@ object mastersThesis:
         -"All of the provided languages are best used for specifying the layout of a source text who's content is largely known and generated: no system is yet apt at programatically generating and then setting content of any considerable complexity. "
         -"Packages may operate by overriding conflicting elements of the typesetting system, producing errors and erroneous output that is difficult to diagnose."
       }
-      withBorder(borderArgs) {
-        P {
-          -"Every typesetting system is aimed at a single medium of output (frequently ";
-          -SmallCaps("pdf");
-          -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
+      P {
+        -"Every typesetting system is aimed at a single medium of output (frequently ";
+        -SmallCaps("pdf");
+        -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
 
-          -"However, books are very frequently printed and re-printed in different sizes, made available in digital formats such as ";
-          -SmallCaps("epub"); -" or occasionally HTML"
-          -" alongside physical releases, and turned into scripts for voice actors to use when recording audiobooks ";
-          -Cite(craftingInterpreters);
-          -". Scientific writers often write papers or books in "; -LaTeX;
-          -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
-        }
-        P {
-          -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
-          -em("Domain Specific Language"); -" (DSL) ";
-          -Cite(domainSpecificLanguages);
-          -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
-        }
-        P {
-          -WithBackground(Color(255, 249, 206, 255), (0, 5, 0, 5))
-          -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
-          -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
-          -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
-          -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntyax reads very naturally. "
-          -"Scala is one such language, providing many syntactical features that allow for writing code with minimal extraneous characters and syntax, while also providing powerful control flow constructs and existing libraries "
-          -Cite(dslsWithScala); -"."
-        }
+        -"However, books are very frequently printed and re-printed in different sizes, made available in digital formats such as ";
+        -SmallCaps("epub"); -" or occasionally HTML"
+        -" alongside physical releases, and turned into scripts for voice actors to use when recording audiobooks ";
+        -Cite(craftingInterpreters);
+        -". Scientific writers often write papers or books in "; -LaTeX;
+        -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
+      }
+      P {
+        -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
+        -em("Domain Specific Language"); -" (DSL) ";
+        -Cite(domainSpecificLanguages);
+        -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
+      }
+      P {
+        -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
+        -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
+        -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
+        -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntyax reads very naturally. "
+        -"Scala is one such language, providing many syntactical features that allow for writing code with minimal extraneous characters and syntax, while also providing powerful control flow constructs and existing libraries "
+        -Cite(dslsWithScala); -"."
       }
 
       P {
-        -WithBackground(Color(255, 249, 206, 255), (0, 5, 0, 5))
         -"The plan is to create a DSL within Scala, tentatively named ";
         -Druckeryn
         -", to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography. "

@@ -19,6 +19,12 @@ import druckeryn.font.presetFonts.Computer_Modern_Typewriter.interlineDistance
 import java.awt.Color
 import druckeryn.documentStructure.BookManuscript.BasicBook
 import druckeryn.documentStructure.BookElements.WithBackground
+import druckeryn.typesettingConstructs.Page.Page
+import druckeryn.typesettingConstructs.SemanticChannels.PositionedHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
+import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.Codex.GraphicsFunc
+import java.awt.BasicStroke
 
 object HouseOfComplexLayout:
   def generate(path: String) =
@@ -55,7 +61,7 @@ object HouseOfComplexLayout:
           set"Cinema vérité is a strict discipline only because it is in many ways so simple, so “direct.” "
           set"The filmmmaker attempts to eliminate as much as possible the barriers between subject and audience. "
           set"These barriers are technical (large crews, studio sets, tripod-mounted equipment, special lights, costumes and makeup), "
-          set"procedural (scripting, acting, directiong), "
+          set"procedural (scripting, acting, directing), "
           set"and structural (standard editing devices, traditional forms of melodrama, suspense, etc.) "
           set"Cinema vérité is a practical working method based upon a faith of unmanipulated reality, a refusal to tamper with life as it presents itself. "
           set"Any kind of cinema is a process of selection, but there is (or should be) all the difference in the world between the cinema-vérité aesthetic and the methods of fictional and traditional documentary film."
@@ -128,7 +134,40 @@ object HouseOfComplexLayout:
         ContentTemplate((375, 205), (150, 60), Math.PI.toFloat * 1.5f),
         ContentTemplate((10000, 10000), (60, 10), 0),
         ContentTemplate((208, 128), (170, 160))
-      )
+      ),
+      pageContentFunc = (ps: List[Page[CombinedElements]]) =>
+        (p: Page[CombinedElements]) =>
+          PositionedHBox(
+            (0, 0),
+            A4Portrait._1,
+            ContainerHBox(
+              List(
+                PrimitiveHBox(
+                  170,
+                  160,
+                  0,
+                  GraphicsFunc((g2d) =>
+                    g2d.setColor(Color(100, 100, 100))
+                    g2d.setStroke(BasicStroke(0.3))
+                    g2d.drawLine(155, 207, 205, 207)
+                    g2d.drawLine(380, 207, 430, 207)
+                    g2d.setColor(Color(20, 20, 20))
+                    g2d.setStroke(BasicStroke(0.6))
+                    g2d.drawLine(20, 440, 170, 440)
+                    g2d.setStroke(BasicStroke(1.4))
+                    g2d.setColor(Color(0, 0, 255))
+                    g2d.drawLine(208, 132, 378, 132)
+                    g2d.drawLine(208, 132, 208, 288)
+                    g2d.drawLine(208, 288, 378, 288)
+                    g2d.drawLine(378, 132, 378, 288)
+                  )
+                )
+              )
+            ),
+            None
+          ) +: A4SingleColumnPageWithNumbers[CombinedElements].pageContentFunc(
+            ps
+          )(p)
     )
     paginatedToPdf(
       defaultCodexSet(manuscript, CodexStyle(pageTemplate = page)),
