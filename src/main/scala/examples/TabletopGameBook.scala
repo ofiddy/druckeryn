@@ -60,6 +60,7 @@ import druckeryn.documentStructure.BookElements.Row
 import druckeryn.typesettingConstructs.Codex.GraphicsFunc
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 import scala.reflect.Typeable
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -158,11 +159,6 @@ def generateTabletopGameBook(path: String) =
   ] =>
     (styling: SectionStyling) =>
       (writeHead, sectionTitle) =>
-        // val n = (writeHead.getManuscriptContents
-        //   .collect {
-        //     case x: SectionTitle[?] if x.level == 1 => x
-        //   })
-        //   .indexOf(sectionTitle)
         val n = 10
         given ParagraphStyling = styling.contentStyling
         (
@@ -176,6 +172,18 @@ def generateTabletopGameBook(path: String) =
               .resolve(i)
           )) withSpaceAfter styling.spaceBelow
       )
+
+  def SectionDisplayFunc: SectionDisplayFuncType = [
+      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+        ElementSetterWriteHead[A, M] & InlinableTextElementResolverWriteHead[A]
+  ] =>
+    (styling: SectionStyling) =>
+      (writeHead, sectionTitle) =>
+        val paraWords = sectionTitle.titleBody.flatMap(i =>
+          writeHead.withParagraphStyling(_ => styling.contentStyling).resolve(i)
+        )
+        ((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove :++ paraWords) commitWithStyle styling.contentStyling
 
   def gameBookStylingFunc =
     (ss: SectionStyling) =>
@@ -269,7 +277,28 @@ def generateTabletopGameBook(path: String) =
           smallCaps = true,
           font = druckeryn.font.Fonts.Font(eb_garamond_bold_face, 18)
         )))
-  ))
+  )) changingSectionStyling (2, (
+      (ss: SectionStyling) =>
+        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
+          smallCaps = true,
+          font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 16)
+        )))
+  )) changingSectionStyling (3, (
+      (ss: SectionStyling) =>
+        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
+          smallCaps = true,
+          font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 14)
+        )))
+  )) changingSectionStyling (
+    4,
+    (
+        (ss: SectionStyling) =>
+          (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
+            smallCaps = true,
+            font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
+          )))
+    )
+  )
 
   def setFunc[
       A >: BookElems <: AnyRef: Typeable,
