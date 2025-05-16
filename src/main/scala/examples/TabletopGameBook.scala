@@ -61,6 +61,7 @@ import druckeryn.typesettingConstructs.Codex.GraphicsFunc
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 import scala.reflect.Typeable
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -161,7 +162,7 @@ def generateTabletopGameBook(path: String) =
       (writeHead, sectionTitle) =>
         val n = 10
         given ParagraphStyling = styling.contentStyling
-        (
+        ((
           (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
         ) updatingSetting (
           _ addingParagraph ((s"Chapter $n: "
@@ -171,7 +172,7 @@ def generateTabletopGameBook(path: String) =
               .withParagraphStyling(_ => styling.contentStyling)
               .resolve(i)
           )) withSpaceAfter styling.spaceBelow
-      )
+        )) :# KeepWith()
 
   def SectionDisplayFunc: SectionDisplayFuncType = [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
@@ -183,7 +184,7 @@ def generateTabletopGameBook(path: String) =
         val paraWords = sectionTitle.titleBody.flatMap(i =>
           writeHead.withParagraphStyling(_ => styling.contentStyling).resolve(i)
         )
-        ((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove :++ paraWords) commitWithStyle styling.contentStyling
+        (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove :++ paraWords) commitWithStyle styling.contentStyling) :# KeepWith()
 
   def gameBookStylingFunc =
     (ss: SectionStyling) =>
@@ -267,38 +268,31 @@ def generateTabletopGameBook(path: String) =
     )
   ) changingSectionStyling (1, _.copy(displayFunc =
     PureTextSectionDisplay
-  )) changingImageStyling (
-    _ withSize EnforceWidth(
-      RatioOfInitialPage(0.37)
-    )
-  ) changingSectionStyling (1, (
+  )) changingSectionStyling (1, (
       (ss: SectionStyling) =>
         (ss withDisplayFunc ChapterDisplayFunc) changeStyling (_ withFormatting (_.copy(
           smallCaps = true,
           font = druckeryn.font.Fonts.Font(eb_garamond_bold_face, 18)
-        )))
+        ))) withBelowSpacing 2 withAboveSpacing GuaranteedVerticalSpaceAbove(8)
   )) changingSectionStyling (2, (
       (ss: SectionStyling) =>
         (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
           smallCaps = true,
           font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 16)
-        )))
+        ))) withBelowSpacing (2)
   )) changingSectionStyling (3, (
       (ss: SectionStyling) =>
         (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
           smallCaps = true,
           font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 14)
-        )))
-  )) changingSectionStyling (
-    4,
-    (
-        (ss: SectionStyling) =>
-          (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
-            smallCaps = true,
-            font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
-          )))
-    )
-  )
+        ))) withBelowSpacing (2)
+  )) changingSectionStyling (4, (
+      (ss: SectionStyling) =>
+        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
+          smallCaps = true,
+          font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
+        ))) withBelowSpacing (2)
+  ))
 
   def setFunc[
       A >: BookElems <: AnyRef: Typeable,
@@ -309,12 +303,15 @@ def generateTabletopGameBook(path: String) =
       case s2: SectionTitle[?] =>
         val s = s2.asInstanceOf[SectionTitle[BookElems]]
         val wh2 = wh takingElementsFrom elementToHBox(wh, e)
-        val cont = wh2 takingElementsFrom elementToHBox(
-          (wh2 changingCodexStyle (_ changingImageStyling (_ withSize EnforceWidth(
-            RatioOfInitialPage(0.37)
-          )))),
-          ImageFromSVG("images/straight_line.svg")
-        ) :# KeepWith()
+        val cont =
+          if s2.level <= 3 then
+            wh2 takingElementsFrom elementToHBox(
+              (wh2 changingCodexStyle (_ changingImageStyling (_ withSize EnforceWidth(
+                RatioOfInitialPage(0.37)
+              ) withBeforeSpacing 2 withAfterSpacing 6))),
+              ImageFromSVG("images/straight_line.svg")
+            ) :# KeepWith()
+          else wh2
         cont
 
       case e: CombinedElements =>

@@ -179,7 +179,7 @@ object Codex:
         (1, ChapterDefaultStyle),
         (2, SectionDefaultStyle),
         (3, SubSectionDefaultStyle)
-      ).withDefaultValue(SubSubSectionDefaultStyle),
+      ).withDefaultValue(SubSectionDefaultStyle),
       listBulletStyling: BulletListStyling = BulletListDefaultStyling,
       bibliographyCitationLabel: BulletListStyling = BulletListStyling(
         bulletFunc = (depths, f) =>
