@@ -209,6 +209,17 @@ object BookManuscript:
         b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
         styleHook
 
+    def withBorder(
+        ba: BorderArgs
+    )(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
+      val styleHook = SettableOnce[ParagraphStyleSetter]();
+      > {
+        -BorderBeginning(ba)
+        styleHook.set(P { -WithBorder(ba); init })
+        -BorderEnding(ba)
+      }
+      styleHook.get.get
+
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
         depths: ListDepth = ListDepth(mutable.ArrayBuffer())
@@ -553,7 +564,6 @@ object BookManuscript:
           writeHead.appendGraphicsOperation((gf) =>
             (x, y, width, height) =>
               (g2d) =>
-                gf(x, y, width, height)(g2d)
                 g2d.setColor(colour)
                 g2d.fill(
                   Rectangle2D.Float(
@@ -563,6 +573,7 @@ object BookManuscript:
                     height + n + s
                   )
                 )
+              gf(x, y, width, height)(g2d)
           )
 
         case WithBorder(

@@ -572,7 +572,6 @@ object Codex:
         val postShape = (style) match
           case (Some(defStyle))
               if defStyle.contentGraphicsFunc.f != identityGraphicsFunc =>
-            println("Styling a space")
             val defStyle = style.get
             val defFunc = defStyle.contentGraphicsFunc
             val width =
