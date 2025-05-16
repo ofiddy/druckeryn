@@ -121,6 +121,7 @@ import scala.reflect.Typeable
 import druckeryn.documentStructure.BookElements.BorderBeginning
 import druckeryn.documentStructure.BookElements.BorderEnding
 import druckeryn.documentStructure.BookElements.WithBackground
+import druckeryn.documentStructure.BookElements.WithBorder
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -179,9 +180,6 @@ object mastersThesis:
         -Cite(cssThesis); -"."
       }
       P {
-        // -ParagraphStyleSetter(
-        //   _ withMarginStroke Some(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 5))
-        // )
         -"All extant systems share various faults to differing degrees. "
         -"All systems provide either a programming or a macro language, but these are frequently dynamically typed (leading to errors at runtime and inconsistencies in output) and are variously limited in their features and scope. "
         -"The syntax of the markup is frequently obtuse and difficult to understand at a glance, especially when using user-defined commands: a problem intensified when mathematical formulae must be written in a linear logical input syntax. "
@@ -190,9 +188,7 @@ object mastersThesis:
       }
       -BorderBeginning()
       P {
-        // -ParagraphStyleSetter(
-        //   _ withMarginStroke Some(Color(0, 0, 0), (0, 2, 0, 2), (0, 5, 0, 2))
-        // )
+        -WithBorder(Color(0, 0, 0), (0, 2, 0, 2), (0, 5, 0, 2))
         -"Every typesetting system is aimed at a single medium of output (frequently ";
         -SmallCaps("pdf");
         -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
@@ -204,7 +200,7 @@ object mastersThesis:
         -". Scientific writers often write papers or books in "; -LaTeX;
         -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
       }
-      // -BorderEnding()
+      -BorderEnding()
       P {
         -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
         -em("Domain Specific Language"); -" (DSL) ";
@@ -212,9 +208,6 @@ object mastersThesis:
         -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
       }
       P {
-        // -ParagraphStyleSetter(
-        //   _ withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
-        // )
         -WithBackground(Color(255, 249, 206, 255), (0, 5, 0, 5))
         -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
@@ -224,9 +217,6 @@ object mastersThesis:
         -Cite(dslsWithScala); -"."
       }
       P {
-        // -ParagraphStyleSetter(
-        //   _ withBgColour Some(Color(255, 249, 206, 255), (0, 5, 0, 5))
-        // )
         -WithBackground(Color(255, 249, 206, 255), (0, 5, 0, 5))
         -"The plan is to create a DSL within Scala, tentatively named ";
         -Druckeryn

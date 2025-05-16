@@ -12,6 +12,7 @@ import druckeryn.util.TypeTestHelpers.IterableTypeable
 import druckeryn.util.TypeTestHelpers.IntersectTypeable
 import druckeryn.typesettingConstructs.PaddingNESW
 import java.awt.Color
+import druckeryn.typesettingConstructs.WeightsNESW
 
 sealed trait BookElements
 case class SectionTitle[A: Typeable](val level: Int)(
@@ -85,6 +86,8 @@ case class Image[+A](
       (s.size().getWidth().toFloat, s.size().getHeight().toFloat)
 
 case class WithBackground(colour: Color, borders: PaddingNESW)
+    extends BookElements
+case class WithBorder(colour: Color, weights: WeightsNESW, borders: PaddingNESW)
     extends BookElements
 
 def isStyleSetter(x: Any) = x match

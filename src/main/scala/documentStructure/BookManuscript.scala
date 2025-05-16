@@ -88,6 +88,8 @@ import druckeryn.util.TypeTestHelpers.given
 import druckeryn.util.TypeTestHelpers.*
 import java.awt.Color
 import java.awt.geom.Rectangle2D
+import java.awt.BasicStroke
+import java.awt.geom.Line2D
 
 object BookManuscript:
 
@@ -537,7 +539,6 @@ object BookManuscript:
           )
 
         case WithBackground(colour, (n, e, s, w)) =>
-          println(colour)
           writeHead.appendGraphicsOperation((gf) =>
             (x, y, width, height) =>
               (g2d) =>
@@ -551,6 +552,54 @@ object BookManuscript:
                     height + n + s
                   )
                 )
+          )
+
+        case WithBorder(colour, (n, e, s, w), (padN, padE, padS, padW)) =>
+          writeHead.appendGraphicsOperation((gf) =>
+            (xOrigin, yOrigin, width, height) =>
+              (g2d) =>
+                gf(xOrigin, yOrigin, width, height)(g2d)
+                g2d.setColor(colour)
+                if n > 0 then
+                  g2d.setStroke(BasicStroke(n))
+                  g2d.draw(
+                    Line2D.Float(
+                      xOrigin - padW,
+                      yOrigin - padN - height,
+                      xOrigin + padE + width,
+                      yOrigin - padN - height
+                    )
+                  )
+                if e > 0 then
+                  g2d.setStroke(BasicStroke(e))
+                  g2d.draw(
+                    Line2D.Float(
+                      xOrigin + padE + width,
+                      yOrigin - height - padN,
+                      xOrigin + padE + width,
+                      yOrigin + padS
+                    )
+                  )
+                if w > 0 then
+                  g2d.setStroke(BasicStroke(w))
+                  g2d.draw(
+                    Line2D.Float(
+                      xOrigin - padW,
+                      yOrigin - height - padN,
+                      xOrigin - padW,
+                      yOrigin + padS
+                    )
+                  )
+                if s > 0 then
+                  g2d.setStroke(BasicStroke(s))
+                  g2d.draw(
+                    Line2D.Float(
+                      xOrigin - padW,
+                      yOrigin + padS,
+                      xOrigin + width + padE,
+                      yOrigin + padS
+                    )
+                  )
           )
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
