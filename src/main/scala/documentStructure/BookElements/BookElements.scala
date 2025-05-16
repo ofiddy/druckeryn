@@ -78,7 +78,8 @@ given Conversion[SvgImage, SVGDocument] with
 
 case class Image[+A](
     img: com.lowagie.text.Image | SvgImage,
-    caption: List[InlinableElements & A]
+    caption: List[InlinableElements & A],
+    background: Boolean = false
 ) extends BookElements:
   def size: (Float, Float) = img match
     case i: com.lowagie.text.Image => (i.getPlainWidth(), i.getPlainHeight())

@@ -37,6 +37,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.EmptyGlue
 import druckeryn.typesettingConstructs.BoxAndGlue.Penalty
 import druckeryn.typesettingConstructs.ManuscriptPress
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object DocumentStructure:
   trait WriteHead
@@ -76,7 +77,7 @@ object DocumentStructure:
     infix def commitWithStyle(style: ParagraphStyling) =
       given ParagraphStyling = style
       withNewContents(
-        setContents addingParagraph unfinishedParagraph withSpaceAfter style.interParagraphSkip,
+        setContents addingParagraph unfinishedParagraph withSpaceAfter VerticalSpace(style.interParagraphSkip, Some(style)),
         Nil
       )
 

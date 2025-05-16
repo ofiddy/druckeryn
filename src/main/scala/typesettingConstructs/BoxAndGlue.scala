@@ -77,6 +77,8 @@ object BoxAndGlue:
     infix def withStyle(style: ParagraphStyling) =
       this.copy()(format = Some(style))
 
+    def keepBg(using ps: ParagraphStyling) = copy()(Some(ps))
+
   object Glue:
     def apply(ideal: Float, shrink: Float, stretch: Float): Glue =
       Glue(ideal, shrink, stretch)(None)

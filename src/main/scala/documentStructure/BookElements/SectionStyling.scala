@@ -41,6 +41,7 @@ import language.postfixOps
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import scala.reflect.Typeable
+import druckeryn.font.Fonts.FontWeightCommands
 
 type SectionDisplayFuncType =
   [
@@ -50,7 +51,7 @@ type SectionDisplayFuncType =
   ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[A], A, M]
 
 final case class SectionStyling(
-    contentStyling: ParagraphStyling = ParagraphStyling(),
+    contentStyling: ParagraphStyling => ParagraphStyling = identity,
     // Overrides the interparagraph skip in styling
     spaceAbove: Glue = GuaranteedVerticalSpaceAbove(8),
     spaceBelow: Glue = VerticalSpace(18),
@@ -60,8 +61,7 @@ final case class SectionStyling(
     keepWithAfter: Boolean = true
 ):
   infix def changeStyling(f: ParagraphStyling => ParagraphStyling) =
-    copy(contentStyling = f(contentStyling))
-  infix def withStyling(p: ParagraphStyling) = copy(contentStyling = p)
+    copy(contentStyling = f compose contentStyling)
 
   infix def changeAboveSpacingBy(f: Float) =
     copy(spaceAbove = spaceAbove + GuaranteedVerticalSpaceAbove(f))
@@ -83,11 +83,9 @@ final case class SectionStyling(
   infix def keepWithAfter(b: Boolean) = copy(keepWithAfter = b)
 
 val ChapterDefaultStyle = SectionStyling(
-  contentStyling = ParagraphStyling(
+  contentStyling = p => p.copy(
     justification = RightRagged,
-    marginLeft = 0,
-    marginRight = 0,
-    formatting = RichStringFormatting(font = Font(eb_garamond_bold_face, 24)),
+    formatting = p.formatting -> (_ withSize 24 printed FontWeightCommands.Bold),
     indentationScheme = noIndent
   ),
   spaceAbove = GuaranteedVerticalSpaceAbove(30),
@@ -98,11 +96,9 @@ val ChapterDefaultStyle = SectionStyling(
 )
 
 val SectionDefaultStyle = SectionStyling(
-  contentStyling = ParagraphStyling(
+  contentStyling = p => p.copy(
     justification = RightRagged,
-    marginLeft = 0,
-    marginRight = 0,
-    formatting = RichStringFormatting(font = Font(eb_garamond_bold_face, 14)),
+    formatting = p.formatting -> (_ withSize 14 printed FontWeightCommands.Bold),
     indentationScheme = noIndent
   ),
   spaceAbove = GuaranteedVerticalSpaceAbove(8),
@@ -112,12 +108,9 @@ val SectionDefaultStyle = SectionStyling(
 )
 
 val SubSectionDefaultStyle = SectionStyling(
-  contentStyling = ParagraphStyling(
+  contentStyling = p => p.copy(
     justification = RightRagged,
-    marginLeft = 0,
-    marginRight = 0,
-    formatting =
-      RichStringFormatting(font = Font(eb_garamond_regular_face, 14)),
+    formatting = p.formatting -> (_ withSize 14),
     indentationScheme = noIndent
   ),
   spaceAbove = GuaranteedVerticalSpaceAbove(8),
@@ -127,12 +120,9 @@ val SubSectionDefaultStyle = SectionStyling(
 )
 
 val SubSubSectionDefaultStyle = SectionStyling(
-  contentStyling = ParagraphStyling(
+  contentStyling = p => p.copy(
     justification = RightRagged,
-    marginLeft = 0,
-    marginRight = 0,
-    formatting =
-      RichStringFormatting(font = Font(eb_garamond_regular_face, 12)),
+    formatting = p.formatting -> (_ withSize 14),
     indentationScheme = noIndent
   ),
   spaceAbove = GuaranteedVerticalSpaceAbove(8),
@@ -176,7 +166,7 @@ def PureTextSectionDisplay: SectionDisplayFuncType = [
   (styling: SectionStyling) =>
     (writeHead, sectionTitle) =>
       val whSection =
-        writeHead withParagraphStyling (_ => styling.contentStyling)
+        writeHead withParagraphStyling (styling.contentStyling)
       val cbox = sectionTitle.titleBody.flatMap(whSection.resolve)
       given style: ParagraphStyling =
         writeHead.getCodexWriteHead.paragraphStyling
@@ -212,6 +202,7 @@ def singleLineDisplay[
       styling
     ) :+ PrimitiveHBox(0, 0, 0, sectionTitle)
     given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
+    val concreteStyling = writeHead.withParagraphStyling(styling.contentStyling).currentStyling
     val overall2 = overall addingParagraph currentParagraph withSpaceAfter 0
     val (q, p, wh) =
       if styling.inlined then
@@ -232,7 +223,7 @@ def singleLineDisplay[
                 cBox :+ finishingGlue :+ finishingPenalty[A]
               )
             ),
-            styling.contentStyling
+            concreteStyling
           ) enqueueAll (if styling.keepWithAfter then List(KeepWith())
                         else Nil) enqueue styling.spaceBelow,
           Nil,
@@ -250,11 +241,7 @@ def DefaultSectionDisplay: SectionDisplayFuncType =
       val dottedSections = (levels: List[Int]) =>
         (writeHead: M, section: SectionTitle[A], styling: SectionStyling) =>
           val writeHead2 =
-            writeHead.updateCodexWriteHead(
-              writeHead.getCodexWriteHead.copy(paragraphStyling =
-                styling.contentStyling
-              )
-            )
+            writeHead.withParagraphStyling(ss.contentStyling)
           section.titleBody
             .prepended((levels.mkString(".") + " - ").awaitFormatting)
             .flatMap(i => writeHead2.resolve(i))
@@ -279,17 +266,13 @@ def TwoLineDisplay: SectionDisplayFuncType =
             writeHead.getManuscriptContents,
             sectionTitle
           )
-        val aboveSubTitle =
-          ss.contentStyling.formatting -> (_ changeSizeBy -4)
+        val aboveSubTitle = writeHead.withParagraphStyling(ss.contentStyling).currentStyling.formatting -> (_ changeSizeBy -4)
+        val concreteStyle = (writeHead withParagraphStyling ss.contentStyling).currentStyling
         val writeHead2 =
-          writeHead.updateCodexWriteHead(
-            writeHead.getCodexWriteHead.copy(paragraphStyling =
-              ss.contentStyling
-            )
-          )
+          writeHead withParagraphStyling ss.contentStyling
         val (q, p) = (
           overall2 enqueue ((if ss.sectionBreakBefore then SectionBreak
-                             else EmptyGlue) + ss.spaceAbove)
+                             else EmptyGlue) + ss.spaceAbove.copy()(Some(concreteStyle)))
             enqueue
             Paragraph(
               ContainerHBox(
@@ -300,7 +283,7 @@ def TwoLineDisplay: SectionDisplayFuncType =
                     aboveSubTitle
                   ) :+ finishingGlue :+ finishingPenalty[A]
               ),
-              ss.contentStyling.copy(formatting = aboveSubTitle)
+              concreteStyle.copy(formatting = aboveSubTitle)
             ) enqueue KeepWith() enqueue
             Paragraph(
               ContainerHBox(
@@ -308,8 +291,8 @@ def TwoLineDisplay: SectionDisplayFuncType =
                   writeHead2.resolve(i)
                 ) :+ finishingGlue :+ finishingPenalty[A]
               ),
-              ss.contentStyling
-            ) enqueue ss.spaceBelow enqueue KeepWith(),
+              concreteStyle
+            ) enqueue ss.spaceBelow.copy()(Some(concreteStyle)) enqueue KeepWith(),
           Nil
         )
         writeHead.withNewContents(q, p)

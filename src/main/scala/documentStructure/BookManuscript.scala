@@ -91,6 +91,7 @@ import java.awt.geom.Rectangle2D
 import java.awt.BasicStroke
 import java.awt.geom.Line2D
 import druckeryn.typesettingConstructs.Codex.borderGraphicsGenerator
+import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 
 object BookManuscript:
 
@@ -481,7 +482,7 @@ object BookManuscript:
         case i: InlinableElements =>
           writeHead :++ writeHead.resolve(i)
 
-        case Image(src, caption) =>
+        case Image(src, caption, bg) =>
           given pStyle: ParagraphStyling =
             writeHead.getCodexWriteHead.paragraphStyling
           val imgStyle = writeHead.getCodexWriteHead.imageStyle
@@ -501,11 +502,11 @@ object BookManuscript:
 
           ((((writeHead updatingSetting (
             _ addingParagraph writeHead.unfinishedParagraph withSpaceAfter 0
-          )) :# imgStyle.spaceBefore) :# Paragraph(
+          )) :# (imgStyle.spaceBefore withStyle pStyle)) :# Paragraph(
             ContainerHBox(
               List(
                 imgStyle.spacingLeft,
-                PrimitiveHBox[A](height, width, 0, Image(src, caption)),
+                PrimitiveHBox[A](height, width, 0, Image(src, caption, bg)),
                 imgStyle.spacingRight,
                 finishingPenalty[A]
               )
@@ -542,12 +543,12 @@ object BookManuscript:
                     )(x, y, width, height)(g2d)
               )
             )
-          )
+          ) :# KeepWith()
 
         case BorderEnding(
               BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
             ) =>
-          writeHead :# Glue(5, 0, 0)(
+          writeHead :# KeepWith() :# Glue(5, 0, 0)(
             Some(
               writeHead.currentStyling appendGraphicsOperation ((gf) =>
                 (x, y, width, height) =>
@@ -564,6 +565,7 @@ object BookManuscript:
           writeHead.appendGraphicsOperation((gf) =>
             (x, y, width, height) =>
               (g2d) =>
+                gf(x, y, width, height)(g2d)
                 g2d.setColor(colour)
                 g2d.fill(
                   Rectangle2D.Float(
@@ -573,7 +575,6 @@ object BookManuscript:
                     height + n + s
                   )
                 )
-              gf(x, y, width, height)(g2d)
           )
 
         case WithBorder(

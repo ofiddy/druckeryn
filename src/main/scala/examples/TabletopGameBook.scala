@@ -62,6 +62,13 @@ import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 import scala.reflect.Typeable
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
+import org.apache.fop.render.rtf.BorderAttributesConverter
+import druckeryn.documentStructure.BookElements.BorderArgs
+import java.awt.Color
+import druckeryn.documentStructure.BookElements.WithBackground
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -103,6 +110,22 @@ def generateTabletopGameBook(path: String) =
     SubSection("Known and Prepared Spells")
     P {
       set"""Before a spellcaster can use a spell, he or she must have the spell firmly fixed in mind, or must have access to the spell in a magic item. Members of a few classes, including bards and sorcerers, have a limited list of spells they know that are always fixed in mind. The same thing is true of many magic-using monsters. Other spellcasters, such as clerics and wizards, undergo a process of preparing spells. This process varies for different classes, as detailed in their descriptions."""
+    }
+    P {
+      -WithBackground(Color(200, 255, 200), (0, 6, 0, 6))
+      -ParagraphStyleSetter(
+        _ changeMarginLeftBy 6 changeMarginRightBy 6 withFormatting (_ -> (_.copy(
+          face = ibm_plex_sans_regular_face,
+          pointSize = 8
+        )))
+      )
+      withBorder(BorderArgs(Color(10, 10, 10), (1, 1, 1, 1), (0, 6, 0, 6))) {
+        SubSubSection("Casting in Armor")
+        P {
+          set"Because of the mental focus and precise geestures required for spellcasting, you must be proficient with the armor you are wearing to cast a spell. "
+          set"You are otherwise too distracted and physically hampered by your armor for spellcasting."
+        }
+      }
     }
     P {
       set"""In every case, the number of spells a caster can have fixed in mind at any given time depends on the character’s level."""
@@ -150,8 +173,8 @@ def generateTabletopGameBook(path: String) =
     )
   }
 
-  val chapterLineDifferencePoints = 10
-  val afterLinePoints = 25
+  val chapterLineDifferencePoints = Glue(10, 0, 0)
+  val afterLinePoints = Glue(25, 0, 0)
 
   def ChapterDisplayFunc: SectionDisplayFuncType = [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
@@ -161,17 +184,18 @@ def generateTabletopGameBook(path: String) =
     (styling: SectionStyling) =>
       (writeHead, sectionTitle) =>
         val n = 10
-        given ParagraphStyling = styling.contentStyling
+        given style: ParagraphStyling =
+          (writeHead withParagraphStyling styling.contentStyling).currentStyling
         ((
           (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
         ) updatingSetting (
           _ addingParagraph ((s"Chapter $n: "
-            <# styling.contentStyling.formatting)
+            <# style.formatting)
             .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
             writeHead
-              .withParagraphStyling(_ => styling.contentStyling)
+              .withParagraphStyling(styling.contentStyling)
               .resolve(i)
-          )) withSpaceAfter styling.spaceBelow
+          )) withSpaceAfter styling.spaceBelow.keepBg
         )) :# KeepWith()
 
   def SectionDisplayFunc: SectionDisplayFuncType = [
@@ -181,23 +205,25 @@ def generateTabletopGameBook(path: String) =
   ] =>
     (styling: SectionStyling) =>
       (writeHead, sectionTitle) =>
+        given style: ParagraphStyling =
+          (writeHead withParagraphStyling styling.contentStyling).currentStyling
         val paraWords = sectionTitle.titleBody.flatMap(i =>
-          writeHead.withParagraphStyling(_ => styling.contentStyling).resolve(i)
+          writeHead.withParagraphStyling(styling.contentStyling).resolve(i)
         )
-        (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove :++ paraWords) commitWithStyle styling.contentStyling) :# KeepWith()
+        (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove.keepBg :++ paraWords) commitWithStyle style) :# KeepWith()
 
   def gameBookStylingFunc =
     (ss: SectionStyling) =>
       (wh: BookToCodexWriteHead[BookElems], s: SectionTitle[BookElems]) =>
-        val sectionWh = wh
-          .withParagraphStyling(_ => ss.contentStyling)
-        given ParagraphStyling = ss.contentStyling
-        val preLine = ((wh commitWithStyle wh.currentStyling)
-          :# ss.spaceAbove
+        val sectionWh = (wh commitWithStyle wh.currentStyling)
+          .withParagraphStyling(ss.contentStyling)
+        given ParagraphStyling = sectionWh.currentStyling
+        val preLine = (sectionWh
+          :# ss.spaceAbove.keepBg
           updatingSetting (_ addingParagraph s.titleBody
             .flatMap(i =>
               sectionWh.resolve(i)
-            ) withSpaceAfter chapterLineDifferencePoints))
+            ) withSpaceAfter chapterLineDifferencePoints.keepBg))
         preLine takingElementsFrom (elementToHBox[
           BookElems,
           BookToCodexWriteHead[BookElems]
@@ -221,7 +247,8 @@ def generateTabletopGameBook(path: String) =
                   0,
                   Image(
                     com.lowagie.text.Image.getInstance("images/pageBG.jpg"),
-                    Nil
+                    Nil,
+                    true
                   )
                 )
               )
@@ -288,10 +315,13 @@ def generateTabletopGameBook(path: String) =
         ))) withBelowSpacing (2)
   )) changingSectionStyling (4, (
       (ss: SectionStyling) =>
-        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
-          smallCaps = true,
-          font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
-        ))) withBelowSpacing (2)
+        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (
+          p =>
+            p.copy(
+              smallCaps = true,
+              font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
+            )
+        )) withBelowSpacing (2)
   ))
 
   def setFunc[
@@ -305,10 +335,13 @@ def generateTabletopGameBook(path: String) =
         val wh2 = wh takingElementsFrom elementToHBox(wh, e)
         val cont =
           if s2.level <= 3 then
+            given ParagraphStyling = wh2.currentStyling
             wh2 takingElementsFrom elementToHBox(
               (wh2 changingCodexStyle (_ changingImageStyling (_ withSize EnforceWidth(
                 RatioOfInitialPage(0.37)
-              ) withBeforeSpacing 2 withAfterSpacing 6))),
+              ) withBeforeSpacing VerticalSpace(
+                2
+              ).keepBg withAfterSpacing VerticalSpace(6).keepBg))),
               ImageFromSVG("images/straight_line.svg")
             ) :# KeepWith()
           else wh2

@@ -260,24 +260,26 @@ object PdfCompiler:
                     height,
                     width,
                     depth,
-                    Image(src: com.lowagie.text.Image, caption)
+                    Image(src: com.lowagie.text.Image, caption, bg)
                   ) =>
                 val x = cb.getXTLM()
                 val y = cb.getYTLM()
                 src.setAbsolutePosition(x, y)
                 src.scaleAbsolute(width, height)
-                outputDoc.add(src)
+                if bg then cbu.addImage(src) else cb.addImage(src)
                 cb.moveText(width, 0)
 
               case PrimitiveHBox(
                     height,
                     width,
                     depth,
-                    Image(src: SvgImage, caption)
+                    Image(src: SvgImage, caption, bg)
                   ) =>
                 val x = cb.getXTLM()
                 val y = cb.getYTLM()
-                val tp = cb.createTemplate(width, height)
+                val tp =
+                  if bg then cbu.createTemplate(width, height)
+                  else cb.createTemplate(width, height)
                 val g2d = tp.createGraphics(width, height)
                 src.doc.render(
                   null,
@@ -285,7 +287,8 @@ object PdfCompiler:
                   ViewBox(0, 0, width, height)
                 ) // , ViewBox(0, 0, x + width, y + height))
                 g2d.dispose()
-                cb.addTemplate(tp, x, y)
+                if bg then cbu.addTemplate(tp, x, y)
+                else cb.addTemplate(tp, x, y)
 
               case PrimitiveHBox(
                     height,
