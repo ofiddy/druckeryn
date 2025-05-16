@@ -81,7 +81,7 @@ import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.util.SettableOnce
 import druckeryn.typesettingConstructs.TableRowStyling
 import druckeryn.typesettingConstructs.BoxAndGlue.TableRow
-import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import scala.reflect.Typeable
 import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given
@@ -382,9 +382,8 @@ object BookManuscript:
             if writeHead.unfinishedParagraph.isEmpty then Nil
             else
               writeHead.unfinishedParagraph :+ ghostElement(BreakElement(size))
-          writeHead updatingSetting (_ addingParagraph ps withSpaceAfter VerticalSpace(
-            style.interParagraphSkip,
-            Some(style)
+          writeHead updatingSetting (_ addingParagraph ps withSpaceAfter VerticalSpaceStyle(
+            style.interParagraphSkip
           )) startingNewParagraphWith Nil
 
         case s: String =>
@@ -442,9 +441,8 @@ object BookManuscript:
               lb.depths,
               style.formatting
             )
-          writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpace(
-            style.interParagraphSkip,
-            Some(style)
+          writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
+            style.interParagraphSkip
           )) startingNewParagraphWith (bulletAndGlues.flattenedContents)
 
         case bib: Bibliography =>
@@ -501,7 +499,9 @@ object BookManuscript:
           )
 
           ((((writeHead updatingSetting (
-            _ addingParagraph writeHead.unfinishedParagraph withSpaceAfter 0
+            _ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
+              0
+            )
           )) :# (imgStyle.spaceBefore withStyle pStyle)) :# Paragraph(
             ContainerHBox(
               List(
@@ -532,7 +532,7 @@ object BookManuscript:
         case BorderBeginning(
               BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
             ) =>
-          writeHead :# Glue(5, 0, 0)(
+          writeHead :# Glue(n + padN, 0, 0)(
             Some(
               writeHead.currentStyling appendGraphicsOperation ((gf) =>
                 (x, y, width, height) =>
@@ -548,7 +548,7 @@ object BookManuscript:
         case BorderEnding(
               BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
             ) =>
-          writeHead :# KeepWith() :# Glue(5, 0, 0)(
+          writeHead :# KeepWith() :# Glue(s + padS, 0, 0)(
             Some(
               writeHead.currentStyling appendGraphicsOperation ((gf) =>
                 (x, y, width, height) =>

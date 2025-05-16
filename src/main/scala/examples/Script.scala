@@ -23,7 +23,11 @@ import druckeryn.documentStructure.RichText.<#
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
 import druckeryn.typesettingConstructs.BoxAndGlue.HBoxElem
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import scala.reflect.Typeable
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAboveStyle
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object VirgilAntionScene:
   sealed trait ScriptObjects
@@ -97,8 +101,14 @@ object VirgilAntionScene:
                 else c.getShort.toUpperCase()) <# speakerFormatting)
                 .setAmong[Elems]
             wh updatingSetting (
-              _ addingParagraph wh.unfinishedParagraph withSpaceAfter style.interParagraphSkip addingParagraph text withSpaceAfter style.interParagraphSkip addingParagraph (d
-                .flatMap(wh.resolve)) withSpaceAfter style.interParagraphSkip
+              _ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
+                style.interParagraphSkip
+              ) addingParagraph text withSpaceAfter VerticalSpaceStyle(
+                style.interParagraphSkip
+              ) addingParagraph (d
+                .flatMap(wh.resolve)) withSpaceAfter VerticalSpaceStyle(
+                style.interParagraphSkip
+              )
             )
 
           case StageDirections(text) =>
@@ -106,11 +116,15 @@ object VirgilAntionScene:
             val italics = wh.withParagraphStyling(
               _ fontChange (_ printed FontWeightCommands.Italic)
             )
-            wh updatingSetting (_ addingParagraph wh.unfinishedParagraph withSpaceAfter style.interParagraphSkip addingParagraph (text
+            wh updatingSetting (_ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
+              style.interParagraphSkip
+            ) addingParagraph (text
               .flatMap(
                 italics.resolve
               ))
-              .toList withSpaceAfter style.interParagraphSkip)
+              .toList withSpaceAfter VerticalSpaceStyle(
+              style.interParagraphSkip
+            ))
 
           case Character(name, shortname) => wh
 

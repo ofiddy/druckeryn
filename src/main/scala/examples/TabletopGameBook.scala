@@ -68,6 +68,7 @@ import java.awt.Color
 import druckeryn.documentStructure.BookElements.WithBackground
 import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
 
 def generateTabletopGameBook(path: String) =
@@ -339,9 +340,9 @@ def generateTabletopGameBook(path: String) =
             wh2 takingElementsFrom elementToHBox(
               (wh2 changingCodexStyle (_ changingImageStyling (_ withSize EnforceWidth(
                 RatioOfInitialPage(0.37)
-              ) withBeforeSpacing VerticalSpace(
+              ) withBeforeSpacing VerticalSpaceStyle(
                 2
-              ).keepBg withAfterSpacing VerticalSpace(6).keepBg))),
+              ) withAfterSpacing VerticalSpaceStyle(6)))),
               ImageFromSVG("images/straight_line.svg")
             ) :# KeepWith()
           else wh2

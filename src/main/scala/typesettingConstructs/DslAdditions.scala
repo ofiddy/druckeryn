@@ -34,11 +34,16 @@ object DslAdditions:
       internalQueue: Queue[VBoxElem[A]],
       willAddSkip: Boolean
   ):
-    infix def withSpaceAfter(space: Float): Queue[VBoxElem[A]] =
-      if willAddSkip && space != 0 then internalQueue enqueue Glue(space, 0, 0)
+    infix def withSpaceAfter(
+        space: Float
+    )(using p: Option[ParagraphStyling]): Queue[VBoxElem[A]] =
+      if willAddSkip && space != 0 then
+        internalQueue enqueue Glue(space, 0, 0)(p)
       else internalQueue
     def withNoSpaceAfter = internalQueue
-    infix def withSpaceAfter(space: Glue): Queue[VBoxElem[A]] =
+    infix def withSpaceAfter(
+        space: Glue
+    ): Queue[VBoxElem[A]] =
       if willAddSkip && (space != VerticalSpace(0)) then
         internalQueue enqueue space
       else internalQueue

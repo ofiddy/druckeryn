@@ -21,6 +21,7 @@ import druckeryn.typesettingConstructs.DslAdditions._
 import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
 import scala.reflect.Typeable
 
@@ -69,7 +70,7 @@ def uniformElementSetter
       val overall = wh.setContents
       val currentParagraph = wh.unfinishedParagraph
       val overall2 =
-        overall addingParagraph currentParagraph withSpaceAfter 0
+        overall addingParagraph currentParagraph withSpaceAfter VerticalSpaceStyle(0)
       val locator =
         for
           c <- wh.previousCodexSetting

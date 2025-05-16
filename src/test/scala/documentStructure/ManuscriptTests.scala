@@ -39,6 +39,7 @@ import druckeryn.typesettingConstructs.ManuscriptPress
 import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.typesettingConstructs.defaultFillPagesFromLines
 import druckeryn.documentStructure.DocumentStructure.PressWriteHead
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 
 class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   class StringManuscript extends Manuscript[String, StringManuscript]
@@ -416,4 +417,4 @@ def externalSetter: ElementToHBoxSetter[
         0,
         0,
         BreakElement(size)
-      )) withSpaceAfter size) startingNewParagraphWith Nil
+      )) withSpaceAfter VerticalSpaceStyle(0)) startingNewParagraphWith Nil

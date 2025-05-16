@@ -32,13 +32,14 @@ import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.documentStructure.RichText.StringAwaitingFormatting
 import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
-import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
+import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreakStyle
 import scala.compiletime.ops.boolean
 import druckeryn.typesettingConstructs.BoxAndGlue.EmptyGlue
 import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 import druckeryn.typesettingConstructs.DslAdditions._
 import language.postfixOps
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import scala.reflect.Typeable
 import druckeryn.font.Fonts.FontWeightCommands
@@ -173,7 +174,7 @@ def PureTextSectionDisplay: SectionDisplayFuncType = [
       val wh2 = (writeHead commitWithStyle (style)) :# styling.spaceAbove
       if styling.inlined then wh2 :++ cbox
       else
-        (wh2 updatingSetting (_ addingParagraph cbox withSpaceAfter styling.spaceBelow)) :# KeepWith()
+        (wh2 updatingSetting (_ addingParagraph cbox withSpaceAfter styling.spaceBelow.keepBg)) :# KeepWith()
 
 def singleLineDisplay[
     A >: BookElements | FormattedString |
@@ -201,20 +202,20 @@ def singleLineDisplay[
       sectionTitle,
       styling
     ) :+ PrimitiveHBox(0, 0, 0, sectionTitle)
-    given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
+    given style: ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
     val concreteStyling = writeHead.withParagraphStyling(styling.contentStyling).currentStyling
-    val overall2 = overall addingParagraph currentParagraph withSpaceAfter 0
+    val overall2 = overall addingParagraph currentParagraph withSpaceAfter VerticalSpaceStyle(0)
     val (q, p, wh) =
       if styling.inlined then
         (
-          overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
+          overall2 enqueue ((if styling.sectionBreakBefore then SectionBreakStyle
                              else EmptyGlue) + styling.spaceAbove),
           cBox,
           writeHead
         )
       else
         (
-          overall2 enqueue ((if styling.sectionBreakBefore then SectionBreak
+          overall2 enqueue ((if styling.sectionBreakBefore then SectionBreakStyle
                              else
                                EmptyGlue
           ) + styling.spaceAbove) enqueue Paragraph(
@@ -260,7 +261,7 @@ def TwoLineDisplay: SectionDisplayFuncType =
 
         given ParagraphStyling = writeHead.getCodexWriteHead.paragraphStyling
         val overall2 =
-          overall addingParagraph currentParagraph withSpaceAfter 0
+          overall addingParagraph currentParagraph withSpaceAfter VerticalSpaceStyle(0)
         val levels =
           getSectionOccurencesString(
             writeHead.getManuscriptContents,
@@ -271,7 +272,7 @@ def TwoLineDisplay: SectionDisplayFuncType =
         val writeHead2 =
           writeHead withParagraphStyling ss.contentStyling
         val (q, p) = (
-          overall2 enqueue ((if ss.sectionBreakBefore then SectionBreak
+          overall2 enqueue ((if ss.sectionBreakBefore then SectionBreakStyle
                              else EmptyGlue) + ss.spaceAbove.copy()(Some(concreteStyle)))
             enqueue
             Paragraph(

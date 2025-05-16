@@ -18,6 +18,7 @@ import druckeryn.util.SmallCaps.toSmallCaps
 import druckeryn.util.ListUtilities.splitByDelimiter
 import scala.reflect.Typeable
 import druckeryn.util.TypeTestHelpers.IterableTypeable
+import scala.util.NotGiven
 
 object BoxAndGlue:
   // Stores all elements within it as a list of boxes, glue, or penalties
@@ -218,12 +219,24 @@ object BoxAndGlue:
     case _: Penalty[?] => true
     case _             => false
 
-  def GuaranteedVerticalSpaceAbove[A](space: Float) = Glue(space, space, 0)
-  def SectionBreak = Glue(0, 0, Integer.MAX_VALUE)
+  def GuaranteedVerticalSpaceAbove[A](space: Float)(using
+      NotGiven[ParagraphStyling]
+  ) = Glue(space, space, 0)
+  def GuaranteedVerticalSpaceAboveStyle[A](space: Float)(using
+      s: ParagraphStyling
+  ) = Glue(space, space, 0)(Some(s))
+
+  def SectionBreak(using NotGiven[ParagraphStyling]) =
+    Glue(0, 0, Integer.MAX_VALUE)
+  def SectionBreakStyle(using s: ParagraphStyling) =
+    Glue(0, 0, Integer.MAX_VALUE)(Some(s))
+
   def EmptyGlue = Glue(0, 0, 0)
-  def VerticalSpace(space: Float) = Glue(space, 0, 0)
-  def VerticalSpace(space: Float, style: Option[ParagraphStyling]) =
-    Glue(space, 0, 0)(style)
+
+  def VerticalSpace(space: Float)(using ng: NotGiven[ParagraphStyling]) =
+    Glue(space, 0, 0)
+  def VerticalSpaceStyle(space: Float)(using style: ParagraphStyling) =
+    Glue(space, 0, 0)(Some(style))
 
   // Takes a single word and creates a single HBox to encompass its glyphs AND PENALTIES
   def wordToHBox[A >: FormattedString: Typeable](

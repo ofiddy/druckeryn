@@ -61,6 +61,7 @@ import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.documentStructure.RichText.<#
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import scala.reflect.Typeable
 import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given_Typeable_|
@@ -102,9 +103,8 @@ object PlainTextSource:
             0,
             0,
             BreakElement(size)
-          )) withSpaceAfter VerticalSpace(
-            size,
-            Some(ps)
+          )) withSpaceAfter VerticalSpaceStyle(
+            size
           )) startingNewParagraphWith Nil
 
         case (s: String) =>
