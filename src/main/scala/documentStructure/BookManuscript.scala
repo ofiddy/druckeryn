@@ -200,13 +200,20 @@ object BookManuscript:
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
     def P(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
+      Plate {
+        > {
+          init
+          -BreakElement(0)
+        }
+      }
+
+    def Plate(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
       (b: B) ?=>
         val savedStyle = SettableOnce[ParagraphStyling]()
         b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
         val styleHook = ParagraphStyleSetter(identity)
         b.add(styleHook)
         init
-        b.add(BreakElement(0))
         b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
         styleHook
 

@@ -13,6 +13,8 @@ import druckeryn.util.TypeTestHelpers.IntersectTypeable
 import druckeryn.typesettingConstructs.PaddingNESW
 import java.awt.Color
 import druckeryn.typesettingConstructs.WeightsNESW
+import druckeryn.documentStructure.DocumentStructure.Manuscript
+import druckeryn.documentStructure.BookManuscript.BookConcrete
 
 sealed trait BookElements
 case class SectionTitle[A: Typeable](val level: Int)(

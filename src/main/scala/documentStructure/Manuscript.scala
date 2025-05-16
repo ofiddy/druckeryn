@@ -39,6 +39,7 @@ import druckeryn.typesettingConstructs.ManuscriptPress
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
+import druckeryn.util.TypeTestHelpers.IterableTypeable
 
 object DocumentStructure:
   trait WriteHead
