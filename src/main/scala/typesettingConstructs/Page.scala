@@ -7,6 +7,7 @@ import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.PageSize
 import druckeryn.typesettingConstructs.Codex.GraphicsFunc
+import druckeryn.typesettingConstructs.Codex.ContentGraphicsFunc
 
 object Page:
   trait Page[A]:
@@ -18,7 +19,7 @@ object Page:
         neededHeight: Float,
         leftMargin: Float = 0,
         rightMargin: Float = 0,
-        nonTextStyling: Option[ParagraphStyling] = None
+        nonTextStyling: Option[ParagraphStyling]
     ): Either[Page[A], Error]
     def addVerticalSpace(
         space: Float,

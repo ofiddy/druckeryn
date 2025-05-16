@@ -87,6 +87,7 @@ import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given
 import druckeryn.util.TypeTestHelpers.*
 import java.awt.Color
+import java.awt.geom.Rectangle2D
 
 object BookManuscript:
 
@@ -533,6 +534,23 @@ object BookManuscript:
                 (0, 5, 0, 2)
               )
             )
+          )
+
+        case WithBackground(colour, (n, e, s, w)) =>
+          println(colour)
+          writeHead.appendGraphicsOperation((gf) =>
+            (x, y, width, height) =>
+              (g2d) =>
+                gf(x, y, width, height)(g2d)
+                g2d.setColor(colour)
+                g2d.fill(
+                  Rectangle2D.Float(
+                    x - w,
+                    y - height - n,
+                    width + e + w,
+                    height + n + s
+                  )
+                )
           )
 
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](

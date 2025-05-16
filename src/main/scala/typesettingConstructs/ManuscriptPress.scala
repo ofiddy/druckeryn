@@ -426,7 +426,7 @@ def defaultFillPagesFromLines[
             l.overallHeightNeeded,
             leftMargin,
             rightMargin,
-            Some(writeHead.getCodexWriteHead.paragraphStyling)
+            Some(writeHead.currentStyling)
           ) match
             case Right(_) =>
               writeHead.logError(s"Failed to set line ${l}")
@@ -459,7 +459,10 @@ def defaultFillPagesFromLines[
         // And if it does, just add a spacing
         case p :: ps =>
           val usedShrink = Math.min(p.getCurrentSpacing, shrink)
-          p.addVerticalSpace(i - usedShrink + stretch, g.format) match
+          p.addVerticalSpace(
+            i - usedShrink + stretch,
+            g.format
+          ) match
             case Right(_) =>
               writeHead.logError(s"Failed to insert space ${i}"); Nil
             case Left(p) =>

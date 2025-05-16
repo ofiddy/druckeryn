@@ -11,6 +11,9 @@ import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.font.Fonts.Font
 import java.awt.Color
+import druckeryn.typesettingConstructs.Codex.ContentGraphicsFunc
+import druckeryn.typesettingConstructs.Codex.identityGraphicsFunc
+import druckeryn.typesettingConstructs.Codex.ContentGraphicsWrapper
 
 enum TextAlignment:
   case LeftRagged
@@ -36,7 +39,10 @@ case class ParagraphStyling(
     preventOrphans: Boolean = true,
     bgColour: Option[(Color, PaddingNESW)] = None,
     marginStroke: Option[(Color, WeightsNESW, PaddingNESW)] = None,
-    clockwiseRotationInRadians: Float = 0
+    clockwiseRotationInRadians: Float = 0,
+    contentGraphicsFunc: ContentGraphicsWrapper = ContentGraphicsWrapper(
+      identityGraphicsFunc
+    )
 ):
   infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 

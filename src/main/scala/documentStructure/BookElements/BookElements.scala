@@ -10,6 +10,8 @@ import scala.reflect.Typeable
 import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.IterableTypeable
 import druckeryn.util.TypeTestHelpers.IntersectTypeable
+import druckeryn.typesettingConstructs.PaddingNESW
+import java.awt.Color
 
 sealed trait BookElements
 case class SectionTitle[A: Typeable](val level: Int)(
@@ -81,6 +83,9 @@ case class Image[+A](
     case i: com.lowagie.text.Image => (i.getPlainWidth(), i.getPlainHeight())
     case s: SvgImage =>
       (s.size().getWidth().toFloat, s.size().getHeight().toFloat)
+
+case class WithBackground(colour: Color, borders: PaddingNESW)
+    extends BookElements
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)
