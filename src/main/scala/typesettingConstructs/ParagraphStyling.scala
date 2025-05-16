@@ -37,8 +37,6 @@ case class ParagraphStyling(
     indentationScheme: IndentationFunc = firstLineLeftIndent(12),
     preventWidows: Boolean = true,
     preventOrphans: Boolean = true,
-    bgColour: Option[(Color, PaddingNESW)] = None,
-    marginStroke: Option[(Color, WeightsNESW, PaddingNESW)] = None,
     clockwiseRotationInRadians: Float = 0,
     contentGraphicsFunc: ContentGraphicsWrapper = ContentGraphicsWrapper(
       identityGraphicsFunc
@@ -51,15 +49,13 @@ case class ParagraphStyling(
   infix def withMarginRight(f: Float) = copy(marginRight = f)
   infix def changeMarginRightBy(f: Float) = copy(marginRight = marginRight + f)
 
-  infix def withBgColour(c_nesw: Option[(Color, PaddingNESW)]) =
-    copy(bgColour = c_nesw)
-  infix def withMarginStroke(
-      c_nesw: Option[(Color, WeightsNESW, PaddingNESW)]
-  ) =
-    copy(marginStroke = c_nesw)
-
   infix def withFormatting(f: RichStringFormatting => RichStringFormatting) =
     copy(formatting = f(formatting))
+
+  infix def appendGraphicsOperation(
+      g: ContentGraphicsFunc => ContentGraphicsFunc
+  ) =
+    copy(contentGraphicsFunc = ContentGraphicsWrapper(g(contentGraphicsFunc.f)))
 
 object CommonIndents:
   val noIndent: IndentationFunc = [A] => (n, e) => e

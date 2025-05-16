@@ -79,6 +79,7 @@ import druckeryn.util.TypeTestHelpers.UnionTypeable
 import java.awt.geom.Line2D
 import java.awt.Stroke
 import java.awt.BasicStroke
+import druckeryn.documentStructure.BookElements.BorderArgs
 
 object Codex:
   type ContentGraphicsFunc =
@@ -91,6 +92,52 @@ object Codex:
       case _: ContentGraphicsWrapper => true
       case _                         => false
     override def hashCode(): Int = "ContentGraphicsFunc".hashCode()
+
+  def borderGraphicsGenerator(ba: BorderArgs): (ContentGraphicsFunc) =
+    val BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW)) = ba
+    (xOrigin, yOrigin, width, height) =>
+      (g2d) =>
+        g2d.setColor(colour)
+        if n > 0 then
+          g2d.setStroke(BasicStroke(n))
+          g2d.draw(
+            Line2D.Float(
+              xOrigin - padW,
+              yOrigin - padN - height,
+              xOrigin + padE + width,
+              yOrigin - padN - height
+            )
+          )
+        if e > 0 then
+          g2d.setStroke(BasicStroke(e))
+          g2d.draw(
+            Line2D.Float(
+              xOrigin + padE + width,
+              yOrigin - height - padN,
+              xOrigin + padE + width,
+              yOrigin + padS
+            )
+          )
+        if w > 0 then
+          g2d.setStroke(BasicStroke(w))
+          g2d.draw(
+            Line2D.Float(
+              xOrigin - padW,
+              yOrigin - height - padN,
+              xOrigin - padW,
+              yOrigin + padS
+            )
+          )
+        if s > 0 then
+          g2d.setStroke(BasicStroke(s))
+          g2d.draw(
+            Line2D.Float(
+              xOrigin - padW,
+              yOrigin + padS,
+              xOrigin + width + padE,
+              yOrigin + padS
+            )
+          )
 
   val identityGraphicsFunc: ContentGraphicsFunc = (_, _, _, _) => (_) => ()
 
@@ -456,7 +503,7 @@ object Codex:
       if (getSpaceRemainingInHotSegment >= neededHeight) then
         val postShape = nonTextStyling match
           case Some(style)
-              if style.contentGraphicsFunc != identityGraphicsFunc =>
+              if style.contentGraphicsFunc.f != identityGraphicsFunc =>
             val width =
               getNearestTemplate.size._1 - leftMargin - rightMargin
             val height = neededHeight
@@ -516,74 +563,6 @@ object Codex:
         )
       else Right(Error("No space remaining to add line to page"))
 
-    // def getGraphicsFunc(
-    //     xOrigin: Float,
-    //     yOrigin: Float,
-    //     width: Float,
-    //     height: Float
-    // ): GraphicsFunc =
-    //   val baseGraphicsFunc = (g: Graphics2D) => ()
-    //   val bgFunc = style.bgColour match
-    //     case None => baseGraphicsFunc
-    //     case Some((col, (n, e, s, w))) =>
-    //       (g: Graphics2D) =>
-    //         baseGraphicsFunc(g)
-    //         g.setColor(col)
-    //         g.fill(
-    //           Rectangle2D.Float(
-    //             xOrigin - w,
-    //             yOrigin - height - n,
-    //             width + e + w,
-    //             height + n + s
-    //           )
-    //         )
-    //   val lastFunc = style.marginStroke match
-    //     case None => bgFunc
-    //     case Some((col, (n, e, s, w), (padN, padE, padS, padW))) =>
-    //       println("Makin magic !")
-    //       (g: Graphics2D) =>
-    //         println("Makin magic 2!")
-    //         bgFunc(g)
-    //         g.setColor(col)
-    //         if n > 0 then
-    //           g.setStroke(BasicStroke(n))
-    //           g.draw(
-    //             Line2D.Float(
-    //               xOrigin - padW,
-    //               yOrigin - padN - height,
-    //               xOrigin + padE + width,
-    //               yOrigin - padN - height
-    //             )
-    //           )
-    //         if e > 0 then
-    //           g.setStroke(BasicStroke(e))
-    //           g.draw(
-    //             Line2D.Float(
-    //               xOrigin + padE + width,
-    //               yOrigin - height - padN,
-    //               xOrigin +padE+ width,
-    //               yOrigin + padS
-    //             )
-    //           )
-    //         if w > 0 then
-    //           g.setStroke(BasicStroke(w))
-    //           g.draw(Line2D.Float(xOrigin - padW, yOrigin - height - padN, xOrigin - padW, yOrigin + padS))
-    //         if s > 0 then
-    //           g.setStroke(BasicStroke(s))
-    //           g.draw(
-    //             Line2D.Float(
-    //               xOrigin - padW,
-    //               yOrigin + padS,
-    //               xOrigin + width + padE,
-    //               yOrigin + padS
-    //             )
-    //           )
-
-    //   GraphicsFunc(lastFunc)
-
-    // def hasGraphics(style: ParagraphStyling): Boolean =
-    //   style.bgColour.isDefined || style.marginStroke.isDefined
-
     def addVerticalSpace(
         space: Float,
         style: Option[ParagraphStyling] = None
@@ -592,7 +571,8 @@ object Codex:
       else if (getSpaceRemainingInHotSegment >= space) then
         val postShape = (style) match
           case (Some(defStyle))
-              if defStyle.contentGraphicsFunc != identityGraphicsFunc =>
+              if defStyle.contentGraphicsFunc.f != identityGraphicsFunc =>
+            println("Styling a space")
             val defStyle = style.get
             val defFunc = defStyle.contentGraphicsFunc
             val width =
