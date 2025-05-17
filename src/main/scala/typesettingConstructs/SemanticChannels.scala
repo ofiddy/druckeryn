@@ -17,6 +17,9 @@ object SemanticChannels:
   trait Paragraphed[A] extends SemanticChannel:
     def getSourceContentSegments: List[List[A]]
 
+  trait Blocked[B] extends SemanticChannel:
+    def getBlocks: List[B]
+
   trait ImageContent extends SemanticChannel
   trait Hyperlinks extends SemanticChannel
 

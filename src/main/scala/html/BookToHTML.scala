@@ -23,10 +23,11 @@ import druckeryn.documentStructure.BookElements.Table
 import druckeryn.documentStructure.PlainTextSource.Elements
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+import scalatags.Text.all.*
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
-  def toHtml(b: BookConcrete[A]) =
+  def toHtml(b: BookConcrete[A]): GeneratedHTMLDoc[A | CombinedElements] =
     given Typeable[A | CombinedElements] = UnionTypeable[A, CombinedElements]
     val wh =
       PlainTextToHTMLWriteHead(getManuscriptContents = b.contents.toList)
@@ -35,25 +36,40 @@ trait BookToHTML[A <: AnyRef: Typeable]
   def bookElementsSourceGenerator[
       M <: ManuscriptContentsWriteHead[A | CombinedElements] &
         HtmlGeneratorWriteHead[A | CombinedElements, M]
-  ](wh: M, element: CombinedElements): M = element match
-    case e: Elements => plainTextSourceGenerator(wh, e)
+  ](wh: M, element: CombinedElements): M =
+    given tt: Typeable[SectionTitle[A | CombinedElements]] =
+      druckeryn.documentStructure.BookElements.given_Typeable_SectionTitle
+    element match
+      case e: Elements => plainTextSourceGenerator(wh, e)
+      case tt(sectionTitle) =>
+        val tag = sectionTitle.level match
+          case 1 => h1
+          case 2 => h2
+          case 3 => h3
+          case 4 => h4
+          case 5 => h5
+          case _ => div
+        val asWorking =
+          sectionTitle.titleBody.foldLeft(wh.safeFinal)((wh, e) =>
+            htmlGenerator(wh, e)
+          )
+        wh.safeFinal :# FormattedBlock(asWorking.workingBlock, tag)
 
-    // ALL BELOW UNIMPLEMENTED
-    case SectionTitle(level)             => wh
-    case ParagraphStyleSetter(styleFunc) => wh
-    case Emphasis(text)                  => wh
-    case WithFormatting(f)               => wh
-    case ListBulletpoint(depths)         => wh
-    case ListStyleBeginning()            => wh
-    case Bibliography()                  => wh
-    case _: CitationElement              => wh
-    case _: TableOfContents              => wh
-    case Image(img, caption, background) => wh
-    case WithBackground(colour, borders) => wh
-    case WithBorder(args)                => wh
-    case BorderBeginning(args)           => wh
-    case BorderEnding(args)              => wh
-    case Table(rows)                     => wh
+      // ALL BELOW UNIMPLEMENTED
+      case ParagraphStyleSetter(styleFunc) => wh
+      case Emphasis(text)                  => wh
+      case WithFormatting(f)               => wh
+      case ListBulletpoint(depths)         => wh
+      case ListStyleBeginning()            => wh
+      case Bibliography()                  => wh
+      case _: CitationElement              => wh
+      case _: TableOfContents              => wh
+      case Image(img, caption, background) => wh
+      case WithBackground(colour, borders) => wh
+      case WithBorder(args)                => wh
+      case BorderBeginning(args)           => wh
+      case BorderEnding(args)              => wh
+      case Table(rows)                     => wh
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
     extends BookToHTML[Nothing]:

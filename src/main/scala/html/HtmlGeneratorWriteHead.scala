@@ -16,4 +16,6 @@ trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
   def safeFinal =
     ((this :# FormattedBlock(
       this.workingBlock
-    )) withWorkingElements Nil).finishedBlocks
+    )) withWorkingElements Nil)
+
+  def safeFinalBlocks = safeFinal.finishedBlocks

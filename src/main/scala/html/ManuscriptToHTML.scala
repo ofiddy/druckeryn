@@ -9,11 +9,11 @@ import druckeryn.html.GeneratedHTMLDoc
 trait ManuscriptToHTML[A <: AnyRef: Typeable]:
   def apply[M <: ManuscriptContentsWriteHead[A] & HtmlGeneratorWriteHead[A, M]](
       manuscript: M
-  ): GeneratedHTMLDoc[?] =
+  ): GeneratedHTMLDoc[A] =
     GeneratedHTMLDoc(
       manuscript.getManuscriptContents
         .foldLeft(manuscript)((wh, e) => htmlGenerator(wh, e))
-        .safeFinal
+        .safeFinalBlocks
         .toList
     )
 
