@@ -21,27 +21,29 @@ import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
 
 // val x = div(p("hello!"))
 
-trait PlainTextToHTML[A <: AnyRef: Typeable](using
-    UnionTypeable[A, Elements]
-) extends ManuscriptToHTML[A | Elements]:
+trait PlainTextToHTML[A <: AnyRef: Typeable]
+    extends ManuscriptToHTML[A | Elements]:
   type PlainTextElements = A | Elements
+  given Typeable[A | Elements] = UnionTypeable[A, Elements]
   def toHtml(pts: PlainTextConcrete[A]) =
     val wh =
       PlainTextToHTMLWriteHead(getManuscriptContents = pts.contents.toList)
     super.apply(wh)
 
   def plainTextSourceGenerator[
-      M <: ManuscriptContentsWriteHead[PlainTextElements] &
-        HtmlGeneratorWriteHead[PlainTextElements, M]
+      M <: ManuscriptContentsWriteHead[A | PlainTextElements] &
+        HtmlGeneratorWriteHead[A | PlainTextElements, M]
   ](
       writeHead: M,
       element: Elements
   ): M =
     element match
       case BreakElement(size) =>
-        (writeHead :# FormattedBlock(
-          writeHead.workingBlock
-        )) withWorkingElements Nil
+        if !writeHead.workingBlock.isEmpty then
+          (writeHead :# FormattedBlock(
+            writeHead.workingBlock
+          )) withWorkingElements Nil
+        else writeHead
       case s: String =>
         writeHead :+ (s <# writeHead.currentFormatting)
 

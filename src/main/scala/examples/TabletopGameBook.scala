@@ -70,6 +70,8 @@ import druckeryn.typesettingConstructs.BoxAndGlue.Glue
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
+import druckeryn.html.UnextendedBookToHtml
+import druckeryn.util.TypeTestHelpers.UnionTypeable
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -364,3 +366,7 @@ def generateTabletopGameBook(path: String) =
   )
 
   paginatedToPdf(codex, path)
+
+  val generator =
+    UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
+  println(generator.toHtml(text).toString())
