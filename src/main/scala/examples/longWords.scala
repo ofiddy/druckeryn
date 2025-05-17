@@ -8,6 +8,11 @@ import com.lowagie.text.PageSize
 import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
 import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+import druckeryn.html.UnextendedPlainTextToHtml
+import druckeryn.documentStructure.PlainTextSource.Elements
+import scala.reflect.Typeable
+import druckeryn.util.TypeTestHelpers.UnionTypeable
+import druckeryn.html.PlainTextToHTMLWriteHead
 
 object longWords {
   def genBook() =
@@ -32,7 +37,11 @@ object longWords {
       -"WA"
     }
 
-    val press =
-      paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
-    press(text)
+    // val press =
+    //   paragraphedToPdf(PageSize.A4) compose defaultCharacterStreamSet
+    // press(text)
+
+    val generator =
+      UnextendedPlainTextToHtml(using UnionTypeable[Nothing, Elements])
+    println(generator.toHtml(text).toString())
 }
