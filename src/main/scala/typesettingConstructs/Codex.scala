@@ -231,8 +231,8 @@ object Codex:
       codexStyle: CodexStyle[A],
       entireContents: List[A],
       prevAttempt: Option[Codex[A]] = None,
-      setContents: Queue[VBoxElem[A]] = Queue(),
-      unfinishedParagraph: List[HBoxElem[A]] = Nil,
+      finishedBlocks: Queue[VBoxElem[A]] = Queue(),
+      workingBlock: List[HBoxElem[A]] = Nil,
       untypedPress: (
           Typeable[A]
       ) => ManuscriptPress[A, ManuscriptToCodexWriteHead[A]] = (tt) =>
@@ -277,7 +277,7 @@ object Codex:
           ); Nil
 
     def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]) =
-      copy(setContents = q, unfinishedParagraph = p)
+      copy(finishedBlocks = q, workingBlock = p)
 
     override def withManuscriptPress(
         m: ManuscriptPress[A, ManuscriptToCodexWriteHead[A]]

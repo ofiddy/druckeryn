@@ -366,8 +366,8 @@ case class TestWriteHead(
       List(ContentTemplate((0, 0), (600, 600)))
     ),
     man: TestComplexManuscript = TestComplexManuscript(),
-    setContents: Queue[VBoxElem[TestManContents]] = Queue(),
-    unfinishedParagraph: List[HBoxElem[TestManContents]] = Nil
+    finishedBlocks: Queue[VBoxElem[TestManContents]] = Queue(),
+    workingBlock: List[HBoxElem[TestManContents]] = Nil
 ) extends ManuscriptContentsWriteHead[TestManContents]
     with CodexStyleWriteHead[TestManContents, TestWriteHead]
     with ElementSetterWriteHead[TestManContents, TestWriteHead]
@@ -390,7 +390,7 @@ case class TestWriteHead(
   override def withNewContents(
       q: Queue[VBoxElem[TestManContents]],
       p: List[HBoxElem[TestManContents]]
-  ): TestWriteHead = copy(setContents = q, unfinishedParagraph = p)
+  ): TestWriteHead = copy(finishedBlocks = q, workingBlock = p)
 
   override def withManuscriptPress(
       m: ManuscriptPress[TestManContents, TestWriteHead]

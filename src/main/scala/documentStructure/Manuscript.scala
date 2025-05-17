@@ -60,22 +60,40 @@ object DocumentStructure:
 
     def logError(s: String): Unit = log.addOne(s)
 
+  trait QueueAndWorkingWriteHead[Q, L, W <: QueueAndWorkingWriteHead[Q, L, W]] extends WriteHead:
+    this: W =>
+    def finishedBlocks: Queue[Q]
+    def workingBlock: List[L]
+    def withNewContents(q: Queue[Q], l: List[L]): W
+
+    infix def updatingSetting(f: Queue[Q] => Queue[Q]): W =
+      withNewContents(f(finishedBlocks), workingBlock)
+
+    infix def :#(e: Q): W =
+      withNewContents(finishedBlocks enqueue e, workingBlock)
+    infix def :##(es: List[Q]): W =
+      withNewContents(finishedBlocks enqueueAll es, workingBlock)
+
+    infix def addingElement(l: L): W =
+      withNewContents(finishedBlocks, workingBlock :+ l)
+    infix def addingElements(ls: List[L]): W =
+      withNewContents(finishedBlocks, workingBlock ++ ls)
+    infix def :+ = addingElement
+    infix def :++ = addingElements
+
+    infix def withWorkingElements(ls: List[L]): W = withNewContents(finishedBlocks, ls)
+
+    infix def takingElementsFrom(e: W): W =
+      withNewContents(e.finishedBlocks, e.workingBlock)
+
   trait ElementSetterWriteHead[
       A <: AnyRef: Typeable,
       E <: ElementSetterWriteHead[A, E]
-  ] extends WriteHead:
+  ] extends QueueAndWorkingWriteHead[VBoxElem[A], HBoxElem[A], E]:
     this: E =>
-    def setContents: Queue[VBoxElem[A]]
-    def unfinishedParagraph: List[HBoxElem[A]]
+    def setContents: Queue[VBoxElem[A]] = finishedBlocks
+    def unfinishedParagraph: List[HBoxElem[A]] = workingBlock
 
-    infix def withNewContents(q: Queue[VBoxElem[A]], p: List[HBoxElem[A]]): E
-
-    infix def updatingSetting(f: Queue[VBoxElem[A]] => Queue[VBoxElem[A]]): E =
-      withNewContents(f(setContents), unfinishedParagraph)
-    infix def :#(e: VBoxElem[A]): E =
-      withNewContents(setContents enqueue e, unfinishedParagraph)
-    infix def :##(es: List[VBoxElem[A]]): E =
-      withNewContents(setContents enqueueAll es, unfinishedParagraph)
     infix def commitWithStyle(style: ParagraphStyling) =
       given ParagraphStyling = style
       withNewContents(
@@ -85,16 +103,6 @@ object DocumentStructure:
 
     infix def startingNewParagraphWith(p: List[HBoxElem[A]]): E =
       withNewContents(setContents, p)
-
-    infix def addingElement(h: HBoxElem[A]): E =
-      withNewContents(setContents, unfinishedParagraph :+ h)
-    infix def addingElements(hs: List[HBoxElem[A]]): E =
-      withNewContents(setContents, unfinishedParagraph ++ hs)
-    infix def :+ = addingElement
-    infix def :++ = addingElements
-
-    infix def takingElementsFrom(e: E): E =
-      withNewContents(e.setContents, e.unfinishedParagraph)
 
   trait PressWriteHead[
       A >: FormattedString <: AnyRef,

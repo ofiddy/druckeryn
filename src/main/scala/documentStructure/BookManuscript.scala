@@ -677,8 +677,8 @@ object BookManuscript:
     override def getManuscriptContents: List[A] =
       manuWriteHead.getManuscriptContents
 
-    export manuWriteHead.setContents
-    export manuWriteHead.unfinishedParagraph
+    export manuWriteHead.finishedBlocks
+    export manuWriteHead.workingBlock
     def withNewContents(
         q: Queue[VBoxElem[A]],
         p: List[HBoxElem[A]]

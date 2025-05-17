@@ -6,7 +6,7 @@ import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import scala.reflect.Typeable
 import druckeryn.html.GeneratedHTMLDoc
 
-trait ManuscriptToHTML[A: Typeable]:
+trait ManuscriptToHTML[A <: AnyRef: Typeable]:
   def apply[M <: ManuscriptContentsWriteHead[A] & HtmlGeneratorWriteHead[A, M]](
       manuscript: M
   ): GeneratedHTMLDoc[?] =

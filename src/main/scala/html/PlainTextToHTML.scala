@@ -21,7 +21,7 @@ import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
 
 // val x = div(p("hello!"))
 
-trait PlainTextToHTML[A](using
+trait PlainTextToHTML[A <: AnyRef: Typeable](using
     UnionTypeable[A, Elements]
 ) extends ManuscriptToHTML[A | Elements]:
   type PlainTextElements = A | Elements
@@ -39,7 +39,9 @@ trait PlainTextToHTML[A](using
   ): M =
     element match
       case BreakElement(size) =>
-        (writeHead :# writeHead.currentBlock) withElems Nil
+        (writeHead :# FormattedBlock(
+          writeHead.workingBlock
+        )) withWorkingElements Nil
       case s: String =>
         writeHead :+ (s <# writeHead.currentFormatting)
 
@@ -67,10 +69,10 @@ class UnextendedPlainTextToHtml(using UnionTypeable[Nothing, Elements])
   ](writeHead: M, element: Elements): M =
     plainTextSourceGenerator(writeHead, element)
 
-case class PlainTextToHTMLWriteHead[A: Typeable](
+case class PlainTextToHTMLWriteHead[A <: AnyRef: Typeable](
     currentStyling: ParagraphStyling = ParagraphDefaultStyling,
-    prevBlocks: Queue[FormattedBlock[A]] = Queue(),
-    currentBlock: List[A] = Nil,
+    finishedBlocks: Queue[FormattedBlock[A]] = Queue(),
+    workingBlock: List[A] = Nil,
     previousAttemptHtml: Option[GeneratedHTMLDoc[A]] = None,
     getManuscriptContents: List[A] = Nil
 ) extends HtmlGeneratorWriteHead[A, PlainTextToHTMLWriteHead[A]]
@@ -79,11 +81,5 @@ case class PlainTextToHTMLWriteHead[A: Typeable](
   override def currentFormatting: RichStringFormatting =
     currentStyling.formatting
 
-  override def addingBlock(b: List[A]): PlainTextToHTMLWriteHead[A] =
-    copy(prevBlocks = prevBlocks enqueue FormattedBlock(b))
-
-  override def addingElem(a: A): PlainTextToHTMLWriteHead[A] =
-    copy(currentBlock = currentBlock :+ a)
-
-  override def withElems(as: List[A]): PlainTextToHTMLWriteHead[A] =
-    copy(currentBlock = as)
+  override def withNewContents(q: Queue[FormattedBlock[A]], l: List[A]) =
+    copy(finishedBlocks = q, workingBlock = l)
