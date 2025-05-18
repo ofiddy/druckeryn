@@ -5,7 +5,6 @@ import druckeryn.maths.RegnellExp
 import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.typesettingConstructs.Codex.CodexStyle
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
-import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.documentStructure.BookElements.SvgImageHelpers.ImageFromSVGString

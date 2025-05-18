@@ -370,64 +370,12 @@ object BookManuscript:
       untypedPress: (
           Typeable[A]
       ) => ManuscriptPress[A, BookToCodexWriteHead[A]] = (tt) =>
-        DefaultManuscriptPress[A, BookToCodexWriteHead[A]](using tt),
-      inlineResolve: (
-          BookToCodexWriteHead[A]
-      ) => PartialFunction[InlinableElements & A, List[
-        HBoxElem[A]
-      ]] = (_: BookToCodexWriteHead[A]) =>
-        PartialFunction.empty[InlinableElements & A, List[HBoxElem[A]]]
+        DefaultManuscriptPress[A, BookToCodexWriteHead[A]](using tt)
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
-      with InlinableTextElementResolverWriteHead[A]
       with ElementSetterWriteHead[A, BookToCodexWriteHead[A]]
       with PressWriteHead[A, BookToCodexWriteHead[A]]:
     val manuscriptPress = untypedPress(summon[Typeable[A]])
-
-    def resolve(
-        i: InlinableElements & A
-    ): List[HBoxElem[A]] =
-      val aligned =
-        druckeryn.documentStructure.given_Typeable_HoldsOtherElements
-
-      i match
-        case e if inlineResolve(this).isDefinedAt(e) => inlineResolve(this)(e)
-
-        case aligned(Emphasis(is2)) =>
-          val writeHead = updateCodexWriteHead(
-            getCodexWriteHead.copy(paragraphStyling =
-              getCodexWriteHead.paragraphStyling.copy(formatting =
-                emphasisFunc(getCodexWriteHead.paragraphStyling.formatting)
-              )
-            )
-          )
-          is2.flatMap(i => writeHead.resolve(i))
-
-        case aligned(w @ WithFormatting(f)) =>
-          val writeHead = updateCodexWriteHead(
-            getCodexWriteHead.copy(paragraphStyling =
-              getCodexWriteHead.paragraphStyling.copy(formatting =
-                f(getCodexWriteHead.paragraphStyling.formatting)
-              )
-            )
-          )
-          w.is.flatMap(i => writeHead.resolve(i))
-
-        case c: CitationElement =>
-          val distinctCitations: List[Citation] =
-            getExpandedContents.collect { case c: CitationElement =>
-              c.citation
-            }.distinct
-          val citationInline =
-            getCodexWriteHead.inlineCitationLabel(
-              c.citation,
-              distinctCitations,
-              getCodexWriteHead.paragraphStyling.formatting,
-              c.annotation
-            )
-          citationInline.flatMap(_.setAmong[A])
-
-        case _ => manuWriteHead.resolve(i)
 
     override def getCodexWriteHead: CodexStyle[A] =
       manuWriteHead.getCodexWriteHead
@@ -460,12 +408,14 @@ object BookManuscript:
 trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
   A | CombinedElements,
   M
-] & ManuscriptContentsWriteHead[A | CombinedElements] & InlinableTextElementResolverWriteHead[A | CombinedElements] & ElementSetterWriteHead[A | CombinedElements, M] & PressWriteHead[A | CombinedElements, M]]
+] & ManuscriptContentsWriteHead[A | CombinedElements] & ElementSetterWriteHead[A | CombinedElements, M] & PressWriteHead[A | CombinedElements, M]]
     extends PlainTextSourceToCodex[A | CombinedElements, M]:
   type BookTypes = A | CombinedElements
 
   def bookGenerator(writeHead: M, x: CombinedElements): M =
     given Typeable[BookTypes] = UnionTypeable[A, CombinedElements]
+    given Typeable[HoldsOtherElements[BookTypes]] =
+      druckeryn.documentStructure.given_Typeable_HoldsOtherElements
     import druckeryn.documentStructure.BookElements.given
     x match
       case p: ParagraphStyleSetter =>
@@ -501,7 +451,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
               .map((r, i) =>
                 val style = tableStyle.rowStyles(i)
                 val paras = r.cols.zipWithIndex.map((c, i) =>
-                  val set = c.flatMap(writeHead.resolve)
+                  val set = writeHead.mapWorking(c)(e => hboxGenerator(_, e))
                   (
                     Paragraph[BookTypes](
                       ContainerHBox[BookTypes](
@@ -529,7 +479,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
             val styling =
               writeHead.getCodexWriteHead.sectionStyleMap
                 .getOrElse(s.level, SubSubSectionDefaultStyle)
-            styling.displayFunc[BookTypes, M](styling)(
+            styling.displayFunc[BookTypes, M](styling)(hboxGenerator)(
               writeHead,
               s
             )
@@ -588,9 +538,6 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
         )
       case BookPlate(_) => writeHead
 
-      case i: InlinableElements =>
-        writeHead :++ writeHead.resolve(i)
-
       case Image(src, caption, bg) =>
         given pStyle: ParagraphStyling =
           writeHead.getCodexWriteHead.paragraphStyling
@@ -641,7 +588,9 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
         }
         val wh = sections.foldLeft(
           writeHead
-        )((wh, section) => style.stylingFunc[BookTypes, M](wh, section))
+        )((wh, section) =>
+          style.stylingFunc[BookTypes, M](hboxGenerator)(wh, section)
+        )
         wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
 
       case BorderBeginning(
@@ -703,6 +652,31 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
                 BorderArgs(colour, (0, e, 0, w), (padN, padE, padS, padW))
               )(xOrigin, yOrigin, width, height)(g2d)
         )
+      case summon[Typeable[HoldsOtherElements[BookTypes]]](Emphasis(text)) =>
+        writeHead takingElementsFrom writeHead
+          .changeFormatting(_ -> (_ printed Italic))
+          .addWorking(text)(e => hboxGenerator(_, e))
+
+      case summon[Typeable[HoldsOtherElements[BookTypes]]](
+            a @ WithFormatting(f)
+          ) =>
+        writeHead takingElementsFrom writeHead
+          .changeFormatting(f)
+          .addWorking(a.is)(e => hboxGenerator(_, e))
+
+      case c: CitationElement =>
+        val distinctCitations: List[Citation] =
+          writeHead.getExpandedContents.collect { case c: CitationElement =>
+            c.citation
+          }.distinct
+        val citationInline =
+          writeHead.getCodexWriteHead.inlineCitationLabel(
+            c.citation,
+            distinctCitations,
+            writeHead.getCodexWriteHead.paragraphStyling.formatting,
+            c.annotation
+          )
+        writeHead :++ citationInline.flatMap(_.setAmong[BookTypes])
 
 trait BookToCodex[A <: AnyRef: Typeable]
     extends BookToCodexExtensible[

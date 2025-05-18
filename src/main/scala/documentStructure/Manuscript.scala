@@ -71,6 +71,8 @@ object DocumentStructure:
 
     def mapWorking[A](elems: Iterable[A])(f: A => W => W): List[L] =
       elems.foldLeft(withNewContents(finishedBlocks, Nil))((wh, e) => f(e)(wh)).workingBlock
+    def addWorking[A](elems: Iterable[A])(f: A => W => W): W =
+      :++(mapWorking(elems)(f))
 
     infix def updatingSetting(f: Queue[Q] => Queue[Q]): W =
       withNewContents(f(finishedBlocks), workingBlock)

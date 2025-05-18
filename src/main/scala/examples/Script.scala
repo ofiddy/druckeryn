@@ -10,7 +10,6 @@ import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
-import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
 import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
@@ -138,21 +137,6 @@ object VirgilAntionScene:
             case a: CombinedElements =>
               hboxGenerator(wh, a)
 
-      val characterResolver: BookToCodexWriteHead[Elems] => PartialFunction[
-        Elems & InlinableElements,
-        List[HBoxElem[
-          Elems
-        ]]
-      ] = (b) => { case c @ Character(name, short) =>
-        val nameToUse = if b.getExpandedContents.collectFirst {
-            case c: Character =>
-              c
-          }.get eq c
-        then name
-        else c.getShort
-        (nameToUse.toUpperCase <# b.currentFormatting).setAmong[Elems]
-      }
-
       val wh =
         BookToCodexWriteHead[Elems](
           ManuscriptToCodexWriteHead(
@@ -162,8 +146,7 @@ object VirgilAntionScene:
           untypedPress = (tt) =>
             DefaultManuscriptPress[Elems, BookToCodexWriteHead[
               Elems
-            ]](using tt),
-          inlineResolve = characterResolver
+            ]](using tt)
         )
 
       def toCodex = writeHeadToCodex(wh)

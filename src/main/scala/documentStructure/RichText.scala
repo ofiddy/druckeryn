@@ -28,10 +28,6 @@ given [A: Typeable]: Typeable[HoldsOtherElements[A]] with
         Some(x.asInstanceOf[x.type & HoldsOtherElements[A]])
       case _ => None
 
-trait InlinableTextElementResolverWriteHead[A >: FormattedString]
-    extends WriteHead:
-  def resolve(i: InlinableElements & A): List[HBoxElem[A]]
-
 object RichText:
   case class FormattedString(text: String, formatting: RichStringFormatting)
       extends InlinableElements:

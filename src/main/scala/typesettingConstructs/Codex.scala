@@ -62,7 +62,6 @@ import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.documentStructure.DocumentStructure.PressWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
 import druckeryn.documentStructure.InlinableElements
-import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
 import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
@@ -154,6 +153,7 @@ object Codex:
     def recordCodexSetting(c: Codex[A]): W
     def currentFormatting: RichStringFormatting =
       getCodexWriteHead.paragraphStyling.formatting
+    infix def changeFormatting(f: RichStringFormatting => RichStringFormatting) = withParagraphStyling(p => p.copy(formatting = f(p.formatting)))
     def currentStyling: ParagraphStyling = getCodexWriteHead.paragraphStyling
     infix def withParagraphStyling(f: ParagraphStyling => ParagraphStyling): W =
       updateCodexWriteHead(
@@ -239,7 +239,6 @@ object Codex:
         DefaultManuscriptPress[A, ManuscriptToCodexWriteHead[A]](using tt)
   ) extends CodexStyleWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
-      with InlinableTextElementResolverWriteHead[A]
       with ElementSetterWriteHead[A, ManuscriptToCodexWriteHead[A]]
       with PressWriteHead[A, ManuscriptToCodexWriteHead[A]]:
 

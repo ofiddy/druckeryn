@@ -7,7 +7,6 @@ import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
-import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
 import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
@@ -28,7 +27,7 @@ import scala.reflect.Typeable
 type TOCStyleFunc = [A >: FormattedString <: AnyRef: Typeable, M <: CodexStyleWriteHead[
   A,
   M
-] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] => (
+] & ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]] => ((M, A) => M) => (
     M,
     SectionTitle[A]
 ) => (M)
@@ -46,7 +45,8 @@ def DefaultTableOfContentsStyle: TOCStyleFunc =
   [A >: FormattedString <: AnyRef, M <: CodexStyleWriteHead[
     A,
     M
-  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] =>
+  ] & ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]] =>
+    (setter) =>
     (wh, section) =>
       val style: RichStringFormatting => RichStringFormatting =
         section.level match
@@ -54,7 +54,7 @@ def DefaultTableOfContentsStyle: TOCStyleFunc =
             _ -> (_ printed FontWeightCommands.Bold)
           case 3 => _ -> (_ printed FontWeightCommands.Italic)
           case _ => identity
-      uniformElementSetter(5, style)(wh, section)
+      uniformElementSetter(5, style)(setter)(wh, section)
 
 def uniformElementSetter
     : (Float, RichStringFormatting => RichStringFormatting) => TOCStyleFunc = (
@@ -64,7 +64,7 @@ def uniformElementSetter
   [A >: FormattedString <: AnyRef: Typeable, M <: CodexStyleWriteHead[
     A,
     M
-  ] & ManuscriptContentsWriteHead[A] & InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]] =>
+  ] & ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]] => (setter) =>
     (wh, section) =>
       given ParagraphStyling = wh.getCodexWriteHead.paragraphStyling
       val overall = wh.setContents
@@ -84,10 +84,11 @@ def uniformElementSetter
             s,
             format(wh.getCodexWriteHead.paragraphStyling.formatting)
           )
-      val title = section.titleBody.flatMap(
-        wh.updateCodexWriteHead(wh.getCodexWriteHead.changeWorkingStyle(format))
-          .resolve(_)
-      )
+      // val title = section.titleBody.flatMap(
+      //   wh.updateCodexWriteHead(wh.getCodexWriteHead.changeWorkingStyle(format))
+      //     .resolve(_)
+      // )
+      val title = wh.updateCodexWriteHead(wh.getCodexWriteHead.changeWorkingStyle(format)).mapWorking(section.titleBody)(e => setter(_, e))
       val p = Paragraph[A](
         ContainerHBox[A](
           (title :+ Glue(

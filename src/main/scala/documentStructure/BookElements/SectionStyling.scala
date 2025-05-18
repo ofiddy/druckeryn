@@ -29,7 +29,6 @@ import druckeryn.documentStructure.DocumentStructure.Manuscript
 import druckeryn.documentStructure.RichText.awaitFormatting
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
-import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.documentStructure.RichText.StringAwaitingFormatting
 import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
 import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreakStyle
@@ -47,9 +46,8 @@ import druckeryn.font.Fonts.FontWeightCommands
 type SectionDisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef: Typeable,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
-  ] => (SectionStyling) => ElementToHBoxSetter[SectionTitle[A], A, M]
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]
+  ] => (SectionStyling) => ((M, A) => M) => ElementToHBoxSetter[SectionTitle[A], A, M]
 
 final case class SectionStyling(
     contentStyling: ParagraphStyling => ParagraphStyling = identity,
@@ -162,16 +160,17 @@ def getSectionOccurencesString[A >: SectionTitle[?] <: AnyRef](
 def PureTextSectionDisplay: SectionDisplayFuncType = [
     A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
     M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-      ElementSetterWriteHead[A, M] & InlinableTextElementResolverWriteHead[A]
+      ElementSetterWriteHead[A, M]
 ] =>
   (styling: SectionStyling) =>
+    (topLevelSetter) =>
     (writeHead, sectionTitle) =>
       val whSection =
         writeHead withParagraphStyling (styling.contentStyling)
-      val cbox = sectionTitle.titleBody.flatMap(whSection.resolve)
       given style: ParagraphStyling =
         writeHead.getCodexWriteHead.paragraphStyling
       val wh2 = (writeHead commitWithStyle (style)) :# styling.spaceAbove
+      val cbox = wh2.mapWorking(sectionTitle.titleBody)(elem => topLevelSetter(_, elem))
       if styling.inlined then wh2 :++ cbox
       else
         (wh2 updatingSetting (_ addingParagraph cbox withSpaceAfter styling.spaceBelow.keepBg)) :# KeepWith()
@@ -235,26 +234,24 @@ def singleLineDisplay[
 def DefaultSectionDisplay: SectionDisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef: Typeable,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
+      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] & ElementSetterWriteHead[A, M]
   ] =>
     (ss: SectionStyling) =>
+      (setter) =>
       val dottedSections = (levels: List[Int]) =>
         (writeHead: M, section: SectionTitle[A], styling: SectionStyling) =>
           val writeHead2 =
             writeHead.withParagraphStyling(ss.contentStyling)
-          section.titleBody
-            .prepended((levels.mkString(".") + " - ").awaitFormatting)
-            .flatMap(i => writeHead2.resolve(i))
+          writeHead2.mapWorking(section.titleBody.prepended((levels.mkString(".") + " - ").awaitFormatting))(e => setter(_, e))
       singleLineDisplay[A, M](dottedSections)(ss)
 
 def TwoLineDisplay: SectionDisplayFuncType =
   [
       A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef: Typeable,
       M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, M]
+        ElementSetterWriteHead[A, M]
   ] =>
-    (ss: SectionStyling) =>
+    (ss: SectionStyling) => (setter) =>
       (writeHead, sectionTitle) =>
         val overall = writeHead.setContents
         val currentParagraph = writeHead.unfinishedParagraph
@@ -288,9 +285,7 @@ def TwoLineDisplay: SectionDisplayFuncType =
             ) enqueue KeepWith() enqueue
             Paragraph(
               ContainerHBox(
-                sectionTitle.titleBody.flatMap(i =>
-                  writeHead2.resolve(i)
-                ) :+ finishingGlue :+ finishingPenalty[A]
+                writeHead2.mapWorking(sectionTitle.titleBody)(e => setter(_, e))  :+ finishingGlue :+ finishingPenalty[A]
               ),
               concreteStyle
             ) enqueue ss.spaceBelow.copy()(Some(concreteStyle)) enqueue KeepWith(),

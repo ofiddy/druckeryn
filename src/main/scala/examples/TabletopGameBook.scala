@@ -15,7 +15,6 @@ import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
-import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.maths.TexPredefinedSymbols.sec
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
@@ -192,41 +191,44 @@ def generateTabletopGameBook(path: String) =
         A >: BookElements | FormattedString |
           StringAwaitingFormatting <: AnyRef,
         M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-          ElementSetterWriteHead[A, M] &
-          InlinableTextElementResolverWriteHead[A]
+          ElementSetterWriteHead[A, M]
     ] =>
       (styling: SectionStyling) =>
-        (writeHead, sectionTitle) =>
-          val n = 10
-          given style: ParagraphStyling =
-            (writeHead withParagraphStyling styling.contentStyling).currentStyling
-          ((
-            (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
-          ) updatingSetting (
-            _ addingParagraph ((s"Chapter $n: "
-              <# style.formatting)
-              .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
-              writeHead
-                .withParagraphStyling(styling.contentStyling)
-                .resolve(i)
-            )) withSpaceAfter styling.spaceBelow.keepBg
-          )) :# KeepWith()
+        (setter) =>
+          (writeHead, sectionTitle) =>
+            val n = 10
+            given style: ParagraphStyling =
+              (writeHead withParagraphStyling styling.contentStyling).currentStyling
+            ((
+              (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
+            ) updatingSetting (
+              _ addingParagraph ((s"Chapter $n: "
+                <# style.formatting)
+                .setAmong[A] ++ writeHead
+                .withParagraphStyling(
+                  styling.contentStyling
+                )
+                .mapWorking(sectionTitle.titleBody)(e =>
+                  setter(_, e)
+                )) withSpaceAfter styling.spaceBelow.keepBg
+            )) :# KeepWith()
 
     def SectionDisplayFunc: SectionDisplayFuncType = [
         A >: BookElements | FormattedString |
           StringAwaitingFormatting <: AnyRef,
         M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-          ElementSetterWriteHead[A, M] &
-          InlinableTextElementResolverWriteHead[A]
+          ElementSetterWriteHead[A, M]
     ] =>
       (styling: SectionStyling) =>
-        (writeHead, sectionTitle) =>
-          given style: ParagraphStyling =
-            (writeHead withParagraphStyling styling.contentStyling).currentStyling
-          val paraWords = sectionTitle.titleBody.flatMap(i =>
-            writeHead.withParagraphStyling(styling.contentStyling).resolve(i)
-          )
-          (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove.keepBg :++ paraWords) commitWithStyle style) :# KeepWith()
+        (setter) =>
+          (writeHead, sectionTitle) =>
+            given style: ParagraphStyling =
+              (writeHead withParagraphStyling styling.contentStyling).currentStyling
+            val paraWords =
+              writeHead
+                .withParagraphStyling(styling.contentStyling)
+                .mapWorking(sectionTitle.titleBody)(e => setter(_, e))
+            (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove.keepBg :++ paraWords) commitWithStyle style) :# KeepWith()
 
     def gameBookStylingFunc =
       (ss: SectionStyling) =>
