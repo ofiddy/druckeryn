@@ -242,11 +242,7 @@ object BookManuscript:
     def withBorder(
         ba: BorderArgs
     )(init: B ?=> Unit): B ?=> Unit =
-      Plate {
-        -BorderBeginning(ba)
-        -WithBorder(ba); init
-        -BorderEnding(ba)
-      }
+      -BorderAround(ba)(BookPlate(runInit(init)))
 
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
@@ -605,38 +601,6 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
         )
         wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
 
-      case BorderBeginning(
-            BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
-          ) =>
-        writeHead :# Glue(n + padN, 0, 0)(
-          Some(
-            writeHead.currentStyling appendGraphicsOperation ((gf) =>
-              (x, y, width, height) =>
-                (g2d) =>
-                  gf(x, y, width, height)(g2d)
-                  borderGraphicsGenerator(
-                    BorderArgs(colour, (n, e, 0, w), (padN, padE, padS, padW))
-                  )(x, y, width, height)(g2d)
-            )
-          )
-        ) :# KeepWith()
-
-      case BorderEnding(
-            BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
-          ) =>
-        writeHead :# KeepWith() :# Glue(s + padS, 0, 0)(
-          Some(
-            writeHead.currentStyling appendGraphicsOperation ((gf) =>
-              (x, y, width, height) =>
-                (g2d) =>
-                  gf(x, y, width, height)(g2d)
-                  borderGraphicsGenerator(
-                    BorderArgs(colour, (0, e, s, w), (padN, padE, padS, padW))
-                  )(x, y, width, height)(g2d)
-            )
-          )
-        )
-
       case WithBackground(colour, (n, e, s, w)) =>
         writeHead.appendGraphicsOperation((gf) =>
           (x, y, width, height) =>
@@ -653,17 +617,48 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
               )
         )
 
-      case WithBorder(
-            BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+      case summon[Typeable[HoldsOtherElements[BookTypes]]](
+            b @ BorderAround(
+              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+            )
           ) =>
-        writeHead.appendGraphicsOperation((gf) =>
-          (xOrigin, yOrigin, width, height) =>
-            (g2d) =>
-              gf(xOrigin, yOrigin, width, height)(g2d)
-              borderGraphicsGenerator(
-                BorderArgs(colour, (0, e, 0, w), (padN, padE, padS, padW))
-              )(xOrigin, yOrigin, width, height)(g2d)
+        val top = writeHead :# Glue(n + padN, 0, 0)(
+          Some(
+            writeHead.currentStyling appendGraphicsOperation ((gf) =>
+              (x, y, width, height) =>
+                (g2d) =>
+                  gf(x, y, width, height)(g2d)
+                  borderGraphicsGenerator(
+                    BorderArgs(colour, (n, e, 0, w), (padN, padE, padS, padW))
+                  )(x, y, width, height)(g2d)
+            )
+          )
+        ) :# KeepWith()
+        val body = hboxGenerator(
+          top.appendGraphicsOperation((gf) =>
+            (xOrigin, yOrigin, width, height) =>
+              (g2d) =>
+                gf(xOrigin, yOrigin, width, height)(g2d)
+                borderGraphicsGenerator(
+                  BorderArgs(colour, (0, e, 0, w), (padN, padE, padS, padW))
+                )(xOrigin, yOrigin, width, height)(g2d)
+          ),
+          b.innerPlate
         )
+        val bottom = body :# KeepWith() :# Glue(s + padS, 0, 0)(
+          Some(
+            writeHead.currentStyling appendGraphicsOperation ((gf) =>
+              (x, y, width, height) =>
+                (g2d) =>
+                  gf(x, y, width, height)(g2d)
+                  borderGraphicsGenerator(
+                    BorderArgs(colour, (0, e, s, w), (padN, padE, padS, padW))
+                  )(x, y, width, height)(g2d)
+            )
+          )
+        )
+        writeHead takingElementsFrom bottom
+
       case summon[Typeable[HoldsOtherElements[BookTypes]]](Emphasis(text)) =>
         writeHead takingElementsFrom writeHead
           .changeFormatting(_ -> (_ printed Italic))

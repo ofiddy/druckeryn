@@ -5,21 +5,7 @@ import druckeryn.documentStructure.BookElements.BookElements
 import scala.reflect.Typeable
 import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.util.TypeTestHelpers.UnionTypeable
-import druckeryn.documentStructure.BookElements.SectionTitle
-import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
-import druckeryn.documentStructure.BookElements.Emphasis
-import druckeryn.documentStructure.BookElements.WithFormatting
-import druckeryn.documentStructure.BookElements.ListBulletpoint
-import druckeryn.documentStructure.BookElements.BookList
-import druckeryn.documentStructure.BookElements.Bibliography
-import druckeryn.documentStructure.BookElements.CitationElement
-import druckeryn.documentStructure.BookElements.TableOfContents
-import druckeryn.documentStructure.BookElements.Image
-import druckeryn.documentStructure.BookElements.WithBackground
-import druckeryn.documentStructure.BookElements.WithBorder
-import druckeryn.documentStructure.BookElements.BorderBeginning
-import druckeryn.documentStructure.BookElements.BorderEnding
-import druckeryn.documentStructure.BookElements.Table
+import druckeryn.documentStructure.BookElements.*
 import druckeryn.documentStructure.PlainTextSource.Elements
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
@@ -90,6 +76,13 @@ trait BookToHTML[A <: AnyRef: Typeable]
           ) =>
         wh takingElementsFrom wh.mapOver(contents)(e => htmlGenerator(_, e))
 
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            b @ BorderAround(
+              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+            )
+          ) =>
+        wh
+
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
       case WithFormatting(f)               => wh
@@ -98,9 +91,6 @@ trait BookToHTML[A <: AnyRef: Typeable]
       case _: TableOfContents              => wh
       case Image(img, caption, background) => wh
       case WithBackground(colour, borders) => wh
-      case WithBorder(args)                => wh
-      case BorderBeginning(args)           => wh
-      case BorderEnding(args)              => wh
       case Table(rows)                     => wh
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])

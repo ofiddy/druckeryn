@@ -116,10 +116,6 @@ import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A5Pag
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.RoyalOctavoWithNumbers
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.CrownQuartoWithNumbers
 import scala.reflect.Typeable
-import druckeryn.documentStructure.BookElements.BorderBeginning
-import druckeryn.documentStructure.BookElements.BorderEnding
-import druckeryn.documentStructure.BookElements.WithBackground
-import druckeryn.documentStructure.BookElements.WithBorder
 import druckeryn.documentStructure.BookElements.BorderArgs
 import druckeryn.documentStructure.BookToCodex
 

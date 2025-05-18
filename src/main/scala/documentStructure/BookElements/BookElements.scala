@@ -97,16 +97,17 @@ case class Image[+A](
 
 case class BorderArgs(colour: Color, weights: WeightsNESW, borders: PaddingNESW)
 
-case class WithBackground(colour: Color, borders: PaddingNESW)
+case class WithBackground[A](colour: Color, borders: PaddingNESW)
     extends BookElements
-case class WithBorder(args: BorderArgs) extends BookElements
+
+case class BorderAround[A](args: BorderArgs)(val innerPlate: BookPlate[A])
+    extends BookElements
+    with HoldsOtherElements[A]:
+  def subElems: List[A] = innerPlate.subElems
 
 def isStyleSetter(x: Any) = x match
   case y: ParagraphStyleSetter => Some(y)
   case _                       => None
-
-final case class BorderBeginning(args: BorderArgs) extends BookElements
-final case class BorderEnding(args: BorderArgs) extends BookElements
 
 // Tables are under construction and somewhat experimental
 // Expect bugs and edge cases with complex / edge case page layouts
