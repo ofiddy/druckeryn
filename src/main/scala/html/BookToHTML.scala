@@ -54,19 +54,15 @@ trait BookToHTML[A <: AnyRef: Typeable]
           case 4 => h4
           case 5 => h5
           case _ => div
-        val asWorking =
-          s.titleBody.foldLeft(wh.safeFinal)((wh, e) => htmlGenerator(wh, e))
-        wh.safeFinal :# FormattedBlock(asWorking.workingBlock, tag)
+        val setContents =
+          wh.safeFinal.mapWorking(s.titleBody)((e) => htmlGenerator(_, e))
+        wh.safeFinal :# FormattedBlock(setContents, tag)
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             Emphasis(text)
           ) =>
         wh :+ TaggedElement(
-          text
-            .foldLeft(wh withWorkingElements Nil)((wh, e) =>
-              htmlGenerator(wh, e)
-            )
-            .workingBlock,
+          wh.mapWorking(text)(e => htmlGenerator(_, e)),
           em
         )
 
