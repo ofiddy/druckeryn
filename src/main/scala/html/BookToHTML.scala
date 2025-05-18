@@ -173,13 +173,35 @@ trait BookToHTML[A <: AnyRef: Typeable]
           )
         )
 
-      // ALL BELOW UNIMPLEMENTED
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             WithFormatting(f)
           ) =>
-        wh
-      case _: TableOfContents => wh
-      case Table(rows)        => wh
+        wh.changeFormatting(f)
+
+      case summon[Typeable[Table[A | CombinedElements]]](bookTable) =>
+        val rows = bookTable.rows
+        val safe = wh.safeFinal
+        val tagRows = rows.map(r =>
+          val tagCols = r.cols.map(c =>
+            FormattedBlock[A | CombinedElements](
+              wh.contextless
+                .mapOver(c)((e: InlinableElements & (A | CombinedElements)) =>
+                  htmlGenerator(_, e)
+                )
+                .safeFinal
+                .finishedBlocks
+                .toList,
+              td
+            )
+          )
+          FormattedBlock[A | CombinedElements](tagCols, tr)
+        )
+        safe :# FormattedBlock(tagRows, table)
+
+      case Table(_) => wh
+
+      // ALL BELOW UNIMPLEMENTED
+      case _: TableOfContents => wh // Purposefully so, in this case
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
     extends BookToHTML[Nothing]:

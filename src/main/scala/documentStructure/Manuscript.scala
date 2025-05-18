@@ -76,6 +76,8 @@ object DocumentStructure:
     def mapOver[A](elems: Iterable[A])(f: A => W => W): W =
       elems.foldLeft(withNewContents(finishedBlocks, Nil))((wh, e) => f(e)(wh))
 
+    def contextless: W = withNewContents(Queue(), Nil)
+
     infix def updatingSetting(f: Queue[Q] => Queue[Q]): W =
       withNewContents(f(finishedBlocks), workingBlock)
 
