@@ -10,7 +10,7 @@ import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.documentStructure.BookElements.Emphasis
 import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.documentStructure.BookElements.ListBulletpoint
-import druckeryn.documentStructure.BookElements.ListStyleBeginning
+import druckeryn.documentStructure.BookElements.BookList
 import druckeryn.documentStructure.BookElements.Bibliography
 import druckeryn.documentStructure.BookElements.CitationElement
 import druckeryn.documentStructure.BookElements.TableOfContents
@@ -68,8 +68,14 @@ trait BookToHTML[A <: AnyRef: Typeable]
           em
         )
 
-      case ListStyleBeginning() =>
-        wh
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            BookList(contents)
+          ) =>
+        val blocks = htmlGenerator(
+          wh.safeFinal.withNewContents(Queue(), Nil),
+          contents
+        ).safeFinal.finishedBlocks
+        wh.safeFinal :# FormattedBlock(blocks.toList, ul)
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             l @ ListBulletpoint(depths)
           ) =>

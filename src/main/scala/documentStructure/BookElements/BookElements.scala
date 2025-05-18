@@ -62,7 +62,10 @@ case class ListBulletpoint[A](depths: List[Int])(val innerPlate: BookPlate[A])
     extends BookElements
     with HoldsOtherElements[A]:
   def subElems: List[A] = innerPlate.subElems
-case class ListStyleBeginning() extends BookElements
+case class BookList[A](innerPlate: BookPlate[A])
+    extends BookElements
+    with HoldsOtherElements[A]:
+  def subElems: List[A] = innerPlate.subElems
 
 case class Bibliography() extends BookElements
 class CitationElement(

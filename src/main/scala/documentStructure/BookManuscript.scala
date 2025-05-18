@@ -254,13 +254,7 @@ object BookManuscript:
     ): Macro =
       given b: B = this
       depths.ds += 0
-      b.add(BreakElement(0))
-      val savedStyle = SettableOnce[ParagraphStyling]()
-      b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
-      b.add(ListStyleBeginning())
-      init
-      b.add(BreakElement(0))
-      b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
+      b.add(BookList(BookPlate(runInit(init))))
       b
 
     def BulletPoint(using
@@ -541,8 +535,12 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
           (writeHead2 :# SectionBreak)
         )((wh, elem) => hboxGenerator(wh, elem))
 
-      case lb: ListStyleBeginning =>
-        writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
+      case summon[Typeable[HoldsOtherElements[BookTypes]]](
+            BookList(contents)
+          ) =>
+        val withStyle =
+          writeHead commitWithStyle writeHead.currentStyling withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
+        writeHead takingElementsFrom hboxGenerator(withStyle, contents)
 
       case summon[Typeable[HoldsOtherElements[BookTypes]]](
             BookPlate(contents)
