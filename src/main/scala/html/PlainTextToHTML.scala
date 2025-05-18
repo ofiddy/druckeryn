@@ -74,7 +74,7 @@ class UnextendedPlainTextToHtml(using UnionTypeable[Nothing, Elements])
 case class PlainTextToHTMLWriteHead[A <: AnyRef: Typeable](
     currentStyling: ParagraphStyling = ParagraphDefaultStyling,
     finishedBlocks: Queue[FormattedBlock[A]] = Queue(),
-    workingBlock: List[A] = Nil,
+    workingBlock: List[A | TaggedElement[A]] = Nil,
     previousAttemptHtml: Option[GeneratedHTMLDoc[A]] = None,
     getManuscriptContents: List[A] = Nil
 ) extends HtmlGeneratorWriteHead[A, PlainTextToHTMLWriteHead[A]]
@@ -83,5 +83,8 @@ case class PlainTextToHTMLWriteHead[A <: AnyRef: Typeable](
   override def currentFormatting: RichStringFormatting =
     currentStyling.formatting
 
-  override def withNewContents(q: Queue[FormattedBlock[A]], l: List[A]) =
+  override def withNewContents(
+      q: Queue[FormattedBlock[A]],
+      l: List[A | TaggedElement[A]]
+  ) =
     copy(finishedBlocks = q, workingBlock = l)

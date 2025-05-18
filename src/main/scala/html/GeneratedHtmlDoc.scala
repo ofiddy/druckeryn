@@ -10,8 +10,14 @@ import java.io.File
 import java.io.FileWriter
 import scalatags.Text.TypedTag
 
+trait CouldBeTagged[A]
+final case class TaggedElement[A](
+    elements: List[A | CouldBeTagged[A]],
+    htmlTag: TypedTag[String]
+) extends CouldBeTagged[A]
+
 final case class FormattedBlock[A](
-    elements: List[A],
+    elements: List[A | TaggedElement[A]],
     htmlTag: TypedTag[String] = div
 ):
   override def toString(): String =
@@ -28,6 +34,17 @@ final case class GeneratedHTMLDoc[A](contents: List[FormattedBlock[A]])
   def getBlocks: List[FormattedBlock[A]] = contents
 
 object HtmlCompiler:
+  def elementToHtml[A](
+      divToAdd: TypedTag[String],
+      element: A | TaggedElement[A]
+  ): TypedTag[String] =
+    element match
+      // TODO Styling
+      case FormattedString(text, f) => divToAdd.apply(span(text))
+      case TaggedElement(e, htmlTag) =>
+        divToAdd(e.foldLeft(htmlTag)((d, e) => d.apply(elementToHtml(d, e))))
+      case _ => divToAdd
+
   def toHtml[A >: FormattedString](
       path: String,
       doc: Blocked[FormattedBlock[A]]
@@ -35,11 +52,7 @@ object HtmlCompiler:
     var topDiv = div()
     doc.getBlocks.foreach(b =>
       var thisDiv = b.htmlTag
-      b.elements.foreach(_ match
-        // TODO Styling
-        case FormattedString(text, f) => thisDiv = thisDiv.apply(span(text))
-        case _                        =>
-      )
+      b.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
       topDiv = topDiv.apply(thisDiv)
     )
     val str = "<!DOCTYPE html>" + html(body(topDiv)).toString

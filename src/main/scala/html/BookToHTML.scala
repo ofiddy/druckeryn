@@ -24,6 +24,8 @@ import druckeryn.documentStructure.PlainTextSource.Elements
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 import scalatags.Text.all.*
+import druckeryn.documentStructure.InlinableElements
+import druckeryn.documentStructure.HoldsOtherElements
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -37,12 +39,15 @@ trait BookToHTML[A <: AnyRef: Typeable]
       M <: ManuscriptContentsWriteHead[A | CombinedElements] &
         HtmlGeneratorWriteHead[A | CombinedElements, M]
   ](wh: M, element: CombinedElements): M =
-    given tt: Typeable[SectionTitle[A | CombinedElements]] =
-      druckeryn.documentStructure.BookElements.given_Typeable_SectionTitle
+    import druckeryn.documentStructure.BookElements.given
+    given Typeable[HoldsOtherElements[A | CombinedElements]] =
+      druckeryn.documentStructure.given_Typeable_HoldsOtherElements
     element match
       case e: Elements => plainTextSourceGenerator(wh, e)
-      case tt(sectionTitle) =>
-        val tag = sectionTitle.level match
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            s @ SectionTitle(level)
+          ) =>
+        val tag = level match
           case 1 => h1
           case 2 => h2
           case 3 => h3
@@ -50,14 +55,23 @@ trait BookToHTML[A <: AnyRef: Typeable]
           case 5 => h5
           case _ => div
         val asWorking =
-          sectionTitle.titleBody.foldLeft(wh.safeFinal)((wh, e) =>
-            htmlGenerator(wh, e)
-          )
+          s.titleBody.foldLeft(wh.safeFinal)((wh, e) => htmlGenerator(wh, e))
         wh.safeFinal :# FormattedBlock(asWorking.workingBlock, tag)
+
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            Emphasis(text)
+          ) =>
+        wh :+ TaggedElement(
+          text
+            .foldLeft(wh withWorkingElements Nil)((wh, e) =>
+              htmlGenerator(wh, e)
+            )
+            .workingBlock,
+          em
+        )
 
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
-      case Emphasis(text)                  => wh
       case WithFormatting(f)               => wh
       case ListBulletpoint(depths)         => wh
       case ListStyleBeginning()            => wh
