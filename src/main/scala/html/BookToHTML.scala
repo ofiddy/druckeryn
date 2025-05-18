@@ -151,15 +151,16 @@ trait BookToHTML[A <: AnyRef: Typeable]
           )
           .safeFinal
 
+      case WithBackground(colour, borders) => wh
+
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             WithFormatting(f)
           ) =>
         wh
-      case _: TableOfContents              => wh
-      case WithBackground(colour, borders) => wh
-      case Table(rows)                     => wh
+      case _: TableOfContents => wh
+      case Table(rows)        => wh
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             b @ BorderAround(
               BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))

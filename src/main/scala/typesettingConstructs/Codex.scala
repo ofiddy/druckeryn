@@ -140,10 +140,25 @@ object Codex:
 
   val identityGraphicsFunc: ContentGraphicsFunc = (_, _, _, _) => (_) => ()
 
+  trait ParagraphStyleWriteHead[P <: ParagraphStyleWriteHead[P]]
+      extends WriteHead:
+    def currentStyling: ParagraphStyling
+    def setStyling(ps: ParagraphStyling): P
+
+    infix def withParagraphStyling(f: ParagraphStyling => ParagraphStyling) =
+      setStyling(
+        f(currentStyling)
+      )
+    def currentFormatting: RichStringFormatting =
+      currentStyling.formatting
+    infix def changeFormatting(
+        f: RichStringFormatting => RichStringFormatting
+    ) = withParagraphStyling(p => p.copy(formatting = f(p.formatting)))
+
   trait CodexStyleWriteHead[
       A <: AnyRef,
       W <: CodexStyleWriteHead[A, W]
-  ] extends WriteHead:
+  ] extends ParagraphStyleWriteHead[W]:
     this: W =>
     def getCodexWriteHead: CodexStyle[A]
     def updateCodexWriteHead(cs: CodexStyle[A]): W
@@ -151,16 +166,16 @@ object Codex:
       updateCodexWriteHead(f(getCodexWriteHead))
     def previousCodexSetting: Option[Codex[A]]
     def recordCodexSetting(c: Codex[A]): W
-    def currentFormatting: RichStringFormatting =
+    override def currentFormatting: RichStringFormatting =
       getCodexWriteHead.paragraphStyling.formatting
-    infix def changeFormatting(f: RichStringFormatting => RichStringFormatting) = withParagraphStyling(p => p.copy(formatting = f(p.formatting)))
     def currentStyling: ParagraphStyling = getCodexWriteHead.paragraphStyling
-    infix def withParagraphStyling(f: ParagraphStyling => ParagraphStyling): W =
+    override infix def withParagraphStyling(f: ParagraphStyling => ParagraphStyling): W =
       updateCodexWriteHead(
         getCodexWriteHead.copy(paragraphStyling =
           f(getCodexWriteHead.paragraphStyling)
         )
       )
+    override def setStyling(ps: ParagraphStyling): W = withParagraphStyling(_ => ps)
     infix def appendGraphicsOperation(
         f: ContentGraphicsFunc => ContentGraphicsFunc
     ) = withParagraphStyling(p =>

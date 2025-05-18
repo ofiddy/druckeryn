@@ -76,15 +76,23 @@ case class PlainTextToHTMLWriteHead[A <: AnyRef: Typeable](
     finishedBlocks: Queue[FormattedBlock[A]] = Queue(),
     workingBlock: List[A | TaggedElement[A]] = Nil,
     previousAttemptHtml: Option[GeneratedHTMLDoc[A]] = None,
-    getManuscriptContents: List[A] = Nil
+    getManuscriptContents: List[A] = Nil,
+    htmlOnly: HtmlOnlyStyling = HtmlOnlyStyling()
 ) extends HtmlGeneratorWriteHead[A, PlainTextToHTMLWriteHead[A]]
     with ManuscriptContentsWriteHead[A]:
 
   override def currentFormatting: RichStringFormatting =
     currentStyling.formatting
 
+  override def setStyling(ps: ParagraphStyling): PlainTextToHTMLWriteHead[A] =
+    copy(currentStyling = ps)
+
   override def withNewContents(
       q: Queue[FormattedBlock[A]],
       l: List[A | TaggedElement[A]]
   ) =
     copy(finishedBlocks = q, workingBlock = l)
+
+  override def getHtmlOnlyStyling: HtmlOnlyStyling = htmlOnly
+  override def setHtmlOnlyStyling(f: HtmlOnlyStyling => HtmlOnlyStyling) =
+    copy(htmlOnly = f(htmlOnly))
