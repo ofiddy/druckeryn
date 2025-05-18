@@ -118,6 +118,10 @@ import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.Crown
 import scala.reflect.Typeable
 import druckeryn.documentStructure.BookElements.BorderArgs
 import druckeryn.documentStructure.BookToCodex
+import druckeryn.html.BookToHTML
+import druckeryn.documentStructure.PlainTextSource.Elements
+import druckeryn.html.HtmlGeneratorWriteHead
+import druckeryn.html.HtmlCompiler.toHtml
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -1230,6 +1234,20 @@ object mastersThesis:
 
     val codex = MathsToCodex().toCodex(text, codexStyle)
 
+    class HtmlOutput extends BookToHTML[Equation[?]]:
+      type BookTypes = Equation[?] | CombinedElements
+      def htmlGenerator[
+          M <: ManuscriptContentsWriteHead[BookTypes] &
+            HtmlGeneratorWriteHead[BookTypes, M]
+      ](writeHead: M, element: Equation[?] | CombinedElements | Elements): M =
+        element match
+          case e: Equation[?] =>
+            val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
+            val i = ImageFromSVGString[BookTypes](str)
+            htmlGenerator(writeHead, i)
+          case c: CombinedElements => bookElementsSourceGenerator(writeHead, c)
+
     // val codex =
     //   druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
-    paginatedToPdf(codex, path)
+    paginatedToPdf(codex, path + ".pdf")
+    toHtml(path + ".html", HtmlOutput().toHtml(text))

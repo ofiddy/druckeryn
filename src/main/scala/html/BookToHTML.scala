@@ -14,6 +14,9 @@ import druckeryn.documentStructure.InlinableElements
 import druckeryn.documentStructure.HoldsOtherElements
 import druckeryn.documentStructure.BookManuscript.BookPlate
 import scala.collection.immutable.Queue
+import java.util.Base64
+import java.nio.file.Files
+import java.nio.file.Paths
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -76,22 +79,57 @@ trait BookToHTML[A <: AnyRef: Typeable]
           ) =>
         wh takingElementsFrom wh.mapOver(contents)(e => htmlGenerator(_, e))
 
+      case Image(image, caption, background) =>
+        image match
+          case i: SvgImage =>
+            wh.safeFinal :# FormattedBlock(
+              Nil,
+              img(
+                src := ("data:image/svg+xml;base64," + Base64
+                  .getEncoder()
+                  .encodeToString(i.source.toString().getBytes()))
+              )(width := 200)(alt := "TODO")
+            )
+
+          case i: com.lowagie.text.Image =>
+            val url = i.getUrl()
+            val extension =
+              url.toString().substring(url.toString().lastIndexOf('.'))
+            val supportedTypes = List("png", "gif", "jpg", "jpeg")
+            if supportedTypes.contains(extension.toLowerCase())
+            then
+              wh.safeFinal :# FormattedBlock(
+                elements = Nil,
+                htmlTag = img(
+                  src := (s"data:image/${extension.toLowerCase()};base64," + Base64
+                    .getEncoder()
+                    .encodeToString(
+                      Files.readString(Paths.get(url.toURI())).getBytes()
+                    ))
+                )(width := 200)(alt := "TODO")
+              )
+            else
+              wh.logError(
+                "Unsupported image extension for HTML render: " + url.toString()
+              ); wh
+
+      // ALL BELOW UNIMPLEMENTED
+      case ParagraphStyleSetter(styleFunc) => wh
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            WithFormatting(f)
+          ) =>
+        wh
+      case Bibliography()                  => wh
+      case _: CitationElement              => wh
+      case _: TableOfContents              => wh
+      case WithBackground(colour, borders) => wh
+      case Table(rows)                     => wh
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             b @ BorderAround(
               BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
             )
           ) =>
         wh
-
-      // ALL BELOW UNIMPLEMENTED
-      case ParagraphStyleSetter(styleFunc) => wh
-      case WithFormatting(f)               => wh
-      case Bibliography()                  => wh
-      case _: CitationElement              => wh
-      case _: TableOfContents              => wh
-      case Image(img, caption, background) => wh
-      case WithBackground(colour, borders) => wh
-      case Table(rows)                     => wh
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
     extends BookToHTML[Nothing]:
