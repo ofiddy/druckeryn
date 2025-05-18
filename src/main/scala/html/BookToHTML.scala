@@ -28,6 +28,7 @@ import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 import scalatags.Text.all.*
 import druckeryn.documentStructure.InlinableElements
 import druckeryn.documentStructure.HoldsOtherElements
+import druckeryn.documentStructure.BookManuscript.BookPlate
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -89,6 +90,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
       case BorderBeginning(args)           => wh
       case BorderEnding(args)              => wh
       case Table(rows)                     => wh
+      case BookPlate(contents)             => wh
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
     extends BookToHTML[Nothing]:

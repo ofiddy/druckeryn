@@ -95,14 +95,24 @@ import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
 import druckeryn.documentStructure.BookManuscript.BookConcrete
+import druckeryn.documentStructure.BookManuscript.BookPlate
 
 object BookManuscript:
 
   val defaultChapterFont = Font(eb_garamond_regular_face, 24)
 
-  type CombinedElements = BookElements | Elements
+  sealed trait UntypedBookPlate
+  case class BookPlate[A](contents: List[A]) extends UntypedBookPlate
+  given [A: Typeable]: Typeable[BookPlate[A]] with
+    def unapply(x: Any): Option[x.type & BookPlate[A]] = x match
+      case BookPlate(IterableTypeable[A, List[A]](contents)) =>
+        Some(x.asInstanceOf[x.type & BookPlate[A]])
+      case _ => None
+
+  type CombinedElements = BookElements | Elements | UntypedBookPlate
 
   class Book[A, B <: Book[A, B]](using
+      Typeable[A],
       UnionTypeable[A, CombinedElements]
   ) extends PlainTextSource[A | CombinedElements, B](using
         UnionTypeable[A | CombinedElements, Elements]
@@ -210,15 +220,19 @@ object BookManuscript:
         }
       }
 
-    def Plate(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
+    def Plate(init: BookConcrete[A] ?=> Unit): B ?=> ParagraphStyleSetter =
       (b: B) ?=>
-        val savedStyle = SettableOnce[ParagraphStyling]()
-        b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
-        val styleHook = ParagraphStyleSetter(identity)
-        b.add(styleHook)
-        init
-        b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
-        styleHook
+        val newBook = BookConcrete[A]()
+        val pss = ParagraphStyleSetter(identity)
+        b.add(BookPlate(pss +: newBook.write(init).contents.toList))
+        pss
+        // val savedStyle = SettableOnce[ParagraphStyling]()
+        // b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
+        // val styleHook = ParagraphStyleSetter(identity)
+        // b.add(styleHook)
+        // init
+        // b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
+        // styleHook
 
     def withBorder(
         ba: BorderArgs
@@ -342,7 +356,10 @@ object BookManuscript:
       cite
 
   class BookConcrete[A: Typeable]
-      extends Book[A, BookConcrete[A]](using UnionTypeable[A, CombinedElements])
+      extends Book[A, BookConcrete[A]](using
+        summon[Typeable[A]],
+        UnionTypeable[A, CombinedElements]
+      )
   class BasicBook extends BookConcrete[Nothing]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
@@ -564,6 +581,12 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
 
       case le: ListStyleEnding     => writeHead
       case ListBulletpointEnding() => writeHead
+
+      case summon[Typeable[BookPlate[A]]](plate) =>
+        writeHead takingElementsFrom plate.contents.foldLeft(writeHead)(
+          (wh, e) => hboxGenerator(wh, e)
+        )
+      case BookPlate(_) => writeHead
 
       case i: InlinableElements =>
         writeHead :++ writeHead.resolve(i)
