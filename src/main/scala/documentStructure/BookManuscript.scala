@@ -226,12 +226,18 @@ object BookManuscript:
 
     def Plate(init: B ?=> Unit): B ?=> Unit =
       (b: B) ?=>
+        val plate = BookPlate(runInit(init))
+        b.contents.append(plate)
+
+    def runInit(init: B ?=> Unit): B ?=> List[A | CombinedElements] =
+      (b: B) ?=>
         val stackContents = b.contents.toList
         b.contents.clear()
         init
-        val plate = BookPlate(b.contents.toList)
+        val result = b.contents.toList
         b.contents.clear()
-        b.contents.appendAll(stackContents).append(plate)
+        b.contents.appendAll(stackContents)
+        result
 
     def withBorder(
         ba: BorderArgs
