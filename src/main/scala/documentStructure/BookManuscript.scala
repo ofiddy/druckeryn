@@ -212,7 +212,7 @@ object BookManuscript:
     def underlined(text: String) =
       StringAwaitingFormatting(text, _.copy(underlined = true))
 
-    def P(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
+    def P(init: B ?=> Unit): B ?=> Unit =
       Plate {
         > {
           init
@@ -220,30 +220,23 @@ object BookManuscript:
         }
       }
 
-    def Plate(init: BookConcrete[A] ?=> Unit): B ?=> ParagraphStyleSetter =
+    def Plate(init: B ?=> Unit): B ?=> Unit =
       (b: B) ?=>
-        val newBook = BookConcrete[A]()
-        val pss = ParagraphStyleSetter(identity)
-        b.add(BookPlate(pss +: newBook.write(init).contents.toList))
-        pss
-        // val savedStyle = SettableOnce[ParagraphStyling]()
-        // b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
-        // val styleHook = ParagraphStyleSetter(identity)
-        // b.add(styleHook)
-        // init
-        // b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
-        // styleHook
+        val stackContents = b.contents.toList
+        b.contents.clear()
+        init
+        val plate = BookPlate(b.contents.toList)
+        b.contents.clear()
+        b.contents.appendAll(stackContents).append(plate)
 
     def withBorder(
         ba: BorderArgs
-    )(init: B ?=> Unit): B ?=> ParagraphStyleSetter =
-      val styleHook = SettableOnce[ParagraphStyleSetter]();
-      > {
+    )(init: B ?=> Unit): B ?=> Unit =
+      Plate {
         -BorderBeginning(ba)
-        styleHook.set(P { -WithBorder(ba); init })
+        -WithBorder(ba); init
         -BorderEnding(ba)
       }
-      styleHook.get.get
 
     // NOTE: As stands, only for Justified / Right-Ragged
     def StartList(init: ListDepth ?=> B ?=> Unit)(using
@@ -532,7 +525,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
       case le: ListStyleEnding     => writeHead
       case ListBulletpointEnding() => writeHead
 
-      case summon[Typeable[BookPlate[A]]](plate) =>
+      case summon[Typeable[BookPlate[A | CombinedElements]]](plate) =>
         writeHead takingElementsFrom plate.contents.foldLeft(writeHead)(
           (wh, e) => hboxGenerator(wh, e)
         )

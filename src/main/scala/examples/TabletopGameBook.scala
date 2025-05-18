@@ -82,7 +82,7 @@ def generateTabletopGameBook(path: String) =
 
   def itP(
       init: (BookConcrete[Nothing] ?=> ?)
-  ): BookConcrete[Nothing] ?=> ParagraphStyleSetter =
+  ): BookConcrete[Nothing] ?=> Unit =
     (b: BookConcrete[Nothing]) ?=>
       manuscript.P {
         ChangeFont(_ printed FontWeightCommands.Italic)

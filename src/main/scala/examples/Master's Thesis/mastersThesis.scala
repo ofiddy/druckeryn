@@ -146,7 +146,7 @@ object mastersThesis:
 
     def P(
         init: (BookConcrete[MastersAddedElements] ?=> ?)
-    ): BookConcrete[MastersAddedElements] ?=> ParagraphStyleSetter =
+    ): BookConcrete[MastersAddedElements] ?=> Unit =
       (b: BookConcrete[MastersAddedElements]) ?=>
         val mostRecent = b.contents.toList.lastOption
         manuscript.P {
