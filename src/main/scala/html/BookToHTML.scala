@@ -151,22 +151,35 @@ trait BookToHTML[A <: AnyRef: Typeable]
           )
           .safeFinal
 
-      case WithBackground(colour, borders) => wh
+      case ParagraphStyleSetter(styleFunc) => wh.withParagraphStyling(styleFunc)
+      case WithBackground(colour, borders) => wh.setBg(Some(colour, borders))
+
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            b @ BorderAround(
+              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+            )
+          ) =>
+        val safe = wh.safeFinal
+        val blocks = htmlGenerator(
+          safe.withNewContents(Queue(), Nil),
+          b.innerPlate
+        ).safeFinal.finishedBlocks
+        safe :# FormattedBlock(
+          blocks.toList,
+          div(
+            borderStyle := "solid",
+            borderWidth := s"$n, $e, $s, $w",
+            margin := s"-$padN, -$padE, -$padS, -$padW"
+          )
+        )
 
       // ALL BELOW UNIMPLEMENTED
-      case ParagraphStyleSetter(styleFunc) => wh
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             WithFormatting(f)
           ) =>
         wh
       case _: TableOfContents => wh
       case Table(rows)        => wh
-      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
-            b @ BorderAround(
-              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
-            )
-          ) =>
-        wh
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
     extends BookToHTML[Nothing]:
