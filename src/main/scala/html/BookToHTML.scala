@@ -19,6 +19,7 @@ import java.nio.file.Files
 import java.nio.file.Paths
 import druckeryn.documentStructure.RichText.<#
 import java.awt.Color
+import druckeryn.citation.unsrtnat_citationToFormattedStrings
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -119,15 +120,36 @@ trait BookToHTML[A <: AnyRef: Typeable]
         val style = wh.currentFormatting
         val num = wh.getExpandedContents
           .collect { case c: CitationElement =>
-            c
+            c.citation
           }
           .distinct
-          .indexOf(c) + 1
+          .indexOf(c.citation) + 1
         wh :+ ("[" <# style) :+ (num.toString <# (style -> (_ withColour Color(
           0,
           255,
           0
         )))) :+ ("]" <# style)
+
+      case Bibliography() =>
+        val wh2 = wh.safeFinal
+        wh2.getExpandedContents
+          .collect { case c: CitationElement =>
+            c.citation
+          }
+          .distinct
+          .zipWithIndex
+          .foldLeft(wh2)((wh, c_i) =>
+            val (citation, i) = c_i
+            (wh :++ (s"[${i + 1}] " <# wh.currentFormatting -> (_ withColour Color(
+              0,
+              255,
+              0
+            ))) +: unsrtnat_citationToFormattedStrings(
+              citation,
+              wh.currentFormatting
+            )).safeFinal
+          )
+          .safeFinal
 
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
@@ -135,7 +157,6 @@ trait BookToHTML[A <: AnyRef: Typeable]
             WithFormatting(f)
           ) =>
         wh
-      case Bibliography()                  => wh
       case _: TableOfContents              => wh
       case WithBackground(colour, borders) => wh
       case Table(rows)                     => wh
