@@ -63,10 +63,6 @@ object jekyllAndHyde {
 
     val eofTrack = Track()
 
-    val formula = "$\\sigma=\\sqrt{\\sum\\limits_{i=1}^{k} p_i(x_i-\\mu)^2}$"
-    val typesetter = new KeenType(false)
-    val svg = typesetter.toSvg(formula)
-
     val text = manuscript write {
       Chapter("Story of the Door")
       P {
@@ -112,13 +108,14 @@ object jekyllAndHyde {
       EOP
 
       StartList {
-        +; P { -"An Item of Text!" }; P { -"Oh look, another!" }
-        +; P { -"Followed by something else quite magnificent!"; }
+        lb { -"An Item of Text!" };
+        P { -"Oh look, another!" };
+        lb { -"Followed by something else quite magnificent!"; };
         StartList {
-          +; P { -"That's right fools, another list!" }
-          +; P { -"That's right fools, another list!" }
+          lb { -"That's right fools, another list!" };
+          lb { -"That's right fools, another list!" };
           StartList {
-            +; P { -"With it's own kid!" }
+            lb { -"With it's own kid!" }
           }
         }
       }
@@ -126,8 +123,6 @@ object jekyllAndHyde {
       P {
         -"And now somethind quite plain, as a bit of a breather, and without indentation to boot!"
       }
-      // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
-      VectorImageFromString(svg)
       P {
         set"But I have some more to say! I did everything right, and they indicted me!"
       }

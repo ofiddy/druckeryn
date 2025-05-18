@@ -15,6 +15,7 @@ import java.awt.Color
 import druckeryn.typesettingConstructs.WeightsNESW
 import druckeryn.documentStructure.DocumentStructure.Manuscript
 import druckeryn.documentStructure.BookManuscript.BookConcrete
+import druckeryn.documentStructure.BookManuscript.BookPlate
 
 sealed trait BookElements
 case class SectionTitle[A: Typeable](val level: Int)(
@@ -57,7 +58,10 @@ case class WithFormatting[A](
     with HoldsOtherElements[A]:
   def subElems = is
 
-case class ListBulletpoint(depths: List[Int]) extends BookElements
+case class ListBulletpoint[A](depths: List[Int])(val innerPlate: BookPlate[A])
+    extends BookElements
+    with HoldsOtherElements[A]:
+  def subElems: List[A] = innerPlate.subElems
 case class ListBulletpointEnding() extends BookElements
 case class ListStyleBeginning() extends BookElements
 case class ListStyleEnding() extends BookElements

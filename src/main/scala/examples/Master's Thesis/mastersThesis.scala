@@ -414,24 +414,21 @@ object mastersThesis:
         -"The engine contains three enduring algorithms and models which are generally applicable ";
         -Cite(sileManual, ", p.2"); -". "
         StartList {
-          +;
-          P {
+          lb {
             -"The Knuth–Liang Hyphenation Algorithm ";
             -Cite(liangHyphenation)
             -" determines (for the English language) appropriate points at which a hyphen can be inserted into words, and thereby preventing the typesetter from having to make this judgement manually."
-          }
-          +;
-          P {
+          };
+          lb {
             -"The box-and-glue model, in which all textual elements occupy a box of fixed size. All characters occupy a box each, are arranged into a single box for a sentence, and multiple sentences are arranged into a single paragraph box. In between these boxes is glue, which has a set size but also a specified allowance for shrinking and expanding ";
             -Cite(texbook, ", p.63")
             -"."
-          }
-          +;
-          P {
+          };
+          lb {
             -"The Knuth–Plass Line-breaking Algorithm ";
             -Cite(breakingParagraphs)
             -" uses both prior advances to appropriately break a source text into paragraphs fitting a specified width. The stretching of glue elements required contributes to a badness function in various potential layouts, of which the badness-minimising layout is chosen."
-          }
+          };
         }
       }
       P {
@@ -1035,40 +1032,33 @@ object mastersThesis:
         set"The programming language Scala has a variety of features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
       }
       StartList {
-        +;
-        P {
+        lb {
           -"Scala allows for function calls without using parentheses, and method calls without periods or other syntax, reducing the amount of visual clutter around natural-language instructions."
-        }
-        +;
-        P {
+        };
+        lb {
           set"${em("Case Classes")} allow an AST to be easily and quickly defined and operated on. Building on the above point, their automatically-generated ${Monospace("apply")} functions allow them to be used in a DSL without obvious parentheses or syntax."
-        }
-        +;
-        P {
+        };
+        lb {
           -"Most operators in Scala are functions that can be redefined for specific uses, including basic arithmetic operators and most single symbols. This greatly expands the possible language that a DSL can use. There are few ideas that are impossible because they contain symbols reserved by the host language."
-        }
-        +;
-        P {
+        };
+        lb {
           -"Implicit type conversions can be easily defined, meaning that the benefits of a static type system can be obtained without also requiring large amounts of boilerplate to ensure correct typing."
-        }
-        +;
-        P {
+        };
+        lb {
           -"Scala supports both imperative and functional programming paradigms. Therefore, a DSL that provides some access to its host language's constructs opens up a lot of power for the people writing in that DSL."
-        }
-        +;
-        P {
+        };
+        lb {
           set"""${em(
               "Context functions"
             )} and the system of implicit arguments to functions allow for very expressive constructs to be used, reused, and composed with minimal ‘plumbing’. Functions can use information about the context they are being used inside without the user needing to explitly specify that information being passed in as a variable."""
-        }
-        +;
-        P {
+        };
+        lb {
           set"""As a JVM language, Scala benefits from a plethora of cross-platform libraries written either for Scala, or in other JVM languages such as Kotlin or Java. The user of a DSL will be able to fall back to one of these libraries if Scala itself cannot provide a certain feature. One example is the powerful ${em(
               "OpenPDF"
             )} library for Java, enabling ${SmallCaps("pdf")} output ${Cite(
               openPdf
             )}."""
-        }
+        };
       }
 
       Chapter("Project Plan: ", Druckeryn)
@@ -1088,26 +1078,23 @@ object mastersThesis:
       P {
         set"""Document generation will follow three stages:"""
         StartList {
-          +;
-          P {
+          lb {
             set"""Source ${em(
                 "Composition"
               )}: the DSL is interpreted and composed into a single source text represented as an AST. An author composes the majority of their work interfacing here."""
-          }
-          +;
-          P {
+          };
+          lb {
             set"""Content ${em(
                 "Generation"
               )}: the AST of semantically significant content is expanded to an AST with less semantically significant information and/or more markup information. At this stage, for instance, chapter numbers will be inserted, while emphasis will be replaced with italic or bold fonts depending on the rules applied."""
-          }
-          +;
-          P {
+          };
+          lb {
             set"""${em(
                 "Setting"
               )}: the AST of some semantic and some markup information is converted to a proposed layout of the content ${em(
                 "for a given output medium"
               )}. Authors concerned with layout will do that work here."""
-          }
+          };
         }
       }
       P {
@@ -1183,8 +1170,7 @@ object mastersThesis:
         NoIndent
         set"""A typesetting system's capability can be judged on its outputs. The eventual report will be one. Two others that, if reproduced, would demonstrate both features and utility could be:"""
         StartList {
-          +;
-          P {
+          lb {
             set"""${em(
                 "Player’s Handbook"
               )}: As mentioned, the publications for tabletop games such as the ${em(
@@ -1192,9 +1178,8 @@ object mastersThesis:
               )} is an interesting use case of typesetting software, generating two formats with very different typography from the same source of data. Reproducing the same section in both digital and ${Monospace(
                 "pdf"
               )} format would show the modularity of $Druckeryn."""
-          }
-          +;
-          P {
+          };
+          lb {
             set"""${em(
                 "House of Leaves"
               )}: Some examples of typography used for semantic purpose in fiction have been mentioned already. Memorable pages from the book ${em(

@@ -266,13 +266,13 @@ object BookManuscript:
 
     def BulletPoint(using
         depths: ListDepth
-    ): Macro =
+    )(init: B ?=> ?): B ?=> ? = (b: B) ?=>
       val lastDepth = depths.ds.last
-      depths.ds.dropRightInPlace(1).addOne(lastDepth + 1);
-      > { -ListBulletpoint(depths.ds.toList) }
+      depths.ds.dropRightInPlace(1).addOne(lastDepth + 1)
+      b.add(ListBulletpoint(depths.ds.toList)(BookPlate(runInit(init))))
 
-    def +(using depths: ListDepth): Macro =
-      BulletPoint
+    def lb(using depths: ListDepth)(init: B ?=> ?): B ?=> ? =
+      BulletPoint(init)
 
     def ChangeFont(f: Font => Font): Macro =
       > {
@@ -487,7 +487,9 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
               s
             )
 
-      case lb: ListBulletpoint =>
+      case summon[Typeable[HoldsOtherElements[BookTypes]]](
+            lb: ListBulletpoint[BookTypes]
+          ) =>
         given style: ParagraphStyling =
           writeHead.getCodexWriteHead.paragraphStyling
         val bulletAndGlues =
@@ -496,9 +498,13 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
             lb.depths,
             style.formatting
           )
-        writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
-          style.interParagraphSkip
-        )) startingNewParagraphWith (bulletAndGlues.flattenedContents)
+        val wh2 =
+          (writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
+            style.interParagraphSkip
+          )) startingNewParagraphWith (bulletAndGlues.flattenedContents))
+        wh2.addWorking(lb.subElems)(e =>
+          hboxGenerator(_, e)
+        ) commitWithStyle (style)
 
       case bib: Bibliography =>
         val overall = writeHead.setContents
@@ -520,10 +526,17 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
         val writeHead2 = writeHead.updateCodexWriteHead(cs2)
         val bibList =
           citations.zipWithIndex.flatMap((cite, i) =>
-            ListBulletpoint(List(i + 1)) +: cs2.citationStyle(
-              cite,
-              cs2.paragraphStyling.formatting
-            ) :+ BreakElement(0)
+            List(
+              ListBulletpoint(List(i + 1))(
+                BookPlate(
+                  cs2.citationStyle(
+                    cite,
+                    cs2.paragraphStyling.formatting
+                  )
+                )
+              ),
+              BreakElement(0)
+            )
           )
         bibList.foldLeft(
           (writeHead2 :# SectionBreak)

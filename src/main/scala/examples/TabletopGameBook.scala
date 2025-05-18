@@ -157,8 +157,8 @@ def generateTabletopGameBook(path: String) =
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
     StartList {
-      +; P { -"Number 1" }; -ListBulletpointEnding()
-      +; P { -"Number 2" }; -ListBulletpointEnding()
+      lb { -"Number 1" }; -ListBulletpointEnding()
+      lb { -"Number 2" }; -ListBulletpointEnding()
     }
     -Table(
       // List(
