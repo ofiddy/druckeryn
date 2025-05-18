@@ -17,6 +17,8 @@ import scala.collection.immutable.Queue
 import java.util.Base64
 import java.nio.file.Files
 import java.nio.file.Paths
+import druckeryn.documentStructure.RichText.<#
+import java.awt.Color
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -113,6 +115,20 @@ trait BookToHTML[A <: AnyRef: Typeable]
                 "Unsupported image extension for HTML render: " + url.toString()
               ); wh
 
+      case c: CitationElement =>
+        val style = wh.currentFormatting
+        val num = wh.getExpandedContents
+          .collect { case c: CitationElement =>
+            c
+          }
+          .distinct
+          .indexOf(c) + 1
+        wh :+ ("[" <# style) :+ (num.toString <# (style -> (_ withColour Color(
+          0,
+          255,
+          0
+        )))) :+ ("]" <# style)
+
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
@@ -120,7 +136,6 @@ trait BookToHTML[A <: AnyRef: Typeable]
           ) =>
         wh
       case Bibliography()                  => wh
-      case _: CitationElement              => wh
       case _: TableOfContents              => wh
       case WithBackground(colour, borders) => wh
       case Table(rows)                     => wh
