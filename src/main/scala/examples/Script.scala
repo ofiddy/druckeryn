@@ -111,8 +111,9 @@ object VirgilAntionScene:
                   style.interParagraphSkip
                 ) addingParagraph text withSpaceAfter VerticalSpaceStyle(
                   style.interParagraphSkip
-                ) addingParagraph (d
-                  .flatMap(wh.resolve)) withSpaceAfter VerticalSpaceStyle(
+                ) addingParagraph (wh.mapWorking(d)(e =>
+                  hboxGenerator(_, e)
+                )) withSpaceAfter VerticalSpaceStyle(
                   style.interParagraphSkip
                 )
               )
@@ -124,10 +125,8 @@ object VirgilAntionScene:
               )
               wh updatingSetting (_ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
                 style.interParagraphSkip
-              ) addingParagraph (text
-                .flatMap(
-                  italics.resolve
-                ))
+              ) addingParagraph (italics
+                .mapWorking(text)(e => hboxGenerator(_, e)))
                 .toList withSpaceAfter VerticalSpaceStyle(
                 style.interParagraphSkip
               ))

@@ -238,10 +238,11 @@ def generateTabletopGameBook(path: String) =
           given ParagraphStyling = sectionWh.currentStyling
           val preLine = (sectionWh
             :# ss.spaceAbove.keepBg
-            updatingSetting (_ addingParagraph s.titleBody
-              .flatMap(i =>
-                sectionWh.resolve(i)
-              ) withSpaceAfter chapterLineDifferencePoints.keepBg))
+            updatingSetting (_ addingParagraph sectionWh.mapWorking(
+              s.titleBody
+            )(e =>
+              hboxGenerator(_, e)
+            ) withSpaceAfter chapterLineDifferencePoints.keepBg))
           preLine takingElementsFrom (hboxGenerator(
             preLine,
             ImageFromSVG("images/straight_line.svg")
