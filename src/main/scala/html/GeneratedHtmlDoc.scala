@@ -10,6 +10,7 @@ import java.io.File
 import java.io.FileWriter
 import scalatags.Text.TypedTag
 import scalatags.Text.RawFrag
+import scala.reflect.Typeable
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -17,8 +18,8 @@ final case class TaggedElement[A](
     htmlTag: TypedTag[String]
 ) extends CouldBeTagged[A]
 
-final case class FormattedBlock[A](
-    elements: List[A | TaggedElement[A] | RawFrag],
+final case class FormattedBlock[A: Typeable](
+    elements: List[A | TaggedElement[A] | FormattedBlock[A]],
     htmlTag: TypedTag[String] = div
 ):
   override def toString(): String =
@@ -37,15 +38,24 @@ final case class GeneratedHTMLDoc[A](contents: List[FormattedBlock[A]])
 object HtmlCompiler:
   def elementToHtml[A](
       divToAdd: TypedTag[String],
-      element: A | TaggedElement[A] | RawFrag
+      element: A | TaggedElement[A] | FormattedBlock[A]
   ): TypedTag[String] =
     element match
       // TODO Styling
       case FormattedString(text, f) => divToAdd.apply(span(text))
       case TaggedElement(e, htmlTag) =>
         divToAdd(e.foldLeft(htmlTag)((d, e) => d.apply(elementToHtml(d, e))))
-      case r: RawFrag => divToAdd(r)
-      case _          => divToAdd
+      case b: FormattedBlock[?] =>
+        blockToHtml(divToAdd, b.asInstanceOf[FormattedBlock[A]])
+      case _ => divToAdd
+
+  def blockToHtml[A](
+      divToAdd: TypedTag[String],
+      block: FormattedBlock[A]
+  ): TypedTag[String] =
+    var thisDiv = block.htmlTag
+    block.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
+    divToAdd.apply(thisDiv)
 
   def toHtml[A >: FormattedString](
       path: String,

@@ -70,7 +70,6 @@ import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
 import druckeryn.html.UnextendedBookToHtml
 import druckeryn.util.TypeTestHelpers.UnionTypeable
 import druckeryn.html.HtmlCompiler.toHtml
-import druckeryn.documentStructure.BookElements.ListBulletpointEnding
 import druckeryn.documentStructure.BookToCodex
 import druckeryn.documentStructure.UnextendedBookToCodex
 
@@ -157,8 +156,8 @@ def generateTabletopGameBook(path: String) =
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
     StartList {
-      lb { -"Number 1" }; -ListBulletpointEnding()
-      lb { -"Number 2" }; -ListBulletpointEnding()
+      lb { -"Number 1" };
+      lb { -"Number 2" };
     }
     -Table(
       // List(

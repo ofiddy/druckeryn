@@ -259,7 +259,6 @@ object BookManuscript:
       b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
       b.add(ListStyleBeginning())
       init
-      b.add(ListStyleEnding())
       b.add(BreakElement(0))
       b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
       b
@@ -544,9 +543,6 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
 
       case lb: ListStyleBeginning =>
         writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
-
-      case le: ListStyleEnding     => writeHead
-      case ListBulletpointEnding() => writeHead
 
       case summon[Typeable[HoldsOtherElements[BookTypes]]](
             BookPlate(contents)

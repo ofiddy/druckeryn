@@ -11,8 +11,6 @@ import druckeryn.documentStructure.BookElements.Emphasis
 import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.documentStructure.BookElements.ListBulletpoint
 import druckeryn.documentStructure.BookElements.ListStyleBeginning
-import druckeryn.documentStructure.BookElements.ListStyleEnding
-import druckeryn.documentStructure.BookElements.ListBulletpointEnding
 import druckeryn.documentStructure.BookElements.Bibliography
 import druckeryn.documentStructure.BookElements.CitationElement
 import druckeryn.documentStructure.BookElements.TableOfContents
@@ -29,6 +27,7 @@ import scalatags.Text.all.*
 import druckeryn.documentStructure.InlinableElements
 import druckeryn.documentStructure.HoldsOtherElements
 import druckeryn.documentStructure.BookManuscript.BookPlate
+import scala.collection.immutable.Queue
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -70,13 +69,20 @@ trait BookToHTML[A <: AnyRef: Typeable]
         )
 
       case ListStyleBeginning() =>
-        wh.safeFinal :# FormattedBlock(List(raw("<ul>")))
-      case ListStyleEnding() =>
-        wh.safeFinal :# FormattedBlock(List(raw("</ul>")))
-      case ListBulletpoint(depths) =>
-        wh :# FormattedBlock(List(raw("<lb>")))
-      case ListBulletpointEnding() =>
-        wh :# FormattedBlock(List(raw("</lb>")))
+        wh
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            l @ ListBulletpoint(depths)
+          ) =>
+        val blocks = htmlGenerator(
+          wh.safeFinal.withNewContents(Queue(), Nil),
+          l.innerPlate
+        ).safeFinal.finishedBlocks
+        wh.safeFinal :# FormattedBlock(blocks.toList, li)
+
+      case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
+            BookPlate(contents)
+          ) =>
+        wh takingElementsFrom wh.mapOver(contents)(e => htmlGenerator(_, e))
 
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
@@ -90,7 +96,6 @@ trait BookToHTML[A <: AnyRef: Typeable]
       case BorderBeginning(args)           => wh
       case BorderEnding(args)              => wh
       case Table(rows)                     => wh
-      case BookPlate(contents)             => wh
 
 class UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
     extends BookToHTML[Nothing]:
