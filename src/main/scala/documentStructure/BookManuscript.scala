@@ -102,7 +102,11 @@ object BookManuscript:
   val defaultChapterFont = Font(eb_garamond_regular_face, 24)
 
   sealed trait UntypedBookPlate
-  case class BookPlate[A](contents: List[A]) extends UntypedBookPlate
+  case class BookPlate[A](contents: List[A])
+      extends UntypedBookPlate
+      with HoldsOtherElements[A]:
+    def subElems: List[A] = contents
+
   given [A: Typeable]: Typeable[BookPlate[A]] with
     def unapply(x: Any): Option[x.type & BookPlate[A]] = x match
       case BookPlate(IterableTypeable[A, List[A]](contents)) =>
@@ -525,9 +529,11 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
       case le: ListStyleEnding     => writeHead
       case ListBulletpointEnding() => writeHead
 
-      case summon[Typeable[BookPlate[A | CombinedElements]]](plate) =>
-        writeHead takingElementsFrom plate.contents.foldLeft(writeHead)(
-          (wh, e) => hboxGenerator(wh, e)
+      case summon[Typeable[HoldsOtherElements[BookTypes]]](
+            BookPlate(contents)
+          ) =>
+        writeHead takingElementsFrom contents.foldLeft(writeHead)((wh, e) =>
+          hboxGenerator(wh, e)
         )
       case BookPlate(_) => writeHead
 

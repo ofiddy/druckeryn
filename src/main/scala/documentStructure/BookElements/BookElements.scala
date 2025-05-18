@@ -128,7 +128,3 @@ given [A: Typeable]: Typeable[Table[A]] with
           } =>
         Some(x.asInstanceOf[x.type & Table[A]])
       case _ => None
-
-sealed trait UntypedPlate
-final case class Plate[A, M <: Manuscript[A, M]](innerManuscript: M):
-  def contents = innerManuscript.contents.toList
