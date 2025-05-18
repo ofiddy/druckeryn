@@ -7,7 +7,6 @@ import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.typesettingConstructs.Page.ContentTemplate
 import druckeryn.typesettingConstructs.Codex.withFolio
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
-import druckeryn.documentStructure.BookManuscript.defaultCodexSet
 import druckeryn.typesettingConstructs.Codex.CodexStyle
 import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
 import druckeryn.documentStructure.BookElements.WithFormatting
@@ -25,6 +24,9 @@ import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 import druckeryn.typesettingConstructs.Codex.GraphicsFunc
 import java.awt.BasicStroke
+import druckeryn.documentStructure.UnextendedBookToCodex
+import druckeryn.util.TypeTestHelpers.UnionTypeable
+import druckeryn.documentStructure.PlainTextSource.Elements
 
 object HouseOfComplexLayout:
   def generate(path: String) =
@@ -170,6 +172,7 @@ object HouseOfComplexLayout:
           )(p)
     )
     paginatedToPdf(
-      defaultCodexSet(manuscript, CodexStyle(pageTemplate = page)),
+      UnextendedBookToCodex()
+        .toCodex(manuscript, CodexStyle(pageTemplate = page)),
       path
     )

@@ -1,7 +1,6 @@
 package druckeryn.examples
 
 import druckeryn.documentStructure.BookManuscript.BookConcrete
-import druckeryn.documentStructure.BookManuscript.defaultCodexSet
 import druckeryn.typesettingConstructs.Codex.CodexStyle
 import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
@@ -21,7 +20,6 @@ import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.maths.TexPredefinedSymbols.sec
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.typesettingConstructs.ParagraphStyling
-import druckeryn.documentStructure.BookManuscript.elementToHBox
 import druckeryn.documentStructure.BookElements.SvgImageHelpers.ImageFromSVG
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
 import druckeryn.documentStructure.BookElements.DefaultSectionDisplay
@@ -73,6 +71,9 @@ import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
 import druckeryn.html.UnextendedBookToHtml
 import druckeryn.util.TypeTestHelpers.UnionTypeable
 import druckeryn.html.HtmlCompiler.toHtml
+import druckeryn.documentStructure.BookElements.ListBulletpointEnding
+import druckeryn.documentStructure.BookToCodex
+import druckeryn.documentStructure.UnextendedBookToCodex
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -156,6 +157,10 @@ def generateTabletopGameBook(path: String) =
     P {
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
+    StartList {
+      +; P { -"Number 1" }; -ListBulletpointEnding()
+      +; P { -"Number 2" }; -ListBulletpointEnding()
+    }
     -Table(
       // List(
       //   Row(
@@ -182,167 +187,169 @@ def generateTabletopGameBook(path: String) =
   val chapterLineDifferencePoints = Glue(10, 0, 0)
   val afterLinePoints = Glue(25, 0, 0)
 
-  def ChapterDisplayFunc: SectionDisplayFuncType = [
-      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        ElementSetterWriteHead[A, M] & InlinableTextElementResolverWriteHead[A]
-  ] =>
-    (styling: SectionStyling) =>
-      (writeHead, sectionTitle) =>
-        val n = 10
-        given style: ParagraphStyling =
-          (writeHead withParagraphStyling styling.contentStyling).currentStyling
-        ((
-          (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
-        ) updatingSetting (
-          _ addingParagraph ((s"Chapter $n: "
-            <# style.formatting)
-            .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
-            writeHead
-              .withParagraphStyling(styling.contentStyling)
-              .resolve(i)
-          )) withSpaceAfter styling.spaceBelow.keepBg
-        )) :# KeepWith()
+  class Setting extends UnextendedBookToCodex:
+    def ChapterDisplayFunc: SectionDisplayFuncType = [
+        A >: BookElements | FormattedString |
+          StringAwaitingFormatting <: AnyRef,
+        M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+          ElementSetterWriteHead[A, M] &
+          InlinableTextElementResolverWriteHead[A]
+    ] =>
+      (styling: SectionStyling) =>
+        (writeHead, sectionTitle) =>
+          val n = 10
+          given style: ParagraphStyling =
+            (writeHead withParagraphStyling styling.contentStyling).currentStyling
+          ((
+            (writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove
+          ) updatingSetting (
+            _ addingParagraph ((s"Chapter $n: "
+              <# style.formatting)
+              .setAmong[A] ++ sectionTitle.titleBody.flatMap(i =>
+              writeHead
+                .withParagraphStyling(styling.contentStyling)
+                .resolve(i)
+            )) withSpaceAfter styling.spaceBelow.keepBg
+          )) :# KeepWith()
 
-  def SectionDisplayFunc: SectionDisplayFuncType = [
-      A >: BookElements | FormattedString | StringAwaitingFormatting <: AnyRef,
-      M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
-        ElementSetterWriteHead[A, M] & InlinableTextElementResolverWriteHead[A]
-  ] =>
-    (styling: SectionStyling) =>
-      (writeHead, sectionTitle) =>
-        given style: ParagraphStyling =
-          (writeHead withParagraphStyling styling.contentStyling).currentStyling
-        val paraWords = sectionTitle.titleBody.flatMap(i =>
-          writeHead.withParagraphStyling(styling.contentStyling).resolve(i)
-        )
-        (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove.keepBg :++ paraWords) commitWithStyle style) :# KeepWith()
+    def SectionDisplayFunc: SectionDisplayFuncType = [
+        A >: BookElements | FormattedString |
+          StringAwaitingFormatting <: AnyRef,
+        M <: CodexStyleWriteHead[A, M] & ManuscriptContentsWriteHead[A] &
+          ElementSetterWriteHead[A, M] &
+          InlinableTextElementResolverWriteHead[A]
+    ] =>
+      (styling: SectionStyling) =>
+        (writeHead, sectionTitle) =>
+          given style: ParagraphStyling =
+            (writeHead withParagraphStyling styling.contentStyling).currentStyling
+          val paraWords = sectionTitle.titleBody.flatMap(i =>
+            writeHead.withParagraphStyling(styling.contentStyling).resolve(i)
+          )
+          (((writeHead commitWithStyle writeHead.currentStyling) :# styling.spaceAbove.keepBg :++ paraWords) commitWithStyle style) :# KeepWith()
 
-  def gameBookStylingFunc =
-    (ss: SectionStyling) =>
-      (wh: BookToCodexWriteHead[BookElems], s: SectionTitle[BookElems]) =>
-        val sectionWh = (wh commitWithStyle wh.currentStyling)
-          .withParagraphStyling(ss.contentStyling)
-        given ParagraphStyling = sectionWh.currentStyling
-        val preLine = (sectionWh
-          :# ss.spaceAbove.keepBg
-          updatingSetting (_ addingParagraph s.titleBody
-            .flatMap(i =>
-              sectionWh.resolve(i)
-            ) withSpaceAfter chapterLineDifferencePoints.keepBg))
-        preLine takingElementsFrom (elementToHBox[
-          BookElems,
-          BookToCodexWriteHead[BookElems]
-        ](
-          preLine,
-          ImageFromSVG("images/straight_line.svg")
-        ))
+    def gameBookStylingFunc =
+      (ss: SectionStyling) =>
+        (wh: BookToCodexWriteHead[BookElems], s: SectionTitle[BookElems]) =>
+          val sectionWh = (wh commitWithStyle wh.currentStyling)
+            .withParagraphStyling(ss.contentStyling)
+          given ParagraphStyling = sectionWh.currentStyling
+          val preLine = (sectionWh
+            :# ss.spaceAbove.keepBg
+            updatingSetting (_ addingParagraph s.titleBody
+              .flatMap(i =>
+                sectionWh.resolve(i)
+              ) withSpaceAfter chapterLineDifferencePoints.keepBg))
+          preLine takingElementsFrom (hboxGenerator(
+            preLine,
+            ImageFromSVG("images/straight_line.svg")
+          ))
 
-  def withBg(pt: PageTemplate[BookElems]): PageTemplate[BookElems] =
-    pt.copy(pageContentFunc =
-      (ps: List[Page[BookElems]]) =>
-        (p: Page[BookElems]) =>
-          PositionedHBox(
-            (0, A4Portrait._2),
-            A4Portrait._1,
-            ContainerHBox(
-              List(
-                PrimitiveHBox[BookElems](
-                  A4Portrait._2,
-                  A4Portrait._1,
-                  0,
-                  Image(
-                    com.lowagie.text.Image.getInstance("images/pageBG.jpg"),
-                    Nil,
-                    true
+    def withBg(pt: PageTemplate[BookElems]): PageTemplate[BookElems] =
+      pt.copy(pageContentFunc =
+        (ps: List[Page[BookElems]]) =>
+          (p: Page[BookElems]) =>
+            PositionedHBox(
+              (0, A4Portrait._2),
+              A4Portrait._1,
+              ContainerHBox(
+                List(
+                  PrimitiveHBox[BookElems](
+                    A4Portrait._2,
+                    A4Portrait._1,
+                    0,
+                    Image(
+                      com.lowagie.text.Image.getInstance("images/pageBG.jpg"),
+                      Nil,
+                      true
+                    )
                   )
                 )
+              ),
+              None
+            ) +: pt.pageContentFunc(ps)(p)
+      )
+
+    val pageMargins = (30f, 50f, 82f, 50f)
+    val pageGutter = 25
+    val pageFolioRsf = RichStringFormatting(font =
+      eb_garamond_regular withSize 10 printed FontWeightCommands.Italic
+    )
+
+    def leftPage: PageTemplate[BookElems] =
+      withBg(
+        (A4Portrait withMargins pageMargins withTwoColumnsAndGutter pageGutter withPageNumberPositionAndFormatting (
+          (
+            30f,
+            800
+          ),
+          pageFolioRsf
+        )).asTemplateHolding[BookElems]
+          .copy(successor = Some(() => rightPage))
+      )
+    def rightPage: PageTemplate[BookElems] =
+      withBg(
+        (A4Portrait withMargins pageMargins withTwoColumnsAndGutter pageGutter withPageNumberPositionAndFormatting (
+          (
+            565f,
+            800
+          ),
+          pageFolioRsf
+        )).asTemplateHolding[BookElems]
+          .copy(successor = Some(() => leftPage))
+      )
+
+    val style = CodexStyle[BookElems](
+      pageTemplate = leftPage,
+      paragraphStyling = ParagraphDefaultStyling.copy(
+        interParagraphSkip = 8,
+        justification = TextAlignment.RightRagged,
+        indentationScheme = noIndent
+      )
+    ) changingSectionStyling (1, _.copy(displayFunc =
+      PureTextSectionDisplay
+    )) changingSectionStyling (1, (
+        (ss: SectionStyling) =>
+          (ss withDisplayFunc ChapterDisplayFunc) changeStyling (_ withFormatting (_.copy(
+            smallCaps = true,
+            font = druckeryn.font.Fonts.Font(eb_garamond_bold_face, 18)
+          ))) withBelowSpacing 2 withAboveSpacing GuaranteedVerticalSpaceAbove(
+            8
+          )
+    )) changingSectionStyling (2, (
+        (ss: SectionStyling) =>
+          (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
+            smallCaps = true,
+            font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 16)
+          ))) withBelowSpacing (2)
+    )) changingSectionStyling (3, (
+        (ss: SectionStyling) =>
+          (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
+            smallCaps = true,
+            font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 14)
+          ))) withBelowSpacing (2)
+    )) changingSectionStyling (4, (
+        (ss: SectionStyling) =>
+          (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (
+            p =>
+              p.copy(
+                smallCaps = true,
+                font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
               )
-            ),
-            None
-          ) +: pt.pageContentFunc(ps)(p)
-    )
+          )) withBelowSpacing (2)
+    ))
 
-  val pageMargins = (30f, 50f, 82f, 50f)
-  val pageGutter = 25
-  val pageFolioRsf = RichStringFormatting(font =
-    eb_garamond_regular withSize 10 printed FontWeightCommands.Italic
-  )
-
-  def leftPage: PageTemplate[BookElems] =
-    withBg(
-      (A4Portrait withMargins pageMargins withTwoColumnsAndGutter pageGutter withPageNumberPositionAndFormatting (
-        (
-          30f,
-          800
-        ),
-        pageFolioRsf
-      )).asTemplateHolding[BookElems]
-        .copy(successor = Some(() => rightPage))
-    )
-  def rightPage: PageTemplate[BookElems] =
-    withBg(
-      (A4Portrait withMargins pageMargins withTwoColumnsAndGutter pageGutter withPageNumberPositionAndFormatting (
-        (
-          565f,
-          800
-        ),
-        pageFolioRsf
-      )).asTemplateHolding[BookElems]
-        .copy(successor = Some(() => leftPage))
-    )
-
-  val style = CodexStyle[BookElems](
-    pageTemplate = leftPage,
-    paragraphStyling = ParagraphDefaultStyling.copy(
-      interParagraphSkip = 8,
-      justification = TextAlignment.RightRagged,
-      indentationScheme = noIndent
-    )
-  ) changingSectionStyling (1, _.copy(displayFunc =
-    PureTextSectionDisplay
-  )) changingSectionStyling (1, (
-      (ss: SectionStyling) =>
-        (ss withDisplayFunc ChapterDisplayFunc) changeStyling (_ withFormatting (_.copy(
-          smallCaps = true,
-          font = druckeryn.font.Fonts.Font(eb_garamond_bold_face, 18)
-        ))) withBelowSpacing 2 withAboveSpacing GuaranteedVerticalSpaceAbove(8)
-  )) changingSectionStyling (2, (
-      (ss: SectionStyling) =>
-        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
-          smallCaps = true,
-          font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 16)
-        ))) withBelowSpacing (2)
-  )) changingSectionStyling (3, (
-      (ss: SectionStyling) =>
-        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (_.copy(
-          smallCaps = true,
-          font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 14)
-        ))) withBelowSpacing (2)
-  )) changingSectionStyling (4, (
-      (ss: SectionStyling) =>
-        (ss withDisplayFunc SectionDisplayFunc) changeStyling (_ withFormatting (
-          p =>
-            p.copy(
-              smallCaps = true,
-              font = druckeryn.font.Fonts.Font(eb_garamond_regular_face, 12)
-            )
-        )) withBelowSpacing (2)
-  ))
-
-  def setFunc[
-      A >: BookElems <: AnyRef: Typeable,
-      B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, B]
-  ]: ElementToHBoxSetter[BookElems, A, B] = (wh, e) =>
-    e match
+    override def hboxGenerator(
+        wh: BookToCodexWriteHead[CombinedElements],
+        element: CombinedElements
+    ): BookToCodexWriteHead[CombinedElements] = element match
       case s2: SectionTitle[?] =>
         val s = s2.asInstanceOf[SectionTitle[BookElems]]
-        val wh2 = wh takingElementsFrom elementToHBox(wh, e)
+        val wh2 = wh takingElementsFrom bookGenerator(wh, element)
         val cont =
           if s2.level <= 3 then
             given ParagraphStyling = wh2.currentStyling
-            wh2 takingElementsFrom elementToHBox(
+            wh2 takingElementsFrom bookGenerator(
               (wh2 changingCodexStyle (_ changingImageStyling (_ withSize EnforceWidth(
                 RatioOfInitialPage(0.37)
               ) withBeforeSpacing VerticalSpaceStyle(
@@ -352,21 +359,11 @@ def generateTabletopGameBook(path: String) =
             ) :# KeepWith()
           else wh2
         cont
+      case _ => bookGenerator(wh, element)
 
-      case e: CombinedElements =>
-        elementToHBox(wh, e)
+    def toCodex(text: BookConcrete[Nothing]) = super.toCodex(text, style)
 
-  val codex = manuscriptToCodex[BookElems, BookToCodexWriteHead[
-    BookElems
-  ]](
-    setFunc[BookElems, BookToCodexWriteHead[
-      BookElems
-    ]]
-  )(
-    BookToCodexWriteHead(
-      ManuscriptToCodexWriteHead(style, text.contents.toList)
-    )
-  )
+  val codex = Setting().toCodex(text)
 
   paginatedToPdf(codex, path)
 

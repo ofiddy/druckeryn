@@ -11,6 +11,8 @@ import druckeryn.documentStructure.BookElements.Emphasis
 import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.documentStructure.BookElements.ListBulletpoint
 import druckeryn.documentStructure.BookElements.ListStyleBeginning
+import druckeryn.documentStructure.BookElements.ListStyleEnding
+import druckeryn.documentStructure.BookElements.ListBulletpointEnding
 import druckeryn.documentStructure.BookElements.Bibliography
 import druckeryn.documentStructure.BookElements.CitationElement
 import druckeryn.documentStructure.BookElements.TableOfContents
@@ -66,11 +68,18 @@ trait BookToHTML[A <: AnyRef: Typeable]
           em
         )
 
+      case ListStyleBeginning() =>
+        wh.safeFinal :# FormattedBlock(List(raw("<ul>")))
+      case ListStyleEnding() =>
+        wh.safeFinal :# FormattedBlock(List(raw("</ul>")))
+      case ListBulletpoint(depths) =>
+        wh :# FormattedBlock(List(raw("<lb>")))
+      case ListBulletpointEnding() =>
+        wh :# FormattedBlock(List(raw("</lb>")))
+
       // ALL BELOW UNIMPLEMENTED
       case ParagraphStyleSetter(styleFunc) => wh
       case WithFormatting(f)               => wh
-      case ListBulletpoint(depths)         => wh
-      case ListStyleBeginning()            => wh
       case Bibliography()                  => wh
       case _: CitationElement              => wh
       case _: TableOfContents              => wh

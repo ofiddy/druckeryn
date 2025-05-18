@@ -40,6 +40,9 @@ import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpaceStyle
 import druckeryn.util.TypeTestHelpers.IterableTypeable
+import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
+import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
+import druckeryn.documentStructure.DocumentStructure.PressWriteHead
 
 object DocumentStructure:
   trait WriteHead
@@ -242,3 +245,67 @@ object DocumentStructure:
     case (k @ KeepWith()) :: (p @ Paragraph(_, _)) :: cs2 =>
       k :: p :: alternatingKeepWithAndParagraph(cs2)
     case _ => Nil
+
+trait ManuscriptToCodex[A >: FormattedString <: AnyRef: Typeable,
+      M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+          ElementSetterWriteHead[A, M] & PressWriteHead[A, M]]:
+  def writeHeadToCodex(
+      writeHead: M
+  ): Codex[A] =
+    val paragraphs = writeHead.manuscriptPress.paragraphsToVBoxes(
+            hboxGenerator,
+            writeHead.getManuscriptContents,
+            writeHead
+          )
+
+          val LOCATION_ATTEMPT_LIMIT = 5
+
+          @tailrec
+          def attemptFilledGeneration(
+              attemptsLeft: Int,
+              latestCodex: Codex[A],
+              writeHead: M
+          ): Codex[A] =
+            val writeHead2 = writeHead.recordCodexSetting(latestCodex)
+            val newCodex = paragraphsToCodex(
+              writeHead2,
+              writeHead2.manuscriptPress.paragraphsToVBoxes(
+                hboxGenerator,
+                writeHead2.getManuscriptContents,
+                writeHead2
+              )
+            )
+            if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
+            else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
+
+          val codex = attemptFilledGeneration(
+            LOCATION_ATTEMPT_LIMIT,
+            paragraphsToCodex(writeHead, paragraphs),
+            writeHead
+          )
+          println(writeHead.log.mkString("\n")); codex
+
+  def hboxGenerator(
+      writeHead: M,
+      element: A
+  ): M
+
+  def paragraphsToCodex[
+      A >: FormattedString <: AnyRef: Typeable,
+      M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+        ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
+  ](
+      wh: M,
+      paragraphs: List[VBoxElem[A]]
+  ): Codex[A] =
+    given t: PageTemplate[A] = wh.getCodexWriteHead.pageTemplate
+    val initialPages: List[Page[A]] = List(CodexPage(t))
+
+    val setPages = wh.manuscriptPress.setParagraph(
+      wh,
+      initialPages,
+      paragraphs,
+      5,
+      (initialPages, paragraphs)
+    )
+    Codex[A](setPages.reverse)(wh.getCodexWriteHead)

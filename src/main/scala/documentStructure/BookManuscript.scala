@@ -92,6 +92,9 @@ import java.awt.BasicStroke
 import java.awt.geom.Line2D
 import druckeryn.typesettingConstructs.Codex.borderGraphicsGenerator
 import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
+import druckeryn.documentStructure.BookManuscript.CombinedElements
+import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
+import druckeryn.documentStructure.BookManuscript.BookConcrete
 
 object BookManuscript:
 
@@ -239,6 +242,7 @@ object BookManuscript:
       b.add(ParagraphStyleSetter(p => { savedStyle.set(p); p }))
       b.add(ListStyleBeginning())
       init
+      b.add(ListStyleEnding())
       b.add(BreakElement(0))
       b.add(ParagraphStyleSetter(p => { savedStyle.getOrElse(p) }))
       b
@@ -342,260 +346,6 @@ object BookManuscript:
   class BasicBook extends BookConcrete[Nothing]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
-  def defaultCodexSet(
-      book: BookConcrete[Nothing],
-      startStyle: CodexStyle[CombinedElements]
-  ) =
-    manuscriptToCodex[CombinedElements, BookToCodexWriteHead[
-      CombinedElements
-    ]](
-      elementToHBox[CombinedElements, BookToCodexWriteHead[
-        CombinedElements
-      ]]
-    )(
-      BookToCodexWriteHead[CombinedElements](
-        ManuscriptToCodexWriteHead(
-          startStyle,
-          book.contents.toList
-        ),
-        untypedPress = (tt) =>
-          DefaultManuscriptPress[CombinedElements, BookToCodexWriteHead[
-            CombinedElements
-          ]]
-      )
-    )
-
-  def elementToHBox[
-      A >: CombinedElements <: AnyRef: Typeable,
-      B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-        InlinableTextElementResolverWriteHead[A] & ElementSetterWriteHead[A, B]
-  ]: ElementToHBoxSetter[CombinedElements, A, B] =
-    (writeHead, x) =>
-      import druckeryn.documentStructure.BookElements.given
-
-      x match
-        case p: ParagraphStyleSetter =>
-          writeHead.updateCodexWriteHead(
-            writeHead.getCodexWriteHead.copy(paragraphStyling =
-              p.styleFunc(writeHead.getCodexWriteHead.paragraphStyling)
-            )
-          )
-
-        // Should override PlainTextSource's behaviour
-        case BreakElement(size) =>
-          given style: ParagraphStyling =
-            writeHead.getCodexWriteHead.paragraphStyling
-          val ps =
-            if writeHead.unfinishedParagraph.isEmpty then Nil
-            else
-              writeHead.unfinishedParagraph :+ ghostElement(BreakElement(size))
-          writeHead updatingSetting (_ addingParagraph ps withSpaceAfter VerticalSpaceStyle(
-            style.interParagraphSkip
-          )) startingNewParagraphWith Nil
-
-        case s: String =>
-          writeHead addingElements (s <# writeHead.currentFormatting)
-            .setAmong[A]
-
-        case t: Table[?] =>
-          summon[Typeable[Table[A]]].unapply(t) match
-            case None => writeHead
-            case Some(Table[A](contentRows)) =>
-              val safe =
-                writeHead commitWithStyle writeHead.getCodexWriteHead.paragraphStyling
-              val tableStyle = writeHead.getCodexWriteHead.tableStyling
-              val unsetRows = contentRows.zipWithIndex
-                .map((r, i) =>
-                  val style = tableStyle.rowStyles(i)
-                  val paras = r.cols.zipWithIndex.map((c, i) =>
-                    val set = c.flatMap(writeHead.resolve)
-                    (
-                      Paragraph[A](
-                        ContainerHBox[A](
-                          set :+ finishingGlue :+ finishingPenalty[A]
-                        ),
-                        style._1(writeHead.getCodexWriteHead.paragraphStyling)
-                      ),
-                      tableStyle.getColumnWidthTransformer(
-                        i,
-                        r.cols.length,
-                        writeHead.getCodexWriteHead.pageTemplate.size._1
-                      )
-                    )
-                  )
-                  TableRow[A](paras, TableRowStyling())
-                )
-              writeHead :## unsetRows
-
-        case s2: SectionTitle[?] =>
-          summon[Typeable[SectionTitle[A]]].unapply(s2) match
-            case None => writeHead
-            case Some(s) =>
-              val styling =
-                writeHead.getCodexWriteHead.sectionStyleMap
-                  .getOrElse(s.level, SubSubSectionDefaultStyle)
-              styling.displayFunc[A, B](styling)(
-                writeHead,
-                s
-              )
-
-        case lb: ListBulletpoint =>
-          given style: ParagraphStyling =
-            writeHead.getCodexWriteHead.paragraphStyling
-          val bulletAndGlues =
-            bulletToGlues[A](
-              writeHead.getCodexWriteHead.listBulletStyling,
-              lb.depths,
-              style.formatting
-            )
-          writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
-            style.interParagraphSkip
-          )) startingNewParagraphWith (bulletAndGlues.flattenedContents)
-
-        case bib: Bibliography =>
-          val overall = writeHead.setContents
-          val currentParagraph = writeHead.unfinishedParagraph
-          val citations: List[Citation] =
-            writeHead.getExpandedContents.collect { case c: CitationElement =>
-              c.citation
-            }.distinct
-          val cs = writeHead.getCodexWriteHead
-          val paragraphStyling =
-            cs.paragraphStyling.copy(marginLeft =
-              cs.paragraphStyling.marginLeft + cs.listTextIndent
-            )
-          val cs2 =
-            cs.copy(
-              listBulletStyling = cs.bibliographyCitationLabel,
-              paragraphStyling = paragraphStyling
-            )
-          val writeHead2 = writeHead.updateCodexWriteHead(cs2)
-          val bibList =
-            citations.zipWithIndex.flatMap((cite, i) =>
-              ListBulletpoint(List(i + 1)) +: cs2.citationStyle(
-                cite,
-                cs2.paragraphStyling.formatting
-              ) :+ BreakElement(0)
-            )
-          bibList.foldLeft(
-            (writeHead2 :# SectionBreak)
-          )((wh, elem) => elementToHBox(wh, elem))
-
-        case lb: ListStyleBeginning =>
-          writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
-
-        case i: InlinableElements =>
-          writeHead :++ writeHead.resolve(i)
-
-        case Image(src, caption, bg) =>
-          given pStyle: ParagraphStyling =
-            writeHead.getCodexWriteHead.paragraphStyling
-          val imgStyle = writeHead.getCodexWriteHead.imageStyle
-
-          val dims = src match
-            case i: com.lowagie.text.Image =>
-              (i.getPlainWidth(), i.getPlainHeight())
-            case g2: SvgImage =>
-              val g = g2.doc
-              (g.size().width, g.size().height)
-
-          val (width, height) = getImageWidthAndHeight(
-            dims,
-            imgStyle.size,
-            writeHead.getCodexWriteHead.pageTemplate
-          )
-
-          ((((writeHead updatingSetting (
-            _ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
-              0
-            )
-          )) :# (imgStyle.spaceBefore withStyle pStyle)) :# Paragraph(
-            ContainerHBox(
-              List(
-                imgStyle.spacingLeft,
-                PrimitiveHBox[A](height, width, 0, Image(src, caption, bg)),
-                imgStyle.spacingRight,
-                finishingPenalty[A]
-              )
-            ),
-            summon[ParagraphStyling]
-          )) :# (imgStyle.spaceAfter withStyle pStyle)) startingNewParagraphWith Nil
-
-        case e: Elements =>
-          druckeryn.documentStructure.PlainTextSource
-            .elementToHBox[A, B](writeHead, e)
-
-        case t: TableOfContents =>
-          val style = writeHead.getCodexWriteHead.tableOfContentsStyling
-          val tt = summon[Typeable[SectionTitle[A]]]
-          val sections = writeHead.getManuscriptContents.collect { case tt(s) =>
-            s
-          }
-          val wh = sections.foldLeft(
-            writeHead
-          )((wh, section) => style.stylingFunc(wh, section))
-          wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
-
-        case BorderBeginning(
-              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
-            ) =>
-          writeHead :# Glue(n + padN, 0, 0)(
-            Some(
-              writeHead.currentStyling appendGraphicsOperation ((gf) =>
-                (x, y, width, height) =>
-                  (g2d) =>
-                    gf(x, y, width, height)(g2d)
-                    borderGraphicsGenerator(
-                      BorderArgs(colour, (n, e, 0, w), (padN, padE, padS, padW))
-                    )(x, y, width, height)(g2d)
-              )
-            )
-          ) :# KeepWith()
-
-        case BorderEnding(
-              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
-            ) =>
-          writeHead :# KeepWith() :# Glue(s + padS, 0, 0)(
-            Some(
-              writeHead.currentStyling appendGraphicsOperation ((gf) =>
-                (x, y, width, height) =>
-                  (g2d) =>
-                    gf(x, y, width, height)(g2d)
-                    borderGraphicsGenerator(
-                      BorderArgs(colour, (0, e, s, w), (padN, padE, padS, padW))
-                    )(x, y, width, height)(g2d)
-              )
-            )
-          )
-
-        case WithBackground(colour, (n, e, s, w)) =>
-          writeHead.appendGraphicsOperation((gf) =>
-            (x, y, width, height) =>
-              (g2d) =>
-                gf(x, y, width, height)(g2d)
-                g2d.setColor(colour)
-                g2d.fill(
-                  Rectangle2D.Float(
-                    x - w,
-                    y - height - n,
-                    width + e + w,
-                    height + n + s
-                  )
-                )
-          )
-
-        case WithBorder(
-              BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
-            ) =>
-          writeHead.appendGraphicsOperation((gf) =>
-            (xOrigin, yOrigin, width, height) =>
-              (g2d) =>
-                gf(xOrigin, yOrigin, width, height)(g2d)
-                borderGraphicsGenerator(
-                  BorderArgs(colour, (0, e, 0, w), (padN, padE, padS, padW))
-                )(xOrigin, yOrigin, width, height)(g2d)
-          )
-
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
@@ -689,3 +439,273 @@ object BookManuscript:
         m: ManuscriptPress[A, BookToCodexWriteHead[A]]
     ): BookToCodexWriteHead[A] =
       copy(untypedPress = (tt) => m)
+
+trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
+  A | CombinedElements,
+  M
+] & ManuscriptContentsWriteHead[A | CombinedElements] & InlinableTextElementResolverWriteHead[A | CombinedElements] & ElementSetterWriteHead[A | CombinedElements, M] & PressWriteHead[A | CombinedElements, M]]
+    extends PlainTextSourceToCodex[A | CombinedElements, M]:
+  type BookTypes = A | CombinedElements
+
+  def bookGenerator(writeHead: M, x: CombinedElements): M =
+    given Typeable[BookTypes] = UnionTypeable[A, CombinedElements]
+    import druckeryn.documentStructure.BookElements.given
+    x match
+      case p: ParagraphStyleSetter =>
+        writeHead.updateCodexWriteHead(
+          writeHead.getCodexWriteHead.copy(paragraphStyling =
+            p.styleFunc(writeHead.getCodexWriteHead.paragraphStyling)
+          )
+        )
+
+      // Should override PlainTextSource's behaviour
+      case BreakElement(size) =>
+        given style: ParagraphStyling =
+          writeHead.getCodexWriteHead.paragraphStyling
+        val ps =
+          if writeHead.unfinishedParagraph.isEmpty then Nil
+          else writeHead.unfinishedParagraph :+ ghostElement(BreakElement(size))
+        writeHead updatingSetting (_ addingParagraph ps withSpaceAfter VerticalSpaceStyle(
+          style.interParagraphSkip
+        )) startingNewParagraphWith Nil
+
+      case s: String =>
+        writeHead addingElements (s <# writeHead.currentFormatting)
+          .setAmong[BookTypes]
+
+      case t: Table[?] =>
+        summon[Typeable[Table[BookTypes]]].unapply(t) match
+          case None => writeHead
+          case Some(Table[BookTypes](contentRows)) =>
+            val safe =
+              writeHead commitWithStyle writeHead.getCodexWriteHead.paragraphStyling
+            val tableStyle = writeHead.getCodexWriteHead.tableStyling
+            val unsetRows = contentRows.zipWithIndex
+              .map((r, i) =>
+                val style = tableStyle.rowStyles(i)
+                val paras = r.cols.zipWithIndex.map((c, i) =>
+                  val set = c.flatMap(writeHead.resolve)
+                  (
+                    Paragraph[BookTypes](
+                      ContainerHBox[BookTypes](
+                        set :+ finishingGlue :+ finishingPenalty[
+                          BookTypes
+                        ]
+                      ),
+                      style._1(writeHead.getCodexWriteHead.paragraphStyling)
+                    ),
+                    tableStyle.getColumnWidthTransformer(
+                      i,
+                      r.cols.length,
+                      writeHead.getCodexWriteHead.pageTemplate.size._1
+                    )
+                  )
+                )
+                TableRow[BookTypes](paras, TableRowStyling())
+              )
+            writeHead :## unsetRows
+
+      case s2: SectionTitle[?] =>
+        summon[Typeable[SectionTitle[BookTypes]]].unapply(s2) match
+          case None => writeHead
+          case Some(s) =>
+            val styling =
+              writeHead.getCodexWriteHead.sectionStyleMap
+                .getOrElse(s.level, SubSubSectionDefaultStyle)
+            styling.displayFunc[BookTypes, M](styling)(
+              writeHead,
+              s
+            )
+
+      case lb: ListBulletpoint =>
+        given style: ParagraphStyling =
+          writeHead.getCodexWriteHead.paragraphStyling
+        val bulletAndGlues =
+          bulletToGlues[BookTypes](
+            writeHead.getCodexWriteHead.listBulletStyling,
+            lb.depths,
+            style.formatting
+          )
+        writeHead updatingSetting (_ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
+          style.interParagraphSkip
+        )) startingNewParagraphWith (bulletAndGlues.flattenedContents)
+
+      case bib: Bibliography =>
+        val overall = writeHead.setContents
+        val currentParagraph = writeHead.unfinishedParagraph
+        val citations: List[Citation] =
+          writeHead.getExpandedContents.collect { case c: CitationElement =>
+            c.citation
+          }.distinct
+        val cs = writeHead.getCodexWriteHead
+        val paragraphStyling =
+          cs.paragraphStyling.copy(marginLeft =
+            cs.paragraphStyling.marginLeft + cs.listTextIndent
+          )
+        val cs2 =
+          cs.copy(
+            listBulletStyling = cs.bibliographyCitationLabel,
+            paragraphStyling = paragraphStyling
+          )
+        val writeHead2 = writeHead.updateCodexWriteHead(cs2)
+        val bibList =
+          citations.zipWithIndex.flatMap((cite, i) =>
+            ListBulletpoint(List(i + 1)) +: cs2.citationStyle(
+              cite,
+              cs2.paragraphStyling.formatting
+            ) :+ BreakElement(0)
+          )
+        bibList.foldLeft(
+          (writeHead2 :# SectionBreak)
+        )((wh, elem) => hboxGenerator(wh, elem))
+
+      case lb: ListStyleBeginning =>
+        writeHead withParagraphStyling (_ changeMarginLeftBy writeHead.getCodexWriteHead.listTextIndent)
+
+      case le: ListStyleEnding     => writeHead
+      case ListBulletpointEnding() => writeHead
+
+      case i: InlinableElements =>
+        writeHead :++ writeHead.resolve(i)
+
+      case Image(src, caption, bg) =>
+        given pStyle: ParagraphStyling =
+          writeHead.getCodexWriteHead.paragraphStyling
+        val imgStyle = writeHead.getCodexWriteHead.imageStyle
+
+        val dims = src match
+          case i: com.lowagie.text.Image =>
+            (i.getPlainWidth(), i.getPlainHeight())
+          case g2: SvgImage =>
+            val g = g2.doc
+            (g.size().width, g.size().height)
+
+        val (width, height) = getImageWidthAndHeight(
+          dims,
+          imgStyle.size,
+          writeHead.getCodexWriteHead.pageTemplate
+        )
+
+        ((((writeHead updatingSetting (
+          _ addingParagraph writeHead.unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
+            0
+          )
+        )) :# (imgStyle.spaceBefore withStyle pStyle)) :# Paragraph(
+          ContainerHBox(
+            List(
+              imgStyle.spacingLeft,
+              PrimitiveHBox[A | CombinedElements](
+                height,
+                width,
+                0,
+                Image(src, caption, bg)
+              ),
+              imgStyle.spacingRight,
+              finishingPenalty[A | CombinedElements]
+            )
+          ),
+          summon[ParagraphStyling]
+        )) :# (imgStyle.spaceAfter withStyle pStyle)) startingNewParagraphWith Nil
+
+      case e: Elements =>
+        plainTextSourceGenerator(writeHead, e)
+
+      case t: TableOfContents =>
+        val style = writeHead.getCodexWriteHead.tableOfContentsStyling
+        val tt = summon[Typeable[SectionTitle[A | CombinedElements]]]
+        val sections = writeHead.getManuscriptContents.collect { case tt(s) =>
+          s
+        }
+        val wh = sections.foldLeft(
+          writeHead
+        )((wh, section) => style.stylingFunc[BookTypes, M](wh, section))
+        wh :# (SectionBreak withStyle writeHead.getCodexWriteHead.paragraphStyling)
+
+      case BorderBeginning(
+            BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+          ) =>
+        writeHead :# Glue(n + padN, 0, 0)(
+          Some(
+            writeHead.currentStyling appendGraphicsOperation ((gf) =>
+              (x, y, width, height) =>
+                (g2d) =>
+                  gf(x, y, width, height)(g2d)
+                  borderGraphicsGenerator(
+                    BorderArgs(colour, (n, e, 0, w), (padN, padE, padS, padW))
+                  )(x, y, width, height)(g2d)
+            )
+          )
+        ) :# KeepWith()
+
+      case BorderEnding(
+            BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+          ) =>
+        writeHead :# KeepWith() :# Glue(s + padS, 0, 0)(
+          Some(
+            writeHead.currentStyling appendGraphicsOperation ((gf) =>
+              (x, y, width, height) =>
+                (g2d) =>
+                  gf(x, y, width, height)(g2d)
+                  borderGraphicsGenerator(
+                    BorderArgs(colour, (0, e, s, w), (padN, padE, padS, padW))
+                  )(x, y, width, height)(g2d)
+            )
+          )
+        )
+
+      case WithBackground(colour, (n, e, s, w)) =>
+        writeHead.appendGraphicsOperation((gf) =>
+          (x, y, width, height) =>
+            (g2d) =>
+              gf(x, y, width, height)(g2d)
+              g2d.setColor(colour)
+              g2d.fill(
+                Rectangle2D.Float(
+                  x - w,
+                  y - height - n,
+                  width + e + w,
+                  height + n + s
+                )
+              )
+        )
+
+      case WithBorder(
+            BorderArgs(colour, (n, e, s, w), (padN, padE, padS, padW))
+          ) =>
+        writeHead.appendGraphicsOperation((gf) =>
+          (xOrigin, yOrigin, width, height) =>
+            (g2d) =>
+              gf(xOrigin, yOrigin, width, height)(g2d)
+              borderGraphicsGenerator(
+                BorderArgs(colour, (0, e, 0, w), (padN, padE, padS, padW))
+              )(xOrigin, yOrigin, width, height)(g2d)
+        )
+
+trait BookToCodex[A <: AnyRef: Typeable]
+    extends BookToCodexExtensible[
+      A,
+      BookToCodexWriteHead[A | CombinedElements]
+    ]:
+  def toCodex(
+      b: BookConcrete[A],
+      style: CodexStyle[A | CombinedElements] = CodexStyle()
+  ): Codex[BookTypes] =
+    given Typeable[A | CombinedElements] = UnionTypeable[A, CombinedElements]
+    val wh = BookToCodexWriteHead[A | CombinedElements](
+      ManuscriptToCodexWriteHead(
+        style,
+        b.contents.toList
+      ),
+      untypedPress = (tt) =>
+        DefaultManuscriptPress[A | CombinedElements, BookToCodexWriteHead[
+          A | CombinedElements
+        ]]
+    )
+    super.writeHeadToCodex(wh)
+
+class UnextendedBookToCodex extends BookToCodex[Nothing]:
+  override def hboxGenerator(
+      writeHead: BookToCodexWriteHead[CombinedElements],
+      element: CombinedElements
+  ): BookToCodexWriteHead[CombinedElements] =
+    bookGenerator(writeHead, element)

@@ -14,7 +14,6 @@ import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
 import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
-import druckeryn.documentStructure.BookManuscript.elementToHBox
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
 import druckeryn.typesettingConstructs.DslAdditions.addingParagraph
 import druckeryn.documentStructure.RichText.RichStringFormatting
@@ -28,6 +27,12 @@ import scala.reflect.Typeable
 import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
 import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAboveStyle
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.documentStructure.BookToCodex
+import druckeryn.util.TypeTestHelpers.UnionTypeable
+import org.apache.batik.svggen.font.table.Script
+import druckeryn.documentStructure.BookElements.BookElements
+import druckeryn.documentStructure.PlainTextSource.Elements
+import scala.reflect.Typeable
 
 object VirgilAntionScene:
   sealed trait ScriptObjects
@@ -84,84 +89,91 @@ object VirgilAntionScene:
     val speakerFormatting =
       RichStringFormatting() -> (_ printed FontWeightCommands.Bold printed FontWeightCommands.Italic)
 
-    def setter: ElementToHBoxSetter[Elems, Elems, BookToCodexWriteHead[Elems]] =
-      (wh, x) =>
-        x match
-          case p @ Part(c, d) =>
-            given style: ParagraphStyling = wh.currentStyling
-            val isFirstLine = wh.getManuscriptContents
-              .collectFirst {
-                case p: Part if p.c == c =>
-                  p
-              }
-              .map(_ eq p)
-              .getOrElse(false)
-            val text =
-              ((if isFirstLine then c.name.toUpperCase()
-                else c.getShort.toUpperCase()) <# speakerFormatting)
-                .setAmong[Elems]
-            wh updatingSetting (
-              _ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
-                style.interParagraphSkip
-              ) addingParagraph text withSpaceAfter VerticalSpaceStyle(
-                style.interParagraphSkip
-              ) addingParagraph (d
-                .flatMap(wh.resolve)) withSpaceAfter VerticalSpaceStyle(
-                style.interParagraphSkip
+    class ScriptToCodex() extends BookToCodex[ScriptObjects]:
+      def setter
+          : ElementToHBoxSetter[Elems, Elems, BookToCodexWriteHead[Elems]] =
+        (wh, x) =>
+          x match
+            case p @ Part(c, d) =>
+              given style: ParagraphStyling = wh.currentStyling
+              val isFirstLine = wh.getManuscriptContents
+                .collectFirst {
+                  case p: Part if p.c == c =>
+                    p
+                }
+                .map(_ eq p)
+                .getOrElse(false)
+              val text =
+                ((if isFirstLine then c.name.toUpperCase()
+                  else c.getShort.toUpperCase()) <# speakerFormatting)
+                  .setAmong[Elems]
+              wh updatingSetting (
+                _ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
+                  style.interParagraphSkip
+                ) addingParagraph text withSpaceAfter VerticalSpaceStyle(
+                  style.interParagraphSkip
+                ) addingParagraph (d
+                  .flatMap(wh.resolve)) withSpaceAfter VerticalSpaceStyle(
+                  style.interParagraphSkip
+                )
               )
-            )
 
-          case StageDirections(text) =>
-            given style: ParagraphStyling = wh.currentStyling
-            val italics = wh.withParagraphStyling(
-              _ fontChange (_ printed FontWeightCommands.Italic)
-            )
-            wh updatingSetting (_ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
-              style.interParagraphSkip
-            ) addingParagraph (text
-              .flatMap(
-                italics.resolve
+            case StageDirections(text) =>
+              given style: ParagraphStyling = wh.currentStyling
+              val italics = wh.withParagraphStyling(
+                _ fontChange (_ printed FontWeightCommands.Italic)
+              )
+              wh updatingSetting (_ addingParagraph wh.unfinishedParagraph withSpaceAfter GuaranteedVerticalSpaceAboveStyle(
+                style.interParagraphSkip
+              ) addingParagraph (text
+                .flatMap(
+                  italics.resolve
+                ))
+                .toList withSpaceAfter VerticalSpaceStyle(
+                style.interParagraphSkip
               ))
-              .toList withSpaceAfter VerticalSpaceStyle(
-              style.interParagraphSkip
-            ))
 
-          case Character(name, shortname) => wh
+            case Character(name, shortname) => wh
 
-          case a: CombinedElements =>
-            elementToHBox[Elems, BookToCodexWriteHead[Elems]](wh, a)
+            case a: CombinedElements =>
+              hboxGenerator(wh, a)
 
-    val characterResolver: BookToCodexWriteHead[Elems] => PartialFunction[
-      Elems & InlinableElements,
-      List[HBoxElem[
-        Elems
-      ]]
-    ] = (b) => { case c @ Character(name, short) =>
-      val nameToUse = if b.getExpandedContents.collectFirst {
-          case c: Character =>
-            c
-        }.get eq c
-      then name
-      else c.getShort
-      (nameToUse.toUpperCase <# b.currentFormatting).setAmong[Elems]
-    }
+      val characterResolver: BookToCodexWriteHead[Elems] => PartialFunction[
+        Elems & InlinableElements,
+        List[HBoxElem[
+          Elems
+        ]]
+      ] = (b) => { case c @ Character(name, short) =>
+        val nameToUse = if b.getExpandedContents.collectFirst {
+            case c: Character =>
+              c
+          }.get eq c
+        then name
+        else c.getShort
+        (nameToUse.toUpperCase <# b.currentFormatting).setAmong[Elems]
+      }
 
-    val codex = manuscriptToCodex[Elems, BookToCodexWriteHead[
-      Elems
-    ]](
-      setter
-    )(
-      BookToCodexWriteHead[Elems](
-        ManuscriptToCodexWriteHead(
-          codexStyle,
-          text.contents.toList
-        ),
-        untypedPress = (tt) =>
-          DefaultManuscriptPress[Elems, BookToCodexWriteHead[
-            Elems
-          ]](using tt),
-        inlineResolve = characterResolver
-      )
-    )
+      val wh =
+        BookToCodexWriteHead[Elems](
+          ManuscriptToCodexWriteHead(
+            codexStyle,
+            text.contents.toList
+          ),
+          untypedPress = (tt) =>
+            DefaultManuscriptPress[Elems, BookToCodexWriteHead[
+              Elems
+            ]](using tt),
+          inlineResolve = characterResolver
+        )
 
+      def toCodex = writeHeadToCodex(wh)
+
+      def hboxGenerator(
+          writeHead: BookToCodexWriteHead[ScriptObjects | CombinedElements],
+          element: ScriptObjects | CombinedElements
+      ): BookToCodexWriteHead[ScriptObjects | CombinedElements] = element match
+        case c: CombinedElements => bookGenerator(writeHead, c)
+        case s: ScriptObjects    => setter(writeHead, s)
+
+    val codex = ScriptToCodex().toCodex
     paginatedToPdf(codex, "Antion.pdf")

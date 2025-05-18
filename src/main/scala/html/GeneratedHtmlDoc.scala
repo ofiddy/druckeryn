@@ -9,6 +9,7 @@ import druckeryn.typesettingConstructs.SemanticChannels.Blocked
 import java.io.File
 import java.io.FileWriter
 import scalatags.Text.TypedTag
+import scalatags.Text.RawFrag
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -17,7 +18,7 @@ final case class TaggedElement[A](
 ) extends CouldBeTagged[A]
 
 final case class FormattedBlock[A](
-    elements: List[A | TaggedElement[A]],
+    elements: List[A | TaggedElement[A] | RawFrag],
     htmlTag: TypedTag[String] = div
 ):
   override def toString(): String =
@@ -36,14 +37,15 @@ final case class GeneratedHTMLDoc[A](contents: List[FormattedBlock[A]])
 object HtmlCompiler:
   def elementToHtml[A](
       divToAdd: TypedTag[String],
-      element: A | TaggedElement[A]
+      element: A | TaggedElement[A] | RawFrag
   ): TypedTag[String] =
     element match
       // TODO Styling
       case FormattedString(text, f) => divToAdd.apply(span(text))
       case TaggedElement(e, htmlTag) =>
         divToAdd(e.foldLeft(htmlTag)((d, e) => d.apply(elementToHtml(d, e))))
-      case _ => divToAdd
+      case r: RawFrag => divToAdd(r)
+      case _          => divToAdd
 
   def toHtml[A >: FormattedString](
       path: String,

@@ -66,6 +66,11 @@ import scala.reflect.Typeable
 import scala.reflect.TypeTest
 import druckeryn.util.TypeTestHelpers.given_Typeable_|
 import druckeryn.util.TypeTestHelpers.UnionTypeable
+import druckeryn.documentStructure.PlainTextSource.Elements
+import druckeryn.documentStructure.DocumentStructure.PressWriteHead
+import druckeryn.documentStructure.PlainTextSource.elementToHBox
+import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
 
 object PlainTextSource:
   type Elements = BreakElement | String | StringInspector | Track |
@@ -144,3 +149,25 @@ object PlainTextSource:
       case StringAwaitingFormatting(s, _) => List(s)
 
   val defaultTextPress = printToTxt compose defaultCharacterStreamSet
+
+trait PlainTextSourceToCodex[
+    A <: AnyRef: Typeable,
+    M <: ManuscriptContentsWriteHead[A | Elements] &
+      CodexStyleWriteHead[A | Elements, M] &
+      ElementSetterWriteHead[A | Elements, M] & PressWriteHead[A | Elements, M]
+] extends ManuscriptToCodex[A | Elements, M]:
+  def plainTextSourceGenerator(writeHead: M, element: Elements): M =
+    elementToHBox[A | Elements, M](using UnionTypeable[A, Elements])(
+      writeHead,
+      element
+    )
+
+class UnextendedPlainTextSourceToCodex(using UnionTypeable[Nothing, Elements])
+    extends PlainTextSourceToCodex[Nothing, ManuscriptToCodexWriteHead[
+      Elements
+    ]]:
+  override def hboxGenerator(
+      writeHead: ManuscriptToCodexWriteHead[Elements],
+      element: Elements
+  ): ManuscriptToCodexWriteHead[Elements] =
+    plainTextSourceGenerator(writeHead, element)

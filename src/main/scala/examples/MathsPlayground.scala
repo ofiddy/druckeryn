@@ -14,7 +14,6 @@ import druckeryn.typesettingConstructs.ParagraphStyling
 import com.whitemagicsoftware.keentype.lib.KeenType
 import druckeryn.documentStructure.BookElements.EnforceHeight
 import druckeryn.documentStructure.BookElements.RatioOfInitialPage
-import druckeryn.documentStructure.BookManuscript.elementToHBox
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
 import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
@@ -41,6 +40,8 @@ import druckeryn.typesettingConstructs.DefaultManuscriptPress
 import druckeryn.typesettingConstructs.pageConstants.ProvidedPageTemplates.A4SingleColumnPageWithNumbers
 import scala.reflect.Typeable
 import druckeryn.util.TypeTestHelpers.UnionTypeable
+import druckeryn.documentStructure.BookToCodex
+import druckeryn.documentStructure.PlainTextSource.Elements
 
 object MathsPlayground:
   def genBook(typesetter: KeenType) =
@@ -135,37 +136,22 @@ object MathsPlayground:
       )
     }
 
-    def setFunc[
-        A >: TotalElements <: AnyRef: Typeable,
-        B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-          InlinableTextElementResolverWriteHead[A] &
-          ElementSetterWriteHead[A, B]
-    ]: ElementToHBoxSetter[TotalElements, A, B] =
-      (wh, e) =>
-        e match
-          // Interpret as an SVG image
+    class MathsToCodex extends BookToCodex[Equation[?]]:
+      override def hboxGenerator(
+          writeHead: BookToCodexWriteHead[TotalElements],
+          element: TotalElements
+      ): BookToCodexWriteHead[TotalElements] =
+        element match
+          case c: CombinedElements => bookGenerator(writeHead, c)
           case e: Equation[?] =>
-            equationSet[A, B](setFunc, typesetter)(wh, e)
+            equationSet[TotalElements, BookToCodexWriteHead[
+              TotalElements
+            ]](
+              hboxGenerator,
+              typesetter
+            )(writeHead, e)
 
-          case e: CombinedElements =>
-            elementToHBox(wh, e)
-
-    val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
-      TotalElements
-    ]](
-      setFunc[TotalElements, BookToCodexWriteHead[
-        TotalElements
-      ]]
-    )(
-      BookToCodexWriteHead(
-        ManuscriptToCodexWriteHead(codexStyle, text.contents.toList),
-        untypedPress = (tt) =>
-          DefaultManuscriptPress[TotalElements, BookToCodexWriteHead[
-            TotalElements
-          ]](using tt)
-      )
-    )
-
+    val codex = MathsToCodex().toCodex(text)
     // val codex =
     //   druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, "Maths-Playground.pdf")

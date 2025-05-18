@@ -77,7 +77,6 @@ import druckeryn.documentStructure.BookElements.Image
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
 import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
-import druckeryn.documentStructure.BookManuscript.elementToHBox
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.documentStructure.InlinableTextElementResolverWriteHead
@@ -123,6 +122,7 @@ import druckeryn.documentStructure.BookElements.BorderEnding
 import druckeryn.documentStructure.BookElements.WithBackground
 import druckeryn.documentStructure.BookElements.WithBorder
 import druckeryn.documentStructure.BookElements.BorderArgs
+import druckeryn.documentStructure.BookToCodex
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -1233,41 +1233,22 @@ object mastersThesis:
         )
       )
 
-    def setFunc[
-        A >: TotalElements <: AnyRef: Typeable,
-        B <: CodexStyleWriteHead[A, B] & ManuscriptContentsWriteHead[A] &
-          InlinableTextElementResolverWriteHead[A] &
-          ElementSetterWriteHead[A, B]
-    ]: ElementToHBoxSetter[TotalElements, A, B] = (wh, e) =>
-      e match
-        case i: Image[?] if (imgHandle.isDefined && (i eq imgHandle.get)) =>
-          val ia = i.asInstanceOf[Image[TotalElements]]
-          val newWh = wh.updateCodexWriteHead(
-            wh.getCodexWriteHead.copy(imageStyle =
-              wh.getCodexWriteHead.imageStyle
-                .copy(size = EnforceHeight(RatioOfInitialPage(0.05)))
-            )
-          )
-          wh takingElementsFrom elementToHBox[A, B](newWh, ia)
+    class MathsToCodex extends BookToCodex[Equation[?]]:
+      override def hboxGenerator(
+          writeHead: BookToCodexWriteHead[TotalElements],
+          element: TotalElements
+      ): BookToCodexWriteHead[TotalElements] =
+        element match
+          case c: CombinedElements => bookGenerator(writeHead, c)
+          case e: Equation[?] =>
+            equationSet[TotalElements, BookToCodexWriteHead[
+              TotalElements
+            ]](
+              hboxGenerator,
+              typesetter
+            )(writeHead, e)
 
-        // Interpret as an SVG image
-        case e: Equation[?] =>
-          equationSet[A, B](setFunc, typesetter)(wh, e)
-
-        case e: CombinedElements =>
-          elementToHBox[A, B](wh, e)
-
-    val codex = manuscriptToCodex[TotalElements, BookToCodexWriteHead[
-      TotalElements
-    ]](
-      setFunc[TotalElements, BookToCodexWriteHead[
-        TotalElements
-      ]]
-    )(
-      BookToCodexWriteHead[TotalElements](
-        ManuscriptToCodexWriteHead(codexStyle, text.contents.toList)
-      )
-    )
+    val codex = MathsToCodex().toCodex(text, codexStyle)
 
     // val codex =
     //   druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
