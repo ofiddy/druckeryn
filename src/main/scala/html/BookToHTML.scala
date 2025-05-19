@@ -127,8 +127,8 @@ trait BookToHTML[A <: AnyRef: Typeable]
           .indexOf(c.citation) + 1
         wh :+ ("[" <# style) :+ (num.toString <# (style -> (_ withColour Color(
           0,
-          255,
-          0
+          0,
+          255
         )))) :+ ("]" <# style)
 
       case Bibliography() =>

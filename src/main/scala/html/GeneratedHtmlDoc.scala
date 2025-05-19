@@ -12,6 +12,11 @@ import scalatags.Text.TypedTag
 import scalatags.Text.RawFrag
 import scala.reflect.Typeable
 import druckeryn.documentStructure.RichText.RichStringFormatting
+import druckeryn.font.Typeface
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_boldItalic_face
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -37,9 +42,42 @@ final case class GeneratedHTMLDoc[A](contents: List[FormattedBlock[A]])
   def getBlocks: List[FormattedBlock[A]] = contents
 
 object HtmlCompiler:
+  val defaultFontToCssMap = Map[Typeface, TypedTag[String] => TypedTag[String]](
+    (
+      eb_garamond_regular_face,
+      _(fontFamily := "\"EB Garamond\", serif")(
+        fontWeight := 500
+      )(fontStyle := "normal")
+    ),
+    (
+      eb_garamond_italic_face,
+      _(fontFamily := "\"EB Garamond\", serif")(
+        fontWeight := 500
+      )(fontStyle := "italic")
+    ),
+    (
+      eb_garamond_bold_face,
+      _(fontFamily := "\"EB Garamond\", serif")(
+        fontWeight := 700
+      )(fontStyle := "normal")
+    ),
+    (
+      eb_garamond_boldItalic_face,
+      _(fontFamily := "\"EB Garamond\", serif")(
+        fontWeight := 700
+      )(fontStyle := "italic")
+    )
+  ).withDefault(face =>
+    _(fontFamily := "\"EB Garamond\", serif")(
+      fontWeight := 500
+    )(fontStyle := "normal")
+  )
+
   def elementToHtml[A](
       divToAdd: TypedTag[String],
       element: A | TaggedElement[A] | FormattedBlock[A]
+  )(using
+      Map[Typeface, TypedTag[String] => TypedTag[String]]
   ): TypedTag[String] =
     element match
       // TODO Styling
@@ -55,6 +93,8 @@ object HtmlCompiler:
   def blockToHtml[A](
       divToAdd: TypedTag[String],
       block: FormattedBlock[A]
+  )(using
+      Map[Typeface, TypedTag[String] => TypedTag[String]]
   ): TypedTag[String] =
     var thisDiv = block.htmlTag
     block.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
@@ -62,28 +102,47 @@ object HtmlCompiler:
 
   def toHtml[A >: FormattedString](
       path: String,
-      doc: Blocked[FormattedBlock[A]]
+      doc: Blocked[FormattedBlock[A]],
+      fontMap: Map[Typeface, TypedTag[String] => TypedTag[String]] =
+        defaultFontToCssMap
   ): Unit =
     var topDiv = div()
     doc.getBlocks.foreach(b =>
       var thisDiv = b.htmlTag
-      b.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
+      b.elements.foreach(e =>
+        thisDiv = elementToHtml(thisDiv, e)(using fontMap)
+      )
       topDiv = topDiv.apply(thisDiv)
     )
-    val str = "<!DOCTYPE html>" + html(body(topDiv)).toString
+    val str = "<!DOCTYPE html>" + html(
+      head(link(rel := "preconnect")(href := "https://fonts.googleapis.com"))(
+        link(rel := "preconnect")(href := "https://fonts.gstatic.com")(
+          crossorigin := true
+        )
+      )
+    )(
+      body(topDiv)
+    ).toString
     val file = FileWriter(path)
     file.write(str)
     file.close()
 
-  def richTextFormattingToSpan(rsf: RichStringFormatting): TypedTag[String] =
+  def richTextFormattingToSpan(rsf: RichStringFormatting)(using
+      fontMap: Map[Typeface, TypedTag[String] => TypedTag[String]]
+  ): TypedTag[String] =
     var acc = span()
     if rsf.kerning != 0 then acc = acc(letterSpacing := s"${rsf.kerning}pt")
     if rsf.smallCaps then acc = acc(css("font-variant-caps") := "small-caps")
     if rsf.underlined then acc = acc(textDecoration := "underline")
-    if (rsf.xPointOffset != 0 || rsf.yPointOffset != 0) then
+    if rsf.xPointOffset != 0 then
       acc = acc(
-        css("offset-position") := s"${rsf.xPointOffset}pt ${rsf.yPointOffset}pt"
+        marginLeft := s"${rsf.xPointOffset}pt"
       )
-    acc(color := s"rgb(${rsf.font.colour.getRed()},${rsf.font.colour
+    if rsf.yPointOffset != 0 then
+      acc = acc(marginBottom := s"${rsf.yPointOffset}pt")
+
+    acc = acc(color := s"rgb(${rsf.font.colour.getRed()},${rsf.font.colour
         .getGreen()},${rsf.font.colour.getBlue()})")
+    acc = acc(size := rsf.font.pointSize + "pt")
+    acc = fontMap(rsf.font.face)(acc)
     acc
