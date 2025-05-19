@@ -13,10 +13,8 @@ import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
 import druckeryn.typesettingConstructs.Codex.CodexStyle
-import druckeryn.documentStructure.BookManuscript.elementToHBox
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import scala.collection.immutable.Queue
 import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
@@ -33,6 +31,7 @@ import druckeryn.documentStructure.BookElements.CitationElement
 import druckeryn.documentStructure.BookElements.Bibliography
 import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
+import druckeryn.documentStructure.UnextendedBookToCodex
 
 class BookManuscriptSpec extends AnyFlatSpec with should.Matchers:
   "BookManuscript string formatting set" should "convert a pure String to a StringAwaitingFormatting" in {
@@ -199,6 +198,8 @@ class BookManuscriptSpec extends AnyFlatSpec with should.Matchers:
   }
 
 class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
+  val default = UnextendedBookToCodex()
+
   "elementToHBox" should "change writehead style when encountering a style setter" in {
     val wh = BookToCodexWriteHead[CombinedElements](
       ManuscriptToCodexWriteHead(CodexStyle(), List()),
@@ -207,10 +208,14 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     val target = 30
     val styleSetter = ParagraphStyleSetter(_ fontChange (_ withSize target))
 
-    elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      wh,
-      styleSetter
-    ).currentFormatting.font.pointSize shouldBe target
+    default
+      .bookGenerator(
+        wh,
+        styleSetter
+      )
+      .currentFormatting
+      .font
+      .pointSize shouldBe target
   }
   it should "use interparagraph skip instead of break element size" in {
     val target = 48
@@ -225,10 +230,13 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       _ -> (_ printed FontWeightCommands.Italic)
     ) :+ PrimitiveHBox(1, 1, 1, "Hey")
 
-    elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      wh,
-      BreakElement(0)
-    ).setContents.last should matchPattern {
+    default
+      .bookGenerator(
+        wh,
+        BreakElement(0)
+      )
+      .setContents
+      .last should matchPattern {
       case Glue(t, _, _) if t == target =>
     }
   }
@@ -244,15 +252,19 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     )
 
     val t1 =
-      elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-        wh,
-        Emphasis[CombinedElements](List("test"))
-      )
+      default
+        .bookGenerator(
+          wh,
+          Emphasis[CombinedElements](List("test"))
+        )
+        .workingBlock
     val t2 =
-      elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-        wh,
-        StringAwaitingFormatting("test", _ -> (_ withSize target))
-      )
+      default
+        .bookGenerator(
+          wh,
+          StringAwaitingFormatting("test", _ -> (_ withSize target))
+        )
+        .workingBlock
     t1 shouldBe t2
   }
 
@@ -268,10 +280,11 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     )
 
     val setting =
-      elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-        wh,
-        SectionTitle(1)(List("Test"))
-      )
+      default
+        .bookGenerator(
+          wh,
+          SectionTitle(1)(List("Test"))
+        )
     (setting.setContents, setting.unfinishedParagraph) should matchPattern {
       case (Queue(Glue(_, _, _)), current: List[?]) if !current.isEmpty =>
     }
@@ -287,10 +300,12 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       _ -> (_ printed FontWeightCommands.Italic)
     )
 
-    elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      wh,
-      SectionTitle(1)(List("Test"))
-    ).unfinishedParagraph should matchPattern { case Nil => }
+    default
+      .bookGenerator(
+        wh,
+        SectionTitle(1)(List("Test"))
+      )
+      .unfinishedParagraph should matchPattern { case Nil => }
   }
 
   it should "collect unique citations in the bibliography" in {
@@ -317,10 +332,12 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       _ -> (_ printed FontWeightCommands.Italic)
     )
 
-    elementToHBox[CombinedElements, BookToCodexWriteHead[CombinedElements]](
-      wh,
-      Bibliography()
-    ).setContents should matchPattern {
+    default
+      .bookGenerator(
+        wh,
+        Bibliography()
+      )
+      .setContents should matchPattern {
       case Queue(
             _: Glue,
             _: Paragraph[?],

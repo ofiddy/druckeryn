@@ -95,6 +95,8 @@ import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
 import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.documentStructure.BookManuscript.BookPlate
+import druckeryn.documentStructure.DocumentStructure.WriteHead
+import druckeryn.documentStructure.BookManuscript.BookElementsWriteHead
 
 object BookManuscript:
 
@@ -354,6 +356,12 @@ object BookManuscript:
   class BasicBook extends BookConcrete[Nothing]
   type BookResult[A] = Book[A, BookConcrete[A]]
 
+  trait BookElementsWriteHead[A, M <: BookElementsWriteHead[A, M]]
+      extends WriteHead:
+    def getEmphasisFunc: RichStringFormatting => RichStringFormatting =
+      (_ -> (_ printed Italic))
+    def setEmphasisFunc(f: RichStringFormatting => RichStringFormatting): M
+
   case class BookToCodexWriteHead[A >: FormattedString <: AnyRef: Typeable](
       manuWriteHead: ManuscriptToCodexWriteHead[A],
       emphasisFunc: RichStringFormatting => RichStringFormatting =
@@ -365,8 +373,15 @@ object BookManuscript:
   ) extends CodexStyleWriteHead[A, BookToCodexWriteHead[A]]
       with ManuscriptContentsWriteHead[A]
       with ElementSetterWriteHead[A, BookToCodexWriteHead[A]]
-      with PressWriteHead[A, BookToCodexWriteHead[A]]:
+      with PressWriteHead[A, BookToCodexWriteHead[A]]
+      with BookElementsWriteHead[A, BookToCodexWriteHead[A]]:
     val manuscriptPress = untypedPress(summon[Typeable[A]])
+
+    def setEmphasisFunc(
+        f: RichStringFormatting => RichStringFormatting
+    ): BookToCodexWriteHead[A] = copy(emphasisFunc = f)
+    override def getEmphasisFunc: RichStringFormatting => RichStringFormatting =
+      emphasisFunc
 
     override def getCodexWriteHead: CodexStyle[A] =
       manuWriteHead.getCodexWriteHead
@@ -399,7 +414,7 @@ object BookManuscript:
 trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
   A | CombinedElements,
   M
-] & ManuscriptContentsWriteHead[A | CombinedElements] & ElementSetterWriteHead[A | CombinedElements, M] & PressWriteHead[A | CombinedElements, M]]
+] & ManuscriptContentsWriteHead[A | CombinedElements] & ElementSetterWriteHead[A | CombinedElements, M] & BookElementsWriteHead[A | CombinedElements, M] & PressWriteHead[A | CombinedElements, M]]
     extends PlainTextSourceToCodex[A | CombinedElements, M]:
   type BookTypes = A | CombinedElements
 
@@ -660,7 +675,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
 
       case summon[Typeable[HoldsOtherElements[BookTypes]]](Emphasis(text)) =>
         writeHead takingElementsFrom writeHead
-          .changeFormatting(_ -> (_ printed Italic))
+          .changeFormatting(writeHead.getEmphasisFunc)
           .addWorking(text)(e => hboxGenerator(_, e))
 
       case summon[Typeable[HoldsOtherElements[BookTypes]]](

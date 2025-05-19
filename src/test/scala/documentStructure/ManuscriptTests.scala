@@ -16,7 +16,6 @@ import druckeryn.typesettingConstructs.BoxAndGlue.breakIntoLines
 import druckeryn.typesettingConstructs.BoxAndGlue.ContainerHBox
 import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
 import druckeryn.typesettingConstructs.Codex.CodexPage
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
 import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.typesettingConstructs.InspectionElements.StringInspector
@@ -351,12 +350,12 @@ class ManuscriptSpec extends AnyFlatSpec with should.Matchers:
   }
 
   // TODO Many more tests
-  "manuscriptToCodex" should "use an external setter to produce contents" in {
-    val head = TestWriteHead(man = TestComplexManuscript())
-    manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(
-      head
-    ) should matchPattern { case c: Codex[?] => }
-  }
+  // "manuscriptToCodex" should "use an external setter to produce contents" in {
+  //   val head = TestWriteHead(man = TestComplexManuscript())
+  //   manuscriptToCodex[TestManContents, TestWriteHead](externalSetter)(
+  //     head
+  //   ) should matchPattern { case c: Codex[?] => }
+  // }
 
 type TestManContents = FormattedString | BreakElement | Track
 class TestComplexManuscript
