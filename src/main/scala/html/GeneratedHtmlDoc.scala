@@ -17,6 +17,7 @@ import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_boldItalic_face
+import druckeryn.typesettingConstructs.ParagraphStyling
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -26,6 +27,7 @@ final case class TaggedElement[A](
 
 final case class FormattedBlock[A: Typeable](
     elements: List[A | TaggedElement[A] | FormattedBlock[A]],
+    style: ParagraphStyling,
     htmlTag: TypedTag[String] = div
 ):
   override def toString(): String =

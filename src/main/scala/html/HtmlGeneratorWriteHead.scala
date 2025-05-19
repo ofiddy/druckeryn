@@ -7,6 +7,7 @@ import druckeryn.typesettingConstructs.Codex.ParagraphStyleWriteHead
 import druckeryn.typesettingConstructs.PaddingNESW
 import java.awt.Color
 import druckeryn.documentStructure.BookElements.BorderArgs
+import druckeryn.typesettingConstructs.ParagraphStyling
 
 trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
   A,
@@ -18,12 +19,13 @@ trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
 
   def previousAttemptHtml: Option[GeneratedHTMLDoc[A]]
 
-  def safeFinal =
+  def safeFinal(using ps: ParagraphStyling) =
     ((this :# FormattedBlock(
-      this.workingBlock
+      this.workingBlock,
+      ps
     )) withWorkingElements Nil)
 
-  def safeFinalBlocks = safeFinal.finishedBlocks
+  def safeFinalBlocks(using ps: ParagraphStyling) = safeFinal.finishedBlocks
 
   def getHtmlOnlyStyling: HtmlOnlyStyling
   def setHtmlOnlyStyling(f: HtmlOnlyStyling => HtmlOnlyStyling): M

@@ -10,11 +10,10 @@ trait ManuscriptToHTML[A <: AnyRef: Typeable]:
   def apply[M <: ManuscriptContentsWriteHead[A] & HtmlGeneratorWriteHead[A, M]](
       manuscript: M
   ): GeneratedHTMLDoc[A] =
+    val fullIteration = manuscript.getManuscriptContents
+      .foldLeft(manuscript)((wh, e) => htmlGenerator(wh, e))
     GeneratedHTMLDoc(
-      manuscript.getManuscriptContents
-        .foldLeft(manuscript)((wh, e) => htmlGenerator(wh, e))
-        .safeFinalBlocks
-        .toList
+      fullIteration.safeFinalBlocks(using fullIteration.currentStyling).toList
     )
 
   def htmlGenerator[
