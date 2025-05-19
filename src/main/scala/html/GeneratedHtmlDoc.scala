@@ -19,6 +19,11 @@ import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_boldItalic_face
 import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.typesettingConstructs.TextAlignment
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_italic_face
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_bold_face
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_boldItalic_face
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -67,6 +72,30 @@ object HtmlCompiler:
     (
       eb_garamond_boldItalic_face,
       _(fontFamily := "\"EB Garamond\", serif")(
+        fontWeight := 700
+      )(fontStyle := "italic")
+    ),
+    (
+      cmu_typewriter_regular_face,
+      _(fontFamily := "\"Reddit Mono\", monospace")(
+        fontWeight := 400
+      )(fontStyle := "normal")
+    ),
+    (
+      cmu_typewriter_italic_face,
+      _(fontFamily := "\"Reddit Mono\", monospace")(
+        fontWeight := 400
+      )(fontStyle := "italic")
+    ),
+    (
+      cmu_typewriter_bold_face,
+      _(fontFamily := "\"Reddit Mono\", monospace")(
+        fontWeight := 700
+      )(fontStyle := "normal")
+    ),
+    (
+      cmu_typewriter_boldItalic_face,
+      _(fontFamily := "\"Reddit Mono\", monospace")(
         fontWeight := 700
       )(fontStyle := "italic")
     )
