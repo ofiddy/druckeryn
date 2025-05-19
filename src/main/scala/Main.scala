@@ -4,7 +4,6 @@ import examples.jekyllAndHyde
 import druckeryn.examples.longWords
 import com.lowagie.text.pdf.hyphenation.Hyphenator
 import druckeryn.util.StringUtilities.getSubStrings
-import druckeryn.examples.mastersThesis
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular
 import druckeryn.examples.CitationsExample
 import druckeryn.typesettingConstructs.BoxAndGlue.wordFragmentToHBox
@@ -22,11 +21,12 @@ import com.whitemagicsoftware.keentype.lib.KeenType
 import druckeryn.examples.VirgilAntionScene
 import druckeryn.examples.generateTabletopGameBook
 import druckeryn.examples.HouseOfComplexLayout
+import druckeryn.examples.mastersThesis.mastersExample
 
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  mastersThesis.genBook("Master's Thesis", typesetter)
+  mastersExample.genBook("Master's Thesis", typesetter)
   // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)
