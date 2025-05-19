@@ -20,6 +20,8 @@ import java.nio.file.Paths
 import druckeryn.documentStructure.RichText.<#
 import java.awt.Color
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
+import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.font.Fonts.FontWeightCommands
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -28,6 +30,25 @@ trait BookToHTML[A <: AnyRef: Typeable]
     val wh =
       PlainTextToHTMLWriteHead(getManuscriptContents = b.contents.toList)
     super.apply(wh)
+
+  def SectionStylingMap = Map[Int, ParagraphStyling => ParagraphStyling](
+    (
+      1,
+      _.withFormatting(_ -> (_ withSize 24 printed FontWeightCommands.Bold))
+    ),
+    (
+      2,
+      _.withFormatting(_ -> (_ withSize 18 printed FontWeightCommands.Bold))
+    ),
+    (
+      3,
+      _.withFormatting(_ -> (_ withSize 18))
+    ),
+    (
+      4,
+      _.withFormatting(_ -> (_ withSize 16 printed FontWeightCommands.Bold))
+    )
+  ).withDefault(_ => identity[ParagraphStyling])
 
   def bookElementsSourceGenerator[
       M <: ManuscriptContentsWriteHead[A | CombinedElements] &
@@ -50,7 +71,9 @@ trait BookToHTML[A <: AnyRef: Typeable]
           case 5 => h5
           case _ => div
         val setContents =
-          wh.safeFinal.mapWorking(s.titleBody)((e) => htmlGenerator(_, e))
+          wh.safeFinal
+            .withParagraphStyling(SectionStylingMap(level))
+            .mapWorking(s.titleBody)((e) => htmlGenerator(_, e))
         wh.safeFinal :# FormattedBlock(setContents, tag)
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
@@ -143,8 +166,8 @@ trait BookToHTML[A <: AnyRef: Typeable]
             val (citation, i) = c_i
             (wh :++ (s"[${i + 1}] " <# wh.currentFormatting -> (_ withColour Color(
               0,
-              255,
-              0
+              0,
+              255
             ))) +: unsrtnat_citationToFormattedStrings(
               citation,
               wh.currentFormatting

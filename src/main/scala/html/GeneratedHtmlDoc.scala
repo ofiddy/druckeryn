@@ -131,18 +131,12 @@ object HtmlCompiler:
       fontMap: Map[Typeface, TypedTag[String] => TypedTag[String]]
   ): TypedTag[String] =
     var acc = span()
-    if rsf.kerning != 0 then acc = acc(letterSpacing := s"${rsf.kerning}pt")
+    // if rsf.kerning != 0 then acc = acc(letterSpacing := s"${rsf.kerning}pt")
     if rsf.smallCaps then acc = acc(css("font-variant-caps") := "small-caps")
     if rsf.underlined then acc = acc(textDecoration := "underline")
-    if rsf.xPointOffset != 0 then
-      acc = acc(
-        marginLeft := s"${rsf.xPointOffset}pt"
-      )
-    if rsf.yPointOffset != 0 then
-      acc = acc(marginBottom := s"${rsf.yPointOffset}pt")
 
     acc = acc(color := s"rgb(${rsf.font.colour.getRed()},${rsf.font.colour
         .getGreen()},${rsf.font.colour.getBlue()})")
-    acc = acc(size := rsf.font.pointSize + "pt")
+    acc = acc(fontSize := rsf.font.pointSize + "pt")
     acc = fontMap(rsf.font.face)(acc)
     acc
