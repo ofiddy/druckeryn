@@ -42,7 +42,8 @@ trait PlainTextToHTML[A <: AnyRef: Typeable]
         if !writeHead.workingBlock.isEmpty then
           (writeHead :# FormattedBlock(
             writeHead.workingBlock,
-            writeHead.currentStyling
+            writeHead.currentStyling,
+            writeHead.getBg
           )) withWorkingElements Nil
         else writeHead
       case s: String =>

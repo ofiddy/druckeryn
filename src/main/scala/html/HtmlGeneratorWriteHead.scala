@@ -19,13 +19,20 @@ trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
 
   def previousAttemptHtml: Option[GeneratedHTMLDoc[A]]
 
-  def safeFinal(using ps: ParagraphStyling) =
+  def safeFinal(using
+      ps: ParagraphStyling,
+      bg: Option[(java.awt.Color, druckeryn.typesettingConstructs.PaddingNESW)]
+  ) =
     ((this :# FormattedBlock(
       this.workingBlock,
-      ps
+      ps,
+      bg
     )) withWorkingElements Nil)
 
-  def safeFinalBlocks(using ps: ParagraphStyling) = safeFinal.finishedBlocks
+  def safeFinalBlocks(using
+      ps: ParagraphStyling,
+      bg: Option[(java.awt.Color, druckeryn.typesettingConstructs.PaddingNESW)]
+  ) = safeFinal.finishedBlocks
 
   def getHtmlOnlyStyling: HtmlOnlyStyling
   def setHtmlOnlyStyling(f: HtmlOnlyStyling => HtmlOnlyStyling): M

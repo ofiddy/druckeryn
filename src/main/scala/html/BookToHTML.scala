@@ -22,6 +22,7 @@ import java.awt.Color
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
 import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.typesettingConstructs.PaddingNESW
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
@@ -74,12 +75,18 @@ trait BookToHTML[A <: AnyRef: Typeable]
           case 5 => h5
           case _ => div
         given ParagraphStyling = wh.currentStyling
+        given bg: Option[(Color, PaddingNESW)] = wh.getBg
         val f = SectionStylingMap(level)
         val setContents =
           wh.safeFinal
             .withParagraphStyling(f)
             .mapWorking(s.titleBody)((e) => htmlGenerator(_, e))
-        wh.safeFinal :# FormattedBlock(setContents, f(wh.currentStyling), tag)
+        wh.safeFinal :# FormattedBlock(
+          setContents,
+          f(wh.currentStyling),
+          bg,
+          tag
+        )
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             Emphasis(text)
@@ -93,21 +100,23 @@ trait BookToHTML[A <: AnyRef: Typeable]
             BookList(contents)
           ) =>
         given ps: ParagraphStyling = wh.currentStyling
+        given bg: Option[(Color, PaddingNESW)] = wh.getBg
         val blocks = htmlGenerator(
           wh.safeFinal.contextless,
           contents
         ).safeFinal.finishedBlocks
-        wh.safeFinal :# FormattedBlock(blocks.toList, ps, ul)
+        wh.safeFinal :# FormattedBlock(blocks.toList, ps, bg, ul)
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             l @ ListBulletpoint(depths)
           ) =>
         given ps: ParagraphStyling = wh.currentStyling
+        given bg: Option[(Color, PaddingNESW)] = wh.getBg
         val blocks = htmlGenerator(
           wh.safeFinal.withNewContents(Queue(), Nil),
           l.innerPlate
         ).safeFinal.finishedBlocks
-        wh.safeFinal :# FormattedBlock(blocks.toList, ps, li)
+        wh.safeFinal :# FormattedBlock(blocks.toList, ps, bg, li)
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             BookPlate(contents)
@@ -118,9 +127,11 @@ trait BookToHTML[A <: AnyRef: Typeable]
         image match
           case i: SvgImage =>
             given ps: ParagraphStyling = wh.currentStyling
+            given bg: Option[(Color, PaddingNESW)] = wh.getBg
             wh.safeFinal :# FormattedBlock(
               Nil,
               ps,
+              bg,
               img(
                 src := ("data:image/svg+xml;base64," + Base64
                   .getEncoder()
@@ -130,6 +141,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
 
           case i: com.lowagie.text.Image =>
             given ps: ParagraphStyling = wh.currentStyling
+            given bg: Option[(Color, PaddingNESW)] = wh.getBg
             val url = i.getUrl()
             val extension =
               url.toString().substring(url.toString().lastIndexOf('.'))
@@ -139,6 +151,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
               wh.safeFinal :# FormattedBlock(
                 elements = Nil,
                 ps,
+                bg,
                 htmlTag = img(
                   src := (s"data:image/${extension.toLowerCase()};base64," + Base64
                     .getEncoder()
@@ -168,6 +181,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
 
       case Bibliography() =>
         given ps: ParagraphStyling = wh.currentStyling
+        given bg: Option[(Color, PaddingNESW)] = wh.getBg
         val wh2 = wh.safeFinal
         wh2.getExpandedContents
           .collect { case c: CitationElement =>
@@ -197,6 +211,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
             )
           ) =>
         given ps: ParagraphStyling = wh.currentStyling
+        given bg: Option[(Color, PaddingNESW)] = wh.getBg
         val safe = wh.safeFinal
         val blocks = htmlGenerator(
           safe.withNewContents(Queue(), Nil),
@@ -205,6 +220,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
         safe :# FormattedBlock(
           blocks.toList,
           ps,
+          bg,
           div(
             borderStyle := "solid",
             borderWidth := s"$n, $e, $s, $w",
@@ -219,6 +235,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
 
       case summon[Typeable[Table[A | CombinedElements]]](bookTable) =>
         given ps: ParagraphStyling = wh.currentStyling
+        given bg: Option[(Color, PaddingNESW)] = wh.getBg
         val rows = bookTable.rows
         val safe = wh.safeFinal
         val tagRows = rows.map(r =>
@@ -232,12 +249,13 @@ trait BookToHTML[A <: AnyRef: Typeable]
                 .finishedBlocks
                 .toList,
               ps,
+              bg,
               td
             )
           )
-          FormattedBlock[A | CombinedElements](tagCols, ps, tr)
+          FormattedBlock[A | CombinedElements](tagCols, ps, bg, tr)
         )
-        safe :# FormattedBlock(tagRows, ps, table)
+        safe :# FormattedBlock(tagRows, ps, bg, table)
       case Table(_) => wh
 
       // ALL BELOW UNIMPLEMENTED

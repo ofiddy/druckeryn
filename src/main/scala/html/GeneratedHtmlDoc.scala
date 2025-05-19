@@ -29,6 +29,9 @@ import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
 import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_bold_face
 import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_italic_face
 import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_boldItalic_face
+import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
+import java.awt.Color
+import druckeryn.typesettingConstructs.PaddingNESW
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -39,6 +42,7 @@ final case class TaggedElement[A](
 final case class FormattedBlock[A: Typeable](
     elements: List[A | TaggedElement[A] | FormattedBlock[A]],
     style: ParagraphStyling,
+    bg: Option[(Color, PaddingNESW)],
     htmlTag: TypedTag[String] = div
 ):
   override def toString(): String =
@@ -127,6 +131,12 @@ object HtmlCompiler:
       _(fontFamily := "\"IBM Plex Sans\", sans-serif")(
         fontWeight := 700
       )(fontStyle := "normal")
+    ),
+    (
+      galdeano_regular_face,
+      _(fontFamily := "\"Galdeano\", sans-serif")(
+        fontWeight := 400
+      )(fontStyle := "normal")
     )
   ).withDefault(face =>
     _(fontFamily := "\"EB Garamond\", serif")(
@@ -159,7 +169,14 @@ object HtmlCompiler:
   ): TypedTag[String] =
     var thisDiv = justifying(block.htmlTag, block.style.justification)(
       marginTop := s"${block.style.interParagraphSkip}pt"
-    )(marginBottom := s"${block.style.interParagraphSkip}pt")
+    )(marginBottom := s"${block.style.interParagraphSkip}pt")(
+      backgroundColor := (block.bg match
+        case None => ""
+        case Some(col, _) =>
+          s"rgb(${col.getRed()},${col.getGreen()},${col.getBlue()})"
+      )
+    )
+
     block.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
     divToAdd.apply(thisDiv)
 
