@@ -121,6 +121,7 @@ import druckeryn.html.BookToHTML
 import druckeryn.documentStructure.PlainTextSource.Elements
 import druckeryn.html.HtmlGeneratorWriteHead
 import druckeryn.html.HtmlCompiler.toHtml
+import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreak
 
 object mastersThesis:
   def genBook(path: String, typesetter: KeenType) =
@@ -1217,11 +1218,16 @@ object mastersThesis:
       )
 
     class MathsToCodex extends BookToCodex[Equation[?]]:
+      type TotalType = Equation[?] | CombinedElements
       override def hboxGenerator(
           writeHead: BookToCodexWriteHead[TotalElements],
           element: TotalElements
       ): BookToCodexWriteHead[TotalElements] =
         element match
+          case s: SectionTitle[?] if s.level == 1 =>
+            val withBreak =
+              (writeHead commitWithStyle writeHead.currentStyling) :# SectionBreak
+            bookGenerator(withBreak, s)
           case c: CombinedElements => bookGenerator(writeHead, c)
           case e: Equation[?] =>
             equationSet[TotalElements, BookToCodexWriteHead[
