@@ -36,6 +36,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
     import druckeryn.documentStructure.BookElements.given
     given Typeable[HoldsOtherElements[A | CombinedElements]] =
       druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+    given (A | CombinedElements => M => M) = e => htmlGenerator(_, e)
     element match
       case e: Elements => plainTextSourceGenerator(wh, e)
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
@@ -174,9 +175,10 @@ trait BookToHTML[A <: AnyRef: Typeable]
         )
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
-            WithFormatting(f)
+            w @ WithFormatting(f)
           ) =>
-        wh.changeFormatting(f)
+        println(w.subElems)
+        wh =<= (_ changeFormatting f thenSet w.subElems)
 
       case summon[Typeable[Table[A | CombinedElements]]](bookTable) =>
         val rows = bookTable.rows
@@ -197,7 +199,6 @@ trait BookToHTML[A <: AnyRef: Typeable]
           FormattedBlock[A | CombinedElements](tagCols, tr)
         )
         safe :# FormattedBlock(tagRows, table)
-
       case Table(_) => wh
 
       // ALL BELOW UNIMPLEMENTED

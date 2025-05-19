@@ -73,8 +73,15 @@ object DocumentStructure:
       mapOver(elems)(f).workingBlock
     def addWorking[A](elems: Iterable[A])(f: A => W => W): W =
       :++(mapWorking(elems)(f))
-    def mapOver[A](elems: Iterable[A])(f: A => W => W): W =
+    infix def mapOver[A](elems: Iterable[A])(f: A => W => W): W =
       elems.foldLeft(withNewContents(finishedBlocks, Nil))((wh, e) => f(e)(wh))
+    infix def integrate[A](elems: Iterable[A])(f: A => W => W): W =
+      elems.foldLeft(this)((wh, e) => f(e)(wh))
+    infix def thenSet[A](elems: Iterable[A])(using f: A => W =>W): W = integrate(elems)(f)
+    infix def =<=(f: W => W): W =
+      this takingElementsFrom (f(this))
+    infix def =<-(f: W => W): W =
+      this takingElementsFrom (f(this.contextless))
 
     def contextless: W = withNewContents(Queue(), Nil)
 
