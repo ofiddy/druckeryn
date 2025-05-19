@@ -99,7 +99,9 @@ object HtmlCompiler:
   )(using
       Map[Typeface, TypedTag[String] => TypedTag[String]]
   ): TypedTag[String] =
-    var thisDiv = justifying(block.htmlTag, block.style.justification)
+    var thisDiv = justifying(block.htmlTag, block.style.justification)(
+      marginTop := s"${block.style.interParagraphSkip}pt"
+    )(marginBottom := s"${block.style.interParagraphSkip}pt")
     block.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
     divToAdd.apply(thisDiv)
 

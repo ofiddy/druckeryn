@@ -35,18 +35,21 @@ trait BookToHTML[A <: AnyRef: Typeable]
     (
       1,
       _.withFormatting(_ -> (_ withSize 24 printed FontWeightCommands.Bold))
+        .copy(interParagraphSkip = 24)
     ),
     (
       2,
       _.withFormatting(_ -> (_ withSize 18 printed FontWeightCommands.Bold))
+        .copy(interParagraphSkip = 12)
     ),
     (
       3,
-      _.withFormatting(_ -> (_ withSize 18))
+      _.withFormatting(_ -> (_ withSize 18)).copy(interParagraphSkip = 12)
     ),
     (
       4,
-      _.withFormatting(_ -> (_ withSize 16 printed FontWeightCommands.Bold))
+      _.withFormatting(_ -> (_ withSize 16))
+        .copy(interParagraphSkip = 12)
     )
   ).withDefault(_ => identity[ParagraphStyling])
 
