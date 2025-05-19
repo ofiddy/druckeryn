@@ -24,6 +24,11 @@ import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regu
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_italic_face
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_bold_face
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_boldItalic_face
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_bold_face
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_italic_face
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_boldItalic_face
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -98,6 +103,30 @@ object HtmlCompiler:
       _(fontFamily := "\"Reddit Mono\", monospace")(
         fontWeight := 700
       )(fontStyle := "italic")
+    ),
+    (
+      ibm_plex_sans_regular_face,
+      _(fontFamily := "\"IBM Plex Sans\", sans-serif")(
+        fontWeight := 400
+      )(fontStyle := "normal")
+    ),
+    (
+      ibm_plex_sans_bold_face,
+      _(fontFamily := "\"IBM Plex Sans\", sans-serif")(
+        fontWeight := 700
+      )(fontStyle := "normal")
+    ),
+    (
+      ibm_plex_sans_italic_face,
+      _(fontFamily := "\"IBM Plex Sans\", sans-serif")(
+        fontWeight := 400
+      )(fontStyle := "italic")
+    ),
+    (
+      ibm_plex_sans_boldItalic_face,
+      _(fontFamily := "\"IBM Plex Sans\", sans-serif")(
+        fontWeight := 700
+      )(fontStyle := "normal")
     )
   ).withDefault(face =>
     _(fontFamily := "\"EB Garamond\", serif")(
