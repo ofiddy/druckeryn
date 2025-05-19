@@ -163,7 +163,7 @@ object DocumentStructure:
     extension (a: A)
       def unary_-(using m: M) =
         m.add(a)
-        ""
+        a
 
   val manuscriptToCharacterStream = [A, M <: Manuscript[A, M]] =>
     (setter: A => List[A]) =>

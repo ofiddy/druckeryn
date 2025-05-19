@@ -154,6 +154,7 @@ object Codex:
     infix def changeFormatting(
         f: RichStringFormatting => RichStringFormatting
     ) = withParagraphStyling(p => p.copy(formatting = f(p.formatting)))
+    infix def changeFont(f: Font => Font) = changeFormatting(_ -> f)
 
   trait CodexStyleWriteHead[
       A <: AnyRef,
@@ -169,13 +170,16 @@ object Codex:
     override def currentFormatting: RichStringFormatting =
       getCodexWriteHead.paragraphStyling.formatting
     def currentStyling: ParagraphStyling = getCodexWriteHead.paragraphStyling
-    override infix def withParagraphStyling(f: ParagraphStyling => ParagraphStyling): W =
+    override infix def withParagraphStyling(
+        f: ParagraphStyling => ParagraphStyling
+    ): W =
       updateCodexWriteHead(
         getCodexWriteHead.copy(paragraphStyling =
           f(getCodexWriteHead.paragraphStyling)
         )
       )
-    override def setStyling(ps: ParagraphStyling): W = withParagraphStyling(_ => ps)
+    override def setStyling(ps: ParagraphStyling): W =
+      withParagraphStyling(_ => ps)
     infix def appendGraphicsOperation(
         f: ContentGraphicsFunc => ContentGraphicsFunc
     ) = withParagraphStyling(p =>

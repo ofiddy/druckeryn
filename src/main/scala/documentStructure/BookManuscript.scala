@@ -144,13 +144,13 @@ object BookManuscript:
         > {
           mix(args*).foreach(-_)
         }
-      def mix(args: MixedInline*): Seq[Inlinable] =
+      def mix(args: MixedInline*): List[Inlinable] =
         val inlinableParts =
           sc.parts.map(s => StringAwaitingFormatting(s, identity))
-        inlinableParts.zipWithIndex
+        (inlinableParts.zipWithIndex
           .dropRight(1)
           .flatMap((s, i) => List(s) ++ mixFlatten(Seq(args(i))))
-          :+ inlinableParts.last
+          :+ inlinableParts.last).toList
 
     // Encapsulated to prevent other potential ArrayBuffers being used as list depths
     case class ListDepth(ds: mutable.ArrayBuffer[Int])
