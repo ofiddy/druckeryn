@@ -2,7 +2,6 @@ package druckeryn.documentStructure
 
 import druckeryn.font.Fonts.Font
 import druckeryn.documentStructure.PlainTextSource.PlainTextSource
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.documentStructure.PlainTextSource.Elements
 import druckeryn.documentStructure.PlainTextSource.elementToHBox
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter

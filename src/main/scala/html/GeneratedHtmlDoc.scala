@@ -11,6 +11,7 @@ import java.io.FileWriter
 import scalatags.Text.TypedTag
 import scalatags.Text.RawFrag
 import scala.reflect.Typeable
+import druckeryn.documentStructure.RichText.RichStringFormatting
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -42,7 +43,9 @@ object HtmlCompiler:
   ): TypedTag[String] =
     element match
       // TODO Styling
-      case FormattedString(text, f) => divToAdd.apply(span(text))
+      case FormattedString(text, f) =>
+        divToAdd.apply(richTextFormattingToSpan(f)(text))
+
       case TaggedElement(e, htmlTag) =>
         divToAdd(e.foldLeft(htmlTag)((d, e) => d.apply(elementToHtml(d, e))))
       case b: FormattedBlock[?] =>
@@ -71,3 +74,16 @@ object HtmlCompiler:
     val file = FileWriter(path)
     file.write(str)
     file.close()
+
+  def richTextFormattingToSpan(rsf: RichStringFormatting): TypedTag[String] =
+    var acc = span()
+    if rsf.kerning != 0 then acc = acc(letterSpacing := s"${rsf.kerning}pt")
+    if rsf.smallCaps then acc = acc(css("font-variant-caps") := "small-caps")
+    if rsf.underlined then acc = acc(textDecoration := "underline")
+    if (rsf.xPointOffset != 0 || rsf.yPointOffset != 0) then
+      acc = acc(
+        css("offset-position") := s"${rsf.xPointOffset}pt ${rsf.yPointOffset}pt"
+      )
+    acc(color := s"rgb(${rsf.font.colour.getRed()},${rsf.font.colour
+        .getGreen()},${rsf.font.colour.getBlue()})")
+    acc

@@ -27,7 +27,6 @@ import druckeryn.documentStructure.BookElements.EnforceWidth
 import druckeryn.documentStructure.BookElements.RatioOfInitialPage
 import druckeryn.documentStructure.BookElements.singleLineDisplay
 import druckeryn.documentStructure.BookElements.PureTextSectionDisplay
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
 import druckeryn.documentStructure.BookElements.EnforceBothDimensions
 import druckeryn.documentStructure.BookElements.AbsoluteSize

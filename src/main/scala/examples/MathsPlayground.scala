@@ -14,7 +14,6 @@ import com.whitemagicsoftware.keentype.lib.KeenType
 import druckeryn.documentStructure.BookElements.EnforceHeight
 import druckeryn.documentStructure.BookElements.RatioOfInitialPage
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
 import druckeryn.mediumCompilers.PdfCompiler.paginatedToPdf
 import druckeryn.maths.TexPredefinedSymbols._

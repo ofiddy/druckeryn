@@ -177,7 +177,6 @@ trait BookToHTML[A <: AnyRef: Typeable]
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             w @ WithFormatting(f)
           ) =>
-        println(w.subElems)
         wh =<= (_ changeFormatting f thenSet w.subElems)
 
       case summon[Typeable[Table[A | CombinedElements]]](bookTable) =>

@@ -46,7 +46,6 @@ import druckeryn.typesettingConstructs.InspectionElements.Track
 import druckeryn.typesettingConstructs.BoxAndGlue.VBoxElem
 import druckeryn.documentStructure.DocumentStructure.manuscriptToCharacterStream
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.typesettingConstructs.Codex.CodexStyle
 import druckeryn.typesettingConstructs.TextAlignment._
@@ -87,11 +86,6 @@ object PlainTextSource:
         UnionTypeable[A, Elements]
       )
   type TextResult[A] = PlainTextSource[A, PlainTextConcrete[A]]
-
-  def defaultCodexSet(cs: ManuscriptToCodexWriteHead[Elements]) =
-    manuscriptToCodex[Elements, ManuscriptToCodexWriteHead[Elements]](
-      elementToHBox[Elements, ManuscriptToCodexWriteHead[Elements]]
-    )
 
   def elementToHBox[
       A >: Elements <: AnyRef: Typeable,

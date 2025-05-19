@@ -63,7 +63,8 @@ object DocumentStructure:
 
     def logError(s: String): Unit = log.addOne(s)
 
-  trait QueueAndWorkingWriteHead[Q, L, W <: QueueAndWorkingWriteHead[Q, L, W]] extends WriteHead:
+  trait QueueAndWorkingWriteHead[Q, L, W <: QueueAndWorkingWriteHead[Q, L, W]]
+      extends WriteHead:
     this: W =>
     def finishedBlocks: Queue[Q]
     def workingBlock: List[L]
@@ -77,7 +78,8 @@ object DocumentStructure:
       elems.foldLeft(withNewContents(finishedBlocks, Nil))((wh, e) => f(e)(wh))
     infix def integrate[A](elems: Iterable[A])(f: A => W => W): W =
       elems.foldLeft(this)((wh, e) => f(e)(wh))
-    infix def thenSet[A](elems: Iterable[A])(using f: A => W =>W): W = integrate(elems)(f)
+    infix def thenSet[A](elems: Iterable[A])(using f: A => W => W): W =
+      integrate(elems)(f)
     infix def =<=(f: W => W): W =
       this takingElementsFrom (f(this))
     infix def =<-(f: W => W): W =
@@ -100,7 +102,8 @@ object DocumentStructure:
     infix def :+ = addingElement
     infix def :++ = addingElements
 
-    infix def withWorkingElements(ls: List[L]): W = withNewContents(finishedBlocks, ls)
+    infix def withWorkingElements(ls: List[L]): W =
+      withNewContents(finishedBlocks, ls)
 
     infix def takingElementsFrom(e: W): W =
       withNewContents(e.finishedBlocks, e.workingBlock)
@@ -116,7 +119,9 @@ object DocumentStructure:
     infix def commitWithStyle(style: ParagraphStyling) =
       given ParagraphStyling = style
       withNewContents(
-        setContents addingParagraph unfinishedParagraph withSpaceAfter VerticalSpaceStyle(style.interParagraphSkip),
+        setContents addingParagraph unfinishedParagraph withSpaceAfter VerticalSpaceStyle(
+          style.interParagraphSkip
+        ),
         Nil
       )
 
@@ -172,49 +177,6 @@ object DocumentStructure:
   ] =
     (M, E) => M
 
-  val manuscriptToCodex =
-    [
-        A >: FormattedString <: AnyRef: Typeable,
-        M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
-          ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
-    ] =>
-      (
-        setter: ElementToHBoxSetter[A, A, M]
-      ) =>
-        (writeHead: M) =>
-          val paragraphs = writeHead.manuscriptPress.paragraphsToVBoxes(
-            setter,
-            writeHead.getManuscriptContents,
-            writeHead
-          )
-
-          val LOCATION_ATTEMPT_LIMIT = 5
-
-          @tailrec
-          def attemptFilledGeneration(
-              attemptsLeft: Int,
-              latestCodex: Codex[A],
-              writeHead: M
-          ): Codex[A] =
-            val writeHead2 = writeHead.recordCodexSetting(latestCodex)
-            val newCodex = paragraphsToCodex(
-              writeHead2,
-              writeHead2.manuscriptPress.paragraphsToVBoxes(
-                setter,
-                writeHead2.getManuscriptContents,
-                writeHead2
-              )
-            )
-            if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
-            else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
-
-          val codex = attemptFilledGeneration(
-            LOCATION_ATTEMPT_LIMIT,
-            paragraphsToCodex(writeHead, paragraphs),
-            writeHead
-          )
-          println(writeHead.log.mkString("\n")); codex
-
   def paragraphsToCodex[
       A >: FormattedString <: AnyRef: Typeable,
       M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
@@ -259,44 +221,46 @@ object DocumentStructure:
       k :: p :: alternatingKeepWithAndParagraph(cs2)
     case _ => Nil
 
-trait ManuscriptToCodex[A >: FormattedString <: AnyRef: Typeable,
-      M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
-          ElementSetterWriteHead[A, M] & PressWriteHead[A, M]]:
+trait ManuscriptToCodex[
+    A >: FormattedString <: AnyRef: Typeable,
+    M <: ManuscriptContentsWriteHead[A] & CodexStyleWriteHead[A, M] &
+      ElementSetterWriteHead[A, M] & PressWriteHead[A, M]
+]:
   def writeHeadToCodex(
       writeHead: M
   ): Codex[A] =
     val paragraphs = writeHead.manuscriptPress.paragraphsToVBoxes(
-            hboxGenerator,
-            writeHead.getManuscriptContents,
-            writeHead
-          )
+      hboxGenerator,
+      writeHead.getManuscriptContents,
+      writeHead
+    )
 
-          val LOCATION_ATTEMPT_LIMIT = 5
+    val LOCATION_ATTEMPT_LIMIT = 5
 
-          @tailrec
-          def attemptFilledGeneration(
-              attemptsLeft: Int,
-              latestCodex: Codex[A],
-              writeHead: M
-          ): Codex[A] =
-            val writeHead2 = writeHead.recordCodexSetting(latestCodex)
-            val newCodex = paragraphsToCodex(
-              writeHead2,
-              writeHead2.manuscriptPress.paragraphsToVBoxes(
-                hboxGenerator,
-                writeHead2.getManuscriptContents,
-                writeHead2
-              )
-            )
-            if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
-            else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
+    @tailrec
+    def attemptFilledGeneration(
+        attemptsLeft: Int,
+        latestCodex: Codex[A],
+        writeHead: M
+    ): Codex[A] =
+      val writeHead2 = writeHead.recordCodexSetting(latestCodex)
+      val newCodex = paragraphsToCodex(
+        writeHead2,
+        writeHead2.manuscriptPress.paragraphsToVBoxes(
+          hboxGenerator,
+          writeHead2.getManuscriptContents,
+          writeHead2
+        )
+      )
+      if (newCodex == latestCodex || attemptsLeft <= 0) then latestCodex
+      else attemptFilledGeneration(attemptsLeft - 1, newCodex, writeHead2)
 
-          val codex = attemptFilledGeneration(
-            LOCATION_ATTEMPT_LIMIT,
-            paragraphsToCodex(writeHead, paragraphs),
-            writeHead
-          )
-          println(writeHead.log.mkString("\n")); codex
+    val codex = attemptFilledGeneration(
+      LOCATION_ATTEMPT_LIMIT,
+      paragraphsToCodex(writeHead, paragraphs),
+      writeHead
+    )
+    println(writeHead.log.mkString("\n")); codex
 
   def hboxGenerator(
       writeHead: M,

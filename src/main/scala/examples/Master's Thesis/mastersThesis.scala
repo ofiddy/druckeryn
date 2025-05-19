@@ -75,7 +75,6 @@ import druckeryn.util.SettableOnce
 import druckeryn.documentStructure.DocumentStructure.BreakElement
 import druckeryn.documentStructure.BookElements.Image
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.typesettingConstructs.Codex.ManuscriptToCodexWriteHead
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead

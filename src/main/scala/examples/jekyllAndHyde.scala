@@ -13,7 +13,6 @@ import druckeryn.typesettingConstructs.InspectionElements.InspectionElement
 import druckeryn.typesettingConstructs.InspectionElements.PageNumberOf
 import druckeryn.documentStructure.BookManuscript.Book
 import druckeryn.documentStructure.PlainTextSource.PlainTextConcrete
-import druckeryn.documentStructure.PlainTextSource.defaultCodexSet
 import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.typesettingConstructs.Codex.defaultCodexStyle
 import druckeryn.typesettingConstructs.Codex.CodexStyle
@@ -29,7 +28,6 @@ import java.awt.Color
 import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.documentStructure.BookManuscript.CombinedElements
 import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
-import druckeryn.documentStructure.DocumentStructure.manuscriptToCodex
 import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
 import druckeryn.typesettingConstructs.Codex.CodexStyleWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementToHBoxSetter
