@@ -18,6 +18,7 @@ import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_italic_face
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_bold_face
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_boldItalic_face
 import druckeryn.typesettingConstructs.ParagraphStyling
+import druckeryn.typesettingConstructs.TextAlignment
 
 trait CouldBeTagged[A]
 final case class TaggedElement[A](
@@ -98,7 +99,7 @@ object HtmlCompiler:
   )(using
       Map[Typeface, TypedTag[String] => TypedTag[String]]
   ): TypedTag[String] =
-    var thisDiv = block.htmlTag
+    var thisDiv = justifying(block.htmlTag, block.style.justification)
     block.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
     divToAdd.apply(thisDiv)
 
@@ -109,13 +110,7 @@ object HtmlCompiler:
         defaultFontToCssMap
   ): Unit =
     var topDiv = div()
-    doc.getBlocks.foreach(b =>
-      var thisDiv = b.htmlTag
-      b.elements.foreach(e =>
-        thisDiv = elementToHtml(thisDiv, e)(using fontMap)
-      )
-      topDiv = topDiv.apply(thisDiv)
-    )
+    doc.getBlocks.foreach(b => topDiv = blockToHtml(topDiv, b)(using fontMap))
     val str = "<!DOCTYPE html>" + html(
       head(link(rel := "preconnect")(href := "https://fonts.googleapis.com"))(
         link(rel := "preconnect")(href := "https://fonts.gstatic.com")(
@@ -142,3 +137,10 @@ object HtmlCompiler:
     acc = acc(fontSize := rsf.font.pointSize + "pt")
     acc = fontMap(rsf.font.face)(acc)
     acc
+
+  def justifying(t: TypedTag[String], ta: TextAlignment): TypedTag[String] =
+    ta match
+      case TextAlignment.LeftRagged    => t(textAlign := "right")
+      case TextAlignment.RightRagged   => t(textAlign := "left")
+      case TextAlignment.CentreAligned => t(textAlign := "center")
+      case TextAlignment.Justified     => t(textAlign := "justify")
