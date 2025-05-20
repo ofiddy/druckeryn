@@ -57,6 +57,7 @@ case class WithFormatting[A](
     with InlinableElements
     with HoldsOtherElements[A]:
   def subElems = is
+  override def toString(): String = super.toString()
 
 case class ListBulletpoint[A](depths: List[Int])(val innerPlate: BookPlate[A])
     extends BookElements

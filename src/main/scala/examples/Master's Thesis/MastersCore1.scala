@@ -4,6 +4,10 @@ import druckeryn.examples.mastersThesis.mastersExample.ManuscriptType
 import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
+import druckeryn.documentStructure.BookElements.WithFormatting
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.examples.mastersThesis.mastersExample.TotalElements
+import druckeryn.typesettingConstructs.InspectionElements.Track
 
 object MastersCore1:
   def Core1(using
@@ -13,6 +17,11 @@ object MastersCore1:
     import m.>
 
     def code(is: MixedInline*) = Monospace(is*)
+    def boldCode(is: Inlinable & TotalElements*) = WithFormatting[
+      TotalElements
+    ](
+      _ -> (_ printed FontWeightCommands.UnstyledMono printed FontWeightCommands.Bold)
+    )(is.toList)
 
     def P = druckeryn.examples.mastersThesis.mastersExample.P
 
@@ -41,7 +50,7 @@ object MastersCore1:
       def tA = code("A")
       def tM = code("M")
 
-      Section(mix"The Core ${code("Manuscript")}")
+      Section(mix"The Core ${b(code("Manuscript"))}")
       P {
         set"Manuscripts are implemented as extensions of the trait ${code("Manuscript[A, M <: Manuscript[A, M]]")}. "
         set"It is generic over two types: the content type ${code("A")} that signifies the possible types of objects that the manuscript can hold, "
@@ -173,5 +182,99 @@ object MastersCore1:
         set"While this addition method is a requirement, the tradeoff is the relative lack of restrictions. "
         set"Within context functions, arbitrary syntax is allowed, providing few restrictions on what functions can be defined by a user or by $Druckeryn. "
         set"The main obstacle to this is Scala's context resolution system requiring explicit types, but the helper types provided by the $Manuscript object mitigate this issue. "
+      }
+
+      Section(
+        mix"Extending ${boldCode("Manuscript")} with ${boldCode("PlainTextSource")} and ${boldCode("Book")}"
+      )
+      P {
+        set"Through union extension, $pts permits a greater number of elements than $Manuscript, and $book more than $pts in turn, although both remain union extensible themselves. "
+        set"$pts includes a ‘minimal set’ of utility objects required for styled output. "
+        set"$book extends this with a greater number of semantically meaningful objects. "
+        set"Both classes include functions and other classes to aid in setting source texts of that type to ${SmallCaps("pdf")}. "
+        set"The elements each add could have been added by an external library developer, but they are intrinsic to the objects to allow a more comprehensive initial toolkit to an author."
+      }
+      P {
+        set"All three classes have a similar self-typing type signature. "
+        set"For brevity, a construction like ${code("Book[A, B <: Book[A, B]] extending PlainTextSource[A, B]")}, will be shortened in this description to simply $book or ${code("Book[A]")}. "
+      }
+      def rsf = code("RichStringFormatting")
+      def string = code("String")
+      def fString = code("FormattedString")
+
+      // BreakElement | String | StringInspector | Track |
+      // FormattedString | StringAwaitingFormatting
+      SubSection(pts)
+      P {
+        set"$pts extends $Manuscript, union extending it with Scala's regular ${code("String")} and the following types:"
+      }
+      StartList {
+        lb {
+          set"${code("BreakElement")} : "
+          set"used to mark the end of one paragraph or semantically contiguous length of objects."
+        }
+        lb {
+          set"${code("FormattedString")} : "
+          set"a wrapper around a $string and a $rsf, used for layout. "
+          set"$rsf contains information on fonts most importantly, but also other typographic features which will be mentioned as they become important. "
+          set"Within $Druckeryn, almost every object that can be evaluated to text does so by being first evaluated to a $fString."
+        }
+        lb {
+          set"${code("StringAwaitingFormatting")} : "
+          set"a wrapper around a $string and a function $rsf ${code("=>")} $rsf. "
+          set"This allows setting a $string within its context: for instance, using the weight and size and colour of the surrounding text but applying an italic style to its font. "
+          set"For instance, a function to bold some text, using $Druckeryn’s compressed syntax, has the form ${code("""StringAwaitingFormatting("some text", _-> (_ printed Bold))""")}"
+        }
+        lb {
+          set"${code("StringInspector")} : "
+          set"this object contains a function that processes a finished document (one extending a semantic channel), and returns a string. "
+          set"This is required for document inspection more complex than simply inspecting the list of semantic elements (which any element can do at any time when being processed). "
+          set"For instance, these are used to inspect paginated documents to find the page number of a specific element, or no page number if the document is not paginated. "
+          set"That specific case is easily constructed with the ${code("PageNumberOf")} function, which provides a ${code("StringInspector")} tied to a particular object or a…"
+        }
+        lb {
+          set"${code("Track")} : "
+          set"a ‘blank’ object that never evaluates to any content on a page. "
+          set"${code("Track")}s have two purposes: they can be ‘tracked’ by a ${code("StringInspector")} without interfering with the output, "
+          set"or they can be placed between two elements to unpair their spacing, otherwise known as their ‘tracking’. "
+          set"The code to produce an unkerned ‘A"; -Track(); set"V’ pair is: "
+          set"${code("""-"A"; -Track(); -"V"""")}."
+        }
+      }
+      P {
+        set"$pts provides no helper functions. It is intended as a more practical basis for a library extender to build off of when creating their own $Manuscript types: such as the more powerful and interesting $book class. "
+      }
+
+      SubSection(book)
+      P {
+        set"$pts is union extended again by $book, with a greater number of elements all extending the trait ${code("BookElements")}. "
+        set"$book also includes many methods expanding on and working with the $Druckeryn DSL. "
+      }
+      P {
+        set"These following types make use of the distinction between content that is ${em("inlinable")} (content that does not require itself to be on its own paragraph), and content that is not. "
+        set"In $Druckeryn, inlinable elements are those that extend the ${code("InlinableElements")} trait. "
+        set"$fString and ${code("StringAwaitingFormatting")}, already met, are inlinable, and the latter can be used with the identity function to wrap a $string. "
+        set"Images and chapter or other section titles are not inlinable, and cannot be rendered alongside other text. "
+      }
+      StartList {
+        lb {
+          set"${code("SectionTitle")} : "
+          set"used to represent chapter, section, subsection, and any other partitioning titles. "
+          set"It contains an ${code("Int")} level, and inlinable content. "
+          set"Level ascends as priority descends: chapters have a level of 1, sections have a level of 2, subsections have 3…"
+        }
+        lb {
+          set"${code("ParagraphStyleSetter")} : "
+          set"changes the ${code("ParagraphStyling")} for all subsequent elements in the source text. "
+          set"This is used to enforce styling within the semantics of the text, instead of leaving it to future formatting."
+        }
+        lb {
+          set"${code("WithFormatting")} : "
+          set"similar to ${code("StringAwaitingFormatting")}, it defines a $rsf transformation. "
+          set"However it holds multiple inlinable elements, and is itself inlinable."
+        }
+      }
+      P {
+        // Talk about how they have to get the [A] lined up.
       }
     }

@@ -683,7 +683,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
           ) =>
         writeHead takingElementsFrom writeHead
           .changeFormatting(f)
-          .addWorking(a.is)(e => hboxGenerator(_, e))
+          .thenSet(a.is)(using e => hboxGenerator(_, e))
 
       case c: CitationElement =>
         val distinctCitations: List[Citation] =
