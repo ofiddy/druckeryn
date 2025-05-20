@@ -337,6 +337,138 @@ object MastersCore1:
 
       SubSection("Simply Adding Complex Contents")
       P {
-        set"Really very easy ja?"
+        set"The $book class contains a large number of helper methods, providing a shallow part of the DSL to aid in composition. "
+        set"Some of these are simply aliases that add preset elements: "
+        set"${code("NoIndent")} adds a specific ${code("ParagraphStyleSetter")}, for instance, as does ${code("JustifiedText")}. "
+        set"${code("VectorImageFromString")} parses and then adds an ${code("Image")} object, and equivalents for filepaths also exist."
+      }
+      P {
+        set"Inlinable elements have their own helpers, such as ${code("em(. . .)")} to quickly summon an ${code("Emphasis")} object. "
+        set"To facilitate nesting, most of these are not context functions, so should be added directly (${code("-em(…)")}). "
+        set"The unique formatting of $TeX and $Druckeryn is achieved in a similar way."
+      }
+      P {
+        set"Of more interest are the Plating functions, which create ${code("BookPlate")} objects or its wrappers. "
+        set"They take in a self-typed ${code("Book ?=> Book")} context function: the same type as the entire text. "
+        set"The root ${code("Plate")} function saves the $Manuscript’s current contents, executes the context function, then saves the newly-set elements into a ${code("List")} from which a ${code("BookPlate")} is generated. "
+        set"It can be thought of as including and isolating the contents of an entire other $Manuscript. "
+        set"Other Plating functions perform the same action, taking the generated BookPlate and then modifying and/or adding it to their own object. "
+        set"As ${code("BookPlate")}s are generic over the same $tA that ${code("Book[A]")} is, they are not limited to the known elements of $book. "
+      }
+      P {
+        set"Plating functions are very useful for guaranteeing properties of long-form writing. For instance: "
+      }
+      CodeBlock {
+        P { set"interiorDeathStar write {" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { set"""P {""" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { set"""-"Fear will keep the local systems in line. """" }
+            P { set"""-"Fear of this battle station!"""" }
+          }
+          P { set"}" }
+          P { set"""P {""" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { set"-ParagraphStyleSetter(_ fontChange (_ printed Bold))" }
+            P { set"""-"And what of the rebellion?"""" }
+          }
+          P { set"}" }
+          P { set"""-em("Director's Notes:")""" }
+          P { set"""StartList {""" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { set"""lb {""" }
+            Plate {
+              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              P {
+                set"""-"Ensure that ~8 actors remain: the extras should have filed out for this private meeting." """
+              }
+            }
+            P { set"""}""" }
+            P { set"""lb {""" }
+            Plate {
+              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              P {
+                set"""-"‘Fear of this battle station’ should be said with a level of ignorance: he’s placing total faith in an untested weapon, and ignoring legitimate concerns." """
+              }
+              P { set"""-"Play it like a bulldozer." """ }
+            }
+            P { set"""}""" }
+          }
+          P { set"}" }
+        }
+        P { set"}" }
+      }
+      P {
+        set"The ${code("P")} Plating function ensures that its content is properly Paragraphed, inserting a ${code("BreakElement")} if one is not specified. "
+        set"This allows the author to model their work as a series of paragraphs, rather than a linear series of text interrupted with line-break markers. "
+        set"It also isolates style changes, such as the bolding in the second paragraph. "
+        set"In this essay, all paragraphs are wrapped in ${code("P {…}")} blocks. "
+        set"This is especially convenient as, in $Druckeryn, it is frequently convenient to split the code for a single output line across multiple source lines."
+      }
+      P {
+        set"The ${code("lb")} Plate produces an isolated ${code(
+            "ListBulletpoint"
+          )}, while ${code("StartList")} is its own Plate producing a ${code("BookList")}. "
+        set"${code("lb")} is a context function that requires a type provided by ${code("StartList")}, ensuring that is is not mistakenly used outside of the proper context. "
+      }
+
+      SubSubSection("Mixing Inline Elements")
+      P {
+        set"One problem in $Druckeryn’s development was that attempting to mix functions and inlinable variables with strings gives rise to awkward syntax. "
+        set"For instance, to set “${it("italic fonts")}, ${b("bolded fonts")}, ${underlined(
+            "underlining the text"
+          )}, or doing ${it(b(underlined("any combination thereof")))}”, "
+        set"the following $Druckeryn source was needed: "
+      }
+      CodeBlock {
+        P { set"""-it("italic fonts, "); -b("bolded fonts, ")""" }
+        P { set"""-underlined("underlining the text"); -", or doing """" }
+        P { set"""-it(b(underlined("any combination thereof")))""" }
+      }
+      P {
+        set"The ‘swap’ from unstyled text to the shortest function shorthand ${code(
+            "b"
+          )} requires seven characters: ${code("…\"; -b(\"…")} (and a ${code(");")} at the end) "
+        set"This was long and difficult to quickly read, with the syntax characters being an uncomfortanly large proportion of the source code needed to produce the text. "
+        set"This combination also doesn’t play nicely with many IDEs, with them inserting linebreaks to prevent source lines becoming too long. "
+        set"This degraded the experience especially when attempting to insert small inline variables. "
+        set"Each addition of $Druckeryn required the source “${code("""…"; -Druckeryn; -"…""")}”, an unwieldy metaphor that additionally obscures from a quick glance "
+        set"how much whitespace has been left on either side of the idiom within the regularly-set text. "
+      }
+      P {
+        set"The solution was realised by considering a similar problem within Scala itself: combining Strings. "
+        set"A naïve string combination looks like “${code(""""text1 " + obj1.toString() + " " + (1 + 2).toString() + " text2"""")}”. "
+        set"However, Scala provides ${em("string interpolation")}, a special syntax for strings allowing the following, more compact rewriting: "
+        set"“${code("""s"text1 $obj1 ${1 + 2}" text2""")}”. "
+        set"Variables can be directly inlined and have their ${code("toString")} method called directly, while expressions are surrounded in braces."
+      }
+      P {
+        set"While the syntax is particular to the $string object, the functionality is not. "
+        set"The above construction is converted to a ${code("StringContext")} object, on which the method ${code("s")} is called. "
+        set"By default, these methods take $string as both input and output, but the developer can define their own string interpolation methods taking any type as input and any other as output."
+      }
+      P {
+        set"$book defines the ${code("set")} and ${code("mix")} extensions to ${code("StringContext")}. "
+        set"These methods greatly simplify and increase the legibility of source code where multiple inlinable elements are concerned. "
+        set"The above construction in $Druckeryn is rewritten as:"
+      }
+      CodeBlock {
+        P {
+          -"""set"${it("italic fonts")}, ${b("bolded fonts")}, ${underlined("underlining the text")}, or doing ${it(b(underlined("any combination thereof")))}"""""
+        }
+      }
+      P {
+        set"This keeps elements that are inline in output inline in input, and makes the relationship between them easier to see at a glance. "
+        set"The legibility benefits are very apparent when it comes to inlining simple shortcuts and variables: "
+        set"“${code("""…"; -Druckeryn; -"…""")}” simply becomes ${code("…$Druckeryn…")}. "
+      }
+      P {
+        set"The ${code("mix")} extension takes in strings, inlinable elements, or lists of inlinable elements, and flattens them into a single list of inlinable elements (converting the $string to ${code("StringAwaitingFormatting")}). "
+        set"${code("set")} calls ${code("mix")} internally, and then immediately adds the results to the $book — it is an upgrade to ${code("unary_-")} when it comes to inserting text. "
+        set"${code("mix")} is used to insert elements into other elements, such as in “${code("""Section(mix"b("Bold") and it("italic") styling")""")}”."
       }
     }
