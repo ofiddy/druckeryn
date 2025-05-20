@@ -8,6 +8,7 @@ import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.examples.mastersThesis.mastersExample.TotalElements
 import druckeryn.typesettingConstructs.InspectionElements.Track
+import java.awt.print.Book
 
 object MastersCore1:
   def Core1(using
@@ -91,7 +92,7 @@ object MastersCore1:
         set"The $Manuscript trait is minimal: it is only useful when extended through a pattern here called ${em("Union Extension")}."
       }
       P {
-        set"As $Manuscript is generic over ${code("[A, M <: Manuscript[A, M]]")}, it can be extended with the pattern ${code("class ExtendedManuscript extends Manuscript[SomeElements, ExtendManu]")}. "
+        set"As $Manuscript is generic over ${code("[A, M <: Manuscript[A, M]]")}, it can be extended with the pattern ${code("class ExtendedManuscript extends Manuscript[SomeElements, ExtendManuscript]")}. "
         set"This concrete class represents a source text where the possible elements are of type ${code("SomeElements")}. "
       }
       P {
@@ -181,6 +182,7 @@ object MastersCore1:
       P {
         set"While this addition method is a requirement, the tradeoff is the relative lack of restrictions. "
         set"Within context functions, arbitrary syntax is allowed, providing few restrictions on what functions can be defined by a user or by $Druckeryn. "
+        set"For instance, the custom ${code("P")} context function used in this document can inspect the parent $Manuscript’s contents to determine whether it should indent itself or not, through entirely standard Scala code."
         set"The main obstacle to this is Scala's context resolution system requiring explicit types, but the helper types provided by the $Manuscript object mitigate this issue. "
       }
 
@@ -261,7 +263,7 @@ object MastersCore1:
           set"${code("SectionTitle")} : "
           set"used to represent chapter, section, subsection, and any other partitioning titles. "
           set"It contains an ${code("Int")} level, and inlinable content. "
-          set"Level ascends as priority descends: chapters have a level of 1, sections have a level of 2, subsections have 3…"
+          set"Level ascends as priority descends: chapters have a level of 1, sections have a level of 2, subsections have 3, and so on."
         }
         lb {
           set"${code("ParagraphStyleSetter")} : "
@@ -273,8 +275,68 @@ object MastersCore1:
           set"similar to ${code("StringAwaitingFormatting")}, it defines a $rsf transformation. "
           set"However it holds multiple inlinable elements, and is itself inlinable."
         }
+        lb {
+          set"${code("Emphasis")} : "
+          set"as previously mentioned, different formatting is appropriate for semantically emphasising certain text, depending on the context. "
+          set"This element signifies semantically that its inlinable content is emphasised, so that a later formatting stage which is aware of the context can select an appropriate method of signifying this. "
+          set"It is emblematic of the appropriate pattern to follow when semantically signifying content that could change its appearance across different media."
+        }
+        lb {
+          set"${code("CitationElement")} : "
+          set"a wrapper around a seperately defined ${code("Citation")} type, used to cite sources inline. "
+          set"It also contains an optional annotation that is added to the text of the citation, used in this document to specify page numbers in citations."
+        }
+        lb {
+          set"${code("TableOfContents")} and ${code("Bibliography")} : "
+          set"rather than requiring a function to generate these features as a combination of other semantic elements, they are provided directly. "
+          set"As they are objects, no guarantee is provided or restriction enforced as to how they are laid out, and what chapters or citations are contained, until the setting stage."
+        }
+        lb {
+          set"${code("Image")} : "
+          set"a wrapper around a bitmap or ${SmallCaps("svg")} image, and a flag as to whether it should be rendered over or underneath other objects."
+        }
+        lb {
+          set"${code("WithBackground")} : "
+          set"similar to ${code("ParagraphStyleSetter")}, this specifies a coloured background for all subsequent elements."
+        }
       }
       P {
-        // Talk about how they have to get the [A] lined up.
+        set"The previous elements either contain only inlinable content, or are standalone, containing a fixed amount of required data (e.g. ${code("Image")}). "
+        set"The following elements all make use of ${em("Plates")}: segments of contents of a $Manuscript that are isolated within a certain object and therefore context. "
+        set"For example, a ${code("ParagraphStyleSetter")} within a Plate will only effect subsequent content within that plate. "
+      }
+      StartList {
+        lb {
+          set"${code("BookPlate")} : "
+          set"the minimal implementation of the Plate concept, containing just a ${code("List[A]")}. "
+          set"It is used internally by the other objects in this list."
+        }
+        lb {
+          set"${code("BookList")} and ${code("ListBulletpoint")} : "
+          set"a wrapper around list items, and the list items themselves. "
+          set"As with most things in $Druckeryn, it easily allows a future setting stage to ensure that the required formatting is consistently carried out (typically an alteration of the margins) while proscribing few of these changes within the semantic source."
+        }
+        P {
+          set"Not all contents in a list need be in a ${code("ListBulletpoint")}. "
+          set"This can be used to create the impression of a single bulleted item containing multiple paragraphs."
+        }
+        lb {
+          set"${code("BorderAround")} : "
+          set"used to specify an outline around content in the child Plate."
+        }
+      }
+      P {
+        set"Plates are not a tool available only to the child classes of ${code("BookElement")}. "
+        set"The ${code("Code")} class in this document used for code block examples makes use of them."
+      }
+      P {
+        set"All ${code("BookElement")}s that contain other $Manuscript elements have a generic type $tA. "
+        set"It is impossible in Scala to enfoce that a ${code("Book[A]")} contains only subelements with generic type ${code("[A | PlainTextElements | BookElements]")}, as this definition would be recursive. "
+        set"The types of contents are generated correctly when using the DSL methods provided by $book, and Scala's type system forces the developer to ensure that typechecking (using the ${code("Typeable")} context bound) is carried out."
+      }
+
+      SubSection("Simply Adding Complex Contents")
+      P {
+        set"Really very easy ja?"
       }
     }
