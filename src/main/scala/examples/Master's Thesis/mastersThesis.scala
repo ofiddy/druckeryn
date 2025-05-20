@@ -131,6 +131,7 @@ import druckeryn.examples.mastersThesis.MastersBackground.Background
 import druckeryn.examples.mastersThesis.MastersProjectPlan.ProjectPlan
 import druckeryn.examples.mastersThesis.MastersEvaluationPlan.EvaluationPlan
 import druckeryn.examples.mastersThesis.MastersCore1.Core1
+import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -150,6 +151,18 @@ object mastersExample:
     BookConcrete[MastersAddedElements]
   private[mastersThesis] type TotalElements = CombinedElements |
     MastersAddedElements
+
+  private[mastersThesis] def P(
+      init: (BookConcrete[MastersAddedElements] ?=> ?)
+  ): BookConcrete[MastersAddedElements] ?=> Unit =
+    (b: BookConcrete[MastersAddedElements]) ?=>
+      val mostRecent = b.contents.toList.lastOption
+      b.P {
+        if mostRecent.isDefined && mostRecent.get
+            .isInstanceOf[SectionTitle[?]]
+        then b.NoIndent
+        init
+      }
 
   def CodeBlock(
       init: (BookConcrete[MastersAddedElements] ?=> ?)
@@ -182,18 +195,6 @@ object mastersExample:
     val track = Track()
 
     var imgHandle: Option[Image[CombinedElements | MastersAddedElements]] = None
-
-    def P(
-        init: (BookConcrete[MastersAddedElements] ?=> ?)
-    ): BookConcrete[MastersAddedElements] ?=> Unit =
-      (b: BookConcrete[MastersAddedElements]) ?=>
-        val mostRecent = b.contents.toList.lastOption
-        manuscript.P {
-          if mostRecent.isDefined && mostRecent.get
-              .isInstanceOf[SectionTitle[?]]
-          then NoIndent
-          init
-        }
 
     val borderArgs = BorderArgs(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 2))
 
@@ -239,14 +240,14 @@ object mastersExample:
             (writeHead commitWithStyle writeHead.currentStyling) =<=
               (wh =>
                 val wh2 = wh withParagraphStyling (
-                  _ changeMarginLeftBy 12 changeMarginRightBy 12
+                  _ changeMarginLeftBy 24 changeMarginRightBy 24 withIndent noIndent withSkip 4
                 ) changeFont (_ printed FontWeightCommands.UnstyledMono) thenSet (
                   WithBackground(
                     codeColour,
-                    (1, 0, 2, 0)
+                    (1, 12, 2, 12)
                   ) +: c.subElems
                 )
-                wh2 commitWithStyle wh2.currentStyling
+                (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(18)
               )
           case _: Code[?] => writeHead
 

@@ -49,6 +49,10 @@ case class ParagraphStyling(
   infix def withMarginRight(f: Float) = copy(marginRight = f)
   infix def changeMarginRightBy(f: Float) = copy(marginRight = marginRight + f)
 
+  infix def withIndent(i: IndentationFunc) = copy(indentationScheme = i)
+
+  infix def withSkip(skip: Float) = copy(interParagraphSkip = skip)
+
   infix def withFormatting(f: RichStringFormatting => RichStringFormatting) =
     copy(formatting = f(formatting))
 
@@ -64,5 +68,8 @@ object CommonIndents:
       indentDistance: Float
   ): [A] => (n: Int, existingLine: List[HBoxElem[A]]) => List[HBoxElem[A]] =
     [A] => (n, e) => if n == 0 then Glue(indentDistance, 0, 0) +: e else e
+
+  def allIndent(indentDistance: Float): IndentationFunc = [A] =>
+    (_, e) => Glue(indentDistance, 0, 0) +: e
 
 def ParagraphDefaultStyling = ParagraphStyling()
