@@ -247,7 +247,7 @@ object mastersExample:
                     (1, 12, 2, 12)
                   ) +: c.subElems
                 )
-                (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(18)
+                (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(12)
               )
           case _: Code[?] => writeHead
 

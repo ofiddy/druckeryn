@@ -9,6 +9,28 @@ import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.examples.mastersThesis.mastersExample.TotalElements
 import druckeryn.typesettingConstructs.InspectionElements.Track
 import java.awt.print.Book
+import druckeryn.maths.SettableEquations.Equation
+import druckeryn.maths.TexPredefinedExpressions.-->
+import druckeryn.maths.TexPredefinedExpressions.over
+import druckeryn.maths.TexPredefinedSymbols.sum
+import druckeryn.maths.TexPredefinedSymbols.x
+import druckeryn.maths.TexPredefinedSymbols.Delta
+import druckeryn.maths.TexPredefinedExpressions.+
+import druckeryn.maths.TexPredefinedSymbols.unary_!
+import druckeryn.maths.given
+import druckeryn.maths.TexPredefinedExpressions.-
+import druckeryn.maths.TexPredefinedSymbols.y
+import druckeryn.maths.TexPredefinedExpressions.^
+import druckeryn.maths.TexPredefinedSymbols.k
+import druckeryn.maths.TexPredefinedExpressions.__
+import druckeryn.maths.TexPredefinedSymbols.alpha
+import druckeryn.maths.TexPredefinedExpressions.:=:
+import druckeryn.maths.TexPredefinedSymbols.n
+import druckeryn.maths.TexPredefinedSymbols.Z
+import druckeryn.maths.TexPredefinedExpressions.__^
+import druckeryn.maths.TexPredefinedExpressions./
+import druckeryn.maths.TexPredefinedSymbols.parentheses
+import druckeryn.maths.TexPredefinedSymbols.doubleLineAround
 
 object MastersCore1:
   def Core1(using
@@ -25,6 +47,11 @@ object MastersCore1:
     )(is.toList)
 
     def P = druckeryn.examples.mastersThesis.mastersExample.P
+
+    extension (sc: StringContext)
+      // def d(args: MixedInline*): List[Inlinable] = sc.mix(args*)
+      def d(args: MixedInline*): ManuscriptType ?=> ManuscriptType =
+        sc.set(args*)
 
     > {
       Chapter("Writing Content")
@@ -470,5 +497,74 @@ object MastersCore1:
         set"The ${code("mix")} extension takes in strings, inlinable elements, or lists of inlinable elements, and flattens them into a single list of inlinable elements (converting the $string to ${code("StringAwaitingFormatting")}). "
         set"${code("set")} calls ${code("mix")} internally, and then immediately adds the results to the $book — it is an upgrade to ${code("unary_-")} when it comes to inserting text. "
         set"${code("mix")} is used to insert elements into other elements, such as in “${code("""Section(mix"b("Bold") and it("italic") styling")""")}”."
+      }
+      P {
+        set"The somewhat-wordy names ${code("mix")} and ${code("set")} were used to avoid polluting the extensions of ${code("StringContext")}, as any library can theoretically extend them. "
+        set"They can be easily redefined to single-character shortcuts if the user desires. "
+        d"This document maps ${code("set")} to ${code("d")} (for $Druckeryn!):"
+      }
+      CodeBlock {
+        P {
+          d"extension (sc: StringContext) def d(args: MixedInline*): Macro = sc.set(args*)"
+        }
+      }
+
+      Section("Mathematics")
+      P {
+        d"$Druckeryn supports Mathematics typesetting using a DSL similar to ${SmallCaps("eqn")}. "
+        d"It is powerful in terms of the range of equations possible to set, implementing most of $TeX’s functionality. "
+        d"However, it is limited only to non-inlinable setting, as if the equations were independent paragraphs."
+      }
+      P {
+        d"$book does not include the provided ${code("Equation")} type as standard, due to it requiring a somewhat heavy external JVM library, KeenType, with a static interpreter instance that should be carefully threaded through code. " // TODO CITE
+        d"Union extension permits easily adding it to a $book by instantiating a ${code("BookConcrete[Equation[?]]")}. "
+      }
+      P {
+        d"KeenType can render an arbitrary $TeX equation in a $string to an ${SmallCaps("svg")} image. "
+        d"This image can then be rendered natively by $Druckeryn, which will attempt to resize it to keep the character sizes consistent. "
+        d"A default ${SmallCaps("pdf")} setter is provided to achieve this."
+      }
+      P {
+        d"$TeX equations can be provided directly, but $Druckeryn also includes an expression language and a library of symbols and operations that can be used to easily compose equations. "
+        d"These equations are added to a $Manuscript with ${code("-Equation.toEq(…)")}. "
+        d"An illustrative example is: "
+      }
+      -Equation.toEq(
+        parentheses(x + ((y ^ 2) over ((k __ alpha) + 1)))
+          /
+            doubleLineAround(
+              (sum to 3 from (n :=: 1))(
+                Z __^ (2, n)
+              )
+            )
+      )
+      P {
+        d"The equation for the left-hand side is rendered in $Druckeryn as “${code("parentheses(x + ((y ^ 2) over ((k __ alpha) + 1)))")}”. "
+        d"${code("x")}, ${code("y")}, ${code("alpha")} and other symbols are variables defined as ${code("SymbolExpressions")}, a subclass of the overall trait ${code("RegnellExpression")}. "
+        d"The operators in the equation (such as ${code("+")}, ${code("__")}, ${code("over")}) are binary operators on those ${code("RegnellExpression")}s. "
+
+      }
+      P {
+        d"A Scala Typeclass is defined on all ${code("RegnellExpression")}s, providing a ${code("toTex")} method, translating the DSL tree composed of these expressions into a single string, which KeenType can then interpret to an ${SmallCaps("svg")}. "
+        d"It defines a ${code("toTex")} method, recursively translating the equation into its $TeX equivalent. "
+        d"This Typeclass approach was chosen to easily open the door to future extensions to the system, such as in-built typesetting instead of outsourcing it to the $TeX implementation. "
+        d"It also allows new items to easily be incorporated into the system: for instance, the same Typeclass is defined on ${code("Int")}, allowing numbers to be expressed directly."
+        d"It was inspired by Professor Björn Regnell's solution in Scala to the Expression Problem, of which this problem is an instance." // TODO Cite
+      }
+      P {
+        d"The right-hand side’s source code is ${code("doubleLineAround((sum to 3 from (n :=: 1))(Z __^ (2, n)))")}. "
+        d"As Scala's syntax reserves parentheses, square brackets, and curly braces as significant syntax outside of strings, methods to use them are necessarily somewhat verbose "
+        d"(although, as with in Scala and $Druckeryn, an shorter idiom could easily be developed by an author for specific purposes). "
+        d"More succinct is the syntax for ‘big operators’, such as summation, which easily allows defining the limits and positioning therof. "
+        d"In a pinch, the user can insert $TeX directly using the ${code("ManualTexExpression")} class. "
+        d"$Druckeryn’s equation language, while not quite as powerful as $TeX, is broad, and more of its capability is presented in Appendix TODO."
+      }
+      P {
+        d"Mathematics typesetting is extremely comprehensive and necessarily complicated: its provisions in $TeX occupy a large portion of the ${TeX}Book. "
+        d"Using an external library taking advantage of this work was necessary for timely delivery. "
+        d"However, it does mean that $Druckeryn faces various limitations from the library used. "
+        d"KeenType does not offer some affordances of Plain$TeX, such as blackboard letters. "
+        d"In addition, the mathematics font used cannot be changed: as a result, the mathematics font for EB Garamond, the default font for $Druckeryn, cannot be used, resulting in a less visually cohesive document overall. "
+        d"However, it is able to represent a large variety of simple and complicated mathematical and logical expressions in a very legible syntax."
       }
     }

@@ -110,3 +110,6 @@ given [E: RegnellExp]: RegnellExp[BracketedExpression[E]] with
 case class RomanNameExpression(s: String)
 given RegnellExp[RomanNameExpression] with
   def toTex(e: RomanNameExpression): String = s"{\\rm ${e.s}}"
+
+given RegnellExp[Int] with
+  def toTex(i: Int): String = NumberExpression(i).toTex
