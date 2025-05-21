@@ -132,6 +132,7 @@ import druckeryn.examples.mastersThesis.MastersProjectPlan.ProjectPlan
 import druckeryn.examples.mastersThesis.MastersEvaluationPlan.EvaluationPlan
 import druckeryn.examples.mastersThesis.MastersCore1.Core1
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.examples.mastersThesis.MastersCore2.Core2
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -206,6 +207,7 @@ object mastersExample:
       ProjectPlan;
       EvaluationPlan;
       Core1;
+      Core2;
 
       -Bibliography()
     }
