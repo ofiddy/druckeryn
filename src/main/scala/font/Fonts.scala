@@ -81,3 +81,4 @@ object Fonts:
     infix def withSize(i: Float) = copy(pointSize = i)
     infix def changeSizeBy(i: Float) = copy(pointSize = pointSize + i)
     infix def withColour(c: Color) = copy(colour = c)
+    infix def withFace(f: Typeface) = copy(face = f)

@@ -31,6 +31,7 @@ import druckeryn.maths.TexPredefinedExpressions.__^
 import druckeryn.maths.TexPredefinedExpressions./
 import druckeryn.maths.TexPredefinedSymbols.parentheses
 import druckeryn.maths.TexPredefinedSymbols.doubleLineAround
+import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
 
 object MastersCore1:
   def Core1(using
@@ -566,5 +567,51 @@ object MastersCore1:
         d"KeenType does not offer some affordances of Plain$TeX, such as blackboard letters. "
         d"In addition, the mathematics font used cannot be changed: as a result, the mathematics font for EB Garamond, the default font for $Druckeryn, cannot be used, resulting in a less visually cohesive document overall. "
         d"However, it is able to represent a large variety of simple and complicated mathematical and logical expressions in a very legible syntax."
+      }
+
+      Section("Conclusion: Semantics and Presentation")
+      P {
+        d"This Chapter explores and demonstrates $Druckeryn’s core $Manuscript construct, and shows how union extension can be used to increase the amount of content it is capable of storing, while class extension is used to extend the DSL with even more convenience functions. "
+        d"It shows how the focus on typesetting informs the structure of a $Manuscript, such as the existence of delineated inlinable content, and Plates with isolated formatting but committed textual content."
+      }
+      P {
+        d"$Manuscript’s do not store any information about non-semantic styling. "
+        d"Contents do not store any information about how to present themselves in an ${SmallCaps("html")}, ${SmallCaps("pdf")}, or any other file-extension format. "
+        d"That claim may seem unlikely, given that the $pts class contains ${fString}s, and the $book class includes ${code("ParagraphStyleSetter")}s explicitly to manipulate future style. "
+      }
+      P {
+        d"It is entirely possible for a particular text in $Druckeryn to be completely independent of its future setting. "
+        d"$Druckeryn is not unique in this regard: a simple ${SmallCaps("txt")} file does the same, unaware of the font or styling used to represent it in the text editor. "
+        d"However, to represent more semantically complicated documents, a $Manuscript must have some awareness of the future styling. "
+        d"There is a difference between if an author wishes to emphasise a certain word, or specifically wants to print it italic. "
+        d"In this document, emphasis is used for initial appearances of terminology, as this is a semantic consideration. "
+        d"However, when talking about ${it("self-demonstrating text that is in italics")}, a specific italicisation function is used, rather than simple emphasis. "
+        d"A future typesetter could redefine emphasis to produce bolded text, for example if they were intending to produce a web page with a sans-serif font, for which bold is more appropriate for emphasis. "
+        d"It would be wholly unsuitable to set that self-demonstrating text in anything other than italics, on the other hand."
+      }
+      P {
+        d"$Druckeryn takes the position that presentation and semantics, specifically as typesetting is concerned, are not seperable domains: "
+        d"in other words, ${WithFormatting(_ -> (_ withFace galdeano_regular_face))(mix"presentation is semantics")}. "
+        d"By being able to represent various presentation concerns within a $Manuscript, this theory is adequately represented. "
+        d"The user can emphasise text, mark it as a chapter title, or set it in the font ${WithFormatting(
+            _ -> (_ withFace galdeano_regular_face)
+          )(mix"Galdeano")}. "
+        d"All of these are semantic actions, even if the latter is also a presentation action. "
+        d"The author may not need to take advantage of such actions, but $Druckeryn must present the option. "
+      }
+      P {
+        d"These presentation-semantic actions are not linked to any particular output medium. "
+        d"They use internal $rsf and ${code("ParagraphStyleSetter")} objects, which are used by output methods (explored further in the next chapter), as a somewhat-universal notion of styling. "
+      }
+      P {
+        d"$Manuscript and its extensions provide a simple syntax for permissive document creation. "
+        d"The contextual approach allows for the creation of arbitrary functions, while type and method definitions are provided for common use cases. "
+        d"${Manuscript}s are able to contain any Scala object, as long as typesetting for that object is provided for intended output media. "
+        d"The $book extension provides a variety of in-built semantic constructs to aid in easy creation of simple documents. "
+        d"A $Druckeryn-provided mathematics object even allows expressing mathematical equations as vector images. "
+      }
+      P {
+        d"A $Manuscript, once constructed, provides a list of semantically-significant objects. "
+        d"To produce a document of any kind, the $Manuscript must next be set."
       }
     }
