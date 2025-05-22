@@ -444,7 +444,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
         )) startingNewParagraphWith Nil
 
       case s: String =>
-        writeHead addingElements (s <# writeHead.currentFormatting)
+        writeHead :++ (s <# writeHead.currentFormatting)
           .setAmong[BookTypes]
 
       case t: Table[?] =>
@@ -677,7 +677,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
       case summon[Typeable[HoldsOtherElements[BookTypes]]](Emphasis(text)) =>
         writeHead takingElementsFrom writeHead
           .changeFormatting(writeHead.getEmphasisFunc)
-          .addWorking(text)(e => hboxGenerator(_, e))
+          .integrate(text)(e => hboxGenerator(_, e))
 
       case summon[Typeable[HoldsOtherElements[BookTypes]]](
             a @ WithFormatting(f)

@@ -49,7 +49,6 @@ import druckeryn.citation.Citation
 import druckeryn.citation.citationNumber
 import druckeryn.citation.unsrtnat_citationToFormattedStrings
 import druckeryn.documentStructure.RichText.StringAwaitingFormatting
-import druckeryn.documentStructure.BookElements.Emphasis
 import druckeryn.documentStructure.BookElements.TableOfContentsStyling
 import izumi.reflect.Tag
 import druckeryn.documentStructure.BookElements.ImageStyling

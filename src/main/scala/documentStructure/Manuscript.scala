@@ -82,8 +82,8 @@ object DocumentStructure:
       integrate(elems)(f)
     infix def =<=(f: W => W): W =
       this takingElementsFrom (f(this))
-    infix def =<-(f: W => W): W =
-      this takingElementsFrom (f(this.contextless))
+    // infix def =<-(f: W => W): W =
+    //   this takingElementsFrom (f(this.contextless))
 
     def contextless: W = withNewContents(Queue(), Nil)
 
