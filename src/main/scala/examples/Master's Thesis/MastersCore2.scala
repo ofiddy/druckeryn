@@ -392,7 +392,7 @@ object MastersCore2:
         d"However, the structure of union inheritance discourages such situations from occurring."
       }
       P {
-        d"$Druckeryn’s design and use case mitigate many of the problems that an inheritance-based approach could introduce, presenting a linear implementation of the Template Method pattern. "
+        d"$Druckeryn’s design and use case mitigate many of the problems that an inheritance-based approach could introduce, presenting a linear implementation of the Template Method pattern. " // TODO Gang of Four
         d"There is no perfect solution to these problems, however: the risks they pose are still present. "
         d"However, such possibilities are unlikely under $Druckeryn’s use assumptions. "
         d"The ease-of-use gained from such tradeoffs, however, make it significantly more palatable to use. "
@@ -404,6 +404,195 @@ object MastersCore2:
         d"For a DSL, sacrificing some potential predictability in unlikely cases is a very worthy tradeoff for such a boon in use. "
       }
 
-      Section("Styling a Document")
-      P { -"bingus" }
+      Section("Complete Setting Framework")
+      P {
+        d"We now have seen enough to explain a theoretical setting framework from start to finish. "
+        d"By way of example, lets consider a theoretical medium  ${code("Bulletin")} that is composed of ${fString}s in sequence within paragraph blocks. "
+        d"In the event, this is not too far from the eventual ${code("Codex")} setting theory, but that will be explored in depth next chapter. "
+        d"The best way to see how each part plays is to observe the whole process in concert, as we set a ${code("BookConcrete[Nothing]")} to this new medium. "
+      }
+      SubSection("A Typesetting Function From Nothing")
+      P {
+        d"By default a $Manuscript contains no content, so our ${code("ManuscriptToBulletin")} trait is minimal. "
+        d"It consists only of the top-level entry point function, and an abstract orchestration function:"
+      }
+      CodeBlock {
+        P {
+          d"trait ManuscriptToBulletin[A: Typeable, W <: ManuscriptContentsWriteHead[A]"
+        }
+        Plate {
+          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          P {
+            d"& QueueAndWorkingWriteHead[List[FormattedString], FormattedString, W]]"
+          }
+          P {
+            d"& ParagraphStyleWriteHead[W]]:"
+          }
+        }
+        Plate {
+          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(24)))
+          P { d"def generateFString(wh: W, a: A): FormattedString" }
+          P {
+            d"def toBulletin(wh: W): Bulletin ="
+          }
+          Plate {
+            -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(36)))
+            P { d"given (A => W => W) = e => generateFString(_, e)" }
+            P { d"val wh2 = wh thenSet wh.getContents" }
+            P {
+              d"if wh2.workingBlock is empty then wh2"
+            }
+            P { d"else wh2 :# wh.workingBlock" }
+          }
+        }
+      }
+      P {
+        d"We then extend this to the traits ${code("PlainTextToBulletin")} and ${code("BookToBulletin")} in turn. "
+        d"Each one adds a function pattern matching on the known elements $tA can comprise of. "
+        d"The simplest formatting rules emerge quickly:"
+      }
+      StartList {
+        lb {
+          d"The plain $fString is added directly: ${code("case fs: FormattedString => wh :+ fs")}"
+        }
+        lb {
+          d"$string and ${code("StringAwaitingFormatting")} must be converted to a $fString. "
+          d"$Druckeryn provides a simple extension method for that, assuming a known formatting: "
+          d"${code("case s: String => wh :+ (s <# wh.currentFormatting)")}"
+        }
+        lb {
+          d"${code("BreakElement")} ends the current block and causes the next to begin. "
+          d"It is always good to protect against adding empty blocks, as this is usually unintended. "
+          d"Let’s extend our ${code("W")} type with "
+          d"${code("def safe: W = if wh.workingBlock.isEmpty then wh else wh :# workingBlock withWorkingElements Nil")}. "
+          d"Then, we simply have "
+          d"${code("case b: BreakElement => wh.safe")}."
+        }
+      }
+      P {
+        d"${code("Book")} elements are more complex: we will need to assume ${code("given tt: Typeable[HoldsOtherElements[A]]")} has been imported. "
+        d"To illustrate other common approaches:"
+      }
+      StartList {
+        lb {
+          d"${code("WithFormatting")} makes use of the ${code("=<=")} operator: "
+          d"${code("case tt(wf: WithFormatting[A]) => wh =<= (_ changeFormatting wf.f thenSet tt.subElems)")}"
+        }
+        lb {
+          d"${code("BookPlate")} is very similar, despite potentially containing non-inlinable elements. "
+          d"In fact, it is easier, proscribing no change in styling: "
+          d"${code("case tt(bp: BookPlate[A]) => wh =<= (_ thenSet tt.subElems)")}"
+        }
+        lb {
+          d"${code("CitationElement")} setting has multiple accepted outputs in academia. "
+          d"For now, it will have only a number displayed, corresponding to order of appearance. "
+          d"Remember that inlinable elements can contain citations, so we must use the expanded list. "
+          d"${code("case c: CitationElement => val num = wh.getExpandContents.collect { case c: CitationElement => c }).distinct.indexOf(c); ")}"
+          d"${code("wh +: num.toString <# wh.getCurrentFormatting")}"
+        }
+        lb {
+          d"${code("SectionTitle")}s of all levels will get treated equally for now: they will be printed bold relative to the rest of the text. "
+          d"Since ${code("Font")} is the most frequently modified of all formatting options, $Druckeryn provides methods for modifying it easily. "
+          d"${code("case tt(s: SectionTitle[A]) => wh =<= (_ changeFormatting (_ -> printed Bold) thenSet s.subElems)")}"
+        }
+      }
+      P {
+        d"And so forth. "
+        d"It is important to be reminded that ${code("thenSet")} is using the still-abstract top level function as a given argument. "
+      }
+      P {
+        d"Once we have a class that will set a union extension from ${code("BookConcrete[A]")}, we must reify it to be capable of setting ${code("BookConcrete[Nothing]")} directly. "
+        d"To this end, we can implement a class ${code("ConcreteBookToBulletin extends BookToBulletin[Nothing, BookToCodexWriteHead]")}. "
+        d"${code("BookToCodexWriteHead")} is an existing writehead capable of setting significantly more complicated layout: it will suffice for our purposes (and save us implementing a writehead for this example). "
+        d"${code("ConcreteBookToBulletin")} has no more elements than ${code("BookToBulletin[A, ?]")} can already set, and so we simply make our orchestration function ${code("generateFString(wh, e) = bookElementsSetter(wh, e)")}. "
+      }
+      P {
+        d"Now, given a ${code("Book")} called ${code("text")}, we can call ${code("BookToCodexWriteHead(text)")} to obtain our writehead. "
+        d"From there, call ${code("ConcreteBookToBulletin().toBulletin(writehead)")}, and a fully set text is obtained."
+      }
+      SubSection("Custom Styling")
+      P {
+        d"\"All section titles should only be marked by bolding text\" may sound good in the moment, but practically ${code("SectionTitle")}s of different levels should be visually differentiated from each other. "
+        d"Now, chapters and only chapters should be coloured blue, in addition to the previous styling."
+        d"All that requires modifying is the method ${code("generateFString")}, our top-level function. "
+        d"Now it must pattern match on ${code("e")}, with the custom styling applying in certain cases:"
+      }
+      CodeBlock {
+        P { d"override def generateFString(wh, e) = e match" }
+        Plate {
+          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          P { d"case s @ SectionStyling(level) if level == CHAPTER_LEVEL =>" }
+          Plate {
+            -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(24)))
+            P {
+              d"wh =<= (_.withFormatting(_ -> withColour Color(0, 0, 255)"
+            }
+            P {
+              d".integrate(s)(e => bookElementsSetter(_, e)))"
+            }
+          }
+          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          P { d"case _ => bookElementsSetter(wh, e)" }
+        }
+      }
+      P {
+        d"In this limited case, I opted for the more verbose ${code("integrate")} syntax, feeling it unnecessary to set up a given instance for a single rule. "
+        d"More comprehensive functions would feel the benefit of ${code("thenSet")}, however."
+      }
+      SubSubSection("Style Levers")
+      P {
+        d"Such an approach is sufficient, but not quite the whole picture. "
+        d"This will become clearer with the ${code("Codex")} example next chapter. "
+      }
+      P {
+        d"In reality, there are a few common parameters for each semantic object that are far more likely to be changed than others. "
+        d"Font, spacing, and indentation are all usually in this category. "
+        d"It is ergonomic to provide an easier method of changing these parameters than rewriting a setting rule from base principles. "
+        d"It is far more advisable to use a writehead with an object inside it that carries around styling information: "
+        d"the original styling rule uses this data in its styling. "
+        d"When overriding styling rules, instead of creating a new object capable of being added with ${code(":+")} or ${code(":#")} directly, an author can then simply change the styling and then hand off to the pre-provided styling functions, usually using the ${code("=<=")} drill operator. "
+        d"${code("CodexStyleWriteHead")} does exactly this, extending ${code("ParagraphStyleWriteHead")}: it will become very familiar by the end of the next chapter."
+      }
+      SubSubSection("Precision Changes")
+      P {
+        d"It is common to want to style a single element, or a small set of elements, differently from others. "
+        d"There are several ways to achieve this in $Druckeryn. "
+        d"The most heavyweight, and generally least recommended, is to wrap that object in a new type introduced to the $Manuscript. "
+      }
+      P {
+        d"The best pattern for setting a single element uniquely is to check (referential) equality to a certain variable in the pattern match: "
+        d"${code("case e if e eq differentELem => …")} "
+        d"$Druckeryn ensures ${code("unary_-")} returns the object added directly to facilitate this. "
+        d"Sadly, due to scoping, ${code("val differentElem = -Something()")} does not work within a context function. "
+        d"The variable can be declared outside, and then added to the $Manuscript ${code("-differentElem")} if desired. "
+        d"Alternatively, mutable variables or ${code("druckeryn.util")}’s ${code("SettableOnce")} can be used as well."
+      }
+      P {
+        d"To change a set of elements in the same way, the same principle can be used. "
+        d"An ${code("Iterable")} is created, and membership of it detected in the pattern match. "
+        d"Mutable data structures present the most convenient syntax for doing this: ${code("mySet += -Something()")}. "
+      }
+
+      SubSection("New Types")
+      P {
+        d"Suppose the ${code("Bulletin")} library has updated, allowing us to represent the ${code("Equation[?]")} type directly. "
+        d"Recall that, while provided by $Druckeryn, ${code("Equation[?]")} is not directly implemented in any of the provided $Manuscript extensions. "
+        d"While styling functions are pre-provided for $pdf and $html, we are on our own for the ${code("Bulletin")} class, imaginary as it is. "
+        d"Fortunately, addition is easy, requiring two changes:"
+      }
+      StartList {
+        lb {
+          d"${code("ConcreteBookToBulletin")} now extends ${code("BookToBulletin[Equation[?]]")}. "
+          d"As we no longer match exactly the elements a ${code("Book")} can natively handle, we are forced to extend our top-level setting function."
+        }
+        lb {
+          d"We add a case to ${code("generateFString")}. "
+          d"As ${code("Equation[?]")} can be represented directly, we must only add it with ${code(":#")}, giving us: "
+          d"${code("case e: Equation[?] => wh.safe :# e")}"
+        }
+      }
+      P {
+        d"And from nothing we have made a setting function for a variety of data types, overridden its behaviour in particular cases, and added entirely new types too."
+      }
+
     }

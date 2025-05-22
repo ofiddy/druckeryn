@@ -78,8 +78,12 @@ object DocumentStructure:
       elems.foldLeft(withNewContents(finishedBlocks, Nil))((wh, e) => f(e)(wh))
     infix def integrate[A](elems: Iterable[A])(f: A => W => W): W =
       elems.foldLeft(this)((wh, e) => f(e)(wh))
+    infix def integrate[A](elem: A)(f: A => W => W): W =
+      integrate(List(elem))(f)
     infix def thenSet[A](elems: Iterable[A])(using f: A => W => W): W =
       integrate(elems)(f)
+    infix def thenSet[A](elem: A)(using f: A => W => W): W =
+      integrate(elem)(f)
     infix def =<=(f: W => W): W =
       this takingElementsFrom (f(this))
     // infix def =<-(f: W => W): W =
