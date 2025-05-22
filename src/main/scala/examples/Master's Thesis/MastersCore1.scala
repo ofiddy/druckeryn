@@ -285,6 +285,7 @@ object MastersCore1:
         set"In $Druckeryn, inlinable elements are those that extend the ${code("InlinableElements")} trait. "
         set"$fString and ${code("StringAwaitingFormatting")}, already met, are inlinable, and the latter can be used with the identity function to wrap a $string. "
         set"Images and chapter or other section titles are not inlinable, and cannot be rendered alongside other text. "
+        d"Any element that can hold other elements, inlinable or otherwise, implements the ${code("HoldsOtherElements")} trait."
       }
       StartList {
         lb {
@@ -371,7 +372,7 @@ object MastersCore1:
         set"${code("VectorImageFromString")} parses and then adds an ${code("Image")} object, and equivalents for filepaths also exist."
       }
       P {
-        set"Inlinable elements have their own helpers, such as ${code("em(. . .)")} to quickly summon an ${code("Emphasis")} object. "
+        set"Inlinable elements have their own helpers, such as ${code("em(. . .)")} to quickly create an ${code("Emphasis")} object. "
         set"To facilitate nesting, most of these are not context functions, so should be added directly (${code("-em(…)")}). "
         set"The unique formatting of $TeX and $Druckeryn is achieved in a similar way."
       }

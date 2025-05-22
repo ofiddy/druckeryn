@@ -278,12 +278,132 @@ object MastersCore2:
       }
       P { d"$typeable is the solution — or at least most of it." }
 
-      SubSection("Custome Typeability")
+      SubSection("Custom Typeability")
       P {
         d"$Druckeryn makes heavy use of union types through union extension, and intersection types infrequently in addition to this. "
         d"Scala’s $typeable system relies on synthesising $typeable instances from concrete types. "
         d"However, it is unable to synthesise these instances for a union type when one or more of these types is generic. "
         d"Despite a context bound ${code("[A: Typeable]")}, Scala will not synthesise a ${code("Typeable[A | String]")}, or a ${code("Typeable[A & String]")}. "
       }
-      P {}
+      P {
+        d"This presents a problem when extending $Manuscript. "
+        d"${code("class [A: Typeable] PlainTextSource[A] extends Manuscript[A | Elements]")} will fail, because even though $tA and ${code("Elements")} are typeable in isolation, $Manuscript expects a single type ${code("[A | Elements]")}. "
+      }
+      P {
+        d"To resolve this, the ${code("druckeryn.util")} package provides some extension classes to aid in constructing a $typeable algebra: "
+        d"${code("UnionTypeable[A, B] extends Typeable[A | B]")} and ${code("IntersectTypeable[A, B] extends Typeable[A & B]")}. "
+        d"Each implements an ${code("unapply")} method defining their respective notions of typeability. "
+      }
+      P {
+        d"Using these given tools, where ${code("Typeable[A | B]")} cannot be synthesised, the programmer can manually supply ${code("given Typeable[A | B] = UnionTypeable[A, B]")}. "
+        d"Using ${code("using")}, this same technique can be used for extending classes. "
+        d"The ${code("UnionTypeable")} extension in particular is very helpful, due to the extreme prevalence of union extension through $Druckeryn. "
+        d"If $tA or ${code("B")} is ${code("Nothing")}, the same package also supplies a simple ${code("Typeable[Nothing]")}, which fails to type any objects, which Scala will not automatically provide. "
+        d"While it is unideal that this specification must be done manually, $Druckeryn provides tools to make it as light as possible."
+      }
+      P {
+        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable, similar in pattern to the ${code("IterableTypeable")} pattern explored in TODO. "
+        d"In practice, because every such element also implements the ${code("HoldsOtherElements[A]")} trait, it is sufficient to supply ${code("Typeable[HoldsOtherElements[A]]")}, and then apply this. "
+        d"This is implemented by $Druckeryn."
+      }
+
+      SubSection("Applying Typeability")
+      P {
+        d"Scala’s pattern matching has a curious relationship with developer-supplied $typeable instances. "
+        d"We’ll treat the downsides first. "
+      }
+      P {
+        d"When pattern matching, Scala will attempt to synthesise a $typeable instance: "
+        d"if this step fails, it will not attempt to apply any user-supplied instances, and instead will mark the match as a victim of type erasure. "
+        d"As $typeable defines an ${code("unapply")} method, meaning it can be used in a pattern match directly, the syntax to use circumvent this is familiar:"
+      }
+      CodeBlock {
+        P { d"given aligned: Typeable[HoldsOtherElements[A]] = . . ." }
+        P { d"match aligned(SectionTitle(l)) => (writeHead . . . )" }
+        P { d"match _: SectionTitle[?] => writeHead" }
+      }
+      P {
+        d"Alternatively, the user can perform the ${code("aligned")} check after within a single match on ${code("SectionTitle[?]")}. "
+      }
+      P {
+        d"Fortunately, while Scala will not summon user-supplied instances itself, it will still consider them when it comes to exhaustivity checking. "
+        d"If only the ${code("match aligned(. . . ")} case above were supplied, the compiler would produce a well-heeded warning. "
+        d"$Druckeryn ensures the type safety of the supplied elements as Scala forces the developer to explicitly guard against the possibility of type mismatch. "
+        d"In almost all cases, the response to this will be to simply return the input writehead, perhaps also registering an error. "
+        d"It is recommended to either perform the manual type check within a greater pattern match, or to supply the wildcard case immediately after the type-checked case, as a matter of future maintainability. "
+      }
+
+      Section("Setting Classes")
+      P {
+        d"One piece of the puzzle remains as to how $Druckeryn provides its default typesetting to a user. "
+        d"How is one to access these functions? "
+        d"Interfacing with this functionality is necessary, after all, for an author to exercise any significant self-determination over their styling, or to style specific elements or author-introduced types. "
+      }
+      P {
+        d"Two assumptions about typical use are made. "
+        d"The first is that extension of setting functions is more likely to be broad than deep. "
+        d"A typical user may wish to override the setting of every possible element a ${code("Book")} can provide, but $Druckeryn assumes that this produced override is unlikely to then be used again. "
+        d"It is much more unlikely for those possible re-uses to themselves be re-used. "
+        d"A single layer of extension is considered likely, while a second or third is very unlikely. "
+        d"The second is that most users will wish to override only the top-most orchestration of typesetting. "
+        d"An author interacts with this to override pre-supplied setting functions with their own styling and to add entirely fresh settings. "
+        d"These assumptions combined with a prioritisation of ease-of-use and simple syntax over a purity of approach."
+      }
+      P {
+        d"$Druckeryn’s typesetting methods are methods of a class, extended by a user to provide their own behaviour, eschewing a purely functional approach. "
+        d"These setting classes are union extended in parallel with the $Manuscript classes they are intended to set. "
+        d"In the case of ${code("Codex")} setting, the trait ${code("ManuscriptToCodex")} orchestrates setting a writehead to a ${code("Codex")}, and abstractly defines an ${code("hboxGenerator")} top-level function. "
+        d"It is extended by the trait ${code("PlainTextSourceToCodex")}, which implements a method ${code("plainTextSourceGenerator")} capable of setting the elements that $Manuscript is union extended with. "
+        d"The trait ${code("BookToCodex")} does the same. "
+      }
+      P {
+        d"All of these traits leave the top-level function unimplemented. "
+        d"It is here that an author can implement their own styling methods when specifying a concrete instance of these traits. "
+        d"The trait structure means that that $Manuscript-specific setters can easily access the top-level orchestrator to set their sub-elements. "
+        d"In addition, for ${code("BookConcrete[Nothing]")} instances (and other concrete classes based off of ${Manuscript}s), concrete ${code("BookToCodex")} instances are supplied. "
+        d"$Druckeryn’s supplied instances simply specify the top-level orchestrator as the function they introduce for setting their new elements. "
+        d"Attempting to set a ${code("BookManuscript[Something]")} will necessitate an author creating their own class to handle the additional elements. "
+      }
+      P {
+        d"The clear alternative to this approach, and in fact the approach used in $Druckeryn during much of its development, is to achieve the same thing with pure function composition. "
+        d"There were several reasons for the change in tack that justify a less pure approach. "
+        d"The ability to override ‘earlier’ setting functions in the extended chain without needing to thread that change through a composed list of functions manually is nice power to have, but the reasons are not functional. "
+        d"Instead, the reasons are primarily around legibility and author ease-of-use in the case where extensions are required. "
+      }
+      P {
+        d"In a function composition approach, the author needs to define a function for top-level orchestration, and then call or define a function to begin the entire setting process. "
+        d"This function may require finding the correct constructor for the needed writehead, or if a new function is created by $Druckeryn for each new level of necessity and extension, ensuring the correct function is used. "
+        d"The possibility of mismatch is small, but present. "
+        d"In addition, these functions frequently have unwieldy type signatures, as the single writehead they use is frequently the intersection of many ${code("WriteHead")} types. "
+      }
+      P {
+        d"In a trait extension approach, the risk of a mismatch is minimised further: if extending ${code("BookToCodex")}, the author can be assured that they can use that trait’s writehead constructor and that trait’s ${code("Codex")} setting function unimpeded. "
+        d"The unwieldy signatures are also reduced: they are present once, at the class’s definition, and then can freely be referred to by alias in the body of a class, for example within helper functions. "
+        d"While irrelevant to the proper compiled functionality of $Druckeryn, this decision makes it significantly easier to safely and quickly develop and extend styling of new and existing objects."
+      }
+      P {
+        d"A frequent concern and pressing issue in any inheritance-dependent approach is that deep inheritance can confuse behaviour, or that multiple inheritance can cause ambiguity in operation. "
+        d"Our assumptions come into play to assauge fears in this case, however. "
+        d"Extensions to traits that only define new methods and functionality and that do not touch old functionality are safe: this classifies the majority of conceivable desired extensions. "
+        d"The top-level setting method, the most important element of orchestration is untouched by the traits, not out of principle, but out of necessity, as the traits are generic over content types and cannot account for all possible input types. "
+        d"Deep inheritance chains stemming from a concrete class that does implement this would threaten this predicate, but as $Druckeryn assumes that such behaviour is unlikely: the author is more likely to extend an abstract trait than a deeply-extended extant concrete class. "
+        d"Similarly, multiple inheritance is another extremely unlikely case. "
+        d"It is dangerous if two inherited setting traits converge, both of which define a function with the same name or attempt to set the same type of element. "
+        d"However, the structure of union inheritance discourages such situations from occurring."
+      }
+      P {
+        d"$Druckeryn’s design and use case mitigate many of the problems that an inheritance-based approach could introduce, presenting a linear implementation of the Template Method pattern. "
+        d"There is no perfect solution to these problems, however: the risks they pose are still present. "
+        d"However, such possibilities are unlikely under $Druckeryn’s use assumptions. "
+        d"The ease-of-use gained from such tradeoffs, however, make it significantly more palatable to use. "
+      }
+      P {
+        d"Anecdotally, in the creation of this and other example documents, specifiying styling overrides was a dreaded step in the composition process, frequently requiring copying type signatures from pre-existing areas of $Druckeryn’s code. "
+        d"The pattern was used first for ${html} setting, and I found the benefits of such an approach to be sufficient that it was worth converting the entire  ${code("Codex")} setting process, already implemented, to this new pattern. "
+        d"It became much faster and easier to specify small styling tweaks, or add custom elements to projects from scratch. "
+        d"For a DSL, sacrificing some potential predictability in unlikely cases is a very worthy tradeoff for such a boon in use. "
+      }
+
+      Section("Styling a Document")
+      P { -"bingus" }
     }
