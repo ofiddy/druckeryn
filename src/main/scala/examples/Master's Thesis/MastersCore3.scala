@@ -143,7 +143,7 @@ object MastersCore3:
       SubSection("Modified Knuth-Liang")
       P {
         d"The template for the line breaking algorithm is that of the Knuth-Liang algorithm as described in the paper TODO. "
-        d"There are some modifications made to it as presented, to improve simplicity. "
+        d"In addition to implementation details, there are some design modifications made to it as presented, to improve simplicity. "
       }
       P {
         d"The first is the removal of the four different “classes” of line break. "
@@ -188,5 +188,50 @@ object MastersCore3:
         d"${code("GuaranteedVerticalSpaceAbove(f)")} creates a $glu with ideal space and shrinkability of ${code("f")}. "
         d"When set, it adds sufficient spacing to ensure that ${code("f")} points of spacing exist after the most recent non-space element. "
         d"It is usually preferable to use ${code("GuaranteedVerticalSpaceAbove")}, as it allows setting of elements independent of knowledge of the previous spacing."
+      }
+
+      def kw = code("KeepWith")
+
+      SubSection("Keeping Adjacent Elements Together")
+      P {
+        d"It is highly desirable to keep certain combinations of elements visually together. "
+        d"Section titles should be on the same page and/or section as the text immediately following it. "
+        d"In the chapter headings in this document, the ${b("Chapter Some")} part should not be allowed to be on a different section to the ${b("Important Title")} part."
+      }
+      P {
+        d"$Druckeryn’s mechanism for this in its simplified vertical layout system is the $kw object. "
+        d"It is a ${code("VBoxElem")} and is in the finished blocks list alongside $para and $glu. "
+        d"When a ${para} is set, if the next non-$glu element is a $kw, then the remaining list of elements to be set is truncated to be only the ‘chain’ formed by alternating $para-$kw pairs (to a confifgurable maximum distance). "
+        d"An experimental setting is proposed of that chain of elements: if they all fit in the same section on a page, it is adopted and typesetting proceeds as usual. "
+        d"If they are not all on the same section, it means that an illegal break has occurred, which $Druckeryn will attempt to recitify. "
+      }
+      P {
+        d"Due to the complexity of page layout possible, $Druckeryn’s approach assumes that all possible page sections are roughly capable of receiving the same amount of content: there are no sections that are only a fraction of the size of other sections on the page. "
+        d"With that assumed, $Druckeryn inserts a section-breaking infinitely large space immediately after the most recently set concrete element, and then resets the entire $kw-chain, but this time ignoring the $kw’s promise. "
+        d"The assumption is effectively “if the chain of elements cannot fit on a single section even if we start from the top of the next section, it won’t be able to fit anywhere”: in the latter case, $Druckeryn alerts the user but proceeds and outputs a document regardless."
+      }
+      P {
+        d"If this assumption does not hold (if page sections are frequently very small, or $kw-chains very long) then $Druckeryn will not be able to produce a satisfactory setting. "
+        d"Heuristically, this is acceptable: such case are unlikely edge cases, and in many of those cases no valid setting could possibly be found. "
+        d"No typesetting system can keep a section title on the same page as its following content if the page is only as tall as the section title is. "
+        d"For typical uses (with page sections much larger than the content, and $kw-chains with a typical length of 2), $Druckeryn’s approach is more than sufficient. "
+        d"An author wishing to keep two elements together in a custom styling function can do so simply with “${code("writehead :# KeepWith()")}”."
+      }
+      P {
+        d"${kw}s work best with content that can reasonably fit on a single line. "
+        d"A $kw between a section title and a paragraph will attempt to keep the title and the entire paragraph together, not just the first one or two lines. "
+        d"While this can present issues, especially with an author that tends towards long paragraphs, in the typical case this issue does not typically manifest: "
+        d"The likelihood of a page break causing a $kw to be activated is typically low."
+      }
+
+      SubSection("Final Output")
+      P {
+        d"The product of this process is a $codex object, which implements ${code("Paginated")}. "
+        d"As a result, it can provide a page-split list of ${code("PositionedHBox")}es. "
+        d"While final methods summon this list, the one intended for final display is ${code("getFinalDisplayContents")}, as it can provide additional features such as background images or page numbers. "
+      }
+      P {
+        d"A ${code("PositionedHBox")} is a wrapper around a $chb that also stores a 2D coordinate and an intended width. "
+        d"With this knowledge, an output function (such as $Druckeryn’s ${code("paginatedToPdf")}) can appropriately scale the sizes of $glu elements."
       }
     }
