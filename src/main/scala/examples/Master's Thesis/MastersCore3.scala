@@ -157,8 +157,36 @@ object MastersCore3:
         d"The second is the modification to indentation and justification. "
         d"Originally, the algorithm was developed for justified text layout, with words on all but the last line stretching from margin to margin. "
         d"Other text settings could still be achieved automatically by substituting interword spaces for combinations of glues and penalties, each combination coded to a specific layout. "
-        d""
+        d"$Druckeryn’s approach is simpler but sufficient. "
+        d"It sets all text as if it was to be fully justified, and then applies an infinitely-stretching glue to the beginning or ending or both of a line, based on the actual desired justification (respectively left-ragged, right-ragged, or centred). "
+        d"This means line breaks will not differ between justifications, only their presentation in later stages. "
+        d"In practice, the visual quality of such breaking schemes is largely unaffected. "
       }
 
       SubSection("Modified Vertical Layout")
+      P {
+        d"The same approach as for horizontal breaking can also be used for vertical layout. "
+        d"For pages however, even in $TeX’s gold standard, it is sufficient to simply add vertical content to the page and begin a new page if a given element cannot fit. "
+        d"As a result, $Druckeryn implements no particular vertical layout mechanism within pages, and adopts a similar approach with regards to pages. "
+        d"The simpler algorithm allows for more complicated, and effectively arbitrary, page layouts to be implemented with much greater simplicity."
+      }
+      P {
+        d"Vertical spacing in $Druckeryn is always absolute. "
+        d"In $TeX and $LaTeX, it stretches and shrinks similarly to horizontal glue, attempting to put the bottom of the final element on each similar page at the same height, and changing the spacing between paragraphs. "
+        d"It is debatable whether this provides visual benefit or degradation: $Druckeryn by default decides against this. "
+        d"Through the general extensibility of $Druckeryn, it is very possible to add this behaviour manually. "
+      }
+      P {
+        d"While absolute in the final $codex, when designing or overriding a setting function there are various vertical spacing controls an author can specify. "
+        d"$glu with no stretchability or shrinkability is absolutely sized. "
+        d"Vertical $glu with ${it("n")} points of shrinkability and an ideal size ${it("k")} will consider the spacing already present after the most recent element, adds spacing so that there are ${it("n")} points of space above the element, and then absolutely setting ${it("k - n")} points of spacing again. "
+        d"On the other hand, if stretchability is defined, then that space will always be added, even in the event that adding space will cause a section or page break. "
+      }
+      P {
+        d"Two idioms are provided for the two most common types of vertical spacing. "
+        d"${code("VerticalSpace(f)")} creates a $glu with absolute space of ${code("f")}. "
+        d"${code("GuaranteedVerticalSpaceAbove(f)")} creates a $glu with ideal space and shrinkability of ${code("f")}. "
+        d"When set, it adds sufficient spacing to ensure that ${code("f")} points of spacing exist after the most recent non-space element. "
+        d"It is usually preferable to use ${code("GuaranteedVerticalSpaceAbove")}, as it allows setting of elements independent of knowledge of the previous spacing."
+      }
     }
