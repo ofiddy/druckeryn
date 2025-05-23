@@ -1,0 +1,164 @@
+package druckeryn.examples.mastersThesis
+
+import druckeryn.examples.mastersThesis.mastersExample.ManuscriptType
+import druckeryn.examples.mastersThesis.mastersExample.TotalElements
+import druckeryn.documentStructure.BookElements.WithFormatting
+import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
+import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
+import druckeryn.typesettingConstructs.CommonIndents.allIndent
+
+object MastersCore3:
+  def Core3(using m: ManuscriptType): ManuscriptType =
+    import m.*
+    import m.>
+
+    def code(is: MixedInline*) = Monospace(is*)
+    def boldCode(is: Inlinable & TotalElements*) = WithFormatting[
+      TotalElements
+    ](
+      _ -> (_ printed FontWeightCommands.UnstyledMono printed FontWeightCommands.Bold)
+    )(is.toList)
+
+    def P = druckeryn.examples.mastersThesis.mastersExample.P
+
+    extension (sc: StringContext)
+      // def d(args: MixedInline*): List[Inlinable] = sc.mix(args*)
+      def d(args: MixedInline*): ManuscriptType ?=> ManuscriptType =
+        sc.set(args*)
+
+    def pdf = SmallCaps("pdf")
+    def html = SmallCaps("html")
+    def Manuscript = code("Manuscript")
+    def pts = code("PlainTextSource")
+
+    def fString = code("FormattedString")
+
+    def tA = code("A")
+
+    def phb = code("PrimitiveHBox")
+    def hb = code("HBox")
+    def chb = code("ContainerHBox")
+    def pen = code("Penalty")
+    def glu = code("Glue")
+
+    def font = code("Font")
+    def codex = code("Codex")
+
+    def para = code("Paragraph")
+
+    > {
+      Chapter(mix"$pdf and Print Setting")
+      P {
+        d"$Druckeryn adapts and implements the three Knuth-Liang-Plass typesetting algorithms, both natively and through external libraries. "
+        d"Through the DSL, a ${code("Paginated[A]")} set object can be produced as a $pdf file. "
+        d"The provided ${code("Paginated")} object is the $codex, and $Druckeryn also provides a complete setting function from ${code("Book")} to $codex."
+        d"This section will explore the algorithms and design choices behind the latter two typesetting stages for this medium: setting a document to be a $codex, and outputting that as a file."
+      }
+
+      Section("Arrangeable Elements")
+      P {
+        d"Every element in a $Manuscript is converted to a series of ${code("HBoxElem")}s, which are either: "
+      }
+      StartList {
+        lb {
+          d"${code("PrimitiveHBox[A]")}, representing a visibile object, such as a glyph or image. "
+          d"These store a height, width, and depth beneath the text baseline. "
+          d"They also store their $tA contents."
+        }
+        lb {
+          d"${code("Glue")}, representing a space. "
+          d"It stores an ideal size, as well as its relative shrinkability and stretchability compared to other elements. "
+          d"$glu also carries with it an optional ${code("ParagraphStyling")}, although this will not be relevant until TODO"
+        }
+        lb {
+          d"$pen, a non-space breakpoint. "
+          d"It stores a demerit value used in the line-breaking algorithm (where a great positive number discourages a break and a greatly negative number guarantees one), "
+          d"an adjacency flag, and optionally a $phb. "
+          d"If the $phb is set, then if this $pen is chosen as a breakpoint, it is replaced with the contents $phb. "
+          d"${pen}s that represent possible hyphenation points, for example, have their $phb set to be a hyphen in the most recent font."
+        }
+        lb {
+          d"$chb, a wrapper around a ${code("List")} of $hb elements. "
+          d"They determine their width and height dependent on their contents."
+        }
+      }
+      P {
+        d"The majority of elements are represented as ${fString}s, which are then recursively set as explored in the above chapter. "
+        d"A $fString can be converted to a $chb using the ${code("formattedStringToHBoxes")} function, or alternatively using its own method ${code(".setAmong[A]")}."
+      }
+      P {
+        d"The $fString to $hb conversion process is simple. "
+        d"Words are split on whitespace, with $glu interspersed between them: the $glu’s parameters are determined by the $font, using both its own size and the previous character of the last word. "
+        d"Words ending in a period warrant a different interword space after them than words ending with an alphanumeric character. "
+        d"OpenPDF’s own hyphenation library (following the Knuth-Plass algorithm) is then used on each word to determine hyphenation points. "
+        d"At each such point, a standard $pen is inserted, with its $phb set to the current $font’s hyphen. "
+        d"Each word is also broken on other characters, such as pre-existing hyphens or strokes. "
+        d"Penalties with no $phb, and by default a lower demerit, are inserted here."
+      }
+      P {
+        d"${code("BookToCodex")} setting uses an extension of ${code("QueueAndWorkingWriteHead")}, called ${code("ElementSetterWriteHead")}, with a working set type of ${code("List[HBoxElems[A]]")}. "
+        d"The type (of the visible contents) of its finishd block set is ${code("Queue[Paragraph[A]]")}: ${code(
+            "Paragraph"
+          )} bundles a $chb with a ${code("ParagraphStyle")}."
+        d"The equivalent of the ${code("safe")} method defined in the ${code("Bulletin")} example, the method to safely add the working set to a single ${code("Paragraph")} and add that to the finished block set, is ${code("commitWithStyle")}. "
+        d"In Scala’s infix style, and with some extension methods, this function is essentially:"
+      }
+      CodeBlock {
+        P {
+          d"infix def commitWithStyle(style: ParagraphStyling) = withNewContents("
+        }
+        Plate {
+          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          P {
+            d"setContents addingParagraph unfinishedParagraph"
+          }
+          P {
+            d"withSpaceAfter VerticalSpaceStyle(style.interParagraphSkip),"
+          }
+          P {
+            d"Nil)"
+          }
+        }
+      }
+      P {
+        d"A working list cannot be added to a $para immediately: it must first have a ${em("finishing glue")} and then a ${code("finishing penalty")} added, to force a line break and infinitely growing line at the end of the paragraph."
+      }
+      P {
+        d"In reality, not just ${para}s are stored in the finished block list: it can also contain $glu, representing vertical space requirements. "
+        d"Both of these types extend the trait ${code("VBoxElem")}, along with ${code("KeepWith")}s, explored later."
+      }
+      P {
+        d"A single $para stores a stream of unbroken text, containing only potential breakpoints. "
+        d"It is broken into lines using a modified Knuth-Liang algorithm in the function ${code("breakIntoLines")}. "
+        d"This takes various parameters into account, such as a function to propose line widths (determined from the known page template, discussed in TODO). "
+        d"Once broken into lines, those lines are added to a page, along with the vertical space."
+      }
+      P {
+        d"Several iterations of this algorithm may be run, to enforce requirements to keep certain objects with each other, or to prevent widows and orphans. "
+        d"Once a complete $codex has been generated, the process is run once more so that ${code("StringInspector")}s can fill in their contents, searching the proposed setting for page numbers. "
+        d"The algorithm repeats until the setting converges, or an attempt limit has been reached."
+      }
+
+      SubSection("Modified Knuth-Liang")
+      P {
+        d"The template for the line breaking algorithm is that of the Knuth-Liang algorithm as described in the paper TODO. "
+        d"There are some modifications made to it as presented, to improve simplicity. "
+      }
+      P {
+        d"The first is the removal of the four different “classes” of line break. "
+        d"As originally described, each candidate line could be sorted into a class deriving from the amount of whitespace between words on the line: "
+        d"candidate breaks that position lines of same classes adjacent to each other are demoted compared to others. "
+        d"Within the text of the paper, the benefits of this added criteria are not clear. "
+        d"In a paragraph with balanced word lengths and an accomodating line size, repeat-class breaks are very unlikely anyway: "
+        d"in unideal cases, even with attempts to circumvent them, they will be unavoidable."
+      }
+      P {
+        d"The second is the modification to indentation and justification. "
+        d"Originally, the algorithm was developed for justified text layout, with words on all but the last line stretching from margin to margin. "
+        d"Other text settings could still be achieved automatically by substituting interword spaces for combinations of glues and penalties, each combination coded to a specific layout. "
+        d""
+      }
+
+      SubSection("Modified Vertical Layout")
+    }

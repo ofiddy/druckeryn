@@ -572,8 +572,8 @@ object MastersCore1:
 
       Section("Conclusion: Semantics and Presentation")
       P {
-        d"This Chapter explores and demonstrates $Druckeryn’s core $Manuscript construct, and shows how union extension can be used to increase the amount of content it is capable of storing, while class extension is used to extend the DSL with even more convenience functions. "
-        d"It shows how the focus on typesetting informs the structure of a $Manuscript, such as the existence of delineated inlinable content, and Plates with isolated formatting but committed textual content."
+        d"This Chapter explored and demonstrated $Druckeryn’s core $Manuscript construct, and showed how union extension can be used to increase the amount of content it is capable of storing, while class extension is used to extend the DSL with even more convenience functions. "
+        d"It showed how the focus on typesetting informs the structure of a $Manuscript, such as the existence of delineated inlinable content, and Plates with isolated formatting but committed textual content."
       }
       P {
         d"$Manuscript’s do not store any information about non-semantic styling. "

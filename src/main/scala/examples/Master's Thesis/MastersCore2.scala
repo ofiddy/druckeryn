@@ -595,4 +595,31 @@ object MastersCore2:
         d"And from nothing we have made a setting function for a variety of data types, overridden its behaviour in particular cases, and added entirely new types too."
       }
 
+      Section("Conclusion: Typesetting as Mostly-Functions")
+      P {
+        d"This chapter introduced the structure that a typesetting-as-functions can take, and explored the DSL created by bundling minimal functionality into a few writehead traits. "
+        d"It showed how to create a typesetting class for a new format, and explained why a class-based approach was eventually chosen as a design decision over a purely functional approach. "
+        d"With this information, $pdf and $html output can now be explained, as well as $Druckeryn’s general extensibility seen at least in part."
+      }
+      P {
+        d"Because $Druckeryn is hosted within a more powerful language, the user is not limited to the DSL provided. "
+        d"Typically, a DSL serves to limit functionality as much as it provides it: a user can only interface with the functions and syntax programmed in. "
+        d"In $Druckeryn, if the provided constructs, such as ${code("=<=")} are insufficient, the setter is free to program as arbitrary and complicated a typesetting process as they feel is necessary. "
+        d"However, the provided functions make this task easier, and can even be used to make future reuse of exceptional cases simpler. "
+      }
+      P {
+        d"The choice of Scala as a host language in particular is very felt when it comes to this part of the typesetting process. "
+        d"The ability to define a largely-functional approach within the context of methods of a class is, as has been seen, core to $Druckeryn’s entire approach, lying at the cross-section of ease and power. "
+        d"There are more specific features in play too. "
+        d"Extension methods can be defined on writeheads to simplify repeated work that it is impossible to know the shape of in general. "
+        d"The ${code(".safe")} method, to add a working block to the list of finished blocks, exists in some variation across both $pdf and $html setting processes. "
+        d"Frustratingly, while the philosophy behind those methods is generic, the considerations are specific and vary between these cases. "
+        d"Extension methods allow a simple syntax of a shallow DSL to be defined as the purpose arises: if not handled elegantly, then at least handled. "
+      }
+      P {
+        d"The only thing fit to be discussed in this chapter is the overall shape of a setting function: specific considerations apply only to a specific medium. "
+        d"The knowledge and high-level ‘map’ of the processes expected can now be applied to a particularly troublesome case, "
+        d"one with centuries of history, myriads of hidden mechanisms, and legions of carve-outs in the English language alone: "
+        d"page typesetting."
+      }
     }
