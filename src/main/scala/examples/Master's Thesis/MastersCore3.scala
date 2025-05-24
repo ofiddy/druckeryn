@@ -520,7 +520,7 @@ object MastersCore3:
         d"If the author wishes to add any more elements to a $Manuscript library and offer long-term controls, they can add their own writehead traits as has been shown."
       }
 
-      SubSection("Style glue NotGiven stuff")
+      SubSection("Preventing Unstylish Behaviours")
       P {
         d"There is a slight wrinkle when it comes to adding graphical content to a writehead. "
         d"It can now be seen that the ${code("WithBackground")} and ${code("BorderAround")} elements work by modifying the writehead’s $parastyle, specifically the ${code("contentGraphicsFunc")}. "
@@ -552,5 +552,25 @@ object MastersCore3:
       }
 
       Section("OpenPDF Output")
-      P { d"blom" }
+      P {
+        d"Once a $codex has been generated, the remaining step is to pass it to the ${code("paginatedToPdf")} function. "
+        d"As this essay is not an OpenPDF tutorial, it will be described in brief. "
+      }
+      P {
+        d"All content addition is in the ‘direct mode’ of OpenPDF: adding glyphs in certain positions, as opposed to the more general ‘add paragraph’ functions. "
+        d"When a ${code("PositionedHBox")} is added, the $glu within it is expanded to the expected width, and then each element is rendered in turn. "
+        d"Underlining is accomplished by manually drawing lines, including under horizontal glue where needed, as opposed to a font transformation. "
+        d"For graphical elements, OpenPDF renders the entire page as a ${code("java.awt.Graphics2D")}, which the current object’s $parastyle can draw on using its ${code("contentGraphicsFunc")}. "
+      }
+      P {
+        d"The output function pattern matches on the interior contents of each $hb: natively, it can only deal with ${fString}s and ${code("Image")}s. "
+        d"Almost everything in $Druckeryn, from chapter titles to mathematical equations, renders to be one of these. "
+        d"If the user particularly desires, ${code("paginatedToPdf")} also allows supplying a partial function to extend this pattern match. "
+        d"Such a function can take a variety of arguments, from position to the overall document, but as OpenPDF has many static elements, undoubtedly some have been missed, and this function signature can be expanded."
+      }
+
+      Section("Conclusion - Document Creation")
+      P {
+        d"Some real smart insight"
+      }
     }
