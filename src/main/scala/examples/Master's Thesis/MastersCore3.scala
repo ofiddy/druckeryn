@@ -13,6 +13,7 @@ import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
 import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
+import druckeryn.typesettingConstructs.Codex.CodexStyle
 
 object MastersCore3:
   def Core3(using m: ManuscriptType): ManuscriptType =
@@ -303,6 +304,7 @@ object MastersCore3:
         d"Note how bolded, or italicised or otherwise styled, variations on typefaces are also considered their own typefaces: "
         d"independent designs, engineered to work well alongside others in the same family. "
         d"A font is a collection of specific glyphs: a typeface at a certain size. "
+        d"To borrow a programming metaphor, a font is an object instance of a typesetting class. "
         d"$Druckeryn’s model mirrors this real definition: ${typeface}s and ${font}s are defined independently, and constructed in a way that provides a DSL to the author to allow them to use the operations they are used to, such as getting a font’s bolded or italicised equivalent. "
       }
       P {
@@ -486,7 +488,68 @@ object MastersCore3:
       }
 
       Section("Codex Style")
+      P {
+        d"$Druckeryn’s typesetting thesis is typesetting-as-functions. "
+        d"If the author wants an element to be of a different style, they should specify as much in a unique function in a pattern match, at top-level orchestration. "
+        d"In practice, the levers an author actually wants to pull are relatively few and highly common: "
+        d"it is greatly convenient to present these parameters directly. "
+      }
+      P {
+        d"As a result, the default styling functions for ${code("BookElements")} are functions with various parameters that are specified in a ${code("CodexStyle")} object. "
+        d"It contains a ${code("citationStyling")}, ${code(
+            "listBulletStyling"
+          )}, a ${code("sectionStyleMap")} for each ${code("SectionTitle")} level, and so on. "
+        d"These styling members are their own types, for easy modification (and allowing simple ${code("withListBulletStyling")}-like functions). "
+      }
+      P {
+        d"${code("SectionStyling")} specifies the space above and below as $glu, whether or not the section title is inline with the next text, if a $kw should be inserted, the $rsf, and a custom function (for example, used for the two-line display of sections in this document). "
+        d"${code("BulletListStyling")} defines the spacing between the bullet and the text after, and a function for choosing how to display the bullet. "
+        d"By default, this is always the bullet character, but preset functions are provided to produce period-separated multi-depth lists. "
+        d"The bibliography of this essay is styled in such a way: the ‘bullet’ is styled as its position in the list, coloured blue and surrounded with brackets. "
+        d"Similar controls exist for every ${code("BookElement")}: too many to list in specificity here. "
+      }
+      P {
+        d"These styling options are bundled in the ${code("CodexStyle")} object, which is then propagated to the elements themselves using the final writehead it is important to discuss: the ${code("CodexStyleWriteHead")}. "
+        d"For $pdf output, this writehead is effectively the single source of truth. "
+        d"Modifications to text formatting are made by modifying this object, and the now-familiar DSL-like functions are present for all of the bundled element stylings: all derived, as usual, from an implemented getter and setter. "
+        d"When setting bolded text actually ‘sets text to be bolded’, it is the ${code("CodexStyleWriteHead")} that is actually modified, through its extension of the ${code("ParagraphStyleWriteHead")}. "
+      }
+      P {
+        d"It’s most typical use is to have one of its styling objects changed by an author-supplied function before then setting the desired element with the ‘default’ behaviour, but now with different parameters. "
+        d"For instance, the default ${code("Bibliography")} setting function, as mentioned, changes the ${code("listBulletStyling")} to generate citation numbers, generates a list of all the distinct citations, and then uses the default setting function (using of course the ${code("=<=")} operator to prevent having its setting changed outside of the scope of a bibliography). "
+        d"If the author wishes to add any more elements to a $Manuscript library and offer long-term controls, they can add their own writehead traits as has been shown."
+      }
+
       SubSection("Style glue NotGiven stuff")
+      P {
+        d"There is a slight wrinkle when it comes to adding graphical content to a writehead. "
+        d"It can now be seen that the ${code("WithBackground")} and ${code("BorderAround")} elements work by modifying the writehead’s $parastyle, specifically the ${code("contentGraphicsFunc")}. "
+        d"When text is converted to ${hb}es, and then to ${code("Paragraphs")}, the $parastyle containing that graphics function is bundled with it. "
+        d"The gap in this approach is the gaps: $glu is unstyled, and so there will be breaks between paragraphs that ought to be styled consistently. "
+        d"Leaving this problem unaddressed would lead to the page background being visibe behind background-coloured paragraphs, or breaks in the borders around elements. "
+      }
+      P {
+        d"A variety of solutions were attmepted, such as looking ahead to future elements, but the simplest was to add an ${code(
+            "Option[ParagraphStyling]"
+          )} to $glu, with a default value of ${code("None")}. "
+        d"Getting styled $glu to render its graphics correctly was no harder than doing the same for text, but an entirely new usability issue was created, related to the helper functions for creating $glu. "
+        d"An author would want to be alerted to situations where they should be applying a style but were not: similarly, the option should remain open to create $glu unstyled through the existence helper functions. "
+        d"This led to a situation where it was too easy to miss which helper functions were properly unstyled and which were not: even under the assumption that style should always be propagated where one exists, it was too easy, as the function writer, to miss cases. "
+      }
+      P {
+        d"The base DSL method to add a working paragraph to the list of finished paragraphs in the writehead is ${code("addingParagraph(p: List[HBoxElem[?]])")}, an extension of ${code("Queue[VBoxElem[?]]")}. "
+        d"To be infix, it needs a single argument, but to add a $para object, it needs a ${parastyle} object: "
+        d"as a result, it takes one contextually. "
+        d"Therefore, wherever this ${code("addingParagraph")} is called, there is a $parastyle in the contextual scope. "
+        d"Necessarily, such instances are nearby where styled $glu should be added, to ensure the correct amount of paragraph skip is added afterwards. "
+      }
+      P {
+        d"All of the $glu construction shortcuts come in two varieties: consider ${code("def SectionBreak(using NotGiven[ParagraphStyling])")}, and its sibling ${code("def SectionBreakStyling(using ParagraphStyling)")}. "
+        d"If a $parastyle is in the contextual scope, as it usually is where a $glu construction function is called, code with ${code("SectionBreak")} or other unstyled helper functions will fail to compile, as a result of Scala’s negative contextual resolution. "
+        d"It forces a user to instead use the style-preserving equivalent. "
+        d"While this approach regrettably requires creating two different variations of each method (as Scala cannot overload based solely on the implicit scope), it prevents a large proportion of oversights. "
+        d"Anecdotally, no bugs of this nature have been found after the deluge identified by this change in approach. "
+      }
 
       Section("OpenPDF Output")
       P { d"blom" }
