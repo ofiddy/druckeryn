@@ -431,11 +431,9 @@ object BoxAndGlue:
         activeNodes.foldLeft((feasibleBreaksInit, toDeactivateInit))((bs, a) =>
           val (feasibleBreaks, toDeactivate) = bs
           val lineNum = a.getLineNum
-          val proposedLine = paragraphStyle
-            .indentationScheme[A](
-              lineNum,
-              hboxes.slice(a.getIndex + 1, b + 1).toList
-            )
+          val indent = Glue(paragraphStyle.indentationScheme(lineNum), 0, 0)
+          val proposedLine =
+            indent +: hboxes.slice(a.getIndex + 1, b + 1).toList
           val proposedLineHeight =
             ContainerHBox(proposedLine).overallHeightNeeded
           val adjustmentRatio =
@@ -539,7 +537,7 @@ object BoxAndGlue:
                 case _ => l
             )
             .zipWithIndex
-            .map((l, i) => paragraphStyle.indentationScheme[A](i, l))
+            .map((l, i) => Glue(paragraphStyle.indentationScheme(i), 0, 0) +: l)
         paragraphStyle.justification match
           case TextAlignment.LeftRagged =>
             lines.map(l => Glue(0, 0, Int.MaxValue) +: l)

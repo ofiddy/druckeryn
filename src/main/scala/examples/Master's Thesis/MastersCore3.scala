@@ -355,5 +355,18 @@ object MastersCore3:
       }
 
       SubSection(parastyle)
-      P { d"Trash" }
+      P {
+        d"For formatting entire paragraphs, the $parastyle object is used. "
+        d"Many of the parameters control concepts encountered already. "
+        d"${code("justification")} controls text justification, while ${code("formatting")} is used as a fallback $rsf should a $fString not be found to provide one."
+        d"${code("marginLeft")} and ${code("marginRight")} enforce additional margins on a paragraph: they are used in the code-block areas in this document, for instance."
+      }
+      P {
+        d"${code("preventWidows")} and ${code("preventOrphans")} are flags to prevent widows and orphans: recall these are single lines of paragraphs at the end or beginnings of pages. "
+        d"The flags are used within the page line insertion algorithms, using a similar mechanism to ${kw}s, and operating under similar assumptions. "
+        d"${code("interparagraphSkip")} is the distance between paragraphs: this space is inserted after a paragraph is set."
+      }
+      P {
+        d""
+      }
     }
