@@ -311,7 +311,7 @@ object MastersCore3:
         d"They also store ${code("SettableOnce")} references to companion bolded or italicised typefaces. "
       }
       P {
-        d"These references are reciprocal: ${b("eb_garamond_bold_face")} and ${code("eb_garamond_regular_face")} store the other in their ${code("toggleBoldedFace")}. "
+        d"These references are reciprocal: ${code("eb_garamond_bold_face")} and ${code("eb_garamond_regular_face")} store the other in their ${code("toggleBoldedFace")}. "
         d"Methods allow these relationships to be easily defined. "
         d"For example, assuming a helper function to construct different versions of EB Garamond: "
       }
@@ -344,6 +344,14 @@ object MastersCore3:
         d"OpenPDF’s own ${code("Font")} object can perform operations such as bolding or italicising a given font, but this object is only useful when adding entire sentences or paragraphs at a time. "
         d"$Druckeryn must use its direct content mode to add $hb content to predetermined positions on the page, necessitating instead the use of the ${code("BaseFont")} object, which does not support such font transformations. "
         d"While it creates more work for the author of a font library in $Druckeryn, the manual approach also grants more control."
+      }
+      P {
+        d"Neither OpenPDF nor Java’s more fundamental ${code("java.awt")} library, used within OpenPDF itself, support many $otf font features. "
+        d"One of the features unsupported is small capitals, typically provided through the ${code("smcp")} table in an $otf font. "
+        d"The workaround is typically to use a source font file with the lowercase letters replaced with their small capitals equivalents. "
+        d"While possible for this one case, if a new dimension to the typeface lattice had to be added for each font feature, it would quickly balloon into the realms of unmaintainability. "
+        d"The unicode workaround is an unsatisfying one, given the inconsistent letters heights (see the Q in ${SmallCaps("eqn")}) and the fact that many fonts do not support these characters. "
+        d"However, it is the best option within the constraints presented. "
       }
 
       SubSection(parastyle)

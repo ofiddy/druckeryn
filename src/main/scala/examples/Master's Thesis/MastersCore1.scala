@@ -187,7 +187,7 @@ object MastersCore1:
         set"Postfix functions are available with an ${code("import")}, but are not always successfully detected by the compiler without bracketing. "
         set"Prefix functions are available only as four characters: ${code(
             "!"
-          )}, ${code("-")}, ${code("+")}, ${code("~")}."
+          )}, ${code("-")}, ${code("+")}, ${code("~")}. "
         set"In addition, for all its freedom in method definition, Scala has an immutable operator precedence for infix methods. "
         set"Both of these factors impose rigidity on the possible syntax that can be predefined by $Druckeryn. "
         set"A user attempting to define their own syntax and functionality would also need to be aware of these rules. "
