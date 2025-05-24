@@ -333,8 +333,17 @@ object BoxAndGlue:
     //   (if stretch > 0 then (desiredLineLength - width) / stretch
     //    else Float.MinValue)
     // else 0
-    if width > desiredLineLength then (desiredLineLength - width) / shrink
-    else (desiredLineLength - width) / stretch
+    lineAdjustmentRatio(width, stretch, shrink, desiredLineLength)
+
+  def lineAdjustmentRatio(
+      knownTotalWidth: Float,
+      knownTotalStretch: Float,
+      knownTotalShrink: Float,
+      desiredLineLength: Float
+  ) =
+    if knownTotalWidth > desiredLineLength then
+      (desiredLineLength - knownTotalWidth) / knownTotalShrink
+    else (desiredLineLength - knownTotalWidth) / knownTotalStretch
 
   def lineBadness(lineAdjustmentRatio: Float): Float =
     if lineAdjustmentRatio < -1 then Integer.MAX_VALUE
@@ -374,7 +383,7 @@ object BoxAndGlue:
         index: Option[Int],
         previous: Option[
           Breakpoint
-        ] // If None, then this is the beginning "Node"
+        ] // If None, then this is the beginning "Node",
     ):
       def getIndex = index.getOrElse(-1)
       def followIndices: List[Int] = previous match
@@ -401,6 +410,16 @@ object BoxAndGlue:
     val breakpointIndices =
       hboxes.filter(isBreakpoint).map(b => hboxes.indexWhere(h => h eq b))
 
+    val completeLineMap: Map[Int, ContainerHBox[A]] =
+      breakpointIndices
+        .map(i => (i, ContainerHBox(hboxes.slice(0, i + 1).toList)))
+        .appended((-1, ContainerHBox(Nil)))
+        .toMap
+    val shrinkMap: Map[Int, Float] =
+      completeLineMap.map((i, chb) => (i, chb.memoTotalShrink))
+    val stretchMap = completeLineMap.map((i, chb) => (i, chb.memoTotalStretch))
+    val widthMap = completeLineMap.map((i, chb) => (i, chb.width))
+
     val activeNodes = breakpointIndices.foldLeft(
       List(Breakpoint(Glue(0, 0, 0), 0, 0, None, None))
     )((activeNodes, b) => {
@@ -421,7 +440,9 @@ object BoxAndGlue:
             ContainerHBox(proposedLine).overallHeightNeeded
           val adjustmentRatio =
             lineAdjustmentRatio(
-              proposedLine,
+              (widthMap(b) - widthMap(a.getIndex)),
+              (stretchMap(b) - stretchMap(a.getIndex)),
+              (shrinkMap(b) - (shrinkMap(a.getIndex))),
               lineLengths(
                 a.requiredLineHeights.reverse,
                 proposedLineHeight
@@ -445,7 +466,9 @@ object BoxAndGlue:
         val lineHeight = ContainerHBox(l).overallHeightNeeded
         val r =
           lineAdjustmentRatio(
-            l,
+            (widthMap(b) - widthMap(a.getIndex)),
+            (stretchMap(b) - stretchMap(a.getIndex)),
+            (shrinkMap(b) - (shrinkMap(a.getIndex))),
             lineLengths(
               a.requiredLineHeights.reverse,
               lineHeight
@@ -473,8 +496,9 @@ object BoxAndGlue:
       // Select the break with the fewest total demerits
       demeritedBreaks.sortBy((_, d, _) => d).headOption match
         case Some((a, d, h)) =>
+          val bpHbox = getGlueOrPenalty(b)
           val newActive =
-            Breakpoint(getGlueOrPenalty(b), h, d, Some(b), Some(a))
+            Breakpoint(bpHbox, h, d, Some(b), Some(a))
           newActive :: cleanedActiveNodes
 
         case None => cleanedActiveNodes
