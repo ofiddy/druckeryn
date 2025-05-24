@@ -442,11 +442,12 @@ object Codex:
       pageContentFunc: CompletePageInspection[A],
       successorTemplate: PageTemplate[A],
       currentTableRowColumns: List[(List[PositionedHBox[A]], Float => Float)] =
-        Nil
+        Nil,
+      generateSuccessorOverride: Option[Page[A] => Page[A]] = None
   ) extends Page[A]:
 
     override def equals(that: Any): Boolean = that match
-      case CodexPage(cc2, ta2, sp2, _, st2, cco2) =>
+      case CodexPage(cc2, ta2, sp2, _, st2, cco2, _) =>
         currentContent == cc2 && templateAreas == ta2 && sizeInPoints == sp2 && st2 == successorTemplate
     override def hashCode(): Int =
       (
@@ -636,7 +637,9 @@ object Codex:
 
     // override def toString(): String = currentContent.mkString("\n")
 
-    def generateSuccessor: Page[A] = CodexPage.apply(successorTemplate)
+    def generateSuccessor: Page[A] = generateSuccessorOverride match
+      case Some(f) => f(this)
+      case None => CodexPage.apply(successorTemplate)
 
     override def predictTextWidth(
         candidateHeights: List[Float],
