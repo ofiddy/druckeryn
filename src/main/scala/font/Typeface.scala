@@ -23,7 +23,6 @@ case class Typeface(
   private val toggleBoldedFace: SettableOnce[Typeface] = SettableOnce()
   private val toggleItalicFace: SettableOnce[Typeface] = SettableOnce()
   private val unstyledFace: SettableOnce[Typeface] = SettableOnce()
-  private val unstyledMathsFace: SettableOnce[Typeface] = SettableOnce()
 
   infix def styleOf(t: Typeface) =
     unstyledFace.set(t)
@@ -32,7 +31,6 @@ case class Typeface(
   def getToggleBolded = toggleBoldedFace.getOrElse(this)
   def getToggleItalic = toggleItalicFace.getOrElse(this)
   def getUnstyled = unstyledFace.getOrElse(this)
-  def getUnstyledMaths = unstyledMathsFace.getOrElse(this)
 
   infix def italicOf(t2: Typeface) =
     this.toggleItalicFace.set(t2)
@@ -41,7 +39,3 @@ case class Typeface(
   infix def boldOf(t2: Typeface) =
     this.toggleBoldedFace.set(t2)
     t2.toggleBoldedFace.set(this)
-
-  infix def mathsOf(t2: Typeface) =
-    t2.unstyledMathsFace.set(this)
-    this

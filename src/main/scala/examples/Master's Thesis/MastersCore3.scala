@@ -7,6 +7,12 @@ import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_bold_face
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular_face
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular
+import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
+import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
 
 object MastersCore3:
   def Core3(using m: ManuscriptType): ManuscriptType =
@@ -275,8 +281,70 @@ object MastersCore3:
         d"This conversion is done in the $hb creation stage."
       }
 
+      def typeface = code("Typeface")
+
       SubSection(font)
-      SubSubSection("Faking Small Caps")
+      P {
+        d"$font objects are themselves relatively simple, wrapping a $typeface with a ${code(
+            "pointSize"
+          )} and a ${code("color")}, again from the ${code("java.awt")} library. "
+        d"They are more interesting in terms of the operations they allow though a small DSL, and the separate DSL for defining typefaces. "
+        d"$Druckeryn comes packaged with several SIL-licensed typefaces: ${Font(
+            _.copy(face = eb_garamond_regular_face)
+          )("EB Garamond")}, ${{
+            Font(_.copy(face = ibm_plex_sans_regular_face))("IBM Plex Sans")
+          }}, ${Font(_.copy(face = cmu_typewriter_regular_face))("Computer Modern Typewriter")} (the same typewriter font as in $TeX), and ${Font(
+            _.copy(face = galdeano_regular_face)
+          )("Galdeano")} (largely used for rendering $Druckeryn)."
+      }
+      P {
+        d"In printing, a typeface (often erroneously called a font) is a collection of designs for glyphs. "
+        d"Examples are ‘EB Garamond’, the default face in $Druckeryn, or ‘${Font(_.copy(face = ibm_plex_sans_bold_face))("IBM Plex Sans Bold")}.’ " // TODO CITE
+        d"Note how bolded, or italicised or otherwise styled, variations on typefaces are also considered their own typefaces: "
+        d"independent designs, engineered to work well alongside others in the same family. "
+        d"A font is a collection of specific glyphs: a typeface at a certain size. "
+        d"$Druckeryn’s model mirrors this real definition: ${typeface}s and ${font}s are defined independently, and constructed in a way that provides a DSL to the author to allow them to use the operations they are used to, such as getting a font’s bolded or italicised equivalent. "
+      }
+      P {
+        d"${typeface}s store the filepath to their source file, as well as some information about that typeface at point size 12: the size of their interword $glu, both in general and as a partial function on specific characters for punctuation-based visual tweaks. "
+        d"Methods allow the production of the font types used by the ${code("java.awt")} and OpenPDF libraries. "
+        d"They also store ${code("SettableOnce")} references to companion bolded or italicised typefaces. "
+      }
+      P {
+        d"These references are reciprocal: ${b("eb_garamond_bold_face")} and ${code("eb_garamond_regular_face")} store the other in their ${code("toggleBoldedFace")}. "
+        d"Methods allow these relationships to be easily defined. "
+        d"For example, assuming a helper function to construct different versions of EB Garamond: "
+      }
+      CodeBlock {
+        P { d"val regularFace = helper(\"-regular.ttf\")" }
+        P { d"val boldFace = helper(\"-bold.ttf\") styleOf regularFace" }
+        P { d"val italicFace = helper(\"-italic.ttf\") styleOf regularFace" }
+        P { d"val boldItalicFace = helper(\"-bold.ttf\") styleOf regularFace" }
+        P { d"italicFace italicOf regularFace" }
+        P { d"boldFace boldOf regularFace" }
+        P { d"boldItalicFace italicOf boldFace" }
+        P { d"boldItalicFace boldOf italicFace" }
+      }
+      P {
+        d"In this way, a network or lattice can be defined between typefaces, with the regular face at the centre, and every other face in the same family reachable through one or more steps. "
+        d"The base $font object can then utilise this typeface lattice to style itself. "
+        d"For instance, “_ printed Bold” is a transformation mapping a font to its companion bold style (effectively toggling its weight). "
+      }
+      P {
+        d"${font}s also provide other methods for changing their point size and colour, either absolutely or by relative increments."
+      }
+
+      def otf = SmallCaps("otf")
+      def ttf = SmallCaps("ttf")
+
+      SubSubSection("Library Font Limitations")
+      P {
+        d"This approach of building up a typeface network for a single typeface family was decided on to make $Druckeryn more independent of any particular output library. "
+        d"This became very useful thanks to the limitations of the chosen $pdf output library, OpenPDF. "
+        d"OpenPDF’s own ${code("Font")} object can perform operations such as bolding or italicising a given font, but this object is only useful when adding entire sentences or paragraphs at a time. "
+        d"$Druckeryn must use its direct content mode to add $hb content to predetermined positions on the page, necessitating instead the use of the ${code("BaseFont")} object, which does not support such font transformations. "
+        d"While it creates more work for the author of a font library in $Druckeryn, the manual approach also grants more control."
+      }
 
       SubSection(parastyle)
       P { d"Trash" }
