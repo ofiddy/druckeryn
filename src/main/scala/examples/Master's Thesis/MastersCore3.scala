@@ -97,6 +97,11 @@ object MastersCore3:
         d"Penalties with no $phb, and by default a lower demerit, are inserted here."
       }
       P {
+        d"The word fragments themselves are converted to ${phb}es using the ${code("java.awt.Font")} object. "
+        d"Its method ${code("layoutGlyphVector")} is used to get a ${code("Rectangle")} representing the logical bounds of that word fragment, which is then transformed to a $phb. "
+        d"${code("layoutGlyphVector")} uses the venerable HarfBuzz library internally, automatically handling kerning and ligatures. " // CITE TODO
+      }
+      P {
         d"${code("BookToCodex")} setting uses an extension of ${code("QueueAndWorkingWriteHead")}, called ${code("ElementSetterWriteHead")}, with a working set type of ${code("List[HBoxElems[A]]")}. "
         d"The type (of the visible contents) of its finishd block set is ${code("Queue[Paragraph[A]]")}: ${code(
             "Paragraph"
@@ -132,6 +137,7 @@ object MastersCore3:
         d"A single $para stores a stream of unbroken text, containing only potential breakpoints. "
         d"It is broken into lines using a modified Knuth-Liang algorithm in the function ${code("breakIntoLines")}. "
         d"This takes various parameters into account, such as a function to propose line widths (determined from the known page template, discussed in TODO). "
+        d"The lines are normalised, combining adjacent $glu objects, turning line-ending $pen objects into their applicable internal $phb, and joining adjacent textual ${phb}es into a single $phb, restoring kerning and ligatures across hyphenation points."
         d"Once broken into lines, those lines are added to a page, along with the vertical space."
       }
       P {
@@ -232,6 +238,46 @@ object MastersCore3:
       }
       P {
         d"A ${code("PositionedHBox")} is a wrapper around a $chb that also stores a 2D coordinate and an intended width. "
-        d"With this knowledge, an output function (such as $Druckeryn’s ${code("paginatedToPdf")}) can appropriately scale the sizes of $glu elements."
+        d"With this knowledge, an output function (such as $Druckeryn’s ${code("paginatedToPdf")}) can appropriately scale the sizes of $glu elements to fill the proposed line widths."
       }
+
+      def parastyle = code("ParagraphStyling")
+      def rsf = code("RichStringFormatting")
+
+      Section("Formatting Strings and Styling Paragraphs")
+      P {
+        d"Visual appearance of elements is determined by the setting function, the Knuth-Liang-Plass algorithm’s, and the $rsf and $parastyle objects. "
+        d"The latter components are intended as medium-independent notions of style. "
+        d"This section will explore both their contents and their application to the box and glue model."
+      }
+
+      SubSection(rsf)
+      P {
+        d"Formatting information on text within a paragraph is provided by a $rsf, either wrapped with a string in a $fString, or applied as a transformation to the current ‘running style’ of the writehead at the point of $hb generation through a ${code("StringAwaitingFormatting")}. "
+        d"The most important and frequently used aspect of a $rsf is its $font member, which will determine the shapes and sizes of glyphs, and warrants its own section to explore fully. "
+        d"As $font is frequently transformed, $rsf defines a method “${code("->(f: Font => Font): RichStringFormatting")}” to quickly provide this."
+      }
+      P {
+        d"${code("kerning")} adds a modifier to the space between an $hb and its successor. "
+        d"The $TeX function included in ${code("Book")} applies a kerning of ${code("font.pointSize * 0.15")} to the E to produce the correct spacing between it and the X. "
+        d"It achieves this simply by modifying the logical width of the produced ${hb}es to be increased by the ${code("kerning")}, moving the logical ‘border’ of the glyph within or without its visual bounds. "
+        d"Close cousins to this are the ${code("xOffset")} and ${code("yOffset")} controls, which are not used in the layout stage and solely are used to modify an elements visual position in the final $pdf output stage. "
+        d"These are also used in the $LaTeX macro to achieve the floating A and submerged E."
+      }
+      P {
+        d"$rsf also contains two other controls: ${code("smallCaps")} and ${code("underlined")}. "
+        d"There are multiple approaches to achieving either of these visual styles. "
+        d"$Druckeryn’s approaches are more informed by the external constraints than any intrinsically good design approach. "
+        d"Text marked with ${code("underlined")} has a line manually drawn underneath it in the final $pdf output stage, but is set indistinct from non-underlined text. "
+        d"This is because the ‘direct content’ mode of OpenPDF, the library used, does not permit directly adding underlined text. "
+        d"Text in small caps, on the other hand, must have its lower-case characters converted to one of the following unicode characters: ${SmallCaps("abcdefghijklmnopqrstuvwxyz")}. "
+        d"The reasons for this will be explained soon in the next section. "
+        d"This conversion is done in the $hb creation stage."
+      }
+
+      SubSection(font)
+      SubSubSection("Faking Small Caps")
+
+      SubSection(parastyle)
+      P { d"Trash" }
     }
