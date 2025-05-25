@@ -248,6 +248,14 @@ object MastersCore3:
         d"With this knowledge, an output function (such as $Druckeryn’s ${code("paginatedToPdf")}) can appropriately scale the sizes of $glu elements to fill the proposed line widths."
       }
 
+      SubSection("Press Object")
+      P {
+        d"One of the lesser-utilised writeheads in $Druckeryn is the ${code("PressWriteHead")}, which gets and sets a ${code("ManuscriptPress")} object. "
+        d"This object stores as members functions for performing the $Druckeryn typesetting tasks, such as filling pages from lines, or the overarching function for the entire typesetting process (responsible for performing it multiple times to align self-inspection elements). "
+        d"Even the ${code("breakIntoLines")} function itself can be overridden as seen fit: by doing so, parameters such as line tolerance can be tweaked. "
+        d"For truly advanced uses of $Druckeryn, the ${code("PressWriteHead")} allows the library user to change every part of the typesetting process."
+      }
+
       def parastyle = code("ParagraphStyling")
       def rsf = code("RichStringFormatting")
 
