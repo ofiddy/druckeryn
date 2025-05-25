@@ -579,6 +579,21 @@ object MastersCore3:
 
       Section("Conclusion - Document Creation")
       P {
-        d"Some real smart insight"
+        d"$Druckeryn implements a modified form of the Knuth-Liang-Plass algorithm for typesetting, requiring content to be set to various ${hb}es. "
+        d"The DSLs advantages lie not in how advanced its layout capacities are, but instead in how simple it is made to interface and modify with setting at all stages. "
+        d"Elements can be set with just a few helper functions, changing style can be done with various degrees of developer control depending on the uniqueness of the use case, and powerful control is given to the author over the final page layout and even the $pdf output process itself. "
+      }
+      P {
+        d"The notions of style represented by $parastyle and $rsf are intended to be universal, but at the moment they are not comprehensive. "
+        d"There are additional text controls (including but far from limited to hyperlinking, text highlighting, title casing, or $otf features) not present within $rsf. "
+        d"Even within the bounds of $Druckeryn’s included capacity, $parastyle is incomplete: backgrounds and borders relying on ${code("java.awt.Graphics2D")} presented unique issues for $html output. "
+        d"It would be impossible, without significantly longer development time, to be able to account for every possible stylistic choice possible solely within English-language text. "
+        d"However, even if $Druckeryn does not currently include the power, the patterns for their implementation would remain the same. "
+        d"New features and extensions would attach themselves to $parastyle or $rsf, provide some DSL-like syntax for accessing and modifying them, and then they will function as easily as any other affordance within the library."
+      }
+      P {
+        d"By splitting the process of setting a $Manuscript to a $codex, and then a $codex to a $pdf, the door is left open for either method to be improved while being able to utilise the extant power of the other. "
+        d"While also being easy to extend the many idioms and methods enabled by Scala’s unique syntax and permissiveness allows for almost any control or common operation to be presented to the user in a simple fashion, even within a necessarily complex field such as element arrangement. "
+        d"The same patterns and principles developed here can be extended and emulated to enable setting to other formats, as we will see with $html setting."
       }
     }
