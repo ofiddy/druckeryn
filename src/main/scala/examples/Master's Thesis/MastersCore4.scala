@@ -4,6 +4,9 @@ import druckeryn.examples.mastersThesis.mastersExample.ManuscriptType
 import druckeryn.examples.mastersThesis.mastersExample.TotalElements
 import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
+import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
+import druckeryn.typesettingConstructs.CommonIndents.allIndent
 
 object MastersCore4:
   def Core4(using m: ManuscriptType): ManuscriptType =
@@ -66,10 +69,34 @@ object MastersCore4:
       P {
         d"As a technical matter, I wanted a single $html file to correlate with a single ${code("Codex")} $pdf file. "
         d"This meant inlining all styles, rather than using a ${SmallCaps("CSS")} file, and embedding images instead of using external sources. "
-        d"While there are practical reasons against this, it does emphasis the output as a single document, which can be portably shared as easily as a $pdf."
+        d"While there are practical reasons against this, it does emphasise the output as a single document, which can be portably shared as easily as a $pdf."
       }
 
       Section("ScalaTags")
+      P {
+        d"The library used for internal $html representation is ScalaTags: to understand the incoming code snippets, it is useful to briefly understand its structure and syntax. "
+      }
+      P {
+        d"In ScalaTags, every $html tag is represented by an object with an ${code("apply")} method defined, allowing the object to be used like a function. "
+        d"Using the various helper functions and implementations of many $html features, a typical ScalaTags object definition can look like: ."
+      }
+      CodeBlock {
+        P { d"""div(marginRight := 5, textAlign := "justify")(""" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { d"""h1("Big header!"),""" }
+          P { d"""p(span("And some subtext."))""" }
+        }
+        P { d"}" }
+      }
+      P {
+        d"While this appears as a function with two sets of arguments, the first for styling and the second for content (and indeed many ScalaTags code fragments follow that precise structure), "
+        d"It is in fact a $div being applied once, producing a $div with new styling, and then applying that $div again to produce one with new contents. "
+        d"The above snippet could be rewritten with one application function or four. "
+        d"Usefully, this means the styling of a $div can be modified after it has been styled or given contents by other functions. "
+        d"This principle holds true for all elements within ScalaTags, as they are all the same type ${code("TypedTag[String]")}."
+      }
+
       Section("Block Compilation Target")
       Section("Limitations")
       Section("Conclusion")
