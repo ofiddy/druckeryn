@@ -7,6 +7,8 @@ import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
+import druckeryn.documentStructure.BookElements.Table
+import druckeryn.documentStructure.BookElements.Row
 
 object MastersCore4:
   def Core4(using m: ManuscriptType): ManuscriptType =
@@ -140,8 +142,58 @@ object MastersCore4:
       }
 
       Section(mix"Setting Functions for $html")
+      P {
+        d"With our target established, the first step for $Druckeryn-like compilation is to determine what the types of our finished blocks and working block will be. "
+        d"The target’s structure makes the options relatively clear: ${code("HtmlGeneratorWriteHead")} extends ${code(
+            "QueueAndWorkingWriteHead"
+          )} where ${code("Q")} is ${code("FormattedBlock")} and L is ${code("A | TaggedElement[A]")}, a subset of the type of a ${code("FormattedBlock[A]")}’s contents. "
+        d"The transformation from working list to finished block is also clear: creating a ${code("FormattedBlock")} just requires an additional ${code("ParagraphStyling")}. "
+        d"Thefore the ${code(".safe(using ParagraphStyling)")} method is provided, to represent ending the current working block and adding a new one."
+      }
+      P {
+        d"With this setup complete, the setting approach now looks extremely similar between ${code("Codex")} and ${code("GeneratedHtmlDoc")}."
+        d"A setting class is created for $Manuscript, then extended for ${code("PlainTextSource")} and ${code("Book")} in turn. "
+        d"Consider the setting function for a ${code(
+            "wf: WithFormatting"
+          )} in a ${code("Book")}-to-${code("Codex")} setting function: "
+        d"“${code("writehead =<= (_ changeFormatting f thenSet wf.subElems)")}”. "
+      }
+      P {
+        d"The $html setting code is exactly the same, character for character."
+      }
+      P {
+        d"Some setting rules necessarily differ further. "
+        d"${code("Image")} setting simply ${code(":#")}s an empty ${code("FormattedBlock")} with its $html tag set to be the completed image tag. "
+        d"A desire to wrap ${code("SectionTitles")} in the appropriate $html heading tag led to the use of the pre-existing ${code("mapWorking")} function, similar to ${code("integrate")} but returning the produced working list directly: a simple lookup to obtain the correct tag from the level of the ${code("SectionTitle")} is enough to then wrap the construction in a ${code("FormattedBlock")}. "
+      }
+      P {
+        d"Other rules change more dramatically. "
+        d"${code("Emphasis")} objects, in ${code("Codex")} setting, have their contents extracted with the drill operator as has been seen frequently through $Druckeryn: "
+        d"“${code("writehead =<= (_ changeFormatting (writehead.getEmphasisFunc) thenSet emphasis.subElems)")}”. "
+        d"For $html setting, it is preferable to use the semantic ${code("<em>")} tag already present, necessitating another ${code("mapWorking")} call, then wrapped in a ${code("taggedElement")} along with the ${code("em")} from ScalaTags:"
+      }
+      CodeBlock {
+        P { d"wh :+ TaggedElement(" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { d"wh.mapWorking(emphasis.subElems)(e => htmlGenerator(_, e))," }
+          P { d"em" }
+        }
+        P { d")" }
+      }
+      P {
+        d"${code("ListBulletPoint")} also follows a similar pattern at the block level. "
+      }
+      P {
+        d"Despite the different considerations and limitations on $html output when weighed against $pdf output, the syntax for setting them both is extremely familiar in $Druckeryn. "
+        d"By defining an appropriate target data structure, and then the sufficient elementary operations in a writehead, the same syntax can be reused for what are, on their face, two very different typesetting tasks. "
+        d"The differences between approaches are limited to only what is necessary, such as when the structure of an $html document must be interacted with. "
+        d"However, for structure-agnostic elements, it is frequently possible to write setting functions for $html without even considering the output medium once the appropriate setup has been considered. "
+        d"If $Druckeryn’s pre-provided DSL for setting, such as the ${code("=<=")} or ${code("mapWorking")} functions seen here, are insufficient, Scala’s features allow implementing such shortcuts as they are desired anyway through Extension Methods."
+      }
 
       Section("Limitations")
+      P { d"Background feels realbad man" }
       Section("Conclusion")
       P {
         d"Some real insight"

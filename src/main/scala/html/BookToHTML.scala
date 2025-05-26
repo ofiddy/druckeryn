@@ -121,7 +121,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             BookPlate(contents)
           ) =>
-        wh takingElementsFrom wh.mapOver(contents)(e => htmlGenerator(_, e))
+        wh =<= (_ thenSet contents)
 
       case Image(image, caption, background) =>
         image match
