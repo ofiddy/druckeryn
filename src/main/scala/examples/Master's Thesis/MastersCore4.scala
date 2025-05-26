@@ -148,7 +148,8 @@ object MastersCore4:
             "QueueAndWorkingWriteHead"
           )} where ${code("Q")} is ${code("FormattedBlock")} and L is ${code("A | TaggedElement[A]")}, a subset of the type of a ${code("FormattedBlock[A]")}’s contents. "
         d"The transformation from working list to finished block is also clear: creating a ${code("FormattedBlock")} just requires an additional ${code("ParagraphStyling")}. "
-        d"Thefore the ${code(".safe(using ParagraphStyling)")} method is provided, to represent ending the current working block and adding a new one."
+        d"Thefore the ${code(".safe(using ParagraphStyling)")} method is provided, to represent ending the current working block and adding a new one. "
+        d"When setting is complete, the ${code("Queue")} of finished blocks is simply taken and wrapped in the ${code("GeneratedHtmlDoc")}. "
       }
       P {
         d"With this setup complete, the setting approach now looks extremely similar between ${code("Codex")} and ${code("GeneratedHtmlDoc")}."
@@ -193,7 +194,41 @@ object MastersCore4:
       }
 
       Section("Limitations")
-      P { d"Background feels realbad man" }
+      P {
+        d"For testing extensibility, $html is a perfect example: it is very different in structure to ${code("Codex")} setting, without being algorithmically complex. "
+        d"While admittedly lacking some features (repeating the style object pattern being the most notable), the entire setting algorithm as it stands was developed in a single day. "
+        d"The structures and capacities built into $Druckeryn for the purpose of unstructured ${code("Codex")} setting proved more than capable for tackling almost all of the challenges of this different medium. "
+      }
+      P {
+        d"However, there are some problems that were discovered, some of which have implications for the appropriate future design of $Druckeryn, and some of which are more intrinsic to the challenges posed by both mediums. "
+      }
+      P {
+        d"Consider ${code("WithBackground")} and ${code("BorderAround")}. "
+        d"The former sets the background of all future elements to the specified colour: the latter wraps a given Plate in its formatting. "
+        d"The former’s pattern is also present in ${code("ParagraphStyleSetter")}, while the latter’s appears in ${code("BookList")} and inlinable elements such as ${code("WithFormatting")}. "
+        d"The former is an imperative instruction, while the latter is an encapsulated styling modification. "
+      }
+      P {
+        d"This distinction is unimportant for $pdf setting, and so both objects are implemented in much the same way, by affecting the ${code("contentGraphicsFunc")} of the current ${code("ParagraphStyling")}. "
+        d"However, because using ${code("contentGraphicsFunc")} is impossible with $html output of a necessarily unknown size, the difference in implementation became very important for $html. "
+        d"${code("BorderAround")} was the simplest: its internal contents were set ignorant of their context, and then bundled in $div that has its styling set to match the parameters of the border. "
+        d"This was possible because of the internal Plate, allowing the setting function to ‘look ahead’ and recursively set the intended elements. "
+      }
+      P {
+        d"${code("WithBackground")} does not have this luxury: its setting function is unaware of the elements whose formatting it should be affecting. "
+        d"It must operate by changing an element of a writehead, which can then be propagated to future elements. "
+        d"Without the ability to use ${code("contentGraphicsFunc")}, the remaining option was to create a new member on a new writehead (integrated into the ${code("HtmlGeneratorWriteHead")}), which could be set. "
+        d"While this styling member can then be propagated without much issue (an initial attempt required ${code("FormattedBlock")} to carry a background colour with it as well, but this was since removed), it is an extra burden that ${code("BorderAround")} does not require. "
+      }
+      P {
+        d"It is possible that, in other media, the imperative element approach may yield benefits that an encapsulated element does not benefit from: alternatively, the encapsulated elements approach may always be at least as easy, if not more, than the other. "
+        d"The implication from $html setting in particular is that $Druckeryn should favour ${code("BorderAround")}’s method and stay away from imperative styling. "
+        d""
+      }
+      P {
+        d"Indents too"
+      }
+
       Section("Conclusion")
       P {
         d"Some real insight"

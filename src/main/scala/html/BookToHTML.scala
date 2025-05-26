@@ -84,8 +84,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
         wh.safeFinal :# FormattedBlock(
           setContents,
           f(wh.currentStyling),
-          bg,
-          tag
+          wh.getStyledDiv(tag)
         )
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
@@ -105,7 +104,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
           wh.safeFinal.contextless,
           contents
         ).safeFinal.finishedBlocks
-        wh.safeFinal :# FormattedBlock(blocks.toList, ps, bg, ul)
+        wh.safeFinal :# FormattedBlock(blocks.toList, ps, wh.getStyledDiv(ul))
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             l @ ListBulletpoint(depths)
@@ -116,7 +115,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
           wh.safeFinal.withNewContents(Queue(), Nil),
           l.innerPlate
         ).safeFinal.finishedBlocks
-        wh.safeFinal :# FormattedBlock(blocks.toList, ps, bg, li)
+        wh.safeFinal :# FormattedBlock(blocks.toList, ps, wh.getStyledDiv(li))
 
       case summon[Typeable[HoldsOtherElements[A | CombinedElements]]](
             BookPlate(contents)
@@ -131,12 +130,13 @@ trait BookToHTML[A <: AnyRef: Typeable]
             wh.safeFinal :# FormattedBlock(
               Nil,
               ps,
-              bg,
-              img(
-                src := ("data:image/svg+xml;base64," + Base64
-                  .getEncoder()
-                  .encodeToString(i.source.toString().getBytes()))
-              )(width := 200)(alt := "TODO")
+              wh.getStyledDiv(
+                img(
+                  src := ("data:image/svg+xml;base64," + Base64
+                    .getEncoder()
+                    .encodeToString(i.source.toString().getBytes()))
+                )(width := 200)(alt := "TODO")
+              )
             )
 
           case i: com.lowagie.text.Image =>
@@ -151,14 +151,15 @@ trait BookToHTML[A <: AnyRef: Typeable]
               wh.safeFinal :# FormattedBlock(
                 elements = Nil,
                 ps,
-                bg,
-                htmlTag = img(
-                  src := (s"data:image/${extension.toLowerCase()};base64," + Base64
-                    .getEncoder()
-                    .encodeToString(
-                      Files.readString(Paths.get(url.toURI())).getBytes()
-                    ))
-                )(width := 200)(alt := "TODO")
+                wh.getStyledDiv(
+                  img(
+                    src := (s"data:image/${extension.toLowerCase()};base64," + Base64
+                      .getEncoder()
+                      .encodeToString(
+                        Files.readString(Paths.get(url.toURI())).getBytes()
+                      ))
+                  )(width := 200)(alt := "TODO")
+                )
               )
             else
               wh.logError(
@@ -220,11 +221,12 @@ trait BookToHTML[A <: AnyRef: Typeable]
         safe :# FormattedBlock(
           blocks.toList,
           ps,
-          bg,
-          div(
-            borderStyle := "solid",
-            borderWidth := s"$n, $e, $s, $w",
-            margin := s"-$padN, -$padE, -$padS, -$padW"
+          wh.getStyledDiv(
+            div(
+              borderStyle := "solid",
+              borderWidth := s"$n, $e, $s, $w",
+              margin := s"-$padN, -$padE, -$padS, -$padW"
+            )
           )
         )
 
@@ -249,13 +251,12 @@ trait BookToHTML[A <: AnyRef: Typeable]
                 .finishedBlocks
                 .toList,
               ps,
-              bg,
               td
             )
           )
-          FormattedBlock[A | CombinedElements](tagCols, ps, bg, tr)
+          FormattedBlock[A | CombinedElements](tagCols, ps, tr)
         )
-        safe :# FormattedBlock(tagRows, ps, bg, table)
+        safe :# FormattedBlock(tagRows, ps, table)
       case Table(_) => wh
 
       // ALL BELOW UNIMPLEMENTED

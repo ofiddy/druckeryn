@@ -8,6 +8,8 @@ import druckeryn.typesettingConstructs.PaddingNESW
 import java.awt.Color
 import druckeryn.documentStructure.BookElements.BorderArgs
 import druckeryn.typesettingConstructs.ParagraphStyling
+import scalatags.Text.all.*
+import scalatags.Text.TypedTag
 
 trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
   A,
@@ -26,7 +28,7 @@ trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
     ((this :# FormattedBlock(
       this.workingBlock,
       ps,
-      bg
+      getStyledDiv()
     )) withWorkingElements Nil)
 
   def safeFinalBlocks(using
@@ -44,6 +46,15 @@ trait HtmlGeneratorWriteHead[A <: AnyRef: Typeable, M <: HtmlGeneratorWriteHead[
   def setBorder(border: Option[BorderArgs]) = setHtmlOnlyStyling(
     _.copy(margin = border)
   )
+
+  def getStyledDiv(elem: TypedTag[String] = div) =
+    getHtmlOnlyStyling.background match
+      // backgroundColor := (block.bg match
+      case None => elem
+      case Some(col, _) =>
+        elem(
+          backgroundColor := s"rgb(${col.getRed()},${col.getGreen()},${col.getBlue()})"
+        )
 
 case class HtmlOnlyStyling(
     background: Option[(Color, PaddingNESW)] = None,

@@ -42,8 +42,7 @@ final case class TaggedElement[A](
 final case class FormattedBlock[A: Typeable](
     elements: List[A | TaggedElement[A] | FormattedBlock[A]],
     style: ParagraphStyling,
-    bg: Option[(Color, PaddingNESW)],
-    htmlTag: TypedTag[String] = div
+    htmlTag: TypedTag[String]
 ):
   override def toString(): String =
     "\n\n\n" + elements.mkString("\n") + "\n\n\n"
@@ -170,11 +169,11 @@ object HtmlCompiler:
     var thisDiv = justifying(block.htmlTag, block.style.justification)(
       marginTop := s"${block.style.interParagraphSkip}pt"
     )(marginBottom := s"${block.style.interParagraphSkip}pt")(
-      backgroundColor := (block.bg match
-        case None => ""
-        case Some(col, _) =>
-          s"rgb(${col.getRed()},${col.getGreen()},${col.getBlue()})"
-      )
+      // backgroundColor := (block.bg match
+      //   case None => ""
+      //   case Some(col, _) =>
+      //     s"rgb(${col.getRed()},${col.getGreen()},${col.getBlue()})"
+      // )
     )(paddingLeft := block.style.marginLeft)
     (paddingRight := block.style.marginRight)
 

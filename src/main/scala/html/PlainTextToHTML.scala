@@ -43,7 +43,7 @@ trait PlainTextToHTML[A <: AnyRef: Typeable]
           (writeHead :# FormattedBlock(
             writeHead.workingBlock,
             writeHead.currentStyling,
-            writeHead.getBg
+            writeHead.getStyledDiv()
           )) withWorkingElements Nil
         else writeHead
       case s: String =>
