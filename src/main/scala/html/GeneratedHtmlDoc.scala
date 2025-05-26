@@ -175,7 +175,8 @@ object HtmlCompiler:
         case Some(col, _) =>
           s"rgb(${col.getRed()},${col.getGreen()},${col.getBlue()})"
       )
-    )
+    )(paddingLeft := block.style.marginLeft)
+    (paddingRight := block.style.marginRight)
 
     block.elements.foreach(e => thisDiv = elementToHtml(thisDiv, e))
     divToAdd.apply(thisDiv)

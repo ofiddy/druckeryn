@@ -98,6 +98,49 @@ object MastersCore4:
       }
 
       Section("Block Compilation Target")
+      P {
+        d"Before developing a setting function, the first step is to consider what is being set to: the intermediate Semantic Channel representation. "
+        d"Because of the importance of $html’s nested structure, a new representation and semantic channel was specified: ${code("Blocked[A]")}. "
+        d"The specific class that is targeted is the ${code("GeneratedHtmlDoc")} class, designed to mix $Druckeryn’s objects with ScalaTag’s $html representation. "
+      }
+      P {
+        d"${code("GeneratedHtmlDoc[A]")} stores a list of ${code("FormattedBlock[A]")}s, which themselves store a list of elements or other ${code("FormattedBlock")}s, as well as a single ScalaTag element which all of the elements will be children of, and a ${code("ParagraphStyling")}. "
+        d"Styling, such as font, background colour or padding, can be determined before the ${code("FormattedBlock")} is created or after, thanks to ScalaTag’s permissive syntax and operation."
+      }
+      P {
+        d"A ${code("FormattedBlock[A]")}’s non-block elements are either A or a ${code("TaggedElement[A]")}: the latter stores a list of either ${code("A")} or more ${"TaggedElement[A]"}. "
+        d"It is to be used when setting inlinable elements in sequence. "
+      }
+      P {
+        d"The procedure for final output to a full ScalaTags tree can be easily determined from this structure, as it looks alike to an $html document already, albeit with a stronger distinction between block-level and inlineable elements. "
+        d"In essence, it is: "
+      }
+      CodeBlock {
+        P {
+          d"blockToHtml(topLevelDiv: TaggedType[String], block: FormattedBlock[A]) = "
+        }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { d"val tag = block.htmlTag" }
+          P {
+            d"val tag2 = block.elements.foldLeft(tag)((tag, e) => elementToHtml(tag, e))"
+          }
+          P { d"topLevelDiv(tag2)" }
+        }
+      }
+      P {
+        d"The ${code("elementToHtml")} function is very similar, and they are mutually recursive (as ${code("FormattedBlock")}s can contain their own type). "
+      }
+      P {
+        d"As with $pdf output, the key elements that can be output directly are ${code("FormattedString")}s (represented using the ${code("span")} tag), and images (with their contents rendered in base 64). "
+        d"The conversion from ${code("RichStringFormatting")} and ${code("ParagraphStyleSetter")} is largely manual matching from $Druckeryn’s notion of style ot $html’s. "
+        d"Of note is that a map is provided to map $Druckeryn’s fonts to their $html equivalents or near-neighbours, using Google Fonts as an online source. " // TODO CITE
+        d"This mapping must be provided manually, but defaults are provided. "
+        d"Fonts that fail to map are displayed as the default font, E B Garamond."
+      }
+
+      Section(mix"Setting Functions for $html")
+
       Section("Limitations")
       Section("Conclusion")
       P {

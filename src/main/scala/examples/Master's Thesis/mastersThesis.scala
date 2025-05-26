@@ -287,7 +287,7 @@ object mastersExample:
             ] = writeHead.getBg
             writeHead.safeFinal =<= (wh =>
               val wh2 =
-                (wh thenSet (List(
+                (wh changeFont (_ printed FontWeightCommands.UnstyledMono) thenSet (List(
                   WithBackground(codeColour, (0, 0, 0, 0))
                 ) ++ c.subElems))
               wh2.safeFinal(using wh2.currentStyling, wh2.getBg)
