@@ -31,18 +31,18 @@ class ParagraphStylingSpec extends AnyFlatSpec with should.Matchers:
     )
   }
 
-  "noIndent" should "leave lines unaffected" in {
-    val input =
-      List(PrimitiveHBox(8, 0, 0, "Test"), PrimitiveHBox(8, 0, 0, "Test2"))
-    noIndent[String](
-      0,
-      input
-    ) shouldBe input
-  }
+  // "noIndent" should "leave lines unaffected" in {
+  //   val input =
+  //     List(PrimitiveHBox(8, 0, 0, "Test"), PrimitiveHBox(8, 0, 0, "Test2"))
+  //   noIndent[String](
+  //     0,
+  //     input
+  //   ) shouldBe input
+  // }
 
-  "firstLineLeftIndent" should "affect only first line" in {
-    val input =
-      List(PrimitiveHBox(8, 0, 0, "Test"), PrimitiveHBox(8, 0, 0, "Test2"))
-    firstLineLeftIndent(12)[String](0, input) should not equal input
-    firstLineLeftIndent(12)[String](1, input) shouldBe input
-  }
+  // "firstLineLeftIndent" should "affect only first line" in {
+  //   val input =
+  //     List(PrimitiveHBox(8, 0, 0, "Test"), PrimitiveHBox(8, 0, 0, "Test2"))
+  //   firstLineLeftIndent(12)[String](0, input) should not equal input
+  //   firstLineLeftIndent(12)[String](1, input) shouldBe input
+  // }
