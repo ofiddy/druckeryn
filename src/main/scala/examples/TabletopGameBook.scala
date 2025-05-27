@@ -71,6 +71,7 @@ import druckeryn.util.TypeTestHelpers.UnionTypeable
 import druckeryn.html.HtmlCompiler.toHtml
 import druckeryn.documentStructure.BookToCodex
 import druckeryn.documentStructure.UnextendedBookToCodex
+import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]
@@ -343,4 +344,9 @@ def generateTabletopGameBook(path: String) =
 
   val generator =
     UnextendedBookToHtml(using UnionTypeable[Nothing, CombinedElements])
-  toHtml(path + ".html", generator.toHtml(text))
+
+  val htmlStyle = ParagraphDefaultStyling.copy(formatting =
+    RichStringFormatting(font = ibm_plex_sans_regular)
+  )
+
+  toHtml(path + ".html", generator.bookToHtml(text, htmlStyle))

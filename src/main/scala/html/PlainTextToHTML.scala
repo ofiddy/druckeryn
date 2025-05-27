@@ -25,9 +25,15 @@ trait PlainTextToHTML[A <: AnyRef: Typeable]
     extends ManuscriptToHTML[A | Elements]:
   type PlainTextElements = A | Elements
   given Typeable[A | Elements] = UnionTypeable[A, Elements]
-  def toHtml(pts: PlainTextConcrete[A]) =
+  def plainTextSourceToHtml(
+      pts: PlainTextConcrete[A],
+      style: ParagraphStyling = ParagraphDefaultStyling
+  ) =
     val wh =
-      PlainTextToHTMLWriteHead(getManuscriptContents = pts.contents.toList)
+      PlainTextToHTMLWriteHead(
+        getManuscriptContents = pts.contents.toList,
+        currentStyling = style
+      )
     super.apply(wh)
 
   def plainTextSourceGenerator[

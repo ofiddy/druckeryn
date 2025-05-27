@@ -43,5 +43,5 @@ object longWords {
 
     val generator =
       UnextendedPlainTextToHtml(using UnionTypeable[Nothing, Elements])
-    println(generator.toHtml(text).toString())
+    println(generator.plainTextSourceToHtml(text).toString())
 }

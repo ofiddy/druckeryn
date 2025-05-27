@@ -303,4 +303,4 @@ object mastersExample:
     // val codex =
     //   druckeryn.BookManuscript.defaultCodexSet(text, codexStyle)
     paginatedToPdf(codex, path + ".pdf")
-    toHtml(path + ".html", HtmlOutput().toHtml(text))
+    toHtml(path + ".html", HtmlOutput().bookToHtml(text))

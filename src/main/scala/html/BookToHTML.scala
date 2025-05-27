@@ -23,13 +23,20 @@ import druckeryn.citation.unsrtnat_citationToFormattedStrings
 import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.typesettingConstructs.PaddingNESW
+import druckeryn.typesettingConstructs.ParagraphDefaultStyling
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:
-  def toHtml(b: BookConcrete[A]): GeneratedHTMLDoc[A | CombinedElements] =
+  def bookToHtml(
+      b: BookConcrete[A],
+      style: ParagraphStyling = ParagraphDefaultStyling
+  ): GeneratedHTMLDoc[A | CombinedElements] =
     given Typeable[A | CombinedElements] = UnionTypeable[A, CombinedElements]
     val wh =
-      PlainTextToHTMLWriteHead(getManuscriptContents = b.contents.toList)
+      PlainTextToHTMLWriteHead(
+        getManuscriptContents = b.contents.toList,
+        currentStyling = style
+      )
     super.apply(wh)
 
   def SectionStylingMap = Map[Int, ParagraphStyling => ParagraphStyling](
