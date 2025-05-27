@@ -184,9 +184,10 @@ object HtmlCompiler:
       path: String,
       doc: Blocked[FormattedBlock[A]],
       fontMap: Map[Typeface, TypedTag[String] => TypedTag[String]] =
-        defaultFontToCssMap
+        defaultFontToCssMap,
+      topLevelDiv: TypedTag[String] = div
   ): Unit =
-    var topDiv = div()
+    var topDiv = topLevelDiv
     doc.getBlocks.foreach(b => topDiv = blockToHtml(topDiv, b)(using fontMap))
     val str = "<!DOCTYPE html>" + html(
       head(link(rel := "preconnect")(href := "https://fonts.googleapis.com"))(
