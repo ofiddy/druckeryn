@@ -9,10 +9,15 @@ object IBM_Plex_Sans:
   val interlineDistance = 13
   val interwordGlue = (4f, 2f, 1.33333f)
 
-  val fp = "src\\fonts\\IBM Plex Sans\\"
+  val fp = "fonts/IBMPlexSans/"
 
   val ibm_plex_sans_generator: String => Typeface = (str) =>
-    Typeface(fp + str, gluemap, interwordGlue, interlineDistance)
+    Typeface(
+      fp + str,
+      gluemap,
+      interwordGlue,
+      interlineDistance
+    )
 
   val ibm_plex_sans_regular_face = ibm_plex_sans_generator(
     "IBMPlexSans-Regular.ttf"

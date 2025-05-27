@@ -11,7 +11,7 @@ object EB_Garamond_Font:
   val eb_garamond_interwordGlue =
     (3f, 2f, 1.33333f) // All heuristically determined
 
-  val fp = "src\\fonts\\EB Garamond\\"
+  val fp = "fonts/EBGaramond/"
 
   val eb_garamond_regular_face: Typeface =
     Typeface(

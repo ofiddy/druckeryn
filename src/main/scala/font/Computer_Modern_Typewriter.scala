@@ -9,10 +9,15 @@ object Computer_Modern_Typewriter:
   val interlineDistance = 13
   val interwordGlue = (4f, 0.7f, 1.33333f)
 
-  val fp = "src\\fonts\\Computer Modern Typewriter\\"
+  val fp = "fonts/ComputerModernTypewriter/"
 
   val cmu_generator: String => Typeface = (str) =>
-    Typeface(fp + str, gluemap, interwordGlue, interlineDistance)
+    Typeface(
+      fp + str,
+      gluemap,
+      interwordGlue,
+      interlineDistance
+    )
 
   val cmu_typewriter_regular_face = cmu_generator(
     "cmuntt.ttf"

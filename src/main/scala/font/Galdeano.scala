@@ -11,8 +11,7 @@ object Galdeano:
   val interlineDistance = 13
   val interwordGlue = eb_garamond_interwordGlue
 
-  val fp = "src\\fonts\\Galdeano\\"
-
+  val fp = "fonts/Galdeano/"
   val galdeano_regular_face = Typeface(
     fp + "Galdeano-Regular.ttf",
     gluemap,

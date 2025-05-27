@@ -12,7 +12,13 @@ case class Typeface(
     size12InterlineDistance: Float
 ):
   val getAwtFont: java.awt.Font =
-    awtFont.createFont(awtFont.TRUETYPE_FONT, new File(filepath))
+    awtFont.createFont(
+      awtFont.TRUETYPE_FONT,
+      Thread
+        .currentThread()
+        .getContextClassLoader()
+        .getResourceAsStream(filepath)
+    )
 
   val getBaseTypeface: BaseFont = BaseFont.createFont(
     filepath,
