@@ -222,15 +222,44 @@ object MastersCore4:
       }
       P {
         d"It is possible that, in other media, the imperative element approach may yield benefits that an encapsulated element does not benefit from: alternatively, the encapsulated elements approach may always be at least as easy, if not more, than the other. "
-        d"The implication from $html setting in particular is that $Druckeryn should favour ${code("BorderAround")}’s method and stay away from imperative styling. "
-        d""
+        d"The implication from $html setting only is that $Druckeryn should favour ${code("BorderAround")}’s method and stay away from imperative styling. "
+        d"There are practical reasons in the DSL, however, to avoid this. "
+        d"Each Plate (or similar) necessitates another set of curly braces and indentation in the source code (assuming good Scala style), cluttering the source. "
+        d"This clutter is acceptable when Plates are used sparingly, but becomes more troublesome if every styling instruction now requires them. "
       }
       P {
-        d"Indents too"
+        d"The structured reality of $html also poses issues for padding and margins. "
+        d"In ${code("Codex")} setting, and all of $Druckeryn thus far, indentation and margins are relative to the pages absolute border. "
+        d"In $html, they are relative to the parent element. "
+        d"A series of nested Plates in $Druckeryn, all with “${code("marginLeft = 8")}” will appear horizontally inline with each other in a $pdf. "
+        d"That same structure, translated to $html, will see the elements instead get pushed progressively further and further right. "
+        d"Calculation of the differences to maintain parity are possible, but once again require new modifications to the writehead: writing code to track margin levels is more complicated work than a library extender should have to undertake. "
+        d"In that particular way, $Druckeryn is not as extensible as hoped."
+      }
+      P {
+        d"Indentation is also wholly incompatible with the $html approach. "
+        d"Recall that $Druckeryn’s indentation is supplied by functions on a line number. "
+        d"This is plainly unworkable in ${SmallCaps("css")}, as the number and breaking of lines is dependent on the viewing windows current size. "
+        d"JavaScript methods to implement these functions dynamically could be synthesised by using Scala.JS, but then that raises questions of compatibility with the JVM-restriced $pdf output. " // CITE SCALA.JS
+        d"Alternatively, indentation could be reworked to function as text justification does: storing not a function, but instead a set enum of various common schemes. "
+        d"However, this approach limits the possibilities and extensibility of $Druckeryn in further dimensions. "
+        d"As it stands, indentation in $html is unimplemented."
       }
 
       Section("Conclusion")
       P {
-        d"Some real insight"
+        d"$Druckeryn’s mechanisms and approaches allow a source $Manuscript to be translated to an entirely new, and structurally very different, medium by creating new setting functions, without modifying the original work at all. "
+        d"These new functions are capable of looking very similar to previous setting functions, deviating only where necessary. "
+        d"This is enabled by $Druckeryn’s powerful DSL and constructs. "
+        d"However, it is not possible or simple to implement every single feature: the ‘universal notion of style’ defined earlier is difficult to apply to this instrinsically-structured medium. "
+      }
+      P {
+        d"The ${code("Blocked")} semantic channel, created for this purpose, is instrinsically linked to $html output, and would be unsuitable for any other medium. "
+        d"It was when developing the $html setting that the decision was made to abandon the already-struggling original idea of intermediary typesetting targets being able to then be set to other mediums: this is elaborated on more in TODO. "
+        d"However, having the intermediary stage still enables the adventurous author or library programmer to perform transformations on the ‘finished’ work to achieve desired effects. "
+      }
+      P {
+        d"$html output is worth exploring, not only as an exploration of extensibility, but also because it is now part of $Druckeryn, just as $pdf setting is. "
+        d"With an understanding of how every part of $Druckeryn works in concert, and an idea of how to extend its setting, the library’s extensibility, usability and capability can now be properly evaluated in full."
       }
     }

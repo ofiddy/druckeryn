@@ -28,7 +28,7 @@ type WeightsNESW = (Float, Float, Float, Float)
 
 case class ParagraphStyling(
     justification: TextAlignment = TextAlignment.Justified,
-    interParagraphSkip: Float = 0,
+    interParagraphSkip: Float = 12,
     marginLeft: Float = 0,
     marginRight: Float = 0,
     formatting: RichStringFormatting = RichStringFormatting(

@@ -137,9 +137,7 @@ def generateTabletopGameBook(path: String) =
       set"""Regardless of how many spells a caster knows or prepares, he or she can cast only a limited number of spells before resting. Manipulating the fabric of magic and channeling its energy into even a simple spell is physically and mentally taxing, and higher- level spells are even more so. Thus, each spellcasting class’s description (except that of the warlock) includes a table showing how many spell slots of each spell level a character can use at each character level. For example, the 3rd-level wizard Umara has four 1st-level spell slots and two 2nd-level slots."""
     }
     P {
-      -em(
-        """When a character casts a spell, he or she expends a slot of that spell’s level or higher, effectively "filling" a slot with the spell. You can think of a spell slot as a groove of a certain size — small for a 1st-level slot, larger for a spell of higher level. A 1st-level spell fits into a slot of any size, but a 9th-level spell fits only in a 9th-level slot. So when Umara casts magic missile, a 1st-level spell, she spends one of her four 1st-level slots and has three remaining."""
-      )
+      set"""When a character casts a spell, he or she expends a slot of that spell’s level or higher, effectively "filling" a slot with the spell. You can think of a spell slot as a groove of a certain size — small for a 1st-level slot, larger for a spell of higher level. A 1st-level spell fits into a slot of any size, but a 9th-level spell fits only in a 9th-level slot. So when Umara casts magic missile, a 1st-level spell, she spends one of her four 1st-level slots and has three remaining."""
     }
     P {
       set"""Finishing a long rest restores any expended spell slots (see chapter 8 for the rules on resting)."""
@@ -154,31 +152,6 @@ def generateTabletopGameBook(path: String) =
     P {
       set"""Some spells, such as magic missile and cure wounds, have more powerful effects when cast at a higher level, as detailed in a spell’s description."""
     }
-    StartList {
-      lb { -"Number 1" };
-      lb { -"Number 2" };
-    }
-    -Table(
-      // List(
-      //   Row(
-      //     List(
-      //       mix"Beebo is just a really cool guy I admire him very much he's done a lot for us.".toList,
-      //       mix"Scrimblo".toList
-      //     )
-      //   ),
-      //   Row(List(mix"Tell em ".toList, mix"Jack!".toList))
-      // )
-      Range(0, 500)
-        .map(i =>
-          Row(
-            List(
-              mix"${i.toString()}".toList,
-              mix"${i.toString()}Tell ’em, Jack!".toList
-            )
-          )
-        )
-        .toList
-    )
   }
 
   val chapterLineDifferencePoints = Glue(10, 0, 0)
