@@ -206,12 +206,72 @@ object EvaluationSection:
         d"Various other stylistic flourishes are particular to the $pdf version, such as small caps titles. "
         d"As the two setting functions are disconnected, this was easy to achieve: only the $pdf setting function had to be modified. "
       }
+      P {
+        d"In the “spells” example, none of the content was written inline. "
+        d"All of them are ${code("case class Spell")} objects. "
+        d"Such objects could be imported from an external database. "
+        d"The ${code("Book")} object was union-extended, while a setting function was developed for the entire object by chaining multiple ${code("=<=")} operators together. "
+        d"No part of the setting required extending $Druckeryn beyond what has already been shown."
+      }
 
       SubSubSection("Limitations")
       P {
-        d"Bloody small caps"
+        d"The previously mentioned limitations with regards to small caps became relevant here. "
+        d"IBM Plex Sans does not support the unicode characters used to emulate small caps, and so it could not be used for the title in the sidebar for the “Spellcasting” example. "
+        d"Instead the default font had to be used."
       }
       P {
-        d"boxes as well kind of a mess"
+        d"That sidebar box exposed another deficiency in $Druckeryn’s typesetting controls. "
+        d"Semantically, it is after the “Casting a Spell at a Higher Level” section, and it is represented as such in ${it("D&D Beyond")}’s version of the text, despite being presented in print in between two paragraphs. "
+        d"At the moment, $Druckeryn is incapable of representing that accurately. "
+        d"That box is semantically placed in the source between both paragraphs. "
+        d"An inability to present such floating content easily also presents an issue for setting images. "
+        d"It is possible to do this exceedingly manually, again by manipulating ${code("pageContentFunc")}, but it is far from ideal. "
+        d"General problems with representing floating content are explored more later in this chapter." // TODO
+      }
+
+      Section("Simplicity")
+      P {
+        d"Simplicity (and its close cousin, legibility) are subjective measures. "
+        d"They are qualities that I believe $Druckeryn has achieved, but neither can be objectively proved. "
+        d"Certainly, it is simple in some aspects and less simple in others: its strengths and weaknesses here will be reviewed. "
+      }
+      P {
+        d"While it occupies little technical difficulty, $Druckeryn’s core manuscript composition is still very elegant. "
+        d"The syntax to achieve functional tasks, such as adding elements to the manuscript or composing sentences out of multiple inlinable elements, has been made simple and minimal. "
+        d"The use of an external DSL and the contextual approach leaves no ambiguity as to whether content is semantically significant — however, the Scala compiler can only detect this in certain cases. "
+        d"The ${code("Book")} class also defines a wide array of helper methods to aid in easy document creation. "
+        d"A user can define their own helper methods with similar ease: Scala’s type system minimises the problems or errors caused by a user attempting this. "
+      }
+      P {
+        d"A variety of classes are provided for setting to $pdf without having to interact with the union-extension type system or override any functions. "
+        d"A user who wishes to manually create their own set functions has a variety of levels of complexity available to them. "
+        d"Certain tasks, such as changing font or adding spacing, are easier than others. "
+        d"More complex setting functions, such as those required to typeset complex elements, can still be undertaken without needing to engage with the underlying box and glue model or typesetting algorithms, abstracting much of the complexity away from the author. "
+        d"However, that abstraction is optional, and an author can add or subtract individual boxes or glues or penalties as they see fit, so no power is sacrificed. "
+        d"Many of these operations have symbolic or textual operators that can be recognised across mediums and easily understood at a glance with minimal experience. "
+        d"The transformation functions on many objects are written to allow typesetting rules to be understood simply by reading them as an English-language sentence. "
+        d"In addition, $Druckeryn employs various methods to guard against common errors at compile time, such as ignoring styling when adding vertical spacing. "
+        d"Frequently, at least for $pdf output, the author will not need to write complex typesetting functions at all, instead using and modifying the presupplied styling objects as needed. "
+        d"The entire setting function approach is wrapped in easily-extensible classes, sacrificing some functional purity in exchange for significant useability benefits."
+      }
+      P {
+        d"The aspects of $Druckeryn which are less simple are somewhat necessaily so. "
+        d"The development of intermediary semantic channel formats can be simple (such as the ${code("Blocked")} used for $html) or very complex (${code("Codex")}), depending on the requirements. "
+        d"Final output is also extremely dependent on the target medium and the libraries used to interface with it: the most $Druckeryn is able to help with in this aspect is providing good starting data structures to make future transformation simple. "
+        d"However, these problems can still be mitigated using Scala’s features. "
+        d"Extension methods and the plethora of shallow DSLs described on many kinds of objects allow the author to interface with complexity on a legible level. "
+        d"For example, ${code("CodexPage")}s are very complex objects, and extending them or replacing them is likely to be a technically difficult task. "
+        d"An author is still able to interact with and modify them using the page template DSL, or simple extensions to the ${code("pageContentFunc")} library. "
+        d"While some of these aspects are regrettably complicated, these are also the portions of $Druckeryn the user is expected to interact with the least. "
+      }
+
+      Section("Extensibility")
+      P {
+        d"While also subjective, this criteria is somewhat less so. "
+        d"Extensibility has been baked into $Druckeryn’s design from the start, and it is worth collecting here the many ways in which this has manifested. "
+      }
+      P {
+        d"Union extension is the pattern at the heart of "
       }
     }
