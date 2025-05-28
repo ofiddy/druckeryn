@@ -396,7 +396,18 @@ object BoxAndGlue:
         case None    => 0
         case Some(a) => 1 + a.getLineNum
 
-    val hboxes = paragraph.contents.flatMap(_.flattenedContents).toArray
+    val hboxes = paragraph.contents.toArray.flatMap(_.flattenedContents)
+    def optimisedRequiredHeight(hbs: Array[HBoxElem[A]]): Float =
+      var biggestHeight = 0f
+      var biggestDepth = 0f
+      hbs.foreach {
+        _ match
+          case hb: HBox[?] =>
+            biggestHeight = Math.max(biggestHeight, hb.height)
+            biggestDepth = Math.max(biggestDepth, hb.depth)
+          case _ =>
+      }
+      biggestHeight + biggestDepth
 
     val penaltyAlign = summon[Typeable[Penalty[A]]]
     def getGlueOrPenalty(i: Int): Glue | Penalty[A] = hboxes(i) match
@@ -415,15 +426,15 @@ object BoxAndGlue:
         .map(i => (i, ContainerHBox(hboxes.slice(0, i + 1).toList)))
         .appended((-1, ContainerHBox(Nil)))
         .toMap
-    val shrinkMap: Map[Int, Float] =
-      completeLineMap.map((i, chb) => (i, chb.memoTotalShrink))
-    val stretchMap = completeLineMap.map((i, chb) => (i, chb.memoTotalStretch))
-    val widthMap = completeLineMap.map((i, chb) => (i, chb.width))
+    val shrinkMap: Int => Float =
+      completeLineMap(_).memoTotalShrink
+    val stretchMap: Int => Float = completeLineMap(_).memoTotalStretch
+    val widthMap: Int => Float = completeLineMap(_).width
 
     val activeNodes = breakpointIndices.foldLeft(
       List(Breakpoint(Glue(0, 0, 0), 0, 0, None, None))
     )((activeNodes, b) => {
-      val feasibleBreaksInit: List[(Breakpoint, List[HBoxElem[A]])] = Nil
+      val feasibleBreaksInit: List[(Breakpoint, Array[HBoxElem[A]])] = Nil
       val toDeactivateInit: List[Breakpoint] = Nil
 
       // Fold toDeactivate and feasibleBreaks in here
@@ -433,9 +444,9 @@ object BoxAndGlue:
           val lineNum = a.getLineNum
           val indent = Glue(paragraphStyle.indentationScheme(lineNum), 0, 0)
           val proposedLine =
-            indent +: hboxes.slice(a.getIndex + 1, b + 1).toList
+            indent +: hboxes.slice(a.getIndex + 1, b + 1)
           val proposedLineHeight =
-            ContainerHBox(proposedLine).overallHeightNeeded
+            optimisedRequiredHeight(proposedLine)
           val adjustmentRatio =
             lineAdjustmentRatio(
               (widthMap(b) - widthMap(a.getIndex)),
@@ -461,7 +472,7 @@ object BoxAndGlue:
       val cleanedActiveNodes = activeNodes diff toDeactivate
 
       val demeritedBreaks = feasibleBreaks.map((a, l) => {
-        val lineHeight = ContainerHBox(l).overallHeightNeeded
+        val lineHeight = optimisedRequiredHeight(l)
         val r =
           lineAdjustmentRatio(
             (widthMap(b) - widthMap(a.getIndex)),
