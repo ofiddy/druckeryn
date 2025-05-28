@@ -277,7 +277,9 @@ object Codex:
         entireContents = entireContents,
         prevAttempt
       )
-    def getManuscriptContents: List[A] = entireContents
+    override val getManuscriptContents: List[A] = entireContents
+    override lazy val getExpandedContents: List[A] = super.getExpandedContents
+
     def resolve(i: InlinableElements & A): List[HBoxElem[A]] =
       i match
         case f: FormattedString =>

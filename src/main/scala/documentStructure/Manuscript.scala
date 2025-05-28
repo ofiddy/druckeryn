@@ -43,6 +43,7 @@ import druckeryn.util.TypeTestHelpers.IterableTypeable
 import druckeryn.documentStructure.DocumentStructure.ManuscriptContentsWriteHead
 import druckeryn.documentStructure.DocumentStructure.ElementSetterWriteHead
 import druckeryn.documentStructure.DocumentStructure.PressWriteHead
+import druckeryn.util.SettableOnce
 
 object DocumentStructure:
   trait WriteHead

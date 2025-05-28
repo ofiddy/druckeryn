@@ -396,7 +396,7 @@ object BookManuscript:
     override def recordCodexSetting(c: Codex[A]): BookToCodexWriteHead[A] =
       copy(manuWriteHead = manuWriteHead.recordCodexSetting(c))
 
-    override def getManuscriptContents: List[A] =
+    val getManuscriptContents: List[A] =
       manuWriteHead.getManuscriptContents
 
     export manuWriteHead.finishedBlocks
