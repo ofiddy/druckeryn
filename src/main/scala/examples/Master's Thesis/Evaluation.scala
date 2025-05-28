@@ -153,6 +153,28 @@ object EvaluationSection:
         d"Itself, it is just a call to a ${code("houseFmt")} function, which is how the multiple capitalisations and languages would have consistent styling."
       }
       P {
-        d"Now to consider the physical page itself."
+        d"Now to consider the physical page itself. "
+        d"The leftmost section of text is rotated in the $Druckeryn-produced image, and has a coloured background: "
+        d"this is solely to show that arbitrary rotation is possible, and that graphical elements will change to match. "
+        d"Other discrepancies arise as a result of font choices and spacing, resulting in slightly different word placement: these are not important to consider. "
+      }
+      P {
+        d"The page layout for this artefact is comprised of ten separate sections. "
+        d"Six were used for the text surrounding the blue box; three were used in pedestrian matter for the horizontal text; a final invisible area was used so that text on the final line surrounding the blue box would be justified as if it was to be broken across a page. "
+        d"Such a trick is highly undesirable in a general case, but in an environment where a single output target is known, it is a valuable time saver."
+      }
+      P {
+        d"The lines and box themselves do not exist in the $Manuscript object: they are added after the fact in the page definition. "
+        d"By modifying the template’s ${code("pageContentFunc")} (recall this is typically used for page numbers), arbitrary content can be ‘injected’ into a specific page. "
+        d"In this case, it appends a ${code("PrimitiveHBox")} containing a ${code("GraphicsFunc")} to the list of output produced by the page number function. "
+        d"This ${code("GraphicsFunc")} is used for drawing the geometry: the visual output itself is as a result of manual tuning."
+      }
+      P {
+        d"The superscripts and footnotes are not $Druckeryn-provided constructs: even in the simple case, $Druckeryn does not provide these features, while $House of Leaves requires figuring out how to set triples of mutually recursive footnotes. "
+        d"Similar to the $TeX methods, they simply modify the offset and font size of their contents."
+      }
+      P {
+        d"The creation of a book such as $House of Leaves, with its extremely deliberate and manual element setting, is not at all suited to $Druckeryn’s use case, as it is debately whether any system could automatically generate setting of such complexity. "
+        d"However, the fact that its unconventional requirements can be met proves that $Druckeryn is capable of setting a wide variety of desired outputs."
       }
     }
