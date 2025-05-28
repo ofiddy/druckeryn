@@ -21,7 +21,11 @@ enum TextAlignment:
   case CentreAligned
   case Justified
 
-type IndentationFunc = Int => Float
+case class IndentationFunc(f: Int => Float):
+  def apply(i: Int) = f(i)
+  override def equals(that: Any): Boolean = that match
+    case IndentationFunc(f) => true
+    case _                  => false
 
 type PaddingNESW = (Float, Float, Float, Float)
 type WeightsNESW = (Float, Float, Float, Float)
@@ -62,11 +66,12 @@ case class ParagraphStyling(
     copy(contentGraphicsFunc = ContentGraphicsWrapper(g(contentGraphicsFunc.f)))
 
 object CommonIndents:
-  val noIndent: IndentationFunc = _ => 0
+  val noIndent: IndentationFunc = IndentationFunc(_ => 0)
 
-  def firstLineLeftIndent(indentDistance: Float)(n: Int): Float =
-    if n == 0 then indentDistance else 0
+  def firstLineLeftIndent(indentDistance: Float) =
+    IndentationFunc((n: Int) => if n == 0 then indentDistance else 0)
 
-  def allIndent(indentDistance: Float): IndentationFunc = _ => indentDistance
+  def allIndent(indentDistance: Float): IndentationFunc =
+    IndentationFunc(_ => indentDistance)
 
 def ParagraphDefaultStyling = ParagraphStyling()
