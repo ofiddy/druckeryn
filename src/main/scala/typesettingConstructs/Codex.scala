@@ -641,7 +641,11 @@ object Codex:
 
     def generateSuccessor: Page[A] = generateSuccessorOverride match
       case Some(f) => f(this)
-      case None => CodexPage.apply(successorTemplate)
+      case None    => CodexPage.apply(successorTemplate)
+
+    val firstWidth = templateAreas.headOption.map(_.size._1).getOrElse(0f)
+    val allTextAreasSameWidth: Boolean =
+      templateAreas.forall(_.size._1 == firstWidth)
 
     override def predictTextWidth(
         candidateHeights: List[Float],
@@ -653,29 +657,31 @@ object Codex:
         requiredSpace: Float,
         freshPage: Boolean
     ): Float =
-      (candidateHeights :+ requiredSpace)
-        .foldLeft(this)((page, line) =>
-          if page.canFit(line, true) then page.addVerticalSpace(line).left.get
-          else if !page.canGenerateArea || page.withNewArea
-              .addVerticalSpace(line)
-              .isRight
-          then
-            val newPage = CodexPage.apply(page.successorTemplate)
-            if newPage.templateAreas.exists(_.size._2 > line) then newPage
+      if allTextAreasSameWidth then firstWidth
+      else
+        (candidateHeights :+ requiredSpace)
+          .foldLeft(this)((page, line) =>
+            if page.canFit(line, true) then page.addVerticalSpace(line).left.get
+            else if !page.canGenerateArea || page.withNewArea
+                .addVerticalSpace(line)
+                .isRight
+            then
+              val newPage = CodexPage.apply(page.successorTemplate)
+              if newPage.templateAreas.exists(_.size._2 > line) then newPage
+              else
+                // If the contents cant possibly fit on the next page, add a dummy page that can fit any contents but always has width 0
+                newPage.copy(templateAreas =
+                  List(ContentTemplate((0, 0), (0, Integer.MAX_VALUE)))
+                )
             else
-              // If the contents cant possibly fit on the next page, add a dummy page that can fit any contents but always has width 0
-              newPage.copy(templateAreas =
-                List(ContentTemplate((0, 0), (0, Integer.MAX_VALUE)))
-              )
-          else
-            page.withNewArea
-              .addVerticalSpace(line)
-              .left
-              .get
-        )
-        .getNearestTemplate
-        .size
-        ._1
+              page.withNewArea
+                .addVerticalSpace(line)
+                .left
+                .get
+          )
+          .getNearestTemplate
+          .size
+          ._1
 
     override def addColumnContents(
         pHboxes: List[PositionedHBox[A]],

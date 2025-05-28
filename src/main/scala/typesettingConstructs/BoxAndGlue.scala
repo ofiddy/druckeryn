@@ -187,7 +187,7 @@ object BoxAndGlue:
   def finishingPenalty[A: Typeable]: Penalty[A] =
     Penalty(Integer.MIN_VALUE, false)
 
-  def totalWidth(bs: List[HBoxElem[?]]): Float = bs
+  def totalWidth(bs: Iterable[HBoxElem[?]]): Float = bs
     .map(b =>
       b match
         case Glue(ideal, _, _) => ideal
@@ -196,7 +196,7 @@ object BoxAndGlue:
     )
     .sum()
 
-  def totalShrink(bs: List[HBoxElem[?]]): Float = bs
+  def totalShrink(bs: Iterable[HBoxElem[?]]): Float = bs
     .map(b =>
       b match
         case c: ContainerHBox[?] => c.memoTotalShrink
@@ -205,7 +205,7 @@ object BoxAndGlue:
     )
     .sum()
 
-  def totalStretch(bs: List[HBoxElem[?]]): Float = bs
+  def totalStretch(bs: Iterable[HBoxElem[?]]): Float = bs
     .map(b =>
       b match
         case c: ContainerHBox[?] => c.memoTotalStretch
@@ -426,10 +426,22 @@ object BoxAndGlue:
         .map(i => (i, ContainerHBox(hboxes.slice(0, i + 1).toList)))
         .appended((-1, ContainerHBox(Nil)))
         .toMap
-    val shrinkMap: Int => Float =
-      completeLineMap(_).memoTotalShrink
-    val stretchMap: Int => Float = completeLineMap(_).memoTotalStretch
-    val widthMap: Int => Float = completeLineMap(_).width
+
+    var lastBreakIndex = -1
+    // val shrinkMap: Int => Float =
+    //   completeLineMap(_).memoTotalShrink
+    // val stretchMap: Int => Float = completeLineMap(_).memoTotalStretch
+    // val widthMap: Int => Float = completeLineMap(_).width
+    var shrinkMap = mutable.HashMap((-1, 0f))
+    var stretchMap = mutable.HashMap((-1, 0f))
+    var widthMap = mutable.HashMap((-1, 0f))
+    breakpointIndices.foreach(i =>
+      val slice = hboxes.slice(lastBreakIndex + 1, i + 1)
+      shrinkMap += ((i, shrinkMap(lastBreakIndex) + totalShrink(slice)))
+      stretchMap += ((i, stretchMap(lastBreakIndex) + totalStretch(slice)))
+      widthMap += ((i, widthMap(lastBreakIndex) + totalWidth(slice)))
+      lastBreakIndex = i
+    )
 
     val activeNodes = breakpointIndices.foldLeft(
       List(Breakpoint(Glue(0, 0, 0), 0, 0, None, None))
