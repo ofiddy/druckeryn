@@ -98,6 +98,8 @@ object DocumentStructure:
       withNewContents(finishedBlocks enqueue e, workingBlock)
     infix def :##(es: List[Q]): W =
       withNewContents(finishedBlocks enqueueAll es, workingBlock)
+    infix def addBlock(e: Q): W = :#(e)
+    infix def addBlocks(es: List[Q]): W = :##(es)
 
     infix def addingElement(l: L): W =
       withNewContents(finishedBlocks, workingBlock :+ l)

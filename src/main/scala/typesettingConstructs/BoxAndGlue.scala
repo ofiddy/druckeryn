@@ -396,7 +396,7 @@ object BoxAndGlue:
         case None    => 0
         case Some(a) => 1 + a.getLineNum
 
-    val hboxes = paragraph.contents.flatMap(_.flattenedContents).toIndexedSeq
+    val hboxes = paragraph.contents.flatMap(_.flattenedContents).toArray
 
     val penaltyAlign = summon[Typeable[Penalty[A]]]
     def getGlueOrPenalty(i: Int): Glue | Penalty[A] = hboxes(i) match

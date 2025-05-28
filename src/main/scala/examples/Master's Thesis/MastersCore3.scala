@@ -378,7 +378,7 @@ object MastersCore3:
       }
       P {
         d"${code("indentationScheme")} is a function that decides the indentation for a specific line number. "
-        d"Pre-supplied functions, such as ${code("noIndent")}, ${code("firstLineIndent")} and ${code("allIndent")} are provided. "
+        d"Pre-supplied functions, such as ${code("noIndent")}, ${code("firstLeftLineIndent")} and ${code("allIndent")} are provided. "
         d"${code("contentGraphicsFunc")} is a function on ${code("java.awt.Graphics2D")}, taking in an x and y coordinate and a width and height, and then producing graphics on that page: it is used for backgrounds and borders. "
       }
       P {
