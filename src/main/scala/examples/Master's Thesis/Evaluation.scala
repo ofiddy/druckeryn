@@ -177,4 +177,41 @@ object EvaluationSection:
         d"The creation of a book such as $House of Leaves, with its extremely deliberate and manual element setting, is not at all suited to $Druckeryn’s use case, as it is debately whether any system could automatically generate setting of such complexity. "
         d"However, the fact that its unconventional requirements can be met proves that $Druckeryn is capable of setting a wide variety of desired outputs."
       }
+
+      SubSection("Player’s Handbook")
+      P {
+        d"Appendix TODO contains images of the ${em("Player’s Handbook: 5th Edition (2014)")}, next to their $Druckeryn-produced counterparts. "
+        d"In addition, $html equivalents taken from ${it("D&D Beyond")} are included, as well as the equivalent results of $Druckeryn’s $html output. "
+        d"This was identified earlier as a strong use case, especially for the “Spellcasting” and “Ranger Archetype” pages, as there are financial incentives to ensure that both $html and $pdf versions match with each other. "
+        d"For the “Spells” page, the incentive here was the ability to generate a $pdf page from an already-existing external data source: $html output is less important, as ${it("D&D Beyond")}’s choice of how to display these is decidedly un-document-like in any case."
+      }
+      P {
+        d"One feature that can be seen in the $Druckeryn-generated pages is alternating recto-verso page number positions. "
+        d"This was simple to define with the template defintion DSL seen earlier: a different left- and right-hand page template was created, with the ${code("successor")} of the left page being the right page, and ${it("vice versa")}. "
+        d"Both also had their ${code("pageContentFunc")} modified to produce not just the page number, but also the background paper graphic. "
+        d"This was implemented as a function “${code("withBg : PageTemplate => PageTemplate")}”, allowing it to be theoretically used on any future page definition as well. "
+        d"For $html output, a similar effect was achieved by simply wrapping the output in a ${code("div(backgroundColor := . . .)")}. "
+      }
+      P {
+        d"The horizontal lines separating section titles from contents are simply ${SmallCaps(
+            "svg"
+          )} images in $pdf format, and ${code("<hr>")} elements in $html format. "
+        d"There were aliasing issues with using a gradiented line in JSvg, so an ellipses was instead substituted to simulate the effect. "
+        d"These elements are not part of the semantics of the $Manuscript: they are inserted into the document using the setting function. "
+        d"Indeed, they were the only change to the setting function necessary. "
+      }
+      P {
+        d"Notably, the major stylistic deviation between $pdf and $html is the use of serifed fonts in print and sans-serif fonts on the web. "
+        d"This was simple to achieve by changing the formatting of the default style used in each setting function. "
+        d"Various other stylistic flourishes are particular to the $pdf version, such as small caps titles. "
+        d"As the two setting functions are disconnected, this was easy to achieve: only the $pdf setting function had to be modified. "
+      }
+
+      SubSubSection("Limitations")
+      P {
+        d"Bloody small caps"
+      }
+      P {
+        d"boxes as well kind of a mess"
+      }
     }
