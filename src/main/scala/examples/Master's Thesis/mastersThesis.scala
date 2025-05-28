@@ -160,7 +160,7 @@ object mastersExample:
       init: (BookConcrete[MastersAddedElements] ?=> ?)
   ): BookConcrete[MastersAddedElements] ?=> Unit =
     (b: BookConcrete[MastersAddedElements]) ?=>
-      val mostRecent = b.contents.toList.lastOption
+      val mostRecent = b.contents.lastOption
       b.P {
         if mostRecent.isDefined && mostRecent.get
             .isInstanceOf[SectionTitle[?]]

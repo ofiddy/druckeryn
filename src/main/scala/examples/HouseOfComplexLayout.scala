@@ -41,7 +41,7 @@ object HouseOfComplexLayout:
 
     val text = manuscript write {
       P {
-        -WithBackground(Color(255, 0, 0), (-4, 0, 10, 0))
+        -WithBackground(Color(240, 240, 240), (-4, 0, 5, 0))
         set"For one thing, Hollywood films rely on sets, actors, expensive film stock, and lush effects to produce a story. "
         set"Production value coupled with the cultural saturation of trade gossip help ensure a modicum of disbelief, thus reaffirming for the audience that no matter how moving, riveting, or terrifying a film may be, it is still only entertainment. "
         set"Documentaries, however, rely on interviews, inferior equipment, and virtually no effects to document real events.${SuperScript("181")} "
@@ -126,7 +126,7 @@ object HouseOfComplexLayout:
     val page = A4SingleColumnPageWithNumbers[CombinedElements].copy(
       size = size,
       contentAreas = List(
-        ContentTemplate((20, 60), (100, 350), 0.1f),
+        ContentTemplate((40, 60), (100, 358), 0.04f),
         ContentTemplate((20, 440), (400, 200), 0),
         ContentTemplate((150, 360), (150, 60), Math.PI.toFloat * 1.5f),
         ContentTemplate((206, 360), (70, 170), Math.PI.toFloat * 1.5f),
@@ -135,7 +135,7 @@ object HouseOfComplexLayout:
         ContentTemplate((206, 130), (75, 170), Math.PI.toFloat * 1.5f),
         ContentTemplate((375, 205), (150, 60), Math.PI.toFloat * 1.5f),
         ContentTemplate((10000, 10000), (60, 10), 0),
-        ContentTemplate((208, 128), (170, 160))
+        ContentTemplate((208, 120), (170, 167))
       ),
       pageContentFunc = (ps: List[Page[CombinedElements]]) =>
         (p: Page[CombinedElements]) =>

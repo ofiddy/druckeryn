@@ -26,10 +26,10 @@ import druckeryn.examples.mastersThesis.mastersExample
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
-  mastersExample.genBook("Master's Thesis", typesetter)
+  // mastersExample.genBook("Master's Thesis", typesetter)
   // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)
   // generateTabletopGameBook("Tabletop Game Book.pdf")
-  // HouseOfComplexLayout.generate("House of Complex Layout.pdf")
+  HouseOfComplexLayout.generate("House of Complex Layout.pdf")
   // longWords.genBook()
