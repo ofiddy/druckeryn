@@ -487,8 +487,10 @@ object MastersCore1:
       }
       CodeBlock {
         P {
-          -"""set"${it("italic fonts")}, ${b("bolded fonts")}, ${underlined("underlining the text")}, or doing ${it(b(underlined("any combination thereof")))}"""""
+          -"""set"${it("italic fonts")}, ${b("bolded fonts")},"""
         }
+        P { -"""${underlined("underlining the text")},""" }
+        P { -"""or doing ${it(b(underlined("any combination thereof")))}"""" }
       }
       P {
         set"This keeps elements that are inline in output inline in input, and makes the relationship between them easier to see at a glance. "

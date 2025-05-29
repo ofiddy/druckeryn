@@ -418,10 +418,11 @@ object MastersCore2:
       }
       CodeBlock {
         P {
-          d"trait ManuscriptToBulletin[A: Typeable, W <: ManuscriptContentsWriteHead[A]"
+          d"trait ManuscriptToBulletin[A: Typeable,"
         }
         Plate {
           -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          P { d"W <: ManuscriptContentsWriteHead[A]" }
           P {
             d"& QueueAndWorkingWriteHead[List[FormattedString], FormattedString, W]]"
           }
@@ -470,7 +471,7 @@ object MastersCore2:
         }
       }
       P {
-        d"${code("Book")} elements are more complex: we will need to assume ${code("given tt: Typeable[HoldsOtherElements[A]]")} has been imported. "
+        d"${code("Book")} elements are more complex: ${code("given tt: Typeable[HoldsOtherElements[A]]")} is assumed. "
         d"To illustrate other common approaches:"
       }
       StartList {

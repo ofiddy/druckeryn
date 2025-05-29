@@ -136,6 +136,9 @@ import druckeryn.examples.mastersThesis.MastersCore2.Core2
 import druckeryn.examples.mastersThesis.MastersCore3.Core3
 import druckeryn.examples.mastersThesis.MastersCore4.Core4
 import druckeryn.examples.mastersThesis.EvaluationSection.Evaluation
+import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
+import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
+import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -218,9 +221,20 @@ object mastersExample:
       -Bibliography()
     }
 
+    val template =
+      (A4Portrait withMargins (30, 70, 82, 70) withPageNumberPositionAndFormatting (
+        (
+          297.5f,
+          800
+        ),
+        RichStringFormatting(font =
+          druckeryn.font.Fonts.Font(eb_garamond_regular_face, 10)
+        )
+      )).asTemplateHolding[TotalElements]
+
     val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
-        pageTemplate = A4SingleColumnPageWithNumbers,
+        pageTemplate = template,
         paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8),
         listBulletStyling = BulletListStyling(
           bulletTextSpacing = 40,

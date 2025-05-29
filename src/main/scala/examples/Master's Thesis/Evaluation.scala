@@ -94,8 +94,9 @@ object EvaluationSection:
             Plate {
               -ParagraphStyleSetter(_ withIndent allIndent(24))
               P {
-                d"""(if mostRecent.isDefined && mostRecent.get.isInstanceOf[SectionTitle[?]]"""
+                d"""(if (mostRecent.isDefined && """
               }
+              P { d"""mostRecent.get.isInstanceOf[SectionTitle[?]])""" }
               P { d"""then NoIndent)""" }
               P { d"""init""" }
             }
@@ -349,10 +350,5 @@ object EvaluationSection:
         d"Doing so for every part of typesetting that $Druckeryn accounts for, however, would dramatically swell the complexity of the library, and also possibly of its use. "
         d"As it stands, $Druckeryn instead relies on developer ingenuity to match these distinct notions of style to each other, and simply accepts that certain feats in certain contexts are impossible without introducing additional constructs or modification. "
         d"Without a deep DSL, a representation of each style consideration must be chosen that balances comprehensiveness and ease of manipulation: it is inevitable that this balance will be improperly struck for certain uses."
-      }
-
-      Section("Conclusion - A Simple, Extensible Typesetting Language")
-      P {
-        d"We did such a great job guys"
       }
     }
