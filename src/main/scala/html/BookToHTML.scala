@@ -190,7 +190,7 @@ trait BookToHTML[A <: AnyRef: Typeable]
       case Bibliography() =>
         given ps: ParagraphStyling = wh.currentStyling
         given bg: Option[(Color, PaddingNESW)] = wh.getBg
-        val wh2 = wh.safeFinal
+        val wh2 = wh.safeFinal :# FormattedBlock(Nil, ps, hr)
         wh2.getExpandedContents
           .collect { case c: CitationElement =>
             c.citation

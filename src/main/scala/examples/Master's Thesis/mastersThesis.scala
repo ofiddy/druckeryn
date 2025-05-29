@@ -139,6 +139,7 @@ import druckeryn.examples.mastersThesis.EvaluationSection.Evaluation
 import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
+import druckeryn.examples.mastersThesis.MastersConclusion.Conclusion
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -217,6 +218,7 @@ object mastersExample:
       Core3;
       Core4;
       Evaluation;
+      Conclusion;
 
       -Bibliography()
     }
