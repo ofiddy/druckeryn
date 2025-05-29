@@ -326,10 +326,14 @@ object MastersCore3:
         d"For example, assuming a helper function to construct different versions of EB Garamond: "
       }
       CodeBlock {
-        P { d"val regularFace = helper(\"-regular.ttf\")" }
-        P { d"val boldFace = helper(\"-bold.ttf\") styleOf regularFace" }
-        P { d"val italicFace = helper(\"-italic.ttf\") styleOf regularFace" }
-        P { d"val boldItalicFace = helper(\"-bold.ttf\") styleOf regularFace" }
+        P { d"""val regularFace = helper("-regular.ttf")""" }
+        P { d"""val boldFace = helper("-bold.ttf") styleOf regularFace""" }
+        P {
+          d"""val italicFace = helper("-italic.ttf") styleOf regularFace"""
+        }
+        P {
+          d"""val boldItalicFace = helper("-bold.ttf") styleOf regularFace"""
+        }
         P { d"italicFace italicOf regularFace" }
         P { d"boldFace boldOf regularFace" }
         P { d"boldItalicFace italicOf boldFace" }
