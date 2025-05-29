@@ -33,6 +33,53 @@ object MastersConclusion:
       P {
         d"$Druckeryn set out to create a simple, legible, and highly extensible DSL hosted within Scala. "
         d"While the approach has morphed in unforeseen ways throughout the implementation, it has still achieved these aims soundly. "
+        d"The interface it presents to the user in Manuscript construction takes full advantage of being hosted in Scala, allowing for the safe construction of helper functions to smooth the composition process, and the ability to contain any possible semantically relevant object in a type-safe way. "
+        d"The shallow DSL for constructing setting functions is precise without sacrificing power, and allows the developer to interface with the typesetting mechanisms at any level of required complexity to achieve certain tasks. "
+        d"It can be easily extended to other mediums, while providing as standard powerful and convenient $pdf output. "
+        d"Many of the tasks required for typesetting, from specifying individual objects to transforming entire pages, are achieved "
+      }
+      P {
+        d"It builds off of the most powerful aspects and influences of the other typesetting engines discussed here: "
+        d"it implements $TeX’s algorithms for glyph layout to ensure visually appealing output and final documents; "
+        d"similar to $LaTeX, the ${code("Book")} class provides a swath of common functionality and objects to aid a typical user in writing, while $Druckeryn can also use Scala code to simply extend itself with more constructs; "
+        d"like SIL, there is complex page layout, as well as a simple syntax to pull most typesetting levers; "
+        d"Scala’s strict type system and typeclasses were used to create ${SmallCaps("eqn")}-like mathematics typesetting. "
+        d"$Druckeryn’s closest typesetting cousin is Typst: the fact it is hosted within Scala precludes the extremely minimal syntax. "
+        d"Conversely, however, $Druckeryn allows for significantly more open and extensible typesetting of arbitrary objects to arbitrary targets, using Scala to provide functional typesetting more powerful than Typst’s affordances can provide."
+      }
+      P {
+        d"However, $Druckeryn remains incomplete in several areas. "
+        d"The highly-modifiable page layout system also precludes optimisations and greatly increases the difficulty of floating content and footnotes. "
+        d"While multiple semantic channels are still powerful constructs, they were not able to provide the setting function simplicity that was hoped for. "
+        d"Scala’s generic erasure and subsequent issues with its ${code("Typeable")} typeclass can lead to overcomplicated syntax in very common areas: for similar reasons, a less-than-purely-functional approach using setting classes was decided on in favour of a more predictable pure approach. "
+      }
+      P {
+        d"However, thanks to its extensible approach, several of these issues can be mitigated somewhat. "
+        d"Deficiencies introduced by external libraries could one day be replaced by future work and extensions without needing to modify $Druckeryn. "
+        d"Where the syntax of $Druckeryn is insufficient to simplify complex tasks, Scala features such as extension methods allow for the writer of a source text to also act as the developer plugging those gaps. "
+        d"Across its entire fibre, $Druckeryn has been built to facilitate complex extensions and transformations, allowing the library user to exert any degree of control they require using familiar Scala syntax: "
+        d"such is the power of typesetting-as-functions."
+      }
+
+      Section("Further Work")
+      P {
+        d"While this essay has explored the strengths and weaknesses of $Druckeryn with regards to its practical applications and development, there remain various areas of interest which could have more fundamental implications for the structure of the work. "
+      }
+      P {
+        d"$html compilation as included in the library is not entirely complete. "
+        d"It currently does not take advantage of many of the formats most powerful features, such as hyperlinking to sections within the page. "
+        d"As well as maturing that particular setting target, there are other formats in need of being included. "
+        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world." // TODO Cite
+      }
+      P {
+        d"One notable, almost glaring, omission from this essay so far is the lack of any form of text rewriting. In $Druckeryn, ’ and ' are distinct characters. "
+        d"As mentioned previously, different substitutions are appropriate in different contexts, but at the moment $Druckeryn supports none of them by default. "
+        d"There is a library of common Unicode characters (such as Greek symbols outside of maths mode), and Unicode characters can be used directly in strings, but no attempt has been made to make typing such characters easier within the bounds of the library. "
+        d"The severity of this omission depends on the author’s workflow: the tool WinCompose was invaluable in the timely creation of this essay, for example, and so the loss of such a facility was not keenly felt. " // TODO Cite
+        d"Such text rewriting rules would have to be extensible, as with everything in $Druckeryn, to allow their creation in any language or context. "
+        d"It is an open question as to when and where this text rewriting should be performed, and how to define functions that make use of it in a way that does not infringe on $Druckeryn’s current simplicity."
+      }
+      P {
         d""
       }
     }
