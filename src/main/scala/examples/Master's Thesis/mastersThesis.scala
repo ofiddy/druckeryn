@@ -234,7 +234,7 @@ object mastersExample:
 
     val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
-        pageTemplate = template,
+        pageTemplate = A4SingleColumnPageWithNumbers,
         paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8),
         listBulletStyling = BulletListStyling(
           bulletTextSpacing = 40,
@@ -303,7 +303,9 @@ object mastersExample:
             ] = writeHead.getBg
             writeHead.safeFinal =<= (wh =>
               val wh2 =
-                (wh changeFont (_ printed FontWeightCommands.UnstyledMono) thenSet (List(
+                (wh withParagraphStyling (_.copy(interParagraphSkip =
+                  0
+                )) changeFont (_ printed FontWeightCommands.UnstyledMono) thenSet (List(
                   WithBackground(codeColour, (0, 0, 0, 0))
                 ) ++ c.subElems))
               wh2.safeFinal(using wh2.currentStyling, wh2.getBg)

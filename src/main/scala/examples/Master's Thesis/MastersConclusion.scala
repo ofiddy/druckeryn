@@ -6,7 +6,7 @@ import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.font.Fonts.FontWeightCommands
 
 object MastersConclusion:
-  def Evaluation(using m: ManuscriptType): ManuscriptType =
+  def Conclusion(using m: ManuscriptType): ManuscriptType =
     import m.*
     import m.>
 
@@ -28,4 +28,11 @@ object MastersConclusion:
     def html = SmallCaps("html")
     def Manuscript = code("Manuscript")
 
-    > {}
+    > {
+      Chapter("Conclusion")
+      P {
+        d"$Druckeryn set out to create a simple, legible, and highly extensible DSL hosted within Scala. "
+        d"While the approach has morphed in unforeseen ways throughout the implementation, it has still achieved these aims soundly. "
+        d""
+      }
+    }
