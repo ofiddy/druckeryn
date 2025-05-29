@@ -80,6 +80,23 @@ object MastersConclusion:
         d"It is an open question as to when and where this text rewriting should be performed, and how to define functions that make use of it in a way that does not infringe on $Druckeryn’s current simplicity."
       }
       P {
-        d""
+        d"When “committing” text to be fully set, the current layout algorithms put text on a page, while sections within a page are considered an implementation detail. "
+        d"It is possible that, while counterintuitive, greater functionality would be gained by approaching the challenge from the other direction: arranging set content into arbitrary sections, which a later method is capable of arranging into printable pages. "
+        d"Such an approach may resolve the issues with floating content and footnotes, or it may sacrifice some of $Druckeryn’s present customisability, or be incompatible with certain requirements (e.g. ${code("KeepWith")}s): "
+        d"in that case, the ideal approach would allow the author or developer to pick which page-assembly approach they require."
+      }
+      P {
+        d"For $pdf typesetting and ${code("Book")} elements in particular, the provided styling objects are not final nor the best possible classes for the problem. "
+        d"Discovery of what needs to be changed or tweaked would be an iterative process only capable through use of the elements. "
+        d"One more general extension is full formalisation of a styling object as a specific type or class (or other Scala construct), allowing them to be easily produced for union-extended objects or other formats. "
+        d"This would improve the ease of typesetting objects where they are intended to be re-used across multiple source texts, or for developing new target mediums."
+      }
+      P {
+        d"There are more optimisations that can be undertaken to reduce the time it takes for $Druckeryn to produce a document. "
+        d"Most of them relate to the ${code("breakIntoLines")} method implementing the Knuth-Liang-Plass algorithms: this essay has already covered the complexities in such an approach. "
+        d"Other areas for possible optimisation relate to finding page numbers of certain elements. "
+        d"No single feature in $Druckeryn is responsible for execution time as this is: the process of searching a ${code("Codex")} for a specific element is expensive, and it necessitates setting a document a minimum of three times to confirm convergence and correctness (effectively tripling the time it takes to compile). "
+        d"A more intelligent system would be able to detect whether insertion of page numbers causes adjacent lines to break or not, speeding up or entirely bypassing certain iterations of the algorithm. "
+        d"Similarly, dynamic programming could conceivably be used to prevent recalculating line breaks for paragraphs in the most common case (where all meaningful page content areas are of the same width). "
       }
     }

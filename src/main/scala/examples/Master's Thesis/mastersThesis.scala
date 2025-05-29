@@ -236,7 +236,7 @@ object mastersExample:
 
     val codexStyle: CodexStyle[TotalElements] =
       CodexStyle().copy(
-        pageTemplate = A4SingleColumnPageWithNumbers,
+        pageTemplate = template,
         paragraphStyling = ParagraphStyling().copy(interParagraphSkip = 8),
         listBulletStyling = BulletListStyling(
           bulletTextSpacing = 40,
