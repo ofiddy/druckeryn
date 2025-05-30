@@ -96,7 +96,7 @@ object MastersConclusion:
         d"Most of them relate to the ${code("breakIntoLines")} method implementing the Knuth-Liang-Plass algorithms: this essay has already covered the complexities in such an approach. "
         d"Other areas for possible optimisation relate to finding page numbers of certain elements. "
         d"No single feature in $Druckeryn is responsible for execution time as this is: the process of searching a ${code("Codex")} for a specific element is expensive, and it necessitates setting a document a minimum of three times to confirm convergence and correctness (effectively tripling the time it takes to compile). "
-        d"A more intelligent system would be able to detect whether insertion of page numbers causes adjacent lines to break or not, speeding up or entirely bypassing certain iterations of the algorithm. "
+        d"A more intelligent system would be able to detect whether insertion of page numbers causes adjacent lines to break or not, speeding up or entirely bypassing certain iterations of the algorithm; alternatively an observer-like pattern could be used to avoid the expensive search. "
         d"Similarly, dynamic programming could conceivably be used to prevent recalculating line breaks for paragraphs in the most common case (where all meaningful page content areas are of the same width). "
       }
     }

@@ -140,10 +140,25 @@ import druckeryn.typesettingConstructs.pageConstants.PageSizes.A4Portrait
 import druckeryn.typesettingConstructs.pageConstants.PageSetup.given_Conversion_PageSize_PageSetup
 import druckeryn.font.presetFonts.EB_Garamond_Font.eb_garamond_regular_face
 import druckeryn.examples.mastersThesis.MastersConclusion.Conclusion
+import druckeryn.documentStructure.InlinableElements
+import druckeryn.typesettingConstructs.BoxAndGlue.SectionBreakStyle
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAbove
+import druckeryn.documentStructure.BookElements.ChapterDefaultStyle
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAboveStyle
+import druckeryn.html.FormattedBlock
+import scalatags.Text.all.*
+import druckeryn.examples.mastersThesis.MastersAppendices.Appendices
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
     def subElems: List[A] = innerPlate.subElems
+
+  case class Appendix[A](text: List[InlinableElements & A])
+      extends HoldsOtherElements[A]:
+    def subElems: List[A] = text
+
+  def getAppendixNumber(a: Appendix[?], l: List[? >: Appendix[?]]): Int =
+    l.collect { case a: Appendix[?] => a }.indexOf(a)
 
   given [A: Typeable]: Typeable[Code[A]] with
     def unapply(x: Any): Option[x.type & Code[A]] = x match
@@ -154,7 +169,8 @@ object mastersExample:
         Some(x.asInstanceOf[x.type & Code[A]])
       case _ => None
 
-  private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?]
+  private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
+    Appendix[?]
   private[mastersThesis] type ManuscriptType =
     BookConcrete[MastersAddedElements]
   private[mastersThesis] type TotalElements = CombinedElements |
@@ -219,6 +235,7 @@ object mastersExample:
       Core4;
       Evaluation;
       Conclusion;
+      Appendices;
 
       -Bibliography()
     }
@@ -246,6 +263,9 @@ object mastersExample:
       )
 
     def codeTt = summon[Typeable[Code[MastersAddedElements | CombinedElements]]]
+    def appenTt: Typeable[
+      HoldsOtherElements[MastersAddedElements | CombinedElements]
+    ] = druckeryn.documentStructure.given_Typeable_HoldsOtherElements
     val codeColour = Color(230, 230, 230)
 
     class MathsToCodex extends BookToCodex[MastersAddedElements]:
@@ -274,6 +294,21 @@ object mastersExample:
                 (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(12)
               )
           case _: Code[?] => writeHead
+
+          case appenTt(a @ Appendix(text)) =>
+            val letter: Char =
+              (getAppendixNumber(
+                a,
+                writeHead.getManuscriptContents
+              ) % 26 + 'A').toChar
+            given ParagraphStyling = writeHead.currentStyling
+            (writeHead commitWithStyle writeHead.currentStyling) =<= (_ addBlock SectionBreakStyle addBlock GuaranteedVerticalSpaceAboveStyle(
+              30
+            ) withParagraphStyling ChapterDefaultStyle.contentStyling
+              thenSet ("Appendix " :: letter.toString() :: ": " :: text)
+              commitWithStyle writeHead.currentStyling
+              addBlock GuaranteedVerticalSpaceAboveStyle(16))
+          case Appendix(_) => writeHead
 
           case s: SectionTitle[?] if s.level == 1 =>
             val withBreak =
@@ -313,6 +348,21 @@ object mastersExample:
               wh2.safeFinal(using wh2.currentStyling, wh2.getBg)
             )
           case _: Code[?] => writeHead
+
+          case appenTt(Appendix(text)) =>
+            given ParagraphStyling = writeHead.currentStyling
+            given Option[
+              (java.awt.Color, druckeryn.typesettingConstructs.PaddingNESW)
+            ] = writeHead.getBg
+            val f = SectionStylingMap(1)
+            val setContents =
+              writeHead.contextless withParagraphStyling f thenSet text
+            writeHead.safeFinal :# FormattedBlock(
+              setContents.workingBlock,
+              f(writeHead.currentStyling),
+              writeHead.getStyledDiv(h1)
+            )
+          case Appendix(_) => writeHead
 
           case e: Equation[?] =>
             val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
