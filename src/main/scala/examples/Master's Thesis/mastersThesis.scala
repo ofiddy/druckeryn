@@ -157,6 +157,7 @@ import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
 import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
 import druckeryn.typesettingConstructs.DslAdditions.ghostElement
 import druckeryn.util.TypeTestHelpers.IntersectTypeable
+import druckeryn.examples.mastersThesis.MastersPreamble.Preamble
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -165,6 +166,10 @@ object mastersExample:
   case class LookupByTitle[A](target: SectionTitle[A]) extends InlinableElements
 
   case class Appendix[A](text: List[InlinableElements & A])
+      extends HoldsOtherElements[A]:
+    def subElems: List[A] = text
+
+  case class NonChapterHeading[A](text: List[InlinableElements & A])
       extends HoldsOtherElements[A]:
     def subElems: List[A] = text
 
@@ -194,9 +199,16 @@ object mastersExample:
       x match
         case tt(Appendix(_)) => Some(x.asInstanceOf[x.type & Appendix[A]])
         case _               => None
+  given [A: Typeable]: Typeable[NonChapterHeading[A]] with
+    override def unapply(x: Any): Option[x.type & NonChapterHeading[A]] =
+      def tt = druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+      x match
+        case tt(NonChapterHeading(_)) =>
+          Some(x.asInstanceOf[x.type & NonChapterHeading[A]])
+        case _ => None
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
-    Appendix[?] | LookupByTitle[?]
+    Appendix[?] | LookupByTitle[?] | NonChapterHeading[?]
   private[mastersThesis] type ManuscriptType =
     BookConcrete[MastersAddedElements]
   private[mastersThesis] type TotalElements = CombinedElements |
@@ -249,6 +261,8 @@ object mastersExample:
     val borderArgs = BorderArgs(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 2))
 
     val text = manuscript write {
+      Preamble;
+
       -TableOfContents()
 
       Introduction
@@ -261,9 +275,12 @@ object mastersExample:
       Core4;
       Evaluation;
       Conclusion;
+
+      -NonChapterHeading(List("References"))
+      -Bibliography()
+
       Appendices;
 
-      -Bibliography()
     }
 
     val template =
@@ -354,6 +371,16 @@ object mastersExample:
               addBlock GuaranteedVerticalSpaceAboveStyle(16))
           case Appendix(_) => writeHead
 
+          case appenTt(c @ NonChapterHeading(text)) =>
+            given ParagraphStyling = writeHead.currentStyling
+            (writeHead commitWithStyle writeHead.currentStyling) =<= (_ addBlock SectionBreakStyle addBlock GuaranteedVerticalSpaceAboveStyle(
+              30
+            ) withParagraphStyling ChapterDefaultStyle.contentStyling
+              thenSet text addingElement ghostElement(c)
+              commitWithStyle writeHead.currentStyling
+              addBlock GuaranteedVerticalSpaceAboveStyle(16))
+          case NonChapterHeading(_) => writeHead
+
           case s: SectionTitle[?] if s.level == 1 =>
             val withBreak =
               (writeHead commitWithStyle writeHead.currentStyling) :# SectionBreak
@@ -373,9 +400,10 @@ object mastersExample:
               case tt(s @ SectionTitle(_)) =>
                 s
               case tt(a: Appendix[TotalElements]) => a
+              case tt(a @ NonChapterHeading(_))   => a
             }
             sections.foldLeft(
-              writeHead commitWithStyle writeHead.currentStyling
+              writeHead commitWithStyle writeHead.currentStyling addBlock SectionBreak
             )((wh, section) =>
               wh =<= ((wh) =>
                 val wh2 = section match
@@ -399,6 +427,9 @@ object mastersExample:
                       a,
                       writeHead.getManuscriptContents
                     ) % 26 + 'A').toChar.toString() + ": ") :: a.subElems)
+
+                  case tt(NonChapterHeading(text)) =>
+                    wh changeFont (_ printed FontWeightCommands.Bold) thenSet text
 
                 val pageNum = writeHead.previousCodexSetting
                   .map(c => PageNumberOf(section).generateEstimate(c))
@@ -467,6 +498,21 @@ object mastersExample:
               writeHead.getStyledDiv(h1)
             )
           case Appendix(_) => writeHead
+
+          case appenTt(NonChapterHeading(text)) =>
+            given ParagraphStyling = writeHead.currentStyling
+            given Option[
+              (java.awt.Color, druckeryn.typesettingConstructs.PaddingNESW)
+            ] = writeHead.getBg
+            val f = SectionStylingMap(1)
+            val setContents =
+              writeHead.contextless withParagraphStyling f thenSet text
+            writeHead.safeFinal :# FormattedBlock(
+              setContents.workingBlock,
+              f(writeHead.currentStyling),
+              writeHead.getStyledDiv(h1)
+            )
+          case NonChapterHeading(_) => writeHead
 
           case e: Equation[?] =>
             val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
