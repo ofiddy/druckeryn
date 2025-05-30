@@ -220,7 +220,8 @@ object Codex:
       listTextIndent: Float = 48,
       tableOfContentsStyling: TableOfContentsStyling = TableOfContentsStyling(),
       imageStyle: ImageStyling = DefaultImageStyling,
-      tableStyling: TableStyling = DefaultTableStyling
+      tableStyling: TableStyling = DefaultTableStyling,
+      fixedPrependedPages: List[Page[A]] = Nil
   ):
     def changeWorkingStyle(f: RichStringFormatting => RichStringFormatting) =
       copy(paragraphStyling =
@@ -312,7 +313,7 @@ object Codex:
     override def getSourcePlainText: String =
       getSourceContentSegments.map(_.mkString(" ")).mkString("\n")
 
-    def getPages = pages
+    def getPages = factory.fixedPrependedPages ++ pages
 
     override def getSourceContentSegments: List[List[A]] =
       val unpagedContents = pages.map(_.getOrderedAndPositionedContent).flatten

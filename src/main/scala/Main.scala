@@ -22,11 +22,13 @@ import druckeryn.examples.VirgilAntionScene
 import druckeryn.examples.generateTabletopGameBook
 import druckeryn.examples.HouseOfComplexLayout
 import druckeryn.examples.mastersThesis.mastersExample
+import druckeryn.examples.mastersThesis.MastersTitle
 
 @main def basicPress(): Unit =
   val typesetter = new KeenType(false)
   // jekyllAndHyde.genBook("Jekyll and Hyde.pdf")
   mastersExample.genBook("Master's Thesis", typesetter)
+  // MastersTitle.titlePage
   // VirgilAntionScene.genBook()
   // CitationsExample.genBook("Citation Example.pdf")
   // MathsPlayground.genBook(typesetter)

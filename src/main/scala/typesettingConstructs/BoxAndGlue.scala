@@ -178,7 +178,7 @@ object BoxAndGlue:
       given lptt: Typeable[List[Paragraph[A]]] =
         IterableTypeable[Paragraph[A], List[Paragraph[A]]]
       x match
-        case TableRow(lptt(_), _) =>
+        case TableRow(lptt_f, _) if lptt.unapply(lptt_f.unzip._1).isDefined =>
           Some(x.asInstanceOf[x.type & TableRow[A]])
         case _ => None
 

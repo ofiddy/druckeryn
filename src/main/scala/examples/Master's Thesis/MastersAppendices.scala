@@ -35,4 +35,14 @@ object MastersAppendices:
       P {
         d"Wowiw!"
       }
+
+      -Appendix(List("House of Leaves Examples"))
+      P {
+        d"Stuff!"
+      }
+
+      -Appendix(List("Player’s Handbook Examples"))
+      P {
+        d"More stuff!"
+      }
     }

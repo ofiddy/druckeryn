@@ -148,6 +148,8 @@ import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAboveSt
 import druckeryn.html.FormattedBlock
 import scalatags.Text.all.*
 import druckeryn.examples.mastersThesis.MastersAppendices.Appendices
+import druckeryn.examples.mastersThesis.MastersTitle.titlePage
+import druckeryn.typesettingConstructs.Codex.Codex
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -259,7 +261,8 @@ object mastersExample:
           bulletTextSpacing = 40,
           bulletFunc =
             (_, _) => List(FormattedString("•", ParagraphStyling().formatting))
-        )
+        ),
+        fixedPrependedPages = List(titlePage)
       )
 
     def codeTt = summon[Typeable[Code[MastersAddedElements | CombinedElements]]]
