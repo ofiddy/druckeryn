@@ -207,6 +207,18 @@ object mastersExample:
           Some(x.asInstanceOf[x.type & NonChapterHeading[A]])
         case _ => None
 
+  private[mastersThesis] val evaluation_flaws = SectionTitle(2)(List("Flaws"))
+  private[mastersThesis] val modifiedVerticalLayout =
+    SectionTitle(3)(List("Modified Vertical Layout"))
+  private[mastersThesis] val paraStyleSection =
+    SectionTitle(3)(
+      List(
+        WithFormatting(_ -> (_ printed FontWeightCommands.UnstyledMono))(
+          List("ParagraphStyling")
+        )
+      )
+    )(using druckeryn.documentStructure.given_Typeable_HoldsOtherElements)
+
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
     Appendix[?] | LookupByTitle[?] | NonChapterHeading[?]
   private[mastersThesis] type ManuscriptType =

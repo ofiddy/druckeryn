@@ -9,6 +9,8 @@ import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
 import druckeryn.documentStructure.BookElements.Table
 import druckeryn.documentStructure.BookElements.Row
+import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
+import druckeryn.examples.mastersThesis.mastersExample.evaluation_flaws
 
 object MastersCore4:
   def Core4(using m: ManuscriptType): ManuscriptType =
@@ -255,7 +257,7 @@ object MastersCore4:
       }
       P {
         d"The ${code("Blocked")} semantic channel, created for this purpose, is instrinsically linked to $html output, and would be unsuitable for any other medium. "
-        d"It was when developing the $html setting that the decision was made to abandon the already-struggling original idea of intermediary typesetting targets being able to then be set to other mediums: this is elaborated on more in TODO. "
+        d"It was when developing the $html setting that the decision was made to abandon the already-struggling original idea of intermediary typesetting targets being able to then be set to other mediums: this is elaborated on more in ${LookupByTitle(evaluation_flaws)}. "
         d"However, having the intermediary stage still enables the adventurous author or library programmer to perform transformations on the ‘finished’ work to achieve desired effects. "
       }
       P {

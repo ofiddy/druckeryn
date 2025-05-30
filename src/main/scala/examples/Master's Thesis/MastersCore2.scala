@@ -8,6 +8,8 @@ import scala.compiletime.ops.string
 import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
+import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
+import druckeryn.examples.mastersThesis.mastersExample.modifiedVerticalLayout
 
 object MastersCore2:
   def Core2(using m: ManuscriptType): ManuscriptType =
@@ -136,7 +138,7 @@ object MastersCore2:
         d"The symbols were chosen as they appear similar to the more familiar ${code(":+")} methods present across Scala, but with a heavier shape for a usually-larger amount of content: or, a ${code("#")} looks like a ‘block’ of four ${code("+")}s. "
         d"${code(":#")} is predominantly used when a single element can generate an entire block: ${code("Image")} objects are one common case across both $pdf and $html setting, whereas setting to ${code(
             "Codex"
-          )} liberally uses ${code(":#")} to add spacing (properly ${code("Glue")}, explored more in TODO)."
+          )} liberally uses ${code(":#")} to add spacing (properly ${code("Glue")}, explored more in ${LookupByTitle(modifiedVerticalLayout)})."
       }
       P {
         d"Inlinable elements and Plates, which impose a style on their contents that should not be reflected outside of them, appear commonly enough to warrant their own helper methods. Fortunately, both problems are very similar to each other. "
@@ -302,7 +304,7 @@ object MastersCore2:
         d"While it is unideal that this specification must be done manually, $Druckeryn provides tools to make it as light as possible."
       }
       P {
-        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable, similar in pattern to the ${code("IterableTypeable")} pattern explored in TODO. "
+        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable, similar in pattern to the ${code("IterableTypeable")} pattern explored in TODO. " // REQUIRES SECTION ON TYPEABLE
         d"In practice, because every such element also implements the ${code("HoldsOtherElements[A]")} trait, it is sufficient to supply ${code("Typeable[HoldsOtherElements[A]]")}, and then apply this. "
         d"This is implemented by $Druckeryn."
       }

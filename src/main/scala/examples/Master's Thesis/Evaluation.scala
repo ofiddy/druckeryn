@@ -12,6 +12,9 @@ import druckeryn.documentStructure.BookElements.Row
 import druckeryn.documentStructure.RichText.StringAwaitingFormatting
 import java.awt.Color
 import scala.util.Random
+import druckeryn.examples.mastersThesis.mastersExample.evaluation_flaws
+import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
+import druckeryn.examples.mastersThesis.mastersExample.paraStyleSection
 
 object EvaluationSection:
   def Evaluation(using m: ManuscriptType): ManuscriptType =
@@ -115,7 +118,7 @@ object EvaluationSection:
         d"The other significant component of this essay is the ${code("Code")} object. "
         d"It is a Plated object mostly indistinct from the others in construction and in the method that creates it: "
         d"it is largely notable for not being a part of the ${code("Book")} class, but instead added through union extension. "
-        d"The code for setting it was already explored in TODO, and so is not repeated here."
+        d"The code for setting it was already explored in ${LookupByTitle(paraStyleSection)}, and so is not repeated here."
       }
       P {
         d"The source code for this entire essay can be found alongside $Druckeryn’s source code, although it is largely lacking in tricks beyond those already mentioned. "
@@ -143,7 +146,7 @@ object EvaluationSection:
       SubSection(mix"$House of Leaves")
       P {
         d"In terms of sheer layout options, it is hard to find a better demonstration than the frequently bizarre layout of novel ‘$House of Leaves’. "
-        d"A copy of one of its pages is included in Appendix TODO, alongside a rough scan of the original. "
+        d"A copy of one of its pages is included in Appendix B, alongside a rough scan of the original. "
       }
       P {
         d"The novel is intended for physical print only, which was somewhat freeing: less concern had to be given in terms of how to semantically represent particular elements. "
@@ -181,7 +184,7 @@ object EvaluationSection:
 
       SubSection("Player’s Handbook")
       P {
-        d"Appendix TODO contains images of the ${em("Player’s Handbook: 5th Edition (2014)")}, next to their $Druckeryn-produced counterparts. "
+        d"Appendix C contains images of the ${em("Player’s Handbook: 5th Edition (2014)")}, next to their $Druckeryn-produced counterparts. "
         d"In addition, $html equivalents taken from ${it("D&D Beyond")} are included, as well as the equivalent results of $Druckeryn’s $html output. "
         d"This was identified earlier as a strong use case, especially for the “Spellcasting” and “Ranger Archetype” pages, as there are financial incentives to ensure that both $html and $pdf versions match with each other. "
         d"For the “Spells” page, the incentive here was the ability to generate a $pdf page from an already-existing external data source: $html output is less important, as ${it("D&D Beyond")}’s choice of how to display these is decidedly un-document-like in any case."
@@ -228,7 +231,7 @@ object EvaluationSection:
         d"That box is semantically placed in the source between both paragraphs. "
         d"An inability to present such floating content easily also presents an issue for setting images. "
         d"It is possible to do this exceedingly manually, again by manipulating ${code("pageContentFunc")}, but it is far from ideal. "
-        d"General problems with representing floating content are explored more later in this chapter." // TODO
+        d"General problems with representing floating content are explored more soon in ${LookupByTitle(evaluation_flaws)}."
       }
 
       Section("Simplicity")
@@ -304,7 +307,7 @@ object EvaluationSection:
         d"the outputting functions themselves can be extended through partial function application to embolden this."
       }
 
-      Section("Flaws")
+      -evaluation_flaws
       P {
         d"$Druckeryn is neither perfect nor completely comprehensive. "
         d"Many of the features it currently lacks could be added simply through its extensible design. "

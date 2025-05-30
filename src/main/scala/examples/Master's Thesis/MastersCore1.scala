@@ -98,7 +98,7 @@ object MastersCore1:
         StartList {
           lb {
             set"${code("def write: (M ?=> Unit) => M")} : "
-            set"a method that executes a context function (explained in TODO) with the $Manuscript as a given parameter. "
+            set"a method that executes a context function (explained in TODO) with the $Manuscript as a given parameter. " // REQUIRES SECTION
             set"It is through executing this function that the $Manuscript is populated with objects, and the source text is written in this function. "
             set"A $Druckeryn source text typically begins with ${code("manuscriptObject write { . . . }")}."
           }
@@ -567,7 +567,7 @@ object MastersCore1:
         d"(although, as with in Scala and $Druckeryn, an shorter idiom could easily be developed by an author for specific purposes). "
         d"More succinct is the syntax for ‘big operators’, such as summation, which easily allows defining the limits and positioning therof. "
         d"In a pinch, the user can insert $TeX directly using the ${code("ManualTexExpression")} class. "
-        d"$Druckeryn’s equation language, while not quite as powerful as $TeX, is broad, and more of its capability is presented in Appendix TODO."
+        d"$Druckeryn’s equation language, while not quite as powerful as $TeX, is broad, and more of its capability is presented in Appendix A."
       }
       P {
         d"Mathematics typesetting is extremely comprehensive and necessarily complicated: its provisions in $TeX occupy a large portion of the ${TeX}Book. "

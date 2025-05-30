@@ -14,6 +14,11 @@ import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regu
 import druckeryn.font.presetFonts.Computer_Modern_Typewriter.cmu_typewriter_regular_face
 import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
 import druckeryn.typesettingConstructs.Codex.CodexStyle
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
+import druckeryn.examples.mastersThesis.mastersExample.modifiedVerticalLayout
+import druckeryn.examples.mastersThesis.mastersExample.paraStyleSection
 
 object MastersCore3:
   def Core3(using m: ManuscriptType): ManuscriptType =
@@ -54,6 +59,10 @@ object MastersCore3:
 
     def para = code("Paragraph")
 
+    val pagesAndSections = SectionTitle(2)(List("Pages and Sections"))
+    val preventingUnstylishBehaviours =
+      SectionTitle(2)(List("Preventing Unstylish Behaviours"))
+
     > {
       Chapter(mix"$pdf and Print Setting")
       P {
@@ -76,7 +85,7 @@ object MastersCore3:
         lb {
           d"${code("Glue")}, representing a space. "
           d"It stores an ideal size, as well as its relative shrinkability and stretchability compared to other elements. "
-          d"$glu also carries with it an optional ${code("ParagraphStyling")}, although this will not be relevant until TODO"
+          d"$glu also carries with it an optional ${code("ParagraphStyling")}, although this will not be relevant until ${LookupByTitle(preventingUnstylishBehaviours)}."
         }
         lb {
           d"$pen, a non-space breakpoint. "
@@ -143,7 +152,7 @@ object MastersCore3:
       P {
         d"A single $para stores a stream of unbroken text, containing only potential breakpoints. "
         d"It is broken into lines using a modified Knuth-Liang algorithm in the function ${code("breakIntoLines")}. "
-        d"This takes various parameters into account, such as a function to propose line widths (determined from the known page template, discussed in TODO). "
+        d"This takes various parameters into account, such as a function to propose line widths (determined from the known page template, discussed in ${LookupByTitle(pagesAndSections)}). "
         d"The lines are normalised, combining adjacent $glu objects, turning line-ending $pen objects into their applicable internal $phb, and joining adjacent textual ${phb}es into a single $phb, restoring kerning and ligatures across hyphenation points."
         d"Once broken into lines, those lines are added to a page, along with the vertical space."
       }
@@ -176,7 +185,7 @@ object MastersCore3:
         d"In practice, the visual quality of such breaking schemes is largely unaffected. "
       }
 
-      SubSection("Modified Vertical Layout")
+      -modifiedVerticalLayout
       P {
         d"The same approach as for horizontal breaking can also be used for vertical layout. "
         d"For pages however, even in $TeX’s gold standard, it is sufficient to simply add vertical content to the page and begin a new page if a given element cannot fit. "
@@ -368,7 +377,7 @@ object MastersCore3:
         d"However, it is the best option within the constraints presented. "
       }
 
-      SubSection(parastyle)
+      -paraStyleSection
       P {
         d"For formatting entire paragraphs, the $parastyle object is used. "
         d"Many of the parameters control concepts encountered already. "
@@ -402,7 +411,7 @@ object MastersCore3:
 
       def codpag = code("CodexPage")
 
-      Section("Pages and Sections")
+      -pagesAndSections
       P {
         d"A $codex is a wrapper around a list of ${codpag}s. "
         d"At their most basic, a ${codpag} consists of a page size, a list of possible areas to fill with text called ${em("sections")}, and a list of stacks, each corresponding to the contents of a particular section. "
@@ -432,7 +441,7 @@ object MastersCore3:
         d"It returns the contents of all sections, with the appropriate rotations applied, as well as any non-content areas. "
         d"Page numbers are added here, determined simply by counting indices. "
         d"Author or document names, or arbitrary graphics such as lines, can also be added in this “decoration” step. "
-        d"The background image in the TODO example is added to the list of contents here."
+        d"The background image in the examples in Appendix C are added to the list of contents here."
       }
       P {
         d"$codpag templates can quickly become unwieldy to create, so $Druckeryn provides a DSL for defining your own. "
@@ -478,7 +487,7 @@ object MastersCore3:
       P {
         d"Tables are a somewhat more dangerous and experimental feature: with especially complicated $codpag layouts, this desyncing can occasionally prove fatal, and graphical features such as coloured backgrounds also are not compatible for multi-line cases. "
         d"Incompatibility with complicated page machines can also be assumed. "
-        d"However, for typical uses, the feature is strong, and can be seen in TODO. "
+        d"However, for typical uses, the feature is sufficient: a 2x2 table is used for the side-by-side layout on the title page of this essay. "
         d"Tables consist of multiple rows, each containing multiple columns of inlinable text, and inlinable text only. "
         d"They are defined as a ${code("BookElement")}. "
       }
@@ -532,7 +541,7 @@ object MastersCore3:
         d"If the author wishes to add any more elements to a $Manuscript library and offer long-term controls, they can add their own writehead traits as has been shown."
       }
 
-      SubSection("Preventing Unstylish Behaviours")
+      -preventingUnstylishBehaviours
       P {
         d"There is a slight wrinkle when it comes to adding graphical content to a writehead. "
         d"It can now be seen that the ${code("WithBackground")} and ${code("BorderAround")} elements work by modifying the writehead’s $parastyle, specifically the ${code("contentGraphicsFunc")}. "

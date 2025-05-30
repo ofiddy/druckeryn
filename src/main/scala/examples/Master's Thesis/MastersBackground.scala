@@ -29,6 +29,8 @@ object MastersBackground:
     val troff: Macro = > { -Monospace("troff") }
     val eqn = SmallCaps("eqn")
 
+    def code(is: MixedInline*) = Monospace(is*)
+
     > {
       Chapter("Background")
       Section("Typesetting")
@@ -824,10 +826,11 @@ object MastersBackground:
       }
       StartList {
         lb {
-          -"Scala allows for function calls without using parentheses, and method calls without periods or other syntax, reducing the amount of visual clutter around natural-language instructions."
+          -"Scala allows for unary function calls without using parentheses, and unary method calls without periods or other syntax, reducing the amount of visual clutter around natural-language instructions."
         };
         lb {
-          set"${em("Case Classes")} allow an AST to be easily and quickly defined and operated on. Building on the above point, their automatically-generated ${Monospace("apply")} functions allow them to be used in a DSL without obvious parentheses or syntax."
+          set"${em("Case Classes")} allow an AST to be easily and quickly defined and operated on. Building on the above point, their automatically-generated ${Monospace("apply")} functions allow them to be used in a DSL without obvious parentheses or syntax. "
+          set"Case classes also automatically generate a ${code("copy")} method, greatly simplifying the process of writing transformations for them."
         };
         lb {
           -"Most operators in Scala are functions that can be redefined for specific uses, including basic arithmetic operators and most single symbols. This greatly expands the possible language that a DSL can use. There are few ideas that are impossible because they contain symbols reserved by the host language."
