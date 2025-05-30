@@ -150,10 +150,13 @@ import scalatags.Text.all.*
 import druckeryn.examples.mastersThesis.MastersAppendices.Appendices
 import druckeryn.examples.mastersThesis.MastersTitle.titlePage
 import druckeryn.typesettingConstructs.Codex.Codex
+import druckeryn.documentStructure.BookElements.getSectionOccurencesString
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
     def subElems: List[A] = innerPlate.subElems
+
+  case class LookupByTitle[A](target: SectionTitle[A]) extends InlinableElements
 
   case class Appendix[A](text: List[InlinableElements & A])
       extends HoldsOtherElements[A]:
@@ -170,9 +173,18 @@ object mastersExample:
             .isDefined =>
         Some(x.asInstanceOf[x.type & Code[A]])
       case _ => None
+  given [A: Typeable]: Typeable[LookupByTitle[A]] with
+    def unapply(x: Any): Option[x.type & LookupByTitle[A]] =
+      def tt = druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+      x match
+        case LookupByTitle(
+              tt(SectionTitle(_))
+            ) =>
+          Some(x.asInstanceOf[x.type & LookupByTitle[A]])
+        case _ => None
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
-    Appendix[?]
+    Appendix[?] | LookupByTitle[?]
   private[mastersThesis] type ManuscriptType =
     BookConcrete[MastersAddedElements]
   private[mastersThesis] type TotalElements = CombinedElements |
@@ -266,6 +278,8 @@ object mastersExample:
       )
 
     def codeTt = summon[Typeable[Code[MastersAddedElements | CombinedElements]]]
+    def lookupTt =
+      summon[Typeable[LookupByTitle[MastersAddedElements | CombinedElements]]]
     def appenTt: Typeable[
       HoldsOtherElements[MastersAddedElements | CombinedElements]
     ] = druckeryn.documentStructure.given_Typeable_HoldsOtherElements
@@ -297,6 +311,20 @@ object mastersExample:
                 (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(12)
               )
           case _: Code[?] => writeHead
+
+          case lookupTt(LookupByTitle(target)) =>
+            if writeHead.getManuscriptContents.contains(target)
+            then
+              writeHead thenSet ("Section " + getSectionOccurencesString(
+                writeHead.getManuscriptContents,
+                target
+              ).mkString("."))
+            else
+              writeHead.logError(
+                "Attempted to lookup non-existent section title"
+              )
+              writeHead
+          case LookupByTitle(_) => writeHead
 
           case appenTt(a @ Appendix(text)) =>
             val letter: Char =
@@ -351,6 +379,20 @@ object mastersExample:
               wh2.safeFinal(using wh2.currentStyling, wh2.getBg)
             )
           case _: Code[?] => writeHead
+
+          case lookupTt(LookupByTitle(target)) =>
+            if writeHead.getManuscriptContents.contains(target)
+            then
+              writeHead thenSet getSectionOccurencesString(
+                writeHead.getManuscriptContents,
+                target
+              ).mkString(".")
+            else
+              writeHead.logError(
+                "Attempted to lookup non-existent section title"
+              )
+              writeHead
+          case LookupByTitle(_) => writeHead
 
           case appenTt(Appendix(text)) =>
             given ParagraphStyling = writeHead.currentStyling

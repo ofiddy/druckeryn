@@ -32,6 +32,8 @@ import druckeryn.maths.TexPredefinedExpressions./
 import druckeryn.maths.TexPredefinedSymbols.parentheses
 import druckeryn.maths.TexPredefinedSymbols.doubleLineAround
 import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 
 object MastersCore1:
   def Core1(using
@@ -53,6 +55,10 @@ object MastersCore1:
       // def d(args: MixedInline*): List[Inlinable] = sc.mix(args*)
       def d(args: MixedInline*): ManuscriptType ?=> ManuscriptType =
         sc.set(args*)
+
+    val bookSection = SectionTitle(2)(List(code("book")))(using
+      druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+    )
 
     > {
       Chapter("Writing Content")
@@ -204,7 +210,7 @@ object MastersCore1:
         set"${code("unary_-")} is provided as a minimal addition syntax as a workaround. "
         set"The consequence of this is that, to mix elements on the same line of source code, four characters are required (excluding whitespace): "
         set"${code("""end of 1";-"start of 2"""")}. "
-        set"However, this heavyweight syntax can be overcome in the $book class (see TODO). "
+        set"However, this heavyweight syntax can be overcome in the $book class (see ${LookupByTitle(bookSection)}). "
         set"The Scala compiler can usually detect simple elements missing their ${code("-")}, but not always."
       }
       P {
@@ -275,7 +281,7 @@ object MastersCore1:
         set"$pts provides no helper functions. It is intended as a more practical basis for a library extender to build off of when creating their own $Manuscript types: such as the more powerful and interesting $book class. "
       }
 
-      SubSection(book)
+      -bookSection
       P {
         set"$pts is union extended again by $book, with a greater number of elements all extending the trait ${code("BookElements")}. "
         set"$book also includes many methods expanding on and working with the $Druckeryn DSL. "
