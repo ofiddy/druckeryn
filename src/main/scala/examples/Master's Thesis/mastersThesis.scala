@@ -151,6 +151,12 @@ import druckeryn.examples.mastersThesis.MastersAppendices.Appendices
 import druckeryn.examples.mastersThesis.MastersTitle.titlePage
 import druckeryn.typesettingConstructs.Codex.Codex
 import druckeryn.documentStructure.BookElements.getSectionOccurencesString
+import druckeryn.font.Fonts
+import druckeryn.typesettingConstructs.BoxAndGlue.Glue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingGlue
+import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
+import druckeryn.typesettingConstructs.DslAdditions.ghostElement
+import druckeryn.util.TypeTestHelpers.IntersectTypeable
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -182,6 +188,12 @@ object mastersExample:
             ) =>
           Some(x.asInstanceOf[x.type & LookupByTitle[A]])
         case _ => None
+  given [A: Typeable]: Typeable[Appendix[A]] with
+    override def unapply(x: Any): Option[x.type & Appendix[A]] =
+      def tt = druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+      x match
+        case tt(Appendix(_)) => Some(x.asInstanceOf[x.type & Appendix[A]])
+        case _               => None
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
     Appendix[?] | LookupByTitle[?]
@@ -336,7 +348,8 @@ object mastersExample:
             (writeHead commitWithStyle writeHead.currentStyling) =<= (_ addBlock SectionBreakStyle addBlock GuaranteedVerticalSpaceAboveStyle(
               30
             ) withParagraphStyling ChapterDefaultStyle.contentStyling
-              thenSet ("Appendix " :: letter.toString() :: ": " :: text)
+              thenSet ("Appendix " :: letter
+                .toString() :: ": " :: text) addingElement ghostElement(a)
               commitWithStyle writeHead.currentStyling
               addBlock GuaranteedVerticalSpaceAboveStyle(16))
           case Appendix(_) => writeHead
@@ -345,7 +358,6 @@ object mastersExample:
             val withBreak =
               (writeHead commitWithStyle writeHead.currentStyling) :# SectionBreak
             bookGenerator(withBreak, s)
-          case c: CombinedElements => bookGenerator(writeHead, c)
           case e: Equation[?] =>
             equationSet[TotalElements, BookToCodexWriteHead[
               TotalElements
@@ -353,6 +365,53 @@ object mastersExample:
               hboxGenerator,
               typesetter
             )(writeHead, e)
+
+          case t: TableOfContents =>
+            given tt: Typeable[HoldsOtherElements[TotalElements]] =
+              druckeryn.documentStructure.given_Typeable_HoldsOtherElements
+            val sections = writeHead.getManuscriptContents.collect {
+              case tt(s @ SectionTitle(_)) =>
+                s
+              case tt(a: Appendix[TotalElements]) => a
+            }
+            sections.foldLeft(
+              writeHead commitWithStyle writeHead.currentStyling
+            )((wh, section) =>
+              wh =<= ((wh) =>
+                val wh2 = section match
+                  case tt(s @ SectionTitle(1)) =>
+                    wh changeFont (_ printed FontWeightCommands.Bold) thenSet ("Chapter " :: getSectionOccurencesString(
+                      writeHead.getManuscriptContents,
+                      s
+                    ).mkString(".") :: ": " :: s.titleBody)
+                  case tt(s @ SectionTitle(l)) =>
+                    wh addingElement Glue(
+                      l * 4,
+                      0,
+                      0
+                    ) thenSet (getSectionOccurencesString(
+                      writeHead.getManuscriptContents,
+                      s
+                    ).mkString(".") :: " - " :: s.titleBody)
+
+                  case tt(a @ Appendix(_)) =>
+                    wh changeFont (_ printed FontWeightCommands.Bold) thenSet (("Appendix " + (getAppendixNumber(
+                      a,
+                      writeHead.getManuscriptContents
+                    ) % 26 + 'A').toChar.toString() + ": ") :: a.subElems)
+
+                val pageNum = writeHead.previousCodexSetting
+                  .map(c => PageNumberOf(section).generateEstimate(c))
+                  .getOrElse(None)
+                val wh3 =
+                  (wh2 :+ finishingGlue) thenSet pageNum
+                    .map(s => (s.toInt + 1).toString())
+                    .toList addingElement finishingPenalty
+                wh3 commitWithStyle wh3.currentStyling
+              )
+            )
+
+          case c: CombinedElements => bookGenerator(writeHead, c)
 
     val codex = MathsToCodex().toCodex(text, codexStyle)
 
