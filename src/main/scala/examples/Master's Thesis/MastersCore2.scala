@@ -304,7 +304,7 @@ object MastersCore2:
         d"While it is unideal that this specification must be done manually, $Druckeryn provides tools to make it as light as possible."
       }
       P {
-        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable, similar in pattern to the ${code("IterableTypeable")} pattern explored in TODO. " // REQUIRES SECTION ON TYPEABLE
+        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable, as explored in TODO. " // REQUIRES SECTION ON TYPEABLE
         d"In practice, because every such element also implements the ${code("HoldsOtherElements[A]")} trait, it is sufficient to supply ${code("Typeable[HoldsOtherElements[A]]")}, and then apply this. "
         d"This is implemented by $Druckeryn."
       }

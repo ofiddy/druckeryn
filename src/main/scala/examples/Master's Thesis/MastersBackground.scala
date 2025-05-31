@@ -20,6 +20,9 @@ import druckeryn.maths.TexPredefinedExpressions.over
 import druckeryn.maths.TexPredefinedSymbols.x
 import druckeryn.maths.TexPredefinedExpressions.__
 import druckeryn.util.NonLatinSymbols.delta
+import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
+import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
+import druckeryn.typesettingConstructs.CommonIndents.allIndent
 
 object MastersBackground:
   def Background(using m: ManuscriptType): ManuscriptType =
@@ -820,9 +823,88 @@ object MastersBackground:
           )}."""
       }
 
-      SubSection("Scala DSLs")
+      Section("Scala for DSLs")
       P {
-        set"The programming language Scala has a variety of features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
+        set"Scala contains several unique features that are used extensively throughout $Druckeryn that non-Scala programmers are likely to be unfamiliar with. "
+        set"In addition to these powerful constructs, Scala contains several easier-to-explain features which informed its appropriateness for this task."
+      }
+
+      SubSection("Context Functions")
+      P {
+        set"Scala supports a simpler syntax for method calls through ${em("Context Functions")}, (previously implicit functions). "
+        set"Whereas typical functions have the type ${code("f: A => B")}, context functions have the type ${code("g: A ?=> B")}. "
+        set"While ${code("f")} is called as normal (${code("f(a)")}, a context function is explicitly called with ${code(
+            "g(using a)"
+          )}): the ${code("a")} is a ${em("context parameter")}. "
+      }
+      P {
+        set"However, such functions are typically not called explicitly. "
+        set"Context functions can ${em("infer")} their arguments from the calling scope. "
+        set"Any context parameter of a function can be inferred as a parameter by function calls within the body of that context function: "
+      }
+      CodeBlock {
+        P { set"def f: A ?=> Unit = . . ." }
+        P { set"def g: A ?=> Unit = doSomething(); f" }
+        P { set"g(using a)" }
+      }
+      P {
+        set"${code("f")} can infer the contextual parameter of type ${code("A")} as it executes within a context function ${code("g")} that has its own contextual parameter of type ${code("A")}. "
+        set"As ${code("g")} executes in the main body of the function, its context parameter must be supplied directly. "
+      }
+      P {
+        set"Context functions can also search the current scope for ${code("given instances")}, defined with the ${code("given")} keyword. "
+        set"The advantage of this is that a single given instance can then be used as the context argument of multiple functions in the body, simplifying resulting code."
+      }
+      CodeBlock {
+        P { set"def f: A ?=> Unit = . . ." }
+        P { set"def g: A ?=> Unit = doSomething(); f" }
+        P { set"given A = a" }
+        P { set"g" }
+      }
+      P {
+        set"Context functions are used throughout $Druckeryn: by removing the number of objects and parameters that need to be explicitly mentioned, the syntax of a DSL can be simplified substantially. "
+        set"It can also allow improper structures to be prevented by typechecking. "
+        set"If a function requires a context parameter, attempting to use it outside of an appropriate context function will result in a compiler error."
+      }
+
+      SubSection("Manual Typeability")
+      P {
+        set"The Scala typeclass ${code("Typeable[A]")} allows for Scala to test the type of an object at runtime. "
+        set"This is useful in the case of generic objects, as Scala performs type erasure: having a ${code("Typeable")} instance available allows for this type information to be recovered. "
+        set"${code("Typeable[A]")} is equivalent to ${code("TypeTest[Any, A]")}, and therefore provides a method ${code("unapply(a: Any): Option[A]")} that returns ${code(
+            "Some[A]"
+          )} if that object can be typed as ${code("A")}, and ${code("None")} otherwise. "
+        set"${code("unapply")} is a Scala function used in pattern-matching, allowing ${code("Typeable")} classes to be used directly in pattern matches. "
+      }
+      P {
+        set"A method can require its arguments be ${code("Typeable")} if it will pattern match on possibly-generic arguments. "
+        set"There are two equivalent syntaxes for defining such a function: "
+      }
+      CodeBlock {
+        P { set"def f(a: A)(using Typeable[A]) = . . ." }
+        P { set"def f[A: Typeable](a) = . . ." }
+      }
+      P {
+        set"Scala can trivially infer ${code("Typeable")} instances for non-generic types by simply pattern matching on the concrete type. "
+        set"It cannot automatically generate such instances for generic types, however. "
+        set"A user can provide their own instances for such structures: "
+      }
+      CodeBlock {
+        P { set"given Typeable[List[A]](using tt: Typeable[A]) with" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { set"def unapply(a: Any): Option[A] = a match" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { set"case as: List[?] if as.forall(tt(_).isDefined) => Some(a)" }
+            P { set"case _ => None" }
+          }
+        }
+      }
+
+      SubSection("Other Conveniences")
+      P {
+        set"The programming language Scala has a variety of smaller features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
       }
       StartList {
         lb {
@@ -840,11 +922,6 @@ object MastersBackground:
         };
         lb {
           -"Scala supports both imperative and functional programming paradigms. Therefore, a DSL that provides some access to its host language's constructs opens up a lot of power for the people writing in that DSL."
-        };
-        lb {
-          set"""${em(
-              "Context functions"
-            )} and the system of implicit arguments to functions allow for very expressive constructs to be used, reused, and composed with minimal ‘plumbing’. Functions can use information about the context they are being used inside without the user needing to explitly specify that information being passed in as a variable."""
         };
         lb {
           set"""As a JVM language, Scala benefits from a plethora of cross-platform libraries written either for Scala, or in other JVM languages such as Kotlin or Java. The user of a DSL will be able to fall back to one of these libraries if Scala itself cannot provide a certain feature. One example is the powerful ${em(
