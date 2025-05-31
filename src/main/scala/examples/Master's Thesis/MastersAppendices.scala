@@ -143,7 +143,10 @@ object MastersAppendices:
 
       BitmapImageFromSource("images/PHB_spellcasting_pdf.jpg")
       -ImgCaption("Spellcasting - Print Original")
+      BitmapImageFromSource("images/PHB_spellcasting_pdf_d1.png")
       -ImgCaption("Spellcasting - Print Druckeryn")
+      BitmapImageFromSource("images/PHB_spellcasting_html.png")
       -ImgCaption("Spellcasting - Html Original")
+      BitmapImageFromSource("images/PHB_spellcasting_html_d.png")
       -ImgCaption("Spellcasting - Html Druckeryn")
     }
