@@ -4,6 +4,8 @@ import druckeryn.examples.mastersThesis.mastersExample.ManuscriptType
 import druckeryn.examples.mastersThesis.mastersExample.TotalElements
 import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.font.Fonts.FontWeightCommands
+import druckeryn.examples.mastersCitations.latexLegacy
+import druckeryn.examples.mastersCitations.wincompose
 
 object MastersConclusion:
   def Conclusion(using m: ManuscriptType): ManuscriptType =
@@ -69,13 +71,13 @@ object MastersConclusion:
         d"$html compilation as included in the library is not entirely complete. "
         d"It currently does not take advantage of many of the formats most powerful features, such as hyperlinking to sections within the page. "
         d"As well as maturing that particular setting target, there are other formats in need of being included. "
-        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world." // TODO Cite
+        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world ${Cite(latexLegacy)}."
       }
       P {
         d"One notable, almost glaring, omission from this essay so far is the lack of any form of text rewriting. In $Druckeryn, ’ and ' are distinct characters. "
         d"As mentioned previously, different substitutions are appropriate in different contexts, but at the moment $Druckeryn supports none of them by default. "
         d"There is a library of common Unicode characters (such as Greek symbols outside of maths mode), and Unicode characters can be used directly in strings, but no attempt has been made to make typing such characters easier within the bounds of the library. "
-        d"The severity of this omission depends on the author’s workflow: the tool WinCompose was invaluable in the timely creation of this essay, for example, and so the loss of such a facility was not keenly felt. " // TODO Cite
+        d"The severity of this omission depends on the author’s workflow: the tool WinCompose ${Cite(wincompose)} was invaluable in the timely creation of this essay, for example, and so the loss of such a facility was not keenly felt. "
         d"Such text rewriting rules would have to be extensible, as with everything in $Druckeryn, to allow their creation in any language or context. "
         d"It is an open question as to when and where this text rewriting should be performed, and how to define functions that make use of it in a way that does not infringe on $Druckeryn’s current simplicity."
       }

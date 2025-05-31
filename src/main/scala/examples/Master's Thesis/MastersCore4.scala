@@ -11,6 +11,7 @@ import druckeryn.documentStructure.BookElements.Table
 import druckeryn.documentStructure.BookElements.Row
 import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.evaluation_flaws
+import druckeryn.examples.mastersCitations.googleFonts
 
 object MastersCore4:
   def Core4(using m: ManuscriptType): ManuscriptType =
@@ -138,7 +139,7 @@ object MastersCore4:
       P {
         d"As with $pdf output, the key elements that can be output directly are ${code("FormattedString")}s (represented using the ${code("span")} tag), and images (with their contents rendered in base 64). "
         d"The conversion from ${code("RichStringFormatting")} and ${code("ParagraphStyleSetter")} is largely manual matching from $Druckeryn’s notion of style ot $html’s. "
-        d"Of note is that a map is provided to map $Druckeryn’s fonts to their $html equivalents or near-neighbours, using Google Fonts as an online source. " // TODO CITE
+        d"Of note is that a map is provided to map $Druckeryn’s fonts to their $html equivalents or near-neighbours, using Google Fonts as an online source ${Cite(googleFonts)}. "
         d"This mapping must be provided manually, but defaults are provided. "
         d"Fonts that fail to map are displayed as the default font, E B Garamond."
       }

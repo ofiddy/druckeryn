@@ -357,3 +357,27 @@ object mastersCitations:
     howPublished = "https://github.com/LibrePDF/OpenPDF",
     note = "Online; accessed 9-January-2025"
   )
+
+  val wincompose = Misc(
+    title = "WinCompose",
+    year = 2025,
+    author = "Simon Hocevar",
+    howPublished = "https://github.com/samhocevar/wincompose",
+    note = "Online; accessed 31-May-2025"
+  )
+
+  val googleFonts = Misc(
+    title = "Google Fonts",
+    year = 2025,
+    author = "Google",
+    howPublished = "https://fonts.google.com/",
+    note = "Online; accessed 31-May-2025"
+  )
+
+  val harfBuzz = Misc(
+    title = "HarfBuzz",
+    year = 2025,
+    author = "Behdad Esfahbod",
+    howPublished = "https://github.com/harfbuzz/harfbuzz",
+    note = "Online; accessed 31-May-2025"
+  )

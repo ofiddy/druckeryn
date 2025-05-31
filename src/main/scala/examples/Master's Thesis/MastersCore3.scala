@@ -19,6 +19,9 @@ import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaiti
 import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.modifiedVerticalLayout
 import druckeryn.examples.mastersThesis.mastersExample.paraStyleSection
+import druckeryn.examples.mastersCitations.oxfordDictionaryOfPublishing
+import druckeryn.examples.mastersCitations.breakingParagraphs
+import druckeryn.examples.mastersCitations.harfBuzz
 
 object MastersCore3:
   def Core3(using m: ManuscriptType): ManuscriptType =
@@ -115,7 +118,7 @@ object MastersCore3:
       P {
         d"The word fragments themselves are converted to ${phb}es using the ${code("java.awt.Font")} object. "
         d"Its method ${code("layoutGlyphVector")} is used to get a ${code("Rectangle")} representing the logical bounds of that word fragment, which is then transformed to a $phb. "
-        d"${code("layoutGlyphVector")} uses the venerable HarfBuzz library internally, automatically handling kerning and ligatures. " // CITE TODO
+        d"${code("layoutGlyphVector")} uses the venerable HarfBuzz library internally, automatically handling kerning and ligatures ${Cite(harfBuzz)}. "
       }
       P {
         d"${code("BookToCodex")} setting uses an extension of ${code("QueueAndWorkingWriteHead")}, called ${code("ElementSetterWriteHead")}, with a working set type of ${code("List[HBoxElems[A]]")}. "
@@ -164,7 +167,7 @@ object MastersCore3:
 
       SubSection("Modified Knuth-Liang")
       P {
-        d"The template for the line breaking algorithm is that of the Knuth-Liang algorithm as described in the paper TODO. "
+        d"The template for the line breaking algorithm is that of the Knuth-Liang algorithm as described in the paper ${it("Breaking Paragraphs into Lines")} ${Cite(breakingParagraphs)}. "
         d"In addition to implementation details, there are some design modifications made to it as presented, to improve simplicity. "
       }
       P {
@@ -316,8 +319,8 @@ object MastersCore3:
           )("Galdeano")} (largely used for rendering $Druckeryn)."
       }
       P {
-        d"In printing, a typeface (often erroneously called a font) is a collection of designs for glyphs. "
-        d"Examples are ‘EB Garamond’, the default face in $Druckeryn, or ‘${Font(_.copy(face = ibm_plex_sans_bold_face))("IBM Plex Sans Bold")}.’ " // TODO CITE
+        d"In printing, a typeface (often erroneously called a font) is a collection of designs for glyphs ${Cite(oxfordDictionaryOfPublishing)}. "
+        d"Examples are ‘EB Garamond’, the default face in $Druckeryn, or ‘${Font(_.copy(face = ibm_plex_sans_bold_face))("IBM Plex Sans Bold")}.’ "
         d"Note how bolded, or italicised or otherwise styled, variations on typefaces are also considered their own typefaces: "
         d"independent designs, engineered to work well alongside others in the same family. "
         d"A font is a collection of specific glyphs: a typeface at a certain size. "
