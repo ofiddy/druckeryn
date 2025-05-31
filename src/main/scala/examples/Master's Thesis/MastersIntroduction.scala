@@ -28,11 +28,11 @@ object MastersIntroduction:
         -"Initially, these systems required inputting typesetting instructions. "
         -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting, referred to as the seperation of content and presentation. "
         -LaTeX; -" achieves this with "; -TeX;
-        -" macros, while HTML (and its companion CSS) is a more obvious and separate example of this split, albeit one that does not strictly qualify as a typesetting system ";
+        -" macros; HTML (and its companion CSS) is another modern approach to this, albeit one that does not strictly qualify as a typesetting system ";
         -Cite(cssThesis); -"."
       }
       P {
-        -"All extant systems share various faults to differing degrees. "
+        -"All extant systems necessarily make various tradeoffs in their design. "
         -"All systems provide either a programming or a macro language, but these are frequently dynamically typed (leading to errors at runtime and inconsistencies in output) and are variously limited in their features and scope. "
         -"The syntax of the markup is frequently obtuse and difficult to understand at a glance, especially when using user-defined commands: a problem intensified when mathematical formulae must be written in a linear logical input syntax. "
         -"All of the provided languages are best used for specifying the layout of a source text who's content is largely known and generated: no system is yet apt at programatically generating and then setting content of any considerable complexity. "
@@ -54,7 +54,7 @@ object MastersIntroduction:
         -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
         -em("Domain Specific Language"); -" (DSL) ";
         -Cite(domainSpecificLanguages);
-        -". These DSLs provide a controlled interface to features, at the expense of limiting the author's capability with their design decisions."
+        -". DSLs in general provide a controlled and convenient interface to features, improving usability within their bounds but frequently at the expense of limiting the user's capability outside of the provide interface due to their feature-limited nature. "
       }
       P {
         -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
@@ -66,10 +66,11 @@ object MastersIntroduction:
       }
 
       P {
-        -"The plan is to create a DSL within Scala, tentatively named ";
+        -"This project presents a DSL embedded in Scala, called ";
         -Druckeryn
         -", to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography. "
         -"The intent is for a user to describe a source text once. Markup will imbue the text with semantic meaning. Then, the writer specifies typesetting rules and logic for each semantic object per output medium."
+        set"$Druckeryn is focused almost entirely on English language typesetting, as different languages possess their own rules, page layouts, and standard practices that increase the complexity of a system attempting to account for them."
       }
       P {
         -"This project is not about advancing the technical possibilities of digital typesetting. "

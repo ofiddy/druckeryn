@@ -47,10 +47,11 @@ object MastersBackground:
         -"Typography can also be used to refer to the art of typesetting a document to aid its readability and legibility, and to enhance its message ";
         -Cite(bringhurst, Some(", p.17")); -". "
         -"There are multiple ways of arranging any given source text, and some will be considered superior to others with respect to typography. "
-        -"While the principles guiding good typography can be matters of opinion in some cases, in other cases there are rules and techniques that can be used to increase the visual appeal of a work without controversy. "
+        -"While the principles guiding good typography can be matters of opinion in some cases, in other cases there are (generally accepted) rules and techniques that can be used to increase the visual appeal of a work without controversy. "
         -"Many of these are covered in Robert Bringhurst's seminal ";
         -em("The Elements of Typographic Style ");
-        -Cite(bringhurst); -", and just some of them are summarised here."
+        -Cite(bringhurst);
+        -", and the most common and visible of them are summarised here."
       }
 
       SubSection("Choices of Structure")
@@ -62,7 +63,8 @@ object MastersBackground:
         -"Another is the use of "; -em("ligatures");
         -", specialised glyphs which outright replace certain character permutations. "
         -"In many (primarily serifed) fonts, the sequence ‘f"; -Track();
-        -"i’ is frequently replaced with the ligature glyph ‘fi’."
+        -"i’ is frequently replaced with the ligature glyph ‘fi’. "
+        set"In English these are used to aid visual appeal, whereas such ‘contextual characters’ are essential in Arabic writing, for example."
       }
       P {
         -"Typesetting also concerns the method of making typographical choices on the scale of sentences and paragraphs. "
@@ -72,7 +74,7 @@ object MastersBackground:
       }
       P {
         -"Once sentences have been broken, the typesetter chooses the distance between the sentences, usually determined relative to the font's size. "
-        -"Indentation (of a width of the typesetter's choice) is typically added to the start of every paragraph that comes after another, to aid legibility."
+        -"Indentation (of a width of the typesetter's choice) is frequently added to the start of every paragraph that comes after another, to aid legibility, although an author may also adjust inter-paragraph spacing or prevent indentation after certain non-paragraph elements."
       }
       P {
         -"Paragraphs too must be carefully arranged, page by page. ";
@@ -125,8 +127,8 @@ object MastersBackground:
         -"The data would likely consist of a list of pages and their corresponding sizes and contents, where the contents are specific glyphs at specific positions from specific fonts. "
         -"The user interface would either be a textual format, entering glyph IDs and font IDs in order, or a simple drag-and-drop WYSIWYG GUI. "
         -"Using this software would be not far removed from the original practice of typesetting, moving blocks of metal type in a physical frame to a configuration suitable for printing, and that also produces appealing typography. "
-        -"The "; -SmallCaps("pdf");
-        -" format developed originally by Adobe is an example of such a data format ";
+        -"The PostScript" // ; -SmallCaps("pdf");
+        set" format developed originally by Adobe, and now usually used embedded within ${code("pdf")} is an example of such a data format ";
         -Cite(isoPdf); -". "
       }
       P {
@@ -144,7 +146,7 @@ object MastersBackground:
       SubSection("Early typesetting systems – ", Monospace("roff, troff"))
       P {
         NoIndent
-        -"While the earliest layout engine comprising of markup is up for debate, perhaps the earliest ";
+        -"While the earliest markup-annotation layout engine is up for debate, perhaps the earliest ";
         -em("influential"); -" system was "; -SmallCaps("runoff"); -" ";
         -Cite(historyOfDocumentPreparation); -", ported to Unix as ";
         -Monospace("roff"); -". "
@@ -194,16 +196,16 @@ object MastersBackground:
       P {
         -"Donald Knuth's original "
         -TeX
-        -" engine, and its later derivatives, are reputed throughout the world of academic pulbishing. "
+        -" engine, and its later derivatives, are reputed throughout the world of academic publishing. "
         -em("Overleaf"); -" a single platform for a single "; -TeX;
         -" derivative, boasts over 11 million users "
         -Cite(overleafLatexUsers); -"."
       }
       P {
         -TeX;
-        -" (as it insists on being typeset) is described by its creator as “a system intended for the creation of beautiful books – and especially for books that contain a lot of mathematics” ";
+        -" is described by its creator as “a system intended for the creation of beautiful books – and especially for books that contain a lot of mathematics” ";
         -Cite(texbook, ", p.v"); -". "
-        -"It is composed of two parts: a typesetting engine, and the user-facing language. "
+        -"It is composed of two parts: a typesetting engine, and a user-facing language. "
       }
 
       P {
@@ -213,7 +215,8 @@ object MastersBackground:
           lb {
             -"The Knuth–Liang Hyphenation Algorithm ";
             -Cite(liangHyphenation)
-            -" determines (for the English language) appropriate points at which a hyphen can be inserted into words, and thereby preventing the typesetter from having to make this judgement manually."
+            -" determines (for the English language) appropriate points at which a hyphen can be inserted into words, and thereby preventing the typesetter from having to make this judgement manually. "
+            -"There are set rules in English (and every language) determining appropriate hyphenation points: the Knuth-Liang algorithm can calculate the majority of these, and avoids all false positives. "
           };
           lb {
             -"The box-and-glue model, in which all textual elements occupy a box of fixed size. All characters occupy a box each, are arranged into a single box for a sentence, and multiple sentences are arranged into a single paragraph box. In between these boxes is glue, which has a set size but also a specified allowance for shrinking and expanding ";
@@ -223,7 +226,7 @@ object MastersBackground:
           lb {
             -"The Knuth–Plass Line-breaking Algorithm ";
             -Cite(breakingParagraphs)
-            -" uses both prior advances to appropriately break a source text into paragraphs fitting a specified width. The stretching of glue elements required contributes to a badness function in various potential layouts, of which the badness-minimising layout is chosen."
+            -" uses both prior advances to appropriately break a source text into paragraphs fitting a specified width. The stretching or shrinking of glue elements that is required contributes to a badness function in various potential layouts, of which the badness-minimising layout is chosen."
           };
         }
       }
@@ -233,14 +236,14 @@ object MastersBackground:
         set"Thanks to the space and power constraints of the systems it was designed to work on, it was necessarily designed as an imperative language ${Cite(latexLegacy)}. "
         set"Inside a ${Monospace(".tex")} source text file, the text itself is annotated with various markup constructs to control the typography. "
         -"For instance, the user can specify font size, phrase emphasis, paragraph structure and non-breaking spaces. "
-        set"It provides access to symbols not found on a keyboard, whether creating accented Latin characters (such as é with ${Monospace(
+        set"It provides access to an English-language author symbols not typically found on their keyboard, whether creating accented Latin characters (such as é with ${Monospace(
             "\\'e"
           )}), characters in other alphabets (such as ${pi} with ${Monospace("$pi$")}), or other obscure symbols (such as the pilcrow ${Pilcrow} using ${Monospace("\\P~")}). "
         -"Such accessibility was especially useful pre-Unicode. "
         set"Any features or idioms not included in ${TeX} can be added through macros, either user-defined or included from external packages. "
       }
       P {
-        set"In addition, ${TeX} retains has a very powerful engine for mathematical typesetting. "
+        set"In addition, ${TeX} has a very powerful engine for mathematical typesetting. "
         -"Mathematical conventions for operations such as integrals or summation, or even simple fractions, resist being legibly set on a single line. "
         set"${TeX}'s engine allows for the description of such equations on a single line, but for the operations to be rendered on multiple, as they would be by hand. "
         -"The box-and-glue system, which allows glyphs of arbitrary size to exist anywhere, sized and positioned in relation to any other glyph or combination of glyphs, is what enables this."
@@ -258,7 +261,9 @@ object MastersBackground:
       P {
         set"""Lastly, ${TeX} can provide a limited amount of semantically meaningful content generation through various registers – creating text where none has been written by the user, by allowing macros and code to store values and later refer to them. A visible example of this is the automatic creation of page numbers (properly called ${em(
             "folios"
-          )}). ${TeX}'s macro system is extremely open, granting control over many aspects of its typesetting system, though not always in intuitive ways. While powerful, it can lead to very difficult to diagnose errors. For example, if two different macros attempt to change the same functionality, or use the same registers, one or both will break, with a likely unpleasant and difficult-to-parse error message. This is a problem that ${TeX} passed on to its descendants."""
+          )}), which are stored in the ${code(
+            "\\count0"
+          )} register. ${TeX}'s macro system is extremely open, granting control over many aspects of its typesetting system, though not always in intuitive ways. While powerful, it can lead to very difficult to diagnose errors. For example, if two different macros attempt to change the same functionality, or use the same registers, one or both will break, with a likely unpleasant and difficult-to-parse error message. This is a problem that ${TeX} passed on to its descendants."""
       }
 
       SubSection(LaTeX)
@@ -310,7 +315,7 @@ object MastersBackground:
         set"""${LaTeX} innovated not as a typesetting tool, but as a user interface to an existing tool. It considers itself less of a typesetting tool and more of a tool to aid general document preperation. For example, chapters and headings created in ${LaTeX} through the dedicated commands are automatically numbered, furthering ${TeX}'s limited folio abilities. It enables users to skip that largely rote work, and it also prevents the work being repeated should the structure of the source text change on an edit or a rewrite pass."""
       }
       P {
-        set"""${LaTeX}'s maturity has the side effect that there is very little that truly cannot be done in ${LaTeX}'s exosystem. Contributors have been independently developing new capabilities and features for decades. While as much a benefit as a liability, the end result is that no developments since have enabled anything entirely new. Instead, advancements in the art have staked out different opinions on what constitutes core features, and with what interface to provide them to users most easily."""
+        set"""${LaTeX}'s maturity has the side effect that there is very little that truly cannot be done in ${LaTeX}'s ecosystem. Contributors have been independently developing new capabilities and features for decades. Advancements in the art have staked out different opinions on what constitutes core features, and with what interface to provide them to users most easily. In other words, the chief remaining questions of design relate to language design, and not pure typesetting capability."""
       }
 
       SubSection("EQN")
@@ -396,7 +401,7 @@ object MastersBackground:
           )} package includes commands for chapter and section typesetting and number generation. Other included packages help with automatic footnote setting, rotating arbitrary elements, and writing chords above lyrics."""
       }
       P {
-        set"""Multilingual content is touted as a large focus of SILE. Text with different directional runs is handled natively and without difficulty. Similarly, text that is written top-to-bottom or in an “ox-turning” layout is simply handled. Doing so in $LaTeX requires additional packages and markup around the counter-directional text. This example is perhaps emblematic of SILE's strengths. There is little it can do that truly cannot be done in other typesetting systems. However, it makes it much simpler to use common functionality without needing to use external packages, and simpler to define your own solutions to problems in Lua as opposed to grappling with an unfit-for-purpose macro language."""
+        set"""Multilingual content is touted as a large focus of SILE. Text with different directional runs is handled natively and without difficulty. Similarly, text that is written top-to-bottom or in an “ox-turning” layout is simply handled. Doing so in $LaTeX requires additional packages and markup around the counter-directional text. This example is perhaps emblematic of SILE's strengths. There is little it can do that truly cannot be done in other typesetting systems. However, it makes it much simpler to use common functionality without needing to use external packages, and simpler to define your own solutions to problems in Lua as opposed to grappling with a more verbose and less legible macro language."""
       }
 
       Section("Descriptive Markup")
@@ -416,11 +421,11 @@ object MastersBackground:
             "styling"
           )} system."""
       }
-      P {
-        set"""The division is not always clear cut, as has been seen. $TeX is certainly procedural, as is ${Monospace(
-            "troff"
-          )}. $LaTeX appears in most cases to be descriptive, with its commands for structural elements such as chapters and sections: it uses $TeX’s procedural language to create descriptive elements. SILE follows in similar footsteps."""
-      }
+      // P {
+      //   set"""The division is not always clear cut, as has been seen. $TeX is certainly procedural, as is ${Monospace(
+      //       "troff"
+      //     )}. $LaTeX appears in most cases to be descriptive, with its commands for structural elements such as chapters and sections: it uses $TeX’s procedural language to create descriptive elements. SILE follows in similar footsteps."""
+      // }
 
       SubSection("HTML and CSS")
       P {
@@ -458,7 +463,7 @@ object MastersBackground:
           )} with the ‘document’ class."""
       }
       P {
-        set"""A key strength of the HTML–CSS duo is that multiple HTML documents can use the same CSS styling, allowing for visual consistency across a website. Conversely, the same HTML page can be styled with multiple different stylesheets depending on the use case: for instance, using different styling if a user is viewing a page on a constrained mobile phone screen or on a larger desktop monitor ${Cite(
+        set"""CSS styling is frequently applied from a single stylesheet to multiple pages for visual consistency. Conversely, the same HTML page can be styled with multiple different stylesheets depending on the use case: for instance, using different styling if a user is viewing a page on a constrained mobile phone screen or on a larger desktop monitor ${Cite(
             multipurposeWebPublishing
           )}. This is a very clear benefit only made possible by separating presentation and content."""
       }
@@ -711,13 +716,7 @@ object MastersBackground:
       P {
         NoIndent
         set"""It is useful in many situations to generate different documents intended for different audiences and purposes from a single source text. An example would be generating an exam and its mark scheme from a single file. As with the other instances of reuse in the above points, the advantages are the consistency of information between multiple outputs as they all share the same source. Another example is generating lyrics for a song, optionally with the chords or music staves displayed alongside it. A third is generating a script or screenplay with multiple characters, and being able to create cut down versions with single characters for actors wishing to learn lines — or expanded versions with additional directorial details for lighting and sound designers."""
-      }
-
-      SubSection("Structural Consistency")
-      P {
-        NoIndent
-        set""""As seen with $LaTeX, typesetting software can automatically generate chapter and heading numbers and references in different styles. When this task is handled automatically, it makes the source text more flexible to change, allowing chapters and headings to be rearranged without worrying about consistency in numbering, for example."""
-      }
+      } // TODO develop further, advantages of consistency, etc.
 
       Section("DSLs")
       P {
@@ -747,7 +746,7 @@ object MastersBackground:
       P {
         set"""$LaTeX, SIL, and ${Monospace(
             "troff"
-          )} share a macro language. As noted, this is best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
+          )} are similar in that they provide a macro language. As noted, this is best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
             texLookingBack
           )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst's DSL contains its own almost-generalist programming language, here called Code Mode. All of these languages share common problems, beyond those already individually described."""
       }
