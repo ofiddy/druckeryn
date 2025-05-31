@@ -273,23 +273,23 @@ object mastersExample:
     val borderArgs = BorderArgs(Color(0, 0, 0), (2, 2, 2, 2), (0, 5, 0, 2))
 
     val text = manuscript write {
-      Preamble;
+      // Preamble;
 
-      -TableOfContents()
+      // -TableOfContents()
 
-      Introduction
-      Background;
-      ProjectPlan;
-      EvaluationPlan;
-      Core1;
-      Core2;
-      Core3;
-      Core4;
-      Evaluation;
-      Conclusion;
+      // Introduction
+      // Background;
+      // ProjectPlan;
+      // EvaluationPlan;
+      // Core1;
+      // Core2;
+      // Core3;
+      // Core4;
+      // Evaluation;
+      // Conclusion;
 
-      -NonChapterHeading(List("References"))
-      -Bibliography()
+      // -NonChapterHeading(List("References"))
+      // -Bibliography()
 
       Appendices;
 

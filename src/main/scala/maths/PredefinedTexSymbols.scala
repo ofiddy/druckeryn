@@ -312,6 +312,10 @@ object TexPredefinedSymbols:
   extension (n: Number)
     def unary_! = NumberExpression(n)
 
+  extension[A: RegnellExp](a: A)
+    def unary_- = UnaryOpExpression(+"-", a)
+    def apply[B: RegnellExp](b: B) = UnaryOpExpression(a, b)
+
   val alpha = +"α"
   // val Alpha = +"Α"
   val beta = +"β"
@@ -652,7 +656,7 @@ object TexPredefinedSymbols:
   val product = BigPreceedingOperator(`(prod)`, EmptyExpression(), EmptyExpression(), false)
   val bigIntersection = BigPreceedingOperator(`(bigIntersection)`, EmptyExpression(), EmptyExpression(), false)
   val bigUnion = BigPreceedingOperator(`(bigUnion)`, EmptyExpression(), EmptyExpression(), false)
-  val sqrt = [E: RegnellExp] => (e: E) => RootExpression(NumberExpression(2), e)
+  def sqrt[E: RegnellExp](e: E) = RootExpression(EmptyExpression(), e)
   val root = (n: Int) => [E: RegnellExp] => (e: E) => RootExpression((NumberExpression(n)), e)
 
   val `(arcsin)` = +"\\arcsin"

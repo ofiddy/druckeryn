@@ -17,7 +17,9 @@ given RegnellExp[ManualTexExpression] with
 
 case class NumberExpression(
     n: Number
-)
+):
+  def apply[A: RegnellExp](other: A) = UnaryOpExpression(this, other)
+
 def numEx(i: Number) = NumberExpression(i)
 
 given RegnellExp[NumberExpression] with
@@ -25,7 +27,8 @@ given RegnellExp[NumberExpression] with
 
 case class SymbolExpression(
     s: String
-)
+):
+  def apply[A: RegnellExp](other: A) = UnaryOpExpression(this, other)
 
 given RegnellExp[SymbolExpression] with
   def toTex(e: SymbolExpression) = symbolToTexMap(e.s)
@@ -42,9 +45,9 @@ given [
     B: RegnellExp
 ]: RegnellExp[SuperAndSubscriptedExpression[O, P, B]] with
   def toTex(e: SuperAndSubscriptedExpression[O, P, B]): String =
-    s"{${e.original.toTex}}"
-      + s"^{${e.superscript.toTex}}"
-      + s"_{${e.subscript.toTex}}"
+    s"${e.original.toTex}"
+      + s"^${e.superscript.toTex}"
+      + s"_${e.subscript.toTex}"
 
 case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
     symbol: E1,
@@ -53,7 +56,7 @@ case class UnaryOpExpression[E1: RegnellExp, E2: RegnellExp](
 
 given [O: RegnellExp, E: RegnellExp]: RegnellExp[UnaryOpExpression[O, E]] with
   def toTex(e: UnaryOpExpression[O, E]): String =
-    s"{{${e.symbol.toTex}}" + " " + s"{${e.exp.toTex}}}"
+    s"{${e.symbol.toTex}" + " " + s"${e.exp.toTex}}"
 
 case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -65,10 +68,10 @@ case class BinaryOpExpression[A: RegnellExp, B: RegnellExp, O: RegnellExp](
 given [A: RegnellExp, B: RegnellExp, O: RegnellExp]
     : RegnellExp[BinaryOpExpression[A, B, O]] with
   def toTex(e: BinaryOpExpression[A, B, O]): String =
-    s"{{${e.left.toTex}}" + " " + (if e.encapsulated then s"{${e.symbol.toTex}}"
-                                   else
-                                     e.symbol.toTex
-    ) + " " + s"{${e.right.toTex}}}"
+    s"{${e.left.toTex}" + " " + (if e.encapsulated then s"${e.symbol.toTex}"
+                                 else
+                                   e.symbol.toTex
+    ) + " " + s"${e.right.toTex}}"
 
 case class BigPreceedingOperator[U: RegnellExp, L: RegnellExp, O: RegnellExp](
     symbol: O,
@@ -86,17 +89,19 @@ given [U: RegnellExp, L: RegnellExp, O: RegnellExp]
   def toTex(e: BigPreceedingOperator[U, L, O]): String =
     "{" + e.symbol.toTex + (if e.sideLimits then "\\nolimits"
                             else "\\limits")
-      + s"_{${e.lowerLimit.toTex}}"
-      + s"^{${e.upperLimit.toTex}}" + "}"
+      + s"_${e.lowerLimit.toTex}"
+      + s"^${e.upperLimit.toTex}" + "}"
 
 case class EmptyExpression()
 given RegnellExp[EmptyExpression] with
-  def toTex(e: EmptyExpression) = ""
+  def toTex(e: EmptyExpression) = "{}"
 
 case class RootExpression[N: RegnellExp, E: RegnellExp](numRoot: N, exp: E)
 given [N: RegnellExp, E: RegnellExp]: RegnellExp[RootExpression[N, E]] with
-  def toTex(e: RootExpression[N, E]): String =
-    s"{\\root {${e.numRoot.toTex}} \\of {${e.exp.toTex}}}"
+  def toTex(e: RootExpression[N, E]): String = e.numRoot match
+    case EmptyExpression() => s"{\\sqrt{${e.exp.toTex}}}"
+    case _ =>
+      s"{\\root ${e.numRoot.toTex} \\of ${e.exp.toTex}}"
 
 case class BracketedExpression[E: RegnellExp](
     left: SymbolExpression,
@@ -113,3 +118,6 @@ given RegnellExp[RomanNameExpression] with
 
 given RegnellExp[Int] with
   def toTex(i: Int): String = NumberExpression(i).toTex
+
+given Conversion[Int, NumberExpression] with
+  def apply(x: Int): NumberExpression = NumberExpression(x)

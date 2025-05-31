@@ -29,6 +29,7 @@ object SettableEquations:
       typesetter: KeenType,
       styleOverride: Option[ImageStyling] = None
   ): ElementToHBoxSetter[Equation[?], A, M] = (wh, e) =>
+    println(e.toTex)
     val str = typesetter.toSvg("$\\displaystyle " + e.toTex + "$")
     val i = ImageFromSVGString[A](str)
     val pointSize =
