@@ -23,6 +23,8 @@ import druckeryn.util.NonLatinSymbols.delta
 import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
+import druckeryn.examples.mastersThesis.mastersExample.typeableSection
+import druckeryn.examples.mastersThesis.mastersExample.contextSection
 
 object MastersBackground:
   def Background(using m: ManuscriptType): ManuscriptType =
@@ -828,7 +830,7 @@ object MastersBackground:
         set"In addition to these powerful constructs, Scala contains several easier-to-explain features which informed its appropriateness for this task."
       }
 
-      SubSection("Context Functions")
+      -contextSection
       P {
         set"Scala supports a simpler syntax for method calls through ${em("Context Functions")}, (previously implicit functions). "
         set"Whereas typical functions have the type ${code("f: A => B")}, context functions have the type ${code("g: A ?=> B")}. "
@@ -866,7 +868,7 @@ object MastersBackground:
         set"If a function requires a context parameter, attempting to use it outside of an appropriate context function will result in a compiler error."
       }
 
-      SubSection("Manual Typeability")
+      -typeableSection
       P {
         set"The Scala typeclass ${code("Typeable[A]")} allows for Scala to test the type of an object at runtime. "
         set"This is useful in the case of generic objects, as Scala performs type erasure: having a ${code("Typeable")} instance available allows for this type information to be recovered. "

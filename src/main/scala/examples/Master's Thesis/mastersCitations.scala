@@ -381,3 +381,45 @@ object mastersCitations:
     howPublished = "https://github.com/harfbuzz/harfbuzz",
     note = "Online; accessed 31-May-2025"
   )
+
+  val scalaTestCitation = Misc(
+    title = "ScalaTest",
+    year = 2025,
+    howPublished = "https://www.scalatest.org/",
+    note = "Online; accessed 31-May-2025"
+  )
+
+  val scalaTagsCitation = Misc(
+    title = "ScalaTags",
+    year = 2025,
+    howPublished = "https://github.com/com-lihaoyi/scalatags",
+    author = "Li Haoyi",
+    note = "Online; accessed 31-May-2025"
+  )
+
+  val keentypeCitation = Misc(
+    title = "KeenType",
+    year = 2025,
+    howPublished = "https://gitlab.com/DaveJarvis/KeenType",
+    author = "Dave Jarvis",
+    note = "Online; accessed 31-May-2025"
+  )
+
+  val bjornRegnellExpressionProblem = Misc(
+    title = "Scala 3 and the Expression Problem",
+    year = 2022,
+    author = "Björn Regnell",
+    howPublished =
+      "https://gist.github.com/bjornregnell/223b6fa06450beab9e383b1adda21d11",
+    note = "Online; accessed 31-May-2025"
+  )
+
+  val gangOfFour = Book(
+    title = "Design patterns: elements of reusable object-oriented software",
+    author = "Erich Gamma et al.",
+    edition = "37th Printing",
+    isbn = "9786612433290",
+    publisher = "Addison-Wesley",
+    year = 1995,
+    address = "Reading, MA"
+  )

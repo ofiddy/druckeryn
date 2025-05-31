@@ -34,6 +34,10 @@ import druckeryn.maths.TexPredefinedSymbols.doubleLineAround
 import druckeryn.font.presetFonts.Galdeano.galdeano_regular_face
 import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
+import druckeryn.examples.mastersThesis.mastersExample.contextSection
+import druckeryn.examples.mastersCitations.scalaTestCitation
+import druckeryn.examples.mastersCitations.keentypeCitation
+import druckeryn.examples.mastersCitations.bjornRegnellExpressionProblem
 
 object MastersCore1:
   def Core1(using
@@ -98,7 +102,7 @@ object MastersCore1:
         StartList {
           lb {
             set"${code("def write: (M ?=> Unit) => M")} : "
-            set"a method that executes a context function (explained in TODO) with the $Manuscript as a given parameter. " // REQUIRES SECTION
+            set"a method that executes a context function (explained in ${LookupByTitle(contextSection)}) with the $Manuscript as a given parameter. " // REQUIRES SECTION
             set"It is through executing this function that the $Manuscript is populated with objects, and the source text is written in this function. "
             set"A $Druckeryn source text typically begins with ${code("manuscriptObject write { . . . }")}."
           }
@@ -184,8 +188,8 @@ object MastersCore1:
         set"A theoretical DSL in the composed application could have a syntax similar to: ${code("text write chapter \"title\" + \"A sentence finished \" + \"across two spaces\" ")}. "
         set"""This is similar to Scalatest's syntax for composing tests: ${code(
             "result should have size 10"
-          )}, for instance. """ // TODO Cite
-        set"Alternatively, it could have a syntax similar to ScalaTag's syntax for building HTML elements: ${code("div(p(\"paragraph 1\"))(p(\"paragraph 2\"))")}. " // TODO Cite
+          )}, for instance ${Cite(scalaTestCitation)}. """
+        set"Alternatively, it could have a syntax similar to ScalaTag's syntax for building HTML elements: ${code("div(p(\"paragraph 1\"))(p(\"paragraph 2\"))")} ${Cite(scalaTestCitation)}. "
       }
       P {
         set"There are two core reasons I did not choose composed application, a design decision which necessarily had to be made early. "
@@ -526,7 +530,7 @@ object MastersCore1:
         d"However, it is limited only to non-inlinable setting, as if the equations were independent paragraphs."
       }
       P {
-        d"$book does not include the provided ${code("Equation")} type as standard, due to it requiring a somewhat heavy external JVM library, KeenType, with a static interpreter instance that should be carefully threaded through code. " // TODO CITE
+        d"$book does not include the provided ${code("Equation")} type as standard, due to it requiring a somewhat heavy external JVM library, KeenType, with a static interpreter instance that should be carefully threaded through code ${Cite(keentypeCitation)}. "
         d"Union extension permits easily adding it to a $book by instantiating a ${code("BookConcrete[Equation[?]]")}. "
       }
       P {
@@ -559,7 +563,7 @@ object MastersCore1:
         d"It defines a ${code("toTex")} method, recursively translating the equation into its $TeX equivalent. "
         d"This Typeclass approach was chosen to easily open the door to future extensions to the system, such as in-built typesetting instead of outsourcing it to the $TeX implementation. "
         d"It also allows new items to easily be incorporated into the system: for instance, the same Typeclass is defined on ${code("Int")}, allowing numbers to be expressed directly."
-        d"It was inspired by Professor Björn Regnell's solution in Scala to the Expression Problem, of which this problem is an instance." // TODO Cite
+        d"It was inspired by Professor Björn Regnell's solution in Scala to the Expression Problem, of which this problem is an instance ${Cite(bjornRegnellExpressionProblem)}."
       }
       P {
         d"The right-hand side’s source code is ${code("doubleLineAround((sum to 3 from (n :=: 1))(Z __^ (2, n)))")}. "

@@ -10,6 +10,8 @@ import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
 import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.modifiedVerticalLayout
+import druckeryn.examples.mastersThesis.mastersExample.typeableSection
+import druckeryn.examples.mastersCitations.gangOfFour
 
 object MastersCore2:
   def Core2(using m: ManuscriptType): ManuscriptType =
@@ -251,7 +253,7 @@ object MastersCore2:
         d"One omission in the type signatures presented thus far is that there is a context bound on the types of elements that a $Manuscript can contain: "
         d"they must be ${code("Typeable")}. "
         d"Omitting the self type, $Manuscript’s definition is actually ${code("trait [A: Typeable] Manuscript[A]")}. "
-        d"$typeable has been explored earlier in TODO, and its relevance to $Druckeryn will now be explained."
+        d"$typeable has been explored earlier in ${LookupByTitle(typeableSection)}, and its relevance to $Druckeryn will now be explained."
       }
       P {
         d"To allow an element ${code("E[A] >: A")} of a ${code("Manuscript[A]")} to contain other elements of type $tA, some Scala sleight-of-hand must be pulled. "
@@ -304,7 +306,7 @@ object MastersCore2:
         d"While it is unideal that this specification must be done manually, $Druckeryn provides tools to make it as light as possible."
       }
       P {
-        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable, as explored in TODO. " // REQUIRES SECTION ON TYPEABLE
+        d"In principle, any element that holds other elements would need its own Typeclass implementation of $typeable. "
         d"In practice, because every such element also implements the ${code("HoldsOtherElements[A]")} trait, it is sufficient to supply ${code("Typeable[HoldsOtherElements[A]]")}, and then apply this. "
         d"This is implemented by $Druckeryn."
       }
@@ -394,7 +396,7 @@ object MastersCore2:
         d"However, the structure of union inheritance discourages such situations from occurring."
       }
       P {
-        d"$Druckeryn’s design and use case mitigate many of the problems that an inheritance-based approach could introduce, presenting a linear implementation of the Template Method pattern. " // TODO Gang of Four
+        d"$Druckeryn’s design and use case mitigate many of the problems that an inheritance-based approach could introduce, presenting a linear implementation of the Template Method pattern ${Cite(gangOfFour)}. "
         d"There is no perfect solution to these problems, however: the risks they pose are still present. "
         d"However, such possibilities are unlikely under $Druckeryn’s use assumptions. "
         d"The ease-of-use gained from such tradeoffs, however, make it significantly more palatable to use. "

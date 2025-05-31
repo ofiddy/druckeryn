@@ -222,6 +222,10 @@ object mastersExample:
         )
       )
     )(using druckeryn.documentStructure.given_Typeable_HoldsOtherElements)
+  private[mastersThesis] val typeableSection =
+    SectionTitle(3)(List("Manual Typeability"))
+  private[mastersThesis] val contextSection =
+    SectionTitle(3)(List("Context Functions"))
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
     Appendix[?] | LookupByTitle[?] | NonChapterHeading[?] | ImgCaption
