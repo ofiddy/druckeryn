@@ -542,7 +542,7 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
               BreakElement(0)
             )
           )
-        bibList.foldLeft(
+        writeHead takingElementsFrom bibList.foldLeft(
           (writeHead2)
         )((wh, elem) => hboxGenerator(wh, elem))
 

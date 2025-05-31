@@ -11,6 +11,7 @@ import druckeryn.maths.TexPredefinedSymbols.*
 import druckeryn.maths.given
 import druckeryn.maths.TexPredefinedExpressions.*
 import druckeryn.maths.RegnellExp
+import druckeryn.examples.mastersThesis.mastersExample.ImgCaption
 
 object MastersAppendices:
   def Appendices(using m: ManuscriptType): ManuscriptType =
@@ -117,12 +118,32 @@ object MastersAppendices:
       )
 
       -Appendix(List("House of Leaves Examples"))
-      P {
-        set"Stuff!"
-      }
+      BitmapImageFromSource("images/HOL2.jpg")
+      -ImgCaption("House of Leaves - Original")
+      BitmapImageFromSource("images/HOL2_d.png")
+      -ImgCaption("House of Leaves - Druckeryn")
 
       -Appendix(List("Player’s Handbook Examples"))
-      P {
-        set"More stuff!"
-      }
+      BitmapImageFromSource("images/PHB_ranger_pdf.jpg")
+      -ImgCaption("Ranger Archetypes - Print Original")
+      BitmapImageFromSource("images/PHB_ranger_pdf_d1.png")
+      BitmapImageFromSource("images/PHB_ranger_pdf_d2.png")
+      -ImgCaption("Ranger Archetypes - Print Druckeryn")
+
+      BitmapImageFromSource("images/PHB_ranger_html.png")
+      -ImgCaption("Ranger Archetypes - Html Original")
+      BitmapImageFromSource("images/PHB_ranger_html_d.png")
+      -ImgCaption("Ranger Archetypes - Html Druckeryn")
+
+      BitmapImageFromSource("images/PHB_cspells_pdf.jpg")
+      -ImgCaption("C Spells - Print Original")
+      BitmapImageFromSource("images/PHB_cspells_pdf_d1.png")
+      BitmapImageFromSource("images/PHB_cspells_pdf_d2.png")
+      -ImgCaption("C Spells - Print Druckeryn")
+
+      BitmapImageFromSource("images/PHB_spellcasting_pdf.jpg")
+      -ImgCaption("Spellcasting - Print Original")
+      -ImgCaption("Spellcasting - Print Druckeryn")
+      -ImgCaption("Spellcasting - Html Original")
+      -ImgCaption("Spellcasting - Html Druckeryn")
     }

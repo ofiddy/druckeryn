@@ -158,12 +158,16 @@ import druckeryn.typesettingConstructs.BoxAndGlue.finishingPenalty
 import druckeryn.typesettingConstructs.DslAdditions.ghostElement
 import druckeryn.util.TypeTestHelpers.IntersectTypeable
 import druckeryn.examples.mastersThesis.MastersPreamble.Preamble
+import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
+import druckeryn.documentStructure.RichText.<#
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
     def subElems: List[A] = innerPlate.subElems
 
   case class LookupByTitle[A](target: SectionTitle[A]) extends InlinableElements
+
+  case class ImgCaption(words: String)
 
   case class Appendix[A](text: List[InlinableElements & A])
       extends HoldsOtherElements[A]:
@@ -220,7 +224,7 @@ object mastersExample:
     )(using druckeryn.documentStructure.given_Typeable_HoldsOtherElements)
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
-    Appendix[?] | LookupByTitle[?] | NonChapterHeading[?]
+    Appendix[?] | LookupByTitle[?] | NonChapterHeading[?] | ImgCaption
   private[mastersThesis] type ManuscriptType =
     BookConcrete[MastersAddedElements]
   private[mastersThesis] type TotalElements = CombinedElements |
@@ -353,6 +357,10 @@ object mastersExample:
               )
           case _: Code[?] => writeHead
 
+          case ImgCaption(words) =>
+            (writeHead :# KeepWith()) thenSet (words <# writeHead.currentFormatting
+              .copy(smallCaps = true)) commitWithStyle writeHead.currentStyling
+
           case lookupTt(LookupByTitle(target)) =>
             if writeHead.getManuscriptContents.contains(target)
             then
@@ -481,6 +489,8 @@ object mastersExample:
               wh2.safeFinal(using wh2.currentStyling, wh2.getBg)
             )
           case _: Code[?] => writeHead
+
+          case ImgCaption(words) => htmlGenerator(writeHead, words)
 
           case lookupTt(LookupByTitle(target)) =>
             if writeHead.getManuscriptContents.contains(target)
