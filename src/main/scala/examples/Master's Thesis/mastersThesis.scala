@@ -287,8 +287,8 @@ object mastersExample:
 
       Introduction
       Background;
-      ProjectPlan;
-      EvaluationPlan;
+      // ProjectPlan;
+      // EvaluationPlan;
       Core1;
       Core2;
       Core3;

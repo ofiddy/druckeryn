@@ -416,7 +416,7 @@ object mastersCitations:
 
   val gangOfFour = Book(
     title = "Design patterns: elements of reusable object-oriented software",
-    author = "Erich Gamma et al.",
+    author = "Erich Gamma et al",
     edition = "37th Printing",
     isbn = "9786612433290",
     publisher = "Addison-Wesley",

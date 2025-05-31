@@ -121,6 +121,41 @@ object EvaluationSection:
         d"The code for setting it was already explored in ${LookupByTitle(paraStyleSection)}, and so is not repeated here."
       }
       P {
+        d"Various less-significant semantic objects were introduced as needed. "
+        d"While in a typical typesetting language such features would be included as part of the core feature set, a conscious decision was made to develop these affordances separately to prove $Druckeryn’s extensibility. Therefore: "
+      }
+      StartList {
+        lb {
+          d"${code("LookupByTitle(target: SectionTitle)")} "
+          d"finds the number of a given section. "
+          d"Section titles that need to be found are defined as a variable, which can then be given to this object."
+        }
+        lb {
+          d"${code("Appendix[A](text: List[InlinableElements & A])")} : "
+          d"produces a heading similar to that of a chapter’s, and automatically assigns it a letter as opposed to a number."
+        }
+        lb {
+          d"${code("NonChapterHeading")} : "
+          d"similarly, produces a facisimile of a chapter heading but without affecting the numbering or producing a two-line heading. "
+          d"This is used for the Abstract of this essay, for instance. "
+        }
+        lb {
+          d"${code("ImgCaption")} : "
+          d"this is used for the captions for the images in the appendices. "
+          d"When it is set for print, in addition to the formatting, it adds a ${code("KeepWith")}, ensuring that it remains stuck to the image it is describing."
+        }
+      }
+      P {
+        d"Appendices and non-chapter headings required providing a typesetting function for ${code("TableOfContents")} so that they are included."
+      }
+      P {
+        d"The title page is defined and set to a ${code("Codex")} in a separate file. "
+        d"It achieves the side-by-side layout using the experimental tables (although modifying the page template would also have sufficed). "
+        d"For expediency (as the title page is only produced in print format), fonts and sizing are defined inline directly, while the custom ${code("Crowbar")} object is defined and set to provide control over the spacing. "
+        d"Once the title page alone is set to a ${code("Codex")}, the first page is retrieved and then added to the entire essay’s list of pages. "
+        d"${code("CodexStyle")}s allow for this to be done seamlessly with the ${code("fixedPrependedPages")} member: as a result, functions that look up page numbers correctly factor in the title page, ensuring the page count in a table of contents is consistent with the numeral on the page (and the index of the page in a $pdf reader)."
+      }
+      P {
         d"The source code for this entire essay can be found alongside $Druckeryn’s source code, although it is largely lacking in tricks beyond those already mentioned. "
         d"What it proves is that long form writing is not only possible in $Druckeryn, but is in fact somewhat simple."
       }
