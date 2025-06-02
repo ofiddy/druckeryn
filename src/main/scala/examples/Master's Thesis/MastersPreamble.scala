@@ -58,6 +58,28 @@ object MastersPreamble:
 
       -NonChapterHeading(List("Acknowledgements"))
       P {
-        d"Not done yet!"
+        d"The chief acknowledgement to make is to my supervisor on this project, Dr Jamie Willis. "
+        d"With difficulty, I’ll avoid hagiography, but suffice it to say that $Druckeryn would have been much harder to create without his enthusiasm, guidance, and depth of Scala knowledge and sorcery which borders on confounding. "
+        d"I believe $Druckeryn had no problems for which he was unable to contribute to the solution."
+      }
+      P {
+        d"Professor Björn Regnell of Lund University deserves credit for producing the easiest working implementation of the Expression Problem in Scala that could be found, which enabled the extensive mathematical typesetting syntax in $Druckeryn. "
+      }
+      P {
+        d"None of where I am today would have been possible without the support of my family and my parents. "
+        d"Thank you for helping my journey through life and my path through university, and offering to proofread an essay that must look as much like witchcraft to you as a law book does to me."
+      }
+      P {
+        d"I’d like to thank Raphi Samuels for developing the concept of semantic channels with me; and also for everything else."
+      }
+      P {
+        d"Working alongside other students at Imperial College in the Computing course has greatly furthered my own knowledge and ability, and contribute in hundreds of ways seen and unseen to my degree overall and $Druckeryn in particular. "
+        d"While there are too many to thank, my strongest thanks goes to: Tina Wang, Max Stupple, Naashiya Ali, Kristina Zimina, Ben Cackett, Mila Sager, Hazel Wright, Dylan, and Sophia Rekkers. "
+        d"Students of other departments particularly deserving of thanks are Atlas Venardos, Laura Hollister, Simran Patel, Jamie Carr and Simran Patel."
+      }
+      P {
+        d"And last but not least, any thanks from my time at Imperial would be grossly incomplete without mention of the Imperial College Sea Shanty Society. "
+        d"No particular members will be named here, as this section should be kept to a single page, and they know who they are. "
+        d"Before this essay is submitted, I will have given four separate toasts to the group: I hope in this case a simple ‘thank you’ will suffice."
       }
     }
