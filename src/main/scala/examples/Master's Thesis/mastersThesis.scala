@@ -160,6 +160,7 @@ import druckeryn.util.TypeTestHelpers.IntersectTypeable
 import druckeryn.examples.mastersThesis.MastersPreamble.Preamble
 import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 import druckeryn.documentStructure.RichText.<#
+import druckeryn.examples.mastersThesis.MastersDeclarations.Declaration
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -298,6 +299,7 @@ object mastersExample:
 
       -NonChapterHeading(List("References"))
       -Bibliography()
+      Declaration
 
       Appendices;
 
