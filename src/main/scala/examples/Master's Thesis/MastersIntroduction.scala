@@ -60,33 +60,42 @@ object MastersIntroduction:
         -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
         -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
-        -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntyax reads very naturally. "
+        -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntax reads very naturally. "
         -"Scala is one such language, providing many syntactical features that allow for writing code with minimal extraneous characters and syntax, while also providing powerful control flow constructs and existing libraries "
         -Cite(dslsWithScala); -"."
       }
 
       P {
+        set"Typesetting languages and procedures, markup languages, and DSLs as a whole are all explored in more depth in Chapter 2."
+      }
+
+      P {
         -"This project presents a DSL embedded in Scala, called ";
         -Druckeryn
-        -", to enable typesetting, allowing an author to write a source text, annotate it with semantic labels tied to typesetting rules, and then generate a resultant document (or documents) with good typography. "
-        -"The intent is for a user to describe a source text once. Markup will imbue the text with semantic meaning. Then, the writer specifies typesetting rules and logic for each semantic object per output medium."
-        set"$Druckeryn is focused almost entirely on English language typesetting, as different languages possess their own rules, page layouts, and standard practices that increase the complexity of a system attempting to account for them."
+        set", that allows a user to describe and compose a source text, and that can set that source text for print output. "
+        set"By being hosted in Scala, the user can take advantage of its features, interacting with external data or JVM libraries, and writing functions and methods in a powerful programming language to solve any challenges that rear their head. "
+        set"$Druckeryn operates in multiple areas, from source composition to text layout, and provides a DSL and series of tools to make each stage an author could interact with as simple as possible. "
+        set"By making every typographical and typesetting decision an overridable function, an author can use its tools to specify any styling or output to any medium, while keeping both the source text and the typesetting function easy to read and understand by taking advantage of Scala’s syntax. "
+      }
+
+      P {
+        set"Chapter 3 shows how $Druckeryn is used to compose a source text, showing the structure and capability of its main ‘user interface’. "
+        set"Chapter 4 describes how its DSL is used to describe in general the process of typesetting any work with any contents to any possible medium (or internal representation thereof), and how to override typesetting functions for custom styling within documents. "
+        set"Chapter 5 applies this to print typesetting in particular, and explores details of the algorithms and constructs used for page layout. "
       }
       P {
         -"This project is not about advancing the technical possibilities of digital typesetting. "
         -"With sufficient care and time, almost anything can be manually specified in any system. "
         -"In terms of automation, many acknowledge Donald Knuth's family of algorithms as providing the best possible solutions for mechanical problems such as line breaking and hyphenation. "
-        -"Other typesetting tasks such as replacing character sequences with appropriate ligatures have been documented for decades, and are similarly not new."
+        -"Other typesetting tasks such as replacing character sequences with appropriate ligatures or alternative combinations are unlikely to be solved or helped by any novel solution that is not focused on them, as they are problems that have been attempted for decades."
       }
       P {
-        -"Instead, "; -Druckeryn;
-        -" seeks to advance the possibilities in a typesetting system's ";
-        -em("usability"); -" and "; -em("extensibility"); -". "
-
-        -"Creating an unusually modular DSL will be part of this. The system will consist of a single pipeline, where the user can specify content, how that content gets expanded to glyphs, and how those glyphs are positioned (as well as a compilation step, not typically of interest to an author). "
-        -"The content stage will be modular depending on the genre a writer desires: an essay, a fiction book, a theatre script, or any other kind of template. The other stages, on the other hand, must be modular depending on the medium of output: "
-        -SmallCaps("pdf"); -" of a given size, HTML, "; -SmallCaps("epub");
-        -" or anything else. "
-        -"Key to this project will be utilising Scala's extremely powerful type system to create constructs that allow for the benefits and safety of a strict type system, without sacrificing ease of use or legibility."
+        set"Instead, the chief capability of $Druckeryn is providing a syntax that is easy to use to compose documents in, while also providing a DSL and series of tools to make it easy for an author to define custom styling or an entire new medium of output. "
+        set"The two key words are ${b("legibility")} and ${b("extensibility")}: how easy is it for a user to understance and modify content and setting, and how much can an author use $Druckeryn to achieve unintended tasks (such as new mediums of output, or new types of content) without needing to modify the library. "
+        set"Chapter 6 proves $Druckeryn’s extensibility by exploring the procedure for how to easily develop an entirely new medium of output: the ${SmallCaps("html")} output that is also included in $Druckeryn. "
+        set"Both criteria are evaluated as a whole in Chapter 7, alongisde examples of $Druckeryn’s use in situations where layout capability or extensibility is greatly helpful: one of those examples is this very essay, written in $Druckeryn. "
+      }
+      P {
+        set"Chapter 8 concludes the essay by weighing $Druckeryn’s successes and failures, as well as giving an overview of some of the areas in which $Druckeryn would benefit from further work and development."
       }
     }
