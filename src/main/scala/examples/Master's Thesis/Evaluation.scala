@@ -43,10 +43,10 @@ object EvaluationSection:
       Chapter("Evaluation")
       P {
         d"The original metrics for judging $Druckeryn’s success were ${b(
-            "capability"
-          )}, ${b("simplicity")}, and ${b("extensibility")}. "
-        d"The first can be proven with artefacts produced with $Druckeryn, regardless of the complexity required. "
-        d"The second and third are best proven through analysis and examples, both through artefacts and of the code itself. "
+            "legibility"
+          )}, and ${b("extensibility")}. "
+        d"These are best proven through analysis and examples, both through artefacts and of the code itself. "
+        d"Doing so will also help show the capability of $Druckeryn’s typesetting system. "
       }
 
       Section("Artefacts")
@@ -54,7 +54,7 @@ object EvaluationSection:
         d"For $Druckeryn to be successful as a document creation language, it must be able to support a non-trivial set of features. "
         d"To prove this, various documents were created with unique styling for display to prove $Druckeryn’s features. "
         d"For each, unique aspects of the created documents will be noted, as well as unique typesetting or construction features that were utilised in their creation. "
-        d"As well as assessing them for the capabilities they prove, it will also be mentioned where they prove extensibility and simplicity."
+        d"As well as assessing them for the capabilities they prove, it will also be mentioned where they prove extensibility and legibility."
       }
 
       SubSection(mix"$Druckeryn: A Typesetting DSL for Scala")
@@ -284,6 +284,13 @@ object EvaluationSection:
         d"In the particular case of Mathematics typesetting, an entire DSL is provided to make these definitions as simple as possible."
       }
       P {
+        d"The strictly-typed nature of ${Manuscript} contents, as well as the objects provided in $Druckeryn, prevent the fragility in source and output texts mentioned with regards to WYSIWYG editors. "
+        d"Using in-built constructs and classes, the user can only insert semantic content into the text. "
+        d"If they wish to insert styling, spacing, or custom layout, they must create their own objects and/or typesetting functions. "
+        d"A user familiar with such aspects will therefore be familiar with the preferred, less fragile way of describing styling — or the risks they now knowingly take on acting counter to theoretical best practices. "
+        d"For instance, this fragility was knowingly embraced with the ${code("Crowbar")} objects in this essay’s title page, as defining spacing in this way for such a limited example offered a simpler method of styling a page compared to styling functions, which offered an extensibility I knew I did not need here."
+      }
+      P {
         d"A variety of classes are provided for setting to $pdf without having to interact with the union-extension type system or override any functions. "
         d"A user who wishes to manually create their own set functions has a variety of levels of complexity available to them. "
         d"Certain tasks, such as changing font or adding spacing, are easier than others. "
@@ -297,6 +304,14 @@ object EvaluationSection:
       }
       P {
         d"The aspects of $Druckeryn which are less simple are somewhat necessaily so. "
+        d"While work has been done to design the typesetting functions, and patterns of interaction with them, as simply as possible, they are inescapably somewhat unwieldy constructs. "
+        d"This complexity can be keenly felt when attempting to do very simple tasks: the more complexity in an author’s custom typesetting there is, the more the complexity is justified. "
+        d"However, if an author simply wants to override the styling of a single element, constructing a class and overriding a function is an overly-complex series of steps to go through. "
+        d"In addition, while the output of typesetting functions can be very complex, choosing appropriate input is not. "
+        d"Individual objects or simple ‘classes’ of object can be plainly defined, but there is no syntax for producing selectors equivalent or near to ${SmallCaps("css")}’s powerful suite. "
+        d"Such matching can be manually defined, but this process is cumbersome and $Druckeryn does not yet offer any opportunity to minimise this effort."
+      }
+      P {
         d"The development of intermediary semantic channel formats can be simple (such as the ${code("Blocked")} used for $html) or very complex (${code("Codex")}), depending on the requirements. "
         d"Final output is also extremely dependent on the target medium and the libraries used to interface with it: the most $Druckeryn is able to help with in this aspect is providing good starting data structures to make future transformation simple. "
         d"However, these problems can still be mitigated using Scala’s features. "

@@ -5,7 +5,6 @@ import druckeryn.examples.mastersCitations.*
 import druckeryn.typesettingConstructs.InspectionElements.Track
 import java.awt.Color
 import druckeryn.examples.mastersCitations.given_Conversion_String_Option
-import druckeryn.util.NonLatinSymbols.pi
 import druckeryn.util.NonLatinSymbols.Pilcrow
 import druckeryn.maths.SettableEquations.Equation
 import druckeryn.maths.*
@@ -16,6 +15,7 @@ import druckeryn.maths.TexPredefinedSymbols.unary_!
 import druckeryn.maths.TexPredefinedSymbols.unary_+
 import druckeryn.maths.TexPredefinedExpressions.:=:
 import druckeryn.maths.TexPredefinedSymbols.i
+import druckeryn.maths.TexPredefinedSymbols.pi
 import druckeryn.maths.TexPredefinedExpressions.over
 import druckeryn.maths.TexPredefinedSymbols.x
 import druckeryn.maths.TexPredefinedExpressions.__
@@ -239,7 +239,7 @@ object MastersBackground:
         -"For instance, the user can specify font size, phrase emphasis, paragraph structure and non-breaking spaces. "
         set"It provides access to an English-language author symbols not typically found on their keyboard, whether creating accented Latin characters (such as é with ${Monospace(
             "\\'e"
-          )}), characters in other alphabets (such as ${pi} with ${Monospace("$pi$")}), or other obscure symbols (such as the pilcrow ${Pilcrow} using ${Monospace("\\P~")}). "
+          )}), characters in other alphabets (such as π with ${Monospace("$pi$")}), or other obscure symbols (such as the pilcrow ${Pilcrow} using ${Monospace("\\P~")}). "
         -"Such accessibility was especially useful pre-Unicode. "
         set"Any features or idioms not included in ${TeX} can be added through macros, either user-defined or included from external packages. "
       }
@@ -338,14 +338,14 @@ object MastersBackground:
       }
       // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
       -Equation.toEq(
-        (sum to infinity from (i :=: 0))((x __ i) :=: (+"π" over (2)))
+        (sum to infinity from (i :=: 0))((x __ i) :=: (pi over (2)))
       )
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
         set"""The equivalent ${eqn} code is ${Monospace(
             "sum from i=0 to infinity x sub i = pi over 2"
-          )}. The natural language syntax is significantly easier to understand than the $LaTeX source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting” ${Cite(
+          )} (and the equivalent $Druckeryn code is in Appendix A). The natural language syntax is significantly easier to understand than the $LaTeX source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting” ${Cite(
             typesettingMathematics
           )}. Another feature to enable this simplicity is that, opposed to a language with markup (which assumes that text is source for the document unless it is marked as a command) ${eqn} assumes that every input string is grammatically significant unless it is wrapped in " marks."""
       }
@@ -829,7 +829,7 @@ object MastersBackground:
       }
       P {
         set"The time and complexity of defining a full AST and an interpreter thereof means that creating a deep DSL is generally too blunt a solution to many programming problems. "
-        set"However, "
+        set"However, the additional complexity buys additional power, as multiple interpretations can be defined. "
       }
       SubSubSection("A spectrum of approaches")
       P {

@@ -40,6 +40,13 @@ object MastersAppendices:
       NoIndent
 
       P {
+        set"${code("(sum to infinity from (i :=: 0))((x __ i) :=: (pi over (2)))")}"
+      }
+      -Equation.toEq(
+        (sum to infinity from (i :=: 0))((x __ i) :=: (pi over (2)))
+      )
+
+      P {
         set"${code("x :=: ((-b +- sqrt((b ^ 2) - 4 (a)(c))) over (2 (a)))")}"
       }
       -Equation.toEq(
