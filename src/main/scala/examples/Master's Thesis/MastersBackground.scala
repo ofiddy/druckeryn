@@ -42,14 +42,14 @@ object MastersBackground:
       P {
         NoIndent
         -"Typesetting is the process of arranging individual elements of text into words, and those words into sentences, paragraphs, and eventually full publications. "
-        -"The choices made when typesetting contribute to a work’s typography, such as the choices of typeface, line spacing, and location of line and page breaks ";
+        set"The choices made when typesetting contribute to a work’s ${em("typography")}, such as the choices of typeface, line spacing, and location of line and page breaks ";
         -Cite(oxfordDictionaryOfPublishing); -"."
       }
       P {
         -"Typography can also be used to refer to the art of typesetting a document to aid its readability and legibility, and to enhance its message ";
         -Cite(bringhurst, Some(", p.17")); -". "
         -"There are multiple ways of arranging any given source text, and some will be considered superior to others with respect to typography. "
-        -"While the principles guiding good typography can be matters of opinion in some cases, in other cases there are (generally accepted) rules and techniques that can be used to increase the visual appeal of a work without controversy. "
+        -"While the principles guiding good typography can be matters of opinion in some cases, in other cases there are (generally accepted) rules and techniques that can be used to increase the visual appeal of a work. "
         -"Many of these are covered in Robert Bringhurst's seminal ";
         -em("The Elements of Typographic Style ");
         -Cite(bringhurst);
@@ -72,11 +72,11 @@ object MastersBackground:
         -"Typesetting also concerns the method of making typographical choices on the scale of sentences and paragraphs. "
         -"Traditional pages have a fixed area in which content can be placed (defined by the page's size and the choice of margin size), and sentences longer than this area must be ";
         -em("broken"); -". "
-        -"The typesetter must choose where to break sentences, minimising space between words and characters, avoiding sequential lines with the same starting word, and breaking individual words with hyphens in accordance with the conventions of their working language."
+        -"The typesetter must choose where to break sentences, minimising space between words and characters, avoiding sequential lines with the same starting word, and breaking individual words with hyphens or other markers in accordance with the conventions of their working language."
       }
       P {
-        -"Once sentences have been broken, the typesetter chooses the distance between the sentences, usually determined relative to the font's size. "
-        -"Indentation (of a width of the typesetter's choice) is frequently added to the start of every paragraph that comes after another, to aid legibility, although an author may also adjust inter-paragraph spacing or prevent indentation after certain non-paragraph elements."
+        -"Once sentences have been broken, the typesetter chooses the distance between the sentences and words, usually determined relative to the font's size. "
+        -"Indentation (of a width of the typesetter's choice) is frequently added to the start of every paragraph, to aid legibility, although an author may also adjust inter-paragraph spacing or prevent indentation after certain non-paragraph elements."
       }
       P {
         -"Paragraphs too must be carefully arranged, page by page. ";
@@ -134,11 +134,10 @@ object MastersBackground:
         -Cite(isoPdf); -". "
       }
       P {
-        -"Of far more interest is software that "; -em("produces");
-        -" typesetting, but that performs more tasks than simple glyph selection and placement. "
+        -"Of far more interest is software that produces typesetting, but that performs more tasks than simple glyph selection and placement. "
         -"Such software can be referred to as a “typesetting system” to account for the additional responsibilities ";
         -Cite(texbook, ", p.91")
-        -"The purpose of such systems is “to produce beautiful printed documents from raw content” ";
+        -". The purpose of such systems is “to produce beautiful printed documents from raw content” ";
         -Cite(sileManual, ", p.1"); -". "
         -"In other words, a typesetting system applies principles of typography to a source file, consisting of textual content and ";
         -em("markup");
@@ -247,7 +246,7 @@ object MastersBackground:
       P {
         set"In addition, ${TeX} has a very powerful engine for mathematical typesetting. "
         -"Mathematical conventions for operations such as integrals or summation, or even simple fractions, resist being legibly set on a single line. "
-        set"${TeX}'s engine allows for the description of such equations on a single line, but for the operations to be rendered on multiple, as they would be by hand. "
+        set"${TeX}’s engine allows for the description of such equations on a single line, but for the operations to be rendered on multiple, as they would be by hand. "
         -"The box-and-glue system, which allows glyphs of arbitrary size to exist anywhere, sized and positioned in relation to any other glyph or combination of glyphs, is what enables this."
       }
       P {
@@ -255,7 +254,9 @@ object MastersBackground:
         -"In applicable typefaces, ligatures such as fi are automatically produced. "
         -"However, not every possible text substitution is performed. "
         -"The quotation mark \" is not replaced with its opening or closing counterpart automatically. "
-        set"""Where "quotes" are found in ${TeX} documents, the author usually intended to produce “quotes” by writing ``quotes''. """
+        set"""Where "quotes" are found in ${TeX} documents, the author usually intended to produce “quotes” by writing ${code(
+            "``quotes''"
+          )}. """
         set"This could be considered a strength of ${TeX}: in this case, the lack of automation allows for various typesetting rules outside of the English language, such as the Dutch ${em(
             "’s-Hertogenbosch"
           )} ${Cite(bringhurst, ", p.91")}."
@@ -314,7 +315,7 @@ object MastersBackground:
           )}."""
       }
       P {
-        set"""${LaTeX} innovated not as a typesetting tool, but as a user interface to an existing tool. It considers itself less of a typesetting tool and more of a tool to aid general document preperation. For example, chapters and headings created in ${LaTeX} through the dedicated commands are automatically numbered, furthering ${TeX}'s limited folio abilities. It enables users to skip that largely rote work, and it also prevents the work being repeated should the structure of the source text change on an edit or a rewrite pass."""
+        set"""${LaTeX} innovated not as a typesetting tool, but as a user interface to an existing tool. It considers itself less of a typesetting tool and more of a tool to aid general document preperation. For example, chapters and headings created in ${LaTeX} through the dedicated commands are automatically numbered, furthering ${TeX}’s limited folio abilities. It enables users to skip that largely rote work, and it also prevents the work being repeated or made incorrect should the structure of the source text change on an edit or a rewrite pass."""
       }
       P {
         set"""${LaTeX}'s maturity has the side effect that there is very little that truly cannot be done in ${LaTeX}'s ecosystem. Contributors have been independently developing new capabilities and features for decades. Advancements in the art have staked out different opinions on what constitutes core features, and with what interface to provide them to users most easily. In other words, the chief remaining questions of design relate to language design, and not pure typesetting capability."""
@@ -323,7 +324,8 @@ object MastersBackground:
       SubSection("EQN")
       P {
         NoIndent
-        set"""Forgoing a generalist approach is ${eqn} ${Cite(
+        set"A typesetting language intended for a specific purpose will likely have a very different design and appearance to its source text compared to a generalist approach. "
+        set"""One such example is ${eqn} ${Cite(
             typesettingMathematics
           )}, “A System for Typesetting Mathematics”. This system of macros for ${Monospace(
             "troff"
@@ -332,18 +334,18 @@ object MastersBackground:
           )} markup before compilation."""
       }
       P {
-        set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation"""
+        set"""Instead of a single stream of source text with syntactically-distinct commands to produce equations (the approach taken by ${TeX}), ${eqn} provides a natural language syntax for many of its operations. Consider the equation:"""
       }
       // imgHandle = Some(VectorImageFromSource("images/sum_example.svg"))
       -Equation.toEq(
-        (sum to infinity from (i :=: !0))((x __ i) :=: (+"π" over (!2)))
+        (sum to infinity from (i :=: 0))((x __ i) :=: (+"π" over (2)))
       )
 
       P {
         set"To produce this in ${LaTeX} the source text is ${Monospace("\\sum_{i=0}ˆ{\\infty} x_i = \\frac{\\pi}{2}")}. "
         set"""The equivalent ${eqn} code is ${Monospace(
             "sum from i=0 to infinity x sub i = pi over 2"
-          )}. The natural language syntax is significantly easier to understand than the $LaTeX source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting.” ${Cite(
+          )}. The natural language syntax is significantly easier to understand than the $LaTeX source, especially without reference to the completed formula. The reason for this is that ${eqn} was designed to be used by “people (for example, secretaries) who know neither mathematics nor typesetting” ${Cite(
             typesettingMathematics
           )}. Another feature to enable this simplicity is that, opposed to a language with markup (which assumes that text is source for the document unless it is marked as a command) ${eqn} assumes that every input string is grammatically significant unless it is wrapped in " marks."""
       }
@@ -390,9 +392,7 @@ object MastersBackground:
           )}."""
       }
       P {
-        set"""Another innovation made by SILE is the ${em(
-            "frame"
-          )} system, a method of specifying layout. A user can define multiple areas within a page called frames, and an order between them. Text written on a page attempts to fill each frame in sequence. This system can be used to intuitively define where different elements on a page should be set without having to manually specify the location of each bit of text. However, “messing about with them dynamically seems to create more problems than it solves” ${Cite(
+        set"""Another innovation made by SILE is its frame system, a method of specifying layout. A user can define multiple areas within a page called frames, and an order between them. Text written on a page attempts to fill each frame in sequence. This system can be used to intuitively define where different elements on a page should be set without having to manually specify the location of each bit of text. However, “messing about with them dynamically seems to create more problems than it solves” ${Cite(
             sileManual,
             ", p.66"
           )}, and so it is a feature that provides ease to a user seeking to define page layout, as opposed to a fundamental overhaul in typesetting processes."""
@@ -419,9 +419,7 @@ object MastersBackground:
       P {
         set"""By contrast, a ${em(
             "descriptive"
-          )} markup language annotates the source text solely with semantic meaning. This source text is processed at a separate stage to when it is read to produce the visual output. This separate stage is carried out by a ${em(
-            "styling"
-          )} system."""
+          )} markup language annotates the source text solely with semantic meaning. This source text is processed at a separate stage to when it is read to produce the visual output. This separate stage is carried out by a styling system."""
       }
       // P {
       //   set"""The division is not always clear cut, as has been seen. $TeX is certainly procedural, as is ${Monospace(
@@ -429,15 +427,22 @@ object MastersBackground:
       //     )}. $LaTeX appears in most cases to be descriptive, with its commands for structural elements such as chapters and sections: it uses $TeX’s procedural language to create descriptive elements. SILE follows in similar footsteps."""
       // }
 
-      SubSection("HTML and CSS")
+      def html = SmallCaps("html")
+      def css = SmallCaps("css")
+
+      SubSection(mix"$html and $css")
       P {
         NoIndent
-        set"""A descriptive markup language that is ubiquitous is HTML, used to describe web pages. It was developed analagously to the pre-existing language SGML ${Cite(
+        set"""A descriptive markup language that is ubiquitous is $html, used to describe web pages. It was developed analagously to the pre-existing language ${SmallCaps(
+            "sgml"
+          )} ${Cite(
             htmlOriginal
           )}. While it has since developed a great many features independently, its overall structure has remained the same."""
       }
       P {
-        set"""HTML (and other SGML-derived languages) surround elements in angle-bracketed tags to imbue them with semantic meaning, ${Monospace(
+        set"""$html (and other ${SmallCaps(
+            "sgml"
+          )}-derived languages) surround elements in angle-bracketed tags to imbue them with semantic meaning, ${Monospace(
             "<p>like so<\\p>"
           )} ${Cite(sgml)}. Tags ${Monospace("h1")} through ${Monospace(
             "h6"
@@ -450,7 +455,7 @@ object MastersBackground:
           )} elements can be used to group elements as the author sees fit, arranging the whole document into a tree structure."""
       }
       P {
-        set"""These classes and IDs are then used by the web’s preferred styling system, CSS. CSS specifies typesetting procedures for each element, class, or ID present within an HTML document. The C, standing for ${em(
+        set"""These classes and IDs are then used by the web’s preferred styling system, $css. $css specifies typesetting procedures for each element, class, or ID present within an $html document. The C, standing for ${em(
             "cascading"
           )}, means that styling information defined on a top-level element propagates to its children. For example, to keep all of the text elements (headers, body text, etc.) within the same ${Monospace(
             "div"
@@ -465,50 +470,57 @@ object MastersBackground:
           )} with the ‘document’ class."""
       }
       P {
-        set"""CSS styling is frequently applied from a single stylesheet to multiple pages for visual consistency. Conversely, the same HTML page can be styled with multiple different stylesheets depending on the use case: for instance, using different styling if a user is viewing a page on a constrained mobile phone screen or on a larger desktop monitor ${Cite(
+        set"""$css styling is frequently applied from a single stylesheet to multiple pages for visual consistency. Conversely, the same $html page can be styled with multiple different stylesheets depending on the use case: for instance, using different styling if a user is viewing a page on a constrained mobile phone screen or on a larger desktop monitor ${Cite(
             multipurposeWebPublishing
           )}. This is a very clear benefit only made possible by separating presentation and content."""
       }
       P {
-        set"""A downside of HTML is the purposefully small number of elements, limiting the possible document structures. The ability to define custom typesetting on ${Monospace(
+        set"""A downside of $html is the purposefully small number of elements, limiting the possible document structures. The ability to define custom typesetting on ${Monospace(
             "div"
           )} elements ameliorates this issue somewhat, but this still falls short of full customisability ${Cite(
             multipurposeWebPublishing
-          )}. In many cases, HTML's limited element set is sufficient to encode all the desired elements in a source text, but this drawback is fatal for more adventurous uses."""
+          )}. In many cases, $html’s limited element set is sufficient to encode all the desired elements in a source text, but this drawback is fatal for more adventurous uses."""
       }
       P {
-        set"""Another is that HTML and CSS cannot insert elements, and therefore there is limited control over a documents structure and opportunity for dynamic content generation. Many creature comforts available to an author in $LaTeX, such as automatic citation generation or a table of contents, are not possible purely with the structure and stylesheet approach."""
+        set"""Another is that $html and $css cannot insert elements, and therefore there is limited control over a documents structure and opportunity for dynamic content generation. Many creature comforts available to an author in $LaTeX, such as automatic citation generation or a table of contents, are not possible purely with the structure and stylesheet approach."""
       }
       P {
-        -"""It is important to note that HTML–CSS is not a full typesetting system. Typesetting tasks such as line breaking are performed by the web browser or other system interpreting the documents. These implementations can (and do) frequently differ."""
+        set"""It is important to note that $html–$css is not a full typesetting system. Typesetting tasks such as line breaking are performed by the web browser or other system interpreting the documents. These implementations can (and do) frequently differ."""
       }
 
-      SubSection("XML and XSL")
+      def xml = SmallCaps("xml")
+      def xsl = SmallCaps("xsl")
+      def xslfo = SmallCaps("xsl-fo")
+      def xslt = SmallCaps("xslt")
+
+      SubSection(mix"$xml and $xsl")
       P {
         NoIndent
-        set"""XML is also a descendant of SGML, different mostly from HTML in its ability to allow authors to define new elements ${Cite(
+        set"""$xml is also a descendant of ${SmallCaps(
+            "sgml"
+          )}, different mostly from $html in its ability to allow authors to define new elements ${Cite(
             multipurposeWebPublishing
           )}. In general structure and approach it is similar, using an angle-bracketed tag system to define a document as a tree of tagged elements."""
       }
       P {
-        set"""The favoured style system of XML is a family of technologies called XSL: a format called XSL-FO, and a format called XSLT for describing document transformation. XSLT can be used to produce structures such as tables of contents, or automatically produce chapter numbers. While frequently used for XSL-FO output, it can be used to transform XML documents into any form, including other HTML pages. XSL-FO itself is a particular XML format containing both typesetting and content that targets a specific format, such as ${SmallCaps(
+        set"""The favoured style system of $xml is a family of technologies called $xsl: a format called $xslfo, and a format called $xslt for describing document transformation. $xslt can be used to produce structures such as tables of contents, or automatically produce chapter numbers. While frequently used for $xslfo output, it can be used to transform $xml documents into any form, including other $html pages. $xslfo itself is a particular $xml format containing both typesetting and content that targets a specific format, such as ${SmallCaps(
             "pdf"
-          )}. A later processing stage produces this desired output document. For instance, XML can define instances of a custom data type. XSL can transform those instances into typeset elements ready for physical printing that have no relation to each other on a logical level but are typographically consistent."""
+          )}. A later processing stage produces this desired output document. For instance, $xml can define instances of a custom data type. $xsl can transform those instances into typeset elements ready for physical printing that have no relation to each other on a logical level but are typographically consistent."""
       }
       P {
-        set"""This overcomes HTML's lack of customisability. However, XML is not without fault either. The bargain in XML’s design is that “keeping the encoding simple will make metadata easy to read with decreased expressivity whereas a more complex encoding will allow for more expressive semantics” ${Cite(
+        set"""This overcomes $html’s lack of customisability. However, $xml is not without fault either. The bargain in $xml’s design is that “keeping the encoding simple will make metadata easy to read with decreased expressivity whereas a more complex encoding will allow for more expressive semantics” ${Cite(
             multipurposeWebPublishing
-          )}. HTML can already be unwieldy to manually author, especially if ${Monospace(
+          )}. $html can already be unwieldy to manually author, especially if ${Monospace(
             "div"
-          )} tags are used to build up layouts or adventurous typesetting effects. XML's increased complexity naturally exacerbates this issue. External authoring applications reduce complexity, but impose their own limitations: an author can only interact with an XML document through an external application in the way's that application's creator anticipates and provides. In other words, XML's verbosity removes the user from the typesetting system itself, and encourages them to use an external application: one that could then impose its own limitations."""
+          )} tags are used to build up layouts or adventurous typesetting effects. $xml’s increased complexity naturally exacerbates this issue. External authoring applications reduce complexity, but impose their own limitations: an author can only interact with an $xml document through an external application in the ways that application’s creator anticipates and provides. In other words, $xml’s verbosity removes the user from the typesetting system itself, and encourages them to use an external application: one that could then impose its own limitations."""
       }
 
       SubSection("Typst")
       P {
         NoIndent
-        set"""Perhaps the simplest to use typesetting engine is Typst ${Cite(
+        set"""Perhaps the typesetting engine with the most minimal syntax is Typst ${Cite(
             typstGithub
-          )}. “Designed to be as powerful as $LaTeX while being simpler to use”, Typst's syntax is inspired by the markup language Markdown ${Cite(
+          )}. “Designed to be as powerful as $LaTeX while being simpler to use”, Typst’s syntax is inspired by the markup language Markdown ${Cite(
             typstLatex
           )}. To produce a heading equivalent to the one above, a simple ${Monospace(
             "=== Typst"
@@ -524,7 +536,9 @@ object MastersBackground:
         set"The textual typesetting abilities of Typst owe much to $TeX, as it implements the Knuth–Plass line breaking algorithm, and the same box-and-glue model that is now familiar."
       }
       P {
-        set"""The mathematical typesetting Typst provides is not dissimilar to $eqn. Within the dedicated “maths mode”, declared similarly to $TeX, all natural language is assumed to be syntactically significant unless encapsulated within " characters. As a result, characters such as $delta can be written without the need for a slash, as in $LaTeX. Characters such as ≤ are also substituted for automatically from ${Monospace(
+        set"""The mathematical typesetting Typst provides is not dissimilar to $eqn. Within the dedicated “maths mode”, declared similarly to $TeX, all natural language is assumed to be syntactically significant unless encapsulated within ${code(
+            ""
+          )} characters. As a result, characters such as $delta can be written without the need for a slash, as in $LaTeX. Characters such as ≤ are also substituted for automatically from ${Monospace(
             "<="
           )}. The $LaTeX equivalent is ${Monospace(
             "\\leq"
@@ -561,7 +575,7 @@ object MastersBackground:
         set"""The set and show paradigm also does not offer a fully clean break along conceptual lines. The format in which headings display their numbers is determined inside of a set rule, despite the fact the numbering function could produce a significant amount of content (as it is fully determinable by the user). There is no way to recursively call previously defined show or set functions, either. If a user wants to modify a header's show function, they must take care to include numbering information the same way the original show function does, or to ensure they are only altering the show function of the body of the header and not the header itself. In addition, there is no way to define set functions for user-defined functions. This limits the extensibility of the language, reducing the data structures that can be mimicked (and thus legibly expressed) by Typst."""
       }
       P {
-        set"""These issues can be written off as Typst designing itself for ease of use in the majority case, as opposed to being conceptually “pure” or providing a large suite of functions by default. A more visible limitation in Typst is the lack of layout control. Typst lacks any analogue to SILE's frame system. A user can mark a page as having a certain number of columns, or set content in a rigid grid, but there is no facility for arbitrary layout, or to have content cleanly flow into sections without manually specifying which words go into which frame section."""
+        set"""These issues are the result of Typst designing itself for ease of use in the majority case, as opposed to being conceptually “pure” or providing a large suite of functions by default. A more visible limitation in Typst is the lack of layout control. Typst lacks any analogue to SILE's frame system. A user can mark a page as having a certain number of columns, or set content in a rigid grid, but there is no facility for arbitrary layout, or to have content cleanly flow into sections without manually specifying which words go into which frame section."""
       }
 
       Section("WYSIWYG Editors")
@@ -593,9 +607,9 @@ object MastersBackground:
         set"""As well as typesetting abilities, Word allows the user to imbue words with semantic meaning. Its “style” system allows designating chapter headings, regular content, titles, or subheadings. The user can also create their own styles for whatever purpose they want. And, similarly to $LaTeX, Word comes prepackaged with various styles fit for common usages, such as books or internal business memos."""
       }
       P {
-        set"""Arguably this accessibility works to Word's detriment. It easy enough to increase the space between a heading and the following content that many users are tempted to insert newlines until the size looks right, instead of adjusting the heading style. Similarly, if a widow has occurred at the end of a page, a user might attempt to insert newlines until the entire paragraph is on the next page. Users may not even know that the style system exists, creating headings by changing the font by size and boldness, and then copy-and-pasting the resultant formatting wherever it is needed to save time. Improperly created Word documents, therefore, are ${em(
-            "extremely"
-          )} brittle to change. If a user wants to change how headings are set, they must change each heading individually. If the page size changes, or edits to earlier content moves the resultant position of later content, then there can be glaring whitespace resulting from quick fixes that should have instead used more sophisticated typesetting tools. Such issues can cause “an uneven and unprofessional appearance” in output ${Cite(
+        set"""Arguably this accessibility works to Word's detriment. It easy enough to increase the space between a heading and the following content that many users are tempted to insert newlines until the size looks right, instead of adjusting the heading style. Similarly, if a widow has occurred at the end of a page, a user might attempt to insert newlines until the entire paragraph is on the next page. Users may not even know that the style system exists, creating headings by changing the font by size and boldness, and then copy-and-pasting the resultant formatting wherever it is needed to save time. Improperly created Word documents, therefore, are extremely ${em(
+            "brittle"
+          )} to change. If a user wants to change how headings are set, they must change each heading individually. If the page size changes, or edits to earlier content moves the resultant position of later content, then there can be glaring whitespace resulting from quick fixes that should have instead used more sophisticated typesetting tools. Such issues can cause “an uneven and unprofessional appearance” in output ${Cite(
             wordBible
           )}."""
       }
@@ -611,7 +625,7 @@ object MastersBackground:
       P {
         set"""InDesign is not suited for most simple source text creation. Without changing or repeated layouts, much of its toolset would go unusued. It performs very little typography by itself, but provides a user with a tool to visually and precisely specify what they intend, speeding up the creation of works where typography is a heavy element. It ${em(
             "can"
-          )} interpret XML input, but the ability to automate any process is limited, and human intervention is almost always required ${Cite(
+          )} interpret $xml input, but the ability to automate any process is limited, and human intervention is almost always required ${Cite(
             craftingInterpreters
           )}."""
       }
@@ -626,12 +640,10 @@ object MastersBackground:
       SubSection("Editing and Version Control")
       P {
         NoIndent
-        set"""One of the greatest advantages of digital content creation, as opposed to creation on physical media, is the ability to edit and revise freely pre-existing content. For a typesetting system specifically, this advantage is plainly stronger if iteration is fast, and the time from making a change, to viewing a result, and then to making another change, is short. This period will depend on processing time, and the intuitiveness of a system's interface. WYSIWYG editors have no time between making a change and seeing the result, and typically a small time to making another change (assuming it is simple). Similarly, if a user can immediately understand how to produce a certain effect, they will iterate faster, whereas if they need to look up unintuitive commands, iteration will be slower."""
+        set"""One of the greatest advantages of digital content creation, as opposed to creation on physical media, is the ability to edit and revise freely pre-existing content. For a typesetting system specifically, this advantage is plainly stronger if iteration is fast, and the time from making a change, to viewing a result, and then to making another change, is short. This period will depend on processing time, and the intuitiveness of a system's interface. WYSIWYG editors have no time between making a change and seeing the result, and typically a small time to making another simple change. Similarly, if a user can immediately understand how to produce a certain effect, they will iterate faster, whereas if they need to look up unintuitive commands, iteration will be slower."""
       }
       P {
-        set"""For typesetting systems specifically, which ingest human-readable source text files, the editing process is aided by interoperability with version control software such as Git. Source text files can easily be compared with previous iterations, and changes can be made without fear of losing any previous progress. Comparatively, Microsoft Word saves its files to a compressed archive, which Git ${em(
-            "can"
-          )} basically use, but without many of its most useful features, such as the ability to see line-by-line changes. """
+        set"""For typesetting systems specifically, which ingest human-readable source text files, the editing process is aided by interoperability with version control software such as Git. Source text files can easily be compared with previous iterations, and changes can be made without fear of losing any previous progress. Comparatively, Microsoft Word saves its files to a compressed archive, which Git in principle can use, but without many of its most useful features, such as the ability to see line-by-line changes. """
       }
       SubSection("Output Transformation")
       P {
@@ -669,9 +681,7 @@ object MastersBackground:
           )} value only taking the values ‘10’ or ‘d20 roll’). Programmers are well versed in the dangers of repetition. A decision to change the wording of this arithmetic would necessitate eight rewrites in these three pages alone. Inconsistencies in the final published product could lead to costly reissues or confusion in the final product. These repeated phrases could easily be automated in the functions or macros that a typesetting system allows."""
       }
       P {
-        set"""It is not just repeated content that can be automated in this way, but also typography. Keeping the appearance of chapter headings consistent is a simple task compared to the challenge of transcribing ${em(
-            "eight hundred and fifty three"
-          )} (853) ‘feats’ which all share the same structure, format, and typesetting. The title must be bolded, a line must separate the title from the prerequisites section, and another from the description, and any tags applied from a set list must have a coloured background applied to them. Such a task would be prohibitively expensive without automation of styling. In a typesetting system, a single macro or function would be sufficient to handle all of these would need to be required to handle all of these."""
+        set"""It is not just repeated content that can be automated in this way, but also typography. Keeping the appearance of chapter headings consistent is a simple task compared to the challenge of transcribing 853 ‘feats’ which all share the same structure, format, and typesetting. The title must be bolded, a line must separate the title from the prerequisites section, and another from the description, and any tags applied from a set list must have a coloured background applied to them. Such a task would be prohibitively expensive without automation of styling. In a typesetting system, a single macro or function would be sufficient to handle all of these."""
       }
       P {
         set"""An extreme example of this utility is seen in ${em(
@@ -702,7 +712,7 @@ object MastersBackground:
       P {
         set"""Another example of this from the world of fantasy gaming is the ‘Dungeons & Dragons: Player’s Handbook: 5th Edition’ ${Cite(
             playersHandbookDnd
-          )}, a game rulebook which is also published online on the service ${em(
+          )}, a game rulebook which is also published online on the service ${it(
             "D&D Beyond"
           )} ${Cite(
             dndBeyond
@@ -738,7 +748,7 @@ object MastersBackground:
           )}. Put more simply, they are written in languages intended to be operated on by programs written in other languages, as opposed to being, say, libraries of those other languages."""
       }
       P {
-        set"""SILE's DSL, SIL has an explicitly similar syntax to $LaTeX ${Cite(
+        set"""SILE’s DSL, SIL has an explicitly similar syntax to $LaTeX ${Cite(
             sileManual,
             ", p.15"
           )}. Typst, while being different in its markup, was similarly created as a response to $LaTeX's popularity ${Cite(
@@ -750,7 +760,7 @@ object MastersBackground:
             "troff"
           )} are similar in that they provide a macro language. As noted, this is best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
             texLookingBack
-          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst's DSL contains its own almost-generalist programming language, here called Code Mode. All of these languages share common problems, beyond those already individually described."""
+          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst’s DSL contains its own almost-generalist programming language, here called Code Mode. All of these languages share common problems, beyond those already individually described."""
       }
       P {
         set"""None of these macro or programming languages feature a static type system. Static type systems “prevent unsafe and ill behaved programs from ever running”  ${Cite(
@@ -761,25 +771,23 @@ object MastersBackground:
         set"""The first is that produced error messages are unhelpful to diagnosing the problem. Using the $LaTeX ${Monospace(
             "fp"
           )} package to dynamically but mistakenly add an integer to a macro (e.g. ${Monospace(
-            " 1 + \\eqn"
+            "1 + \\eqn"
           )}) results in over 40 error messages attributed to the correct line, with none suggesting that an incorrect macro that does not produce a number was used."""
       }
       P {
-        set"""The second is that the program ${em(
-            "does"
-          )} execute, producing undesired output. Typst makes no differentiation between a file’s name and its content through its type system. As a result, it is very possible that a user will try to generate source text based off an external file’s content, but succeed only in processing the file’s name. The only way to catch such errors is with manual checking. While it is unlikely any software could be used with no manual oversight of the output, it is desirable to reduce the class of errors that must be caught."""
+        set"""The second is that the program does execute, and silently produces undesired output. Typst makes no differentiation between a file’s name and its content through its type system. As a result, it is very possible that a user will try to generate source text based off an external file’s content, but succeed only in processing the file’s name. The only way to catch such errors is with manual checking. While it is unlikely any software could be used with no manual oversight of the output, it is desirable to reduce the class of errors that must be caught."""
       }
       P {
         set"""In addition, a type system in the language can easily avoid various semantic errors. To use the ${em(
             "Pathfinder"
-          )} example once again, each written ‘feat’ has various required fields (name, level, description) and some that are not (requirements, class). As a result, it would be possible to write an ‘invalid’ feat through author error (such as forgetting to assign a level). While a $LaTeX macro or a Typst function ${em(
-            "could"
-          )} be made that would forbid such illegal constructions, it is a complex task, made much more complex if helpful error messages were desired. Strongly typed languages, especially those with strictly defined constructors for data types, are well used to dealing with such cases simply, however."""
+          )} example once again, each written ‘feat’ has various required fields (name, level, description) and some that are not (requirements, class). As a result, it would be possible to write an ‘invalid’ feat through author error (such as forgetting to assign a level). While a $LaTeX macro or a Typst function could be made that would forbid such illegal constructions, it is a complex task, made much more complex if helpful error messages were desired. Strongly typed languages, especially those with strictly defined constructors for data types, are well used to dealing with such cases simply, however."""
       }
       P {
         set"""Every language except $eqn assumes syntactic insignificance of the source text unless specified otherwise with a command character. This can lead to errors where a user infringes on a command character in their source text. Wordy workarounds for the DSL’s syntax can reduce the legibility of the source text, and therefore the ability of the user to write and edit content inside it. For instance, every visible instance of a backslash in this document required the command ${Monospace(
             "\\backslash"
-          )}. $eqn instead uses " characters to wrap text in which everything is syntactically insignificant, and outside of those sections, everything is assumed to be significant, improving legibility and reducing ambiguity about how commands interact with portions of the source text."""
+          )}. $eqn instead uses ${code(
+            "\""
+          )} characters to wrap text in which everything is syntactically insignificant, and outside of those sections, everything is assumed to be significant, improving legibility and reducing ambiguity about how commands interact with portions of the source text."""
       }
 
       SubSection("Internal DSLs")
@@ -808,11 +816,20 @@ object MastersBackground:
             "directly executable"
           )} by the host language. Host language features that can be borrowed for use in the DSL include control flow and functions. Therefore, languages that feature a minimal syntax for these tasks, such as function application with no brackets, are more suited to producing a more legible DSL syntax."""
       }
+      P {
+        set"An advantage of shallow DSLs is that in many cases they can be quickly created to ease certain programming tasks. "
+        set"A fragment of code written in a shallow DSL can be used alongside the host language’s regular syntax just as functions could. "
+        set"Creating functions and patterns for certain tasks in a shallow DSL style then improves the future legibility and maintainability of that code. "
+      }
 
       SubSubSection("Deep DSLs")
       P {
         NoIndent
-        set"""A deep DSL uses the host language to define an AST’s structure. A program written in the DSL defines a particular tree structure. The host language then operates on that tree. Because programs are assembled into a tree structure, they can be analysed and operated on before they are ‘run’. For instance, code optimisations can be carried out. As with shallow DSLs, a host that allows for creating such structures with minimal syntax is ideal for creating a legible language. For instance, if the AST is declared in an OOP language, then a language which allows the creation of objects without brackets or keywords would greatly increase legibility."""
+        set"""A deep DSL uses the host language to define an AST’s structure. A program written in the DSL defines a particular tree. The host language then operates on that tree. Because programs are assembled into a tree structure, they can be analysed and operated on before they are ‘run’. For instance, code optimisations can be carried out. As with shallow DSLs, a host that allows for creating such structures with minimal syntax is ideal for creating a legible language. For instance, if the AST is declared in an OOP language, then a language which allows the creation of objects without brackets or keywords would greatly increase legibility."""
+      }
+      P {
+        set"The time and complexity of defining a full AST and an interpreter thereof means that creating a deep DSL is generally too blunt a solution to many programming problems. "
+        set"However, "
       }
       SubSubSection("A spectrum of approaches")
       P {
@@ -826,17 +843,18 @@ object MastersBackground:
 
       Section("Scala for DSLs")
       P {
-        set"Scala contains several unique features that are used extensively throughout $Druckeryn that non-Scala programmers are likely to be unfamiliar with. "
+        set"The programming language chosen for $Druckeryn is Scala, a language blending both the object-oriented and functional programming paradigms. "
+        set"It contains several unique features that are used extensively throughout $Druckeryn that non-Scala programmers are likely to be unfamiliar with, but that provide the DSL with a large amount of its simplicity and capability. "
         set"In addition to these powerful constructs, Scala contains several easier-to-explain features which informed its appropriateness for this task."
       }
 
       -contextSection
       P {
-        set"Scala supports a simpler syntax for method calls through ${em("Context Functions")}, (previously implicit functions). "
+        set"Scala supports a simple syntax for method calls with complex signatures through ${em("Context Functions")}, (previously implicit functions). "
         set"Whereas typical functions have the type ${code("f: A => B")}, context functions have the type ${code("g: A ?=> B")}. "
-        set"While ${code("f")} is called as normal (${code("f(a)")}, a context function is explicitly called with ${code(
+        set"While ${code("f")} is called with typical syntax in Scala (${code("f(a)")}), a context function is explicitly called with ${code(
             "g(using a)"
-          )}): the ${code("a")} is a ${em("context parameter")}. "
+          )}): here ${code("a")} is a ${em("context parameter")}. "
       }
       P {
         set"However, such functions are typically not called explicitly. "
@@ -905,7 +923,7 @@ object MastersBackground:
 
       SubSection("Other Conveniences")
       P {
-        set"The programming language Scala has a variety of smaller features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
+        set"Scala also has a variety of smaller features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
       }
       StartList {
         lb {

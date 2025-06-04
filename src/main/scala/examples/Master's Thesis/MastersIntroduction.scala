@@ -90,7 +90,7 @@ object MastersIntroduction:
         -"Other typesetting tasks such as replacing character sequences with appropriate ligatures or alternative combinations are unlikely to be solved or helped by any novel solution that is not focused on them, as they are problems that have been attempted for decades."
       }
       P {
-        set"Instead, the chief capability of $Druckeryn is providing a syntax that is easy to use to compose documents in, while also providing a DSL and series of tools to make it easy for an author to define custom styling or an entire new medium of output. "
+        set"Instead, the chief advancement of $Druckeryn is using a host language to provide a simple document-composition syntax, while also providing a DSL and series of tools to make it easy for an author to define custom styling or an entire new medium of output. "
         set"The two key words are ${b("legibility")} and ${b("extensibility")}: how easy is it for a user to understance and modify content and setting, and how much can an author use $Druckeryn to achieve unintended tasks (such as new mediums of output, or new types of content) without needing to modify the library. "
         set"Chapter 6 proves $Druckeryn’s extensibility by exploring the procedure for how to easily develop an entirely new medium of output: the ${SmallCaps("html")} output that is also included in $Druckeryn. "
         set"Both criteria are evaluated as a whole in Chapter 7, alongisde examples of $Druckeryn’s use in situations where layout capability or extensibility is greatly helpful: one of those examples is this very essay, written in $Druckeryn. "
