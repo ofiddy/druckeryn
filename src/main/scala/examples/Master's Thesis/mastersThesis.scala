@@ -403,7 +403,9 @@ object mastersExample:
               30
             ) withParagraphStyling ChapterDefaultStyle.contentStyling
               thenSet text addingElement ghostElement(c)
-              commitWithStyle writeHead.currentStyling
+              commitWithStyle ChapterDefaultStyle.contentStyling(
+                writeHead.currentStyling
+              )
               addBlock GuaranteedVerticalSpaceAboveStyle(16))
           case NonChapterHeading(_) => writeHead
 
