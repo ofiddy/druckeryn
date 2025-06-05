@@ -241,8 +241,9 @@ object mastersExample:
     (b: BookConcrete[MastersAddedElements]) ?=>
       val mostRecent = b.contents.lastOption
       b.P {
-        if mostRecent.isDefined && mostRecent.get
-            .isInstanceOf[SectionTitle[?]]
+        if mostRecent.isDefined && (mostRecent.get
+            .isInstanceOf[SectionTitle[?]] || mostRecent.get
+            .isInstanceOf[NonChapterHeading[?]])
         then b.NoIndent
         init
       }
