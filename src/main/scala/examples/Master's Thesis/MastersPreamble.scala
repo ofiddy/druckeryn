@@ -74,7 +74,7 @@ object MastersPreamble:
       }
       P {
         d"Working alongside other students at Imperial College in the Computing course has greatly furthered my own knowledge and ability, and contribute in hundreds of ways seen and unseen to my degree overall and $Druckeryn in particular. "
-        d"While there are too many to thank, my strongest thanks goes to: Tina Wang, Max Stupple, Naashiya Ali, Kristina Zimina, Ben Cackett, Mila Sager, Hazel Wright, Dylan, and Sophia Rekkers. "
+        d"While there are too many to thank, my strongest thanks goes to: Tina Wang, Max Stupple, Naashiya Ali, Kristina Zimina, Ben Cackett, Mila Sager, Hazel Wright, Dylan Lapeyre, and Sophia Rekkers. "
         d"Students of other departments particularly deserving of thanks are Atlas Venardos, Laura Hollister, Simran Patel and Jamie Carr."
       }
       P {

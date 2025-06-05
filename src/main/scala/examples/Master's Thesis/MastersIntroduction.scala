@@ -90,12 +90,42 @@ object MastersIntroduction:
         -"Other typesetting tasks such as replacing character sequences with appropriate ligatures or alternative combinations are unlikely to be solved or helped by any novel solution that is not focused on them, as they are problems that have been attempted for decades."
       }
       P {
-        set"Instead, the chief advancement of $Druckeryn is using a host language to provide a simple document-composition syntax, while also providing a DSL and series of tools to make it easy for an author to define custom styling or an entire new medium of output. "
-        set"The two key words are ${b("legibility")} and ${b("extensibility")}: how easy is it for a user to understance and modify content and setting, and how much can an author use $Druckeryn to achieve unintended tasks (such as new mediums of output, or new types of content) without needing to modify the library. "
-        set"Chapter 6 proves $Druckeryn’s extensibility by exploring the procedure for how to easily develop an entirely new medium of output: the ${SmallCaps("html")} output that is also included in $Druckeryn. "
-        set"Both criteria are evaluated as a whole in Chapter 7, alongisde examples of $Druckeryn’s use in situations where layout capability or extensibility is greatly helpful: one of those examples is this very essay, written in $Druckeryn. "
+        set"Instead, the key contributions of this project are:"
       }
+
+      def pdf = SmallCaps("pdf")
+      def html = SmallCaps("html")
+
+      StartList {
+        lb {
+          set"A simple DSL and set of patterns for defining data structures to represent source texts and to modify these source texts in a legible syntax (Chapter 3)."
+        }
+        lb {
+          set"Pre-existing structures for writing long-form essays and content with minimal difficulty (Chapter 3)."
+        }
+        lb {
+          set"An DSL for defining mathematical expressions which can then be typeset in $pdf output, capable of being extended through its use of typeclasses (Chapter 3)."
+        }
+        lb {
+          set"A simple general syntax and patterns for transforming source texts into intermediate and final output, generic to many possible outputs (Chapters 4 and 6). "
+          set"This includes a simple structure to override such typesetting functions to allow a user to define such custom formatting. "
+        }
+        lb {
+          set"An example of using these patterns to produce both complex $pdf output (Chapter 5) and $html output (Chapter 6) in extensible ways."
+        }
+        lb {
+          set"Multiple shallow DSLs unique to Scala’s syntax to aid in the legibility of many common typesetting tasks, such as changing fonts or defining page sizes (Chapters 3 - 7). "
+        }
+      }
+      // P {
+      //   set"Instead, the chief advancement of $Druckeryn is using a host language to provide a simple document-composition syntax, while also providing a DSL and series of tools to make it easy for an author to define custom styling or an entire new medium of output. "
+      //   set"The two key words are ${b("legibility")} and ${b("extensibility")}: how easy is it for a user to understance and modify content and setting, and how much can an author use $Druckeryn to achieve unintended tasks (such as new mediums of output, or new types of content) without needing to modify the library. "
+      //   set"Chapter 6 proves $Druckeryn’s extensibility by exploring the procedure for how to easily develop an entirely new medium of output: the ${SmallCaps("html")} output that is also included in $Druckeryn. "
+      //   set"Both criteria are evaluated as a whole in Chapter 7, alongisde examples of $Druckeryn’s use in situations where layout capability or extensibility is greatly helpful: one of those examples is this very essay, written in $Druckeryn. "
+      // }
       P {
+        set"$Druckeryn comprises of multiple different parts to produce a full typesetting engine, but throughout the two key aims of ${b("extensibility")} and ${b("legibility")} are analysed and evaluated. "
+        set"In addition, several artefacts created with $Druckeryn are explored and interrogated: their physical appearance evaluates the pure capability of $Druckeryn, while the processes used to produce them indicate where $Druckeryn met its aims of extensibility and legibility, and where it fell short of these ideals (Chapter 7) — one such artefact is this very essay (Pages 1 – 76). "
         set"Chapter 8 concludes the essay by weighing $Druckeryn’s successes and failures, as well as giving an overview of some of the areas in which $Druckeryn would benefit from further work and development."
       }
     }
