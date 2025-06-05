@@ -97,6 +97,7 @@ import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.documentStructure.BookManuscript.BookPlate
 import druckeryn.documentStructure.DocumentStructure.WriteHead
 import druckeryn.documentStructure.BookManuscript.BookElementsWriteHead
+import scala.annotation.implicitNotFound
 
 object BookManuscript:
 
@@ -153,6 +154,9 @@ object BookManuscript:
           :+ inlinableParts.last).toList
 
     // Encapsulated to prevent other potential ArrayBuffers being used as list depths
+    @implicitNotFound(
+      "'lb' must be used within a list context: a 'StartList { ... }' may be missing"
+    )
     case class ListDepth(ds: mutable.ArrayBuffer[Int])
 
     given stringToInline: Conversion[String, MixedInline] with

@@ -374,7 +374,8 @@ object MastersCore1:
         set"The types of contents are generated correctly when using the DSL methods provided by $book, and Scala's type system forces the developer to ensure that typechecking (using the ${code("Typeable")} context bound) is carried out."
       }
 
-      SubSection("Simply Adding Complex Contents")
+      val simplyAddingComplexContents =
+        SubSection("Simply Adding Complex Contents")
       P {
         set"The $book class contains a large number of helper methods, providing a shallow part of the DSL to aid in composition. "
         set"Some of these are simply aliases that add preset elements: "
@@ -580,6 +581,69 @@ object MastersCore1:
         d"KeenType does not offer some affordances of Plain$TeX, such as blackboard letters. "
         d"In addition, the mathematics font used cannot be changed: as a result, the mathematics font for EB Garamond, the default font for $Druckeryn, cannot be used, resulting in a less visually cohesive document overall. "
         d"However, it is able to represent a large variety of simple and complicated mathematical and logical expressions in a very legible syntax."
+      }
+
+      Section("Flat Structure")
+      P {
+        d"The structure of a $Manuscript is largely flat. "
+        d"Paragraphs, break indicators, text, and section titles are all elements in the internal list of the $Manuscript. "
+        d"While Plates are used to provide a tree-like shape to this data where needed, in many places their use is simply one implementation approach as opposed to the only possible method. "
+        d"This shape is mirrored in the $book DSL: ${code("Section(\"Flat Structure\")")} exists as a statement in the same function as this paragraph."
+      }
+      CodeBlock {
+        P { d"""Section("Title of Section")""" }
+        P { d"""SubSection("Title of Subsection")""" }
+        P { d"P { . . . }" }
+      }
+      P {
+        d"The other possible approach is one with a more tree-like structure. "
+        d"In this approach, the semantic relation between objects would be represented by $Druckeryn’s type system, like so: "
+      }
+      CodeBlock {
+        P { d"""Section("Title of Section") {""" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { d"""SubSection("Title of Subsection") {""" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"""P { . . . }""" }
+          }
+          P { d"}" }
+        }
+        P { d"}" }
+      }
+      P {
+        d"In such a paradigm, errors or warnings could be raised if a ${code("SubSection")} was used without a parent ${code("Section")}. "
+      }
+      P {
+        d"This raises the question of if such an approach is preferable or desirable. "
+        d"Disqualifying certain behaviours as errors prevents them being used intentionally without significant workarounds. "
+        d"The use of section sublevels without parent levels may be used to introduce asides or signifiy the importance of an area of text as opposed to its structure. "
+        d"An author may not take kindly to this use being locked off from them. "
+        d"Under good Scala and programming style, with indentation for nested functions and maximum line lengths, writing in a nested ${code("SubSubSection")} would also result in more difficult-to-read code, harming $Druckeryn’s goal of legibility. "
+      }
+      P {
+        d"The advantage to be gained from the structured approach is that ‘improperly formed’ documents would be prevented from being generated. "
+        d"In the cases where such deviations are intentional, this advantage is in fact disqualifying. "
+        d"When it is preventing unintentional issues, the total effect is to prevent typing ${code("SubSubSection")} instead of ${code("SubSection")}, and other equivalent cases. "
+        d"In effect, enforcing this structure within $book would serve as little more than a typo checker."
+      }
+      P {
+        d"Instead, $Druckeryn’s provided ${Manuscript}s use a flat structure. "
+        d"The only structure it enforces is whether elements can have any type as their children, or only ${code("InlinableElements")}. "
+        d"This is sufficient to prevent elements such as section titles containing content it is illogical for them to attempt to set internally. "
+      }
+      P {
+        d"However, while $Druckeryn chooses not to take this avenue to structure documents in their entirety, no part of its design disqualifies this approach either. "
+        d"One area where it is in fact used is in lists: the ${code("lb")} method requires context provided by the ${code("StartList")} method, as explained in ${LookupByTitle(simplyAddingComplexContents)}. "
+        d"This is to enforce consistent styling on bulleted- and non-bulleted elements within the list. "
+        d"If this context was not used to group bulleted list items, then it would be ambiguous as to whether a list-paragraph-list chain is a single list, two lists separated by a paragraph, or two lists (one with two elements, and one with just the final bulletpoint). "
+      }
+      P {
+        d"In $Druckeryn, the error that using ${code("lb")} without the proper context is “${code("'lb' must be used within a list context: a 'StartList { ... }' may be missing")}”. "
+        d"The Scala annotation ${code("@implicitNotFound")} can be used to customise such error messages. "
+        d"The equivalent $LaTeX error, using a ${code("\\item")} by itself, produces the error “${code("Lonely \\item--perhaps a missing list environment")}”. "
+        d"This indicates the error, but gives no clue as to the fact that ${code("\\begin{itemize}")} is the construct needed to resolve it."
       }
 
       Section("Conclusion: Semantics and Presentation")
