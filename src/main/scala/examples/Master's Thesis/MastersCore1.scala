@@ -38,6 +38,7 @@ import druckeryn.examples.mastersThesis.mastersExample.contextSection
 import druckeryn.examples.mastersCitations.scalaTestCitation
 import druckeryn.examples.mastersCitations.keentypeCitation
 import druckeryn.examples.mastersCitations.bjornRegnellExpressionProblem
+import druckeryn.examples.mastersThesis.MastersCore3.FormattingStringsAndStylingParagraphs
 
 object MastersCore1:
   def Core1(using
@@ -60,11 +61,15 @@ object MastersCore1:
       def d(args: MixedInline*): ManuscriptType ?=> ManuscriptType =
         sc.set(args*)
 
-    val bookSection = SectionTitle(2)(List(code("book")))(using
+    val bookSection = SectionTitle(2)(List(code("Book")))(using
       druckeryn.documentStructure.given_Typeable_HoldsOtherElements
     )
 
     > {
+
+      def html = SmallCaps("html")
+      def pdf = SmallCaps("pdf")
+
       Chapter("Writing Content")
       P {
         set"""In $Druckeryn, the key central construct is the ${em(
@@ -76,7 +81,7 @@ object MastersCore1:
         set"For instance, an object implementing ${code("Paginated")} has already typeset its contents in fixed positions on one or more pages, "
         set"while the ${code("Paragraphed")} trait implies only that the content is grouped according to various paragraphs, and that no prior layout beyond this has been performed. "
         set"Various output methods are supplied in $Druckeryn, each of which operates on different Semantic Channels. "
-        set"${SmallCaps("PDF")} output requires a ${code("Paginated")} input text, while ${SmallCaps("HTML")} output uses a bespoke Semantic Channel ${code("Blocked")} to allow the previous stage to interact with future HTML elements."
+        set"${SmallCaps("pdf")} output requires a ${code("Paginated")} input text, while ${SmallCaps("html")} output uses a bespoke Semantic Channel ${code("Blocked")} to allow the previous stage to interact with future $html elements."
       }
       P {
         set"The author of a document will primarily interact with the provided Manuscript objects. "
@@ -93,7 +98,8 @@ object MastersCore1:
       P {
         set"Manuscripts are implemented as extensions of the trait ${code("Manuscript[A, M <: Manuscript[A, M]]")}. "
         set"It is generic over two types: the content type ${code("A")} that signifies the possible types of objects that the manuscript can hold, "
-        set"and ${code("M")}, the ${em("self type")}, a Scala feature that allows methods of the trait to return objects with the same type as a subclass of $Manuscript, instead of the more general super-trait. "
+        set"and ${code("M")}, the ${em("self type")}. "
+        d"As $Manuscript is self-typed, methods of its subclasses will refer to the subclass’s type $tM, not the parent $Manuscript type."
       }
       P {
         set"At its most basic, a ${code("Manuscript[A, M]")} is a wrapper around a mutable list of ${tA}s. "
@@ -102,25 +108,26 @@ object MastersCore1:
         StartList {
           lb {
             set"${code("def write: (M ?=> Unit) => M")} : "
-            set"a method that executes a context function (explained in ${LookupByTitle(contextSection)}) with the $Manuscript as a given parameter. " // REQUIRES SECTION
+            set"a method that executes a context function (explained in ${LookupByTitle(contextSection)}) with the $Manuscript as a given parameter. "
             set"It is through executing this function that the $Manuscript is populated with objects, and the source text is written in this function. "
             set"A $Druckeryn source text typically begins with ${code("manuscriptObject write { . . . }")}."
           }
           lb {
             set"${code("def > : (M ?=> Unit) => (M ?=> M)")} : the arrow method is used to define a context function that can be executed within the ${code("write")} function. "
-            set"Scala’s type system dislikes the creation of context functions without explicit parameters. "
+            set"Without this method, Scala assumes the creation of context functions without explicit parameters is an error. "
             set"‘>’ is provided to simplify such functions, and make them more readable. "
-            set"${code("> { . . . }")} is broadly equivalent to ${code("(m: M) ?=> m write { . . . }")}, while being shorter and more readable and generic on $tM."
+            set"${code("> { . . . }")} is broadly equivalent to ${code("(m: M) ?=> m write { . . . }")}, while being shorter and more readable."
           }
           lb {
             set"${code("type Macro = M ?=> M")} : the type returned by the arrow method. "
             set"This allows for simpler definitions of context functions, through a construction like ${code("val EOP: Macro = > { . . . }")}. "
             set"As with the arrow method itself, it is used to assure Scala's type system that you are defining a context function, and not missing a context parameter. "
+            set"It is called Macro as such wrapped context functions are similar in concept to the Macros found in typesetting DSLs, and not because it is actually a Scala macro itself. "
           }
           lb {
             set"${code("def unary_- : M ?=> A")} : an extension method defined on $tA. "
             set"${code("unary_-")} is a specialised function within Scala that defines a prefix function ${code("-")}. "
-            set"For an object ${code("a :A")}, ${code("-a")} is an alias for ${code("(m: M) ?=> m.add(a)")}. "
+            set"For an object ${code("a :A")}, ${code("-a")} is an alias for “${code("(m: M) ?=> m.add(a)")}”. "
             set"${code("unary_-")} is provided as the usual method to add an element to a $Manuscript."
           }
         }
@@ -172,7 +179,7 @@ object MastersCore1:
       }
       P {
         set"This example would modify ${code("example")}’s contents to contain the brief introductory diatribe. "
-        set"The ${code("unary_-")} adds simple content, while macros produced by the arrow function are executed directly. "
+        set"The ${code("unary_-")} adds simple content, while functihttps://www.youtube.com/watch?v=TSmUBltWVTcons produced by the arrow method are executed directly. "
         set"Content and code can be mixed, as seen with the ${code("def chapter")} method among with the body of the text. "
         set"The $Druckeryn-provided functionality can be cleanly composed with regular Scala syntax to produce functions."
       }
@@ -186,7 +193,7 @@ object MastersCore1:
       }
       P {
         set"A theoretical DSL in the composed application could have a syntax similar to: ${code("text write chapter \"title\" + \"A sentence finished \" + \"across two spaces\" ")}. "
-        set"""This is similar to Scalatest's syntax for composing tests: ${code(
+        set"""This is similar to ScalaTest's syntax for composing tests: ${code(
             "result should have size 10"
           )}, for instance ${Cite(scalaTestCitation)}. """
         set"Alternatively, it could have a syntax similar to ScalaTag's syntax for building HTML elements: ${code("div(p(\"paragraph 1\"))(p(\"paragraph 2\"))")} ${Cite(scalaTestCitation)}. "
@@ -209,8 +216,8 @@ object MastersCore1:
         set"The contextual approach imposes its own different constraints, but these were easier to overcome. "
         set"The biggest syntactic necessity is some form of explicit operator to add content to the $Manuscript. "
         set"Ideally, quoted text in the statement position could be automatically added, but as the body of the text is a function, it is just “executed” with no side effect. "
-        set"Scala's ‘given conversion’ system could convert a ${code("String")} into a ${code("Manuscript => String")} function: "
-        set"however, the compiler forbids converting any $tA that a Manuscript could contain into a ${code("Manuscript ?=> A")}, required to add an $tA. "
+        set"Scala's ‘given conversion’ system could convert any $tA into a ${code("Manuscript => A")} function: "
+        set"however, the compiler forbids conversions to a context function ${code("Manuscript ?=> A")}, required to add an $tA in this approach. "
         set"${code("unary_-")} is provided as a minimal addition syntax as a workaround. "
         set"The consequence of this is that, to mix elements on the same line of source code, four characters are required (excluding whitespace): "
         set"${code("""end of 1";-"start of 2"""")}. "
@@ -220,7 +227,7 @@ object MastersCore1:
       P {
         set"While this addition method is a requirement, the tradeoff is the relative lack of restrictions. "
         set"Within context functions, arbitrary syntax is allowed, providing few restrictions on what functions can be defined by a user or by $Druckeryn. "
-        set"For instance, the custom ${code("P")} context function used in this document can inspect the parent $Manuscript’s contents to determine whether it should indent itself or not, through entirely standard Scala code."
+        set"For instance, the custom ${code("P")} context function used in this document can inspect the parent $Manuscript’s contents to determine whether it should indent itself or not, through entirely standard Scala code. "
         set"The main obstacle to this is Scala's context resolution system requiring explicit types, but the helper types provided by the $Manuscript object mitigate this issue. "
       }
 
@@ -256,14 +263,14 @@ object MastersCore1:
         lb {
           set"${code("FormattedString")} : "
           set"a wrapper around a $string and a $rsf, used for layout. "
-          set"$rsf contains information on fonts most importantly, but also other typographic features which will be mentioned as they become important. "
+          set"$rsf contains information on fonts most importantly, as well as other typographic features (detailed in section ${LookupByTitle(FormattingStringsAndStylingParagraphs)}). "
           set"Within $Druckeryn, almost every object that can be evaluated to text does so by being first evaluated to a $fString."
         }
         lb {
           set"${code("StringAwaitingFormatting")} : "
           set"a wrapper around a $string and a function $rsf ${code("=>")} $rsf. "
           set"This allows setting a $string within its context: for instance, using the weight and size and colour of the surrounding text but applying an italic style to its font. "
-          set"For instance, a function to bold some text, using $Druckeryn’s compressed syntax, has the form ${code("""StringAwaitingFormatting("some text", _-> (_ printed Bold))""")}"
+          set"For instance, a function to bold some text, using $Druckeryn’s compressed syntax, has the form “${code("""StringAwaitingFormatting("some text", _ -> (_ printed Bold))""")}”."
         }
         lb {
           set"${code("StringInspector")} : "
@@ -277,8 +284,8 @@ object MastersCore1:
           set"a ‘blank’ object that never evaluates to any content on a page. "
           set"${code("Track")}s have two purposes: they can be ‘tracked’ by a ${code("StringInspector")} without interfering with the output, "
           set"or they can be placed between two elements to unpair their spacing, otherwise known as their ‘tracking’. "
-          set"The code to produce an unkerned ‘A"; -Track(); set"V’ pair is: "
-          set"${code("""-"A"; -Track(); -"V"""")}."
+          set"The code to produce an unkerned ‘A"; -Track(); set"V’ pair is "
+          set"“${code("""-"A"; -Track(); -"V"""")}”."
         }
       }
       P {
@@ -295,12 +302,12 @@ object MastersCore1:
         set"In $Druckeryn, inlinable elements are those that extend the ${code("InlinableElements")} trait. "
         set"$fString and ${code("StringAwaitingFormatting")}, already met, are inlinable, and the latter can be used with the identity function to wrap a $string. "
         set"Images and chapter or other section titles are not inlinable, and cannot be rendered alongside other text. "
-        d"Any element that can hold other elements, inlinable or otherwise, implements the ${code("HoldsOtherElements")} trait."
+        d"Any element that can hold other elements, inlinable or otherwise, extends the ${code("HoldsOtherElements")} trait."
       }
       StartList {
         lb {
           set"${code("SectionTitle")} : "
-          set"used to represent chapter, section, subsection, and any other partitioning titles. "
+          set"used to represent chapter, section, subsection, and any other partitioning titles or headings. "
           set"It contains an ${code("Int")} level, and inlinable content. "
           set"Level ascends as priority descends: chapters have a level of 1, sections have a level of 2, subsections have 3, and so on."
         }
@@ -342,7 +349,7 @@ object MastersCore1:
       P {
         set"The previous elements either contain only inlinable content, or are standalone, containing a fixed amount of required data (e.g. ${code("Image")}). "
         set"The following elements all make use of ${em("Plates")}: segments of contents of a $Manuscript that are isolated within a certain object and therefore context. "
-        set"For example, a ${code("ParagraphStyleSetter")} within a Plate will only effect subsequent content within that plate. "
+        set"For example, a ${code("ParagraphStyleSetter")} within a Plate will only effect subsequent content within that Plate. "
       }
       StartList {
         lb {
@@ -366,7 +373,7 @@ object MastersCore1:
       }
       P {
         set"Plates are not a tool available only to the child classes of ${code("BookElement")}. "
-        set"The ${code("Code")} class in this document used for code block examples makes use of them."
+        set"The ${code("Code")} class in this document used for code block examples makes use of them, defined externally."
       }
       P {
         set"All ${code("BookElement")}s that contain other $Manuscript elements have a generic type $tA. "
@@ -569,7 +576,7 @@ object MastersCore1:
       P {
         d"The right-hand side’s source code is ${code("doubleLineAround((sum to 3 from (n :=: 1))(Z __^ (2, n)))")}. "
         d"As Scala's syntax reserves parentheses, square brackets, and curly braces as significant syntax outside of strings, methods to use them are necessarily somewhat verbose "
-        d"(although, as with in Scala and $Druckeryn, an shorter idiom could easily be developed by an author for specific purposes). "
+        d"(although a shorter idiom could easily be developed by an author for specific purposes). "
         d"More succinct is the syntax for ‘big operators’, such as summation, which easily allows defining the limits and positioning therof. "
         d"In a pinch, the user can insert $TeX directly using the ${code("ManualTexExpression")} class. "
         d"$Druckeryn’s equation language, while not quite as powerful as $TeX, is broad, and more of its capability is presented in Appendix A."
@@ -640,7 +647,7 @@ object MastersCore1:
         d"If this context was not used to group bulleted list items, then it would be ambiguous as to whether a list-paragraph-list chain is a single list, two lists separated by a paragraph, or two lists (one with two elements, and one with just the final bulletpoint). "
       }
       P {
-        d"In $Druckeryn, the error that using ${code("lb")} without the proper context is “${code("'lb' must be used within a list context: a 'StartList { ... }' may be missing")}”. "
+        d"In $Druckeryn, the error when using ${code("lb")} without the proper context is “${code("'lb' must be used within a list context: a 'StartList { ... }' may be missing")}”. "
         d"The Scala annotation ${code("@implicitNotFound")} can be used to customise such error messages. "
         d"The equivalent $LaTeX error, using a ${code("\\item")} by itself, produces the error “${code("Lonely \\item--perhaps a missing list environment")}”. "
         d"This indicates the error, but gives no clue as to the fact that ${code("\\begin{itemize}")} is the construct needed to resolve it."
@@ -652,7 +659,7 @@ object MastersCore1:
         d"It showed how the focus on typesetting informs the structure of a $Manuscript, such as the existence of delineated inlinable content, and Plates with isolated formatting but committed textual content."
       }
       P {
-        d"$Manuscript’s do not store any information about non-semantic styling. "
+        d"$Manuscripts do not store any information about non-semantic styling. "
         d"Contents do not store any information about how to present themselves in an ${SmallCaps("html")}, ${SmallCaps("pdf")}, or any other file-extension format. "
         d"That claim may seem unlikely, given that the $pts class contains ${fString}s, and the $book class includes ${code("ParagraphStyleSetter")}s explicitly to manipulate future style. "
       }

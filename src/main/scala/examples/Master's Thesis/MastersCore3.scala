@@ -24,6 +24,10 @@ import druckeryn.examples.mastersCitations.breakingParagraphs
 import druckeryn.examples.mastersCitations.harfBuzz
 
 object MastersCore3:
+  val FormattingStringsAndStylingParagraphs = SectionTitle(2)(
+    List("Formatting Strings and Styling Paragraphs")
+  )
+
   def Core3(using m: ManuscriptType): ManuscriptType =
     import m.*
     import m.>
@@ -271,7 +275,7 @@ object MastersCore3:
       def parastyle = code("ParagraphStyling")
       def rsf = code("RichStringFormatting")
 
-      Section("Formatting Strings and Styling Paragraphs")
+      -FormattingStringsAndStylingParagraphs
       P {
         d"Visual appearance of elements is determined by the setting function, the Knuth-Liang-Plass algorithm’s, and the $rsf and $parastyle objects. "
         d"The latter components are intended as medium-independent notions of style. "
