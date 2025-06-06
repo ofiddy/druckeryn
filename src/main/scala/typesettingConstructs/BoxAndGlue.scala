@@ -443,6 +443,10 @@ object BoxAndGlue:
       lastBreakIndex = i
     )
 
+    def indexToPenaltyWidth(i: Int) = getGlueOrPenalty(i) match
+      case Penalty(_, _, Some(p)) => p.width
+      case _                      => 0
+
     val activeNodes = breakpointIndices.foldLeft(
       List(Breakpoint(Glue(0, 0, 0), 0, 0, None, None))
     )((activeNodes, b) => {
@@ -461,7 +465,9 @@ object BoxAndGlue:
             optimisedRequiredHeight(proposedLine)
           val adjustmentRatio =
             lineAdjustmentRatio(
-              (widthMap(b) - widthMap(a.getIndex)),
+              (widthMap(b) - widthMap(a.getIndex)) + indexToPenaltyWidth(
+                b
+              ) + indent.ideal,
               (stretchMap(b) - stretchMap(a.getIndex)),
               (shrinkMap(b) - (shrinkMap(a.getIndex))),
               lineLengths(
@@ -485,9 +491,12 @@ object BoxAndGlue:
 
       val demeritedBreaks = feasibleBreaks.map((a, l) => {
         val lineHeight = optimisedRequiredHeight(l)
+        val indent = paragraphStyle.indentationScheme(a.getLineNum)
         val r =
           lineAdjustmentRatio(
-            (widthMap(b) - widthMap(a.getIndex)),
+            (widthMap(b) - widthMap(a.getIndex)) + indexToPenaltyWidth(
+              b
+            ) + indent,
             (stretchMap(b) - stretchMap(a.getIndex)),
             (shrinkMap(b) - (shrinkMap(a.getIndex))),
             lineLengths(

@@ -75,7 +75,7 @@ object MastersCore3:
       P {
         d"$Druckeryn adapts and implements the three Knuth-Liang-Plass typesetting algorithms, both natively and through external libraries. "
         d"Through the DSL, a ${code("Paginated[A]")} set object can be produced as a $pdf file. "
-        d"The provided ${code("Paginated")} object is the $codex, and $Druckeryn also provides a complete setting function from ${code("Book")} to $codex."
+        d"The provided ${code("Paginated")} object is the $codex, and $Druckeryn also provides a complete setting function from ${code("Book")} to $codex. "
         d"This section will explore the algorithms and design choices behind the latter two typesetting stages for this medium: setting a document to be a $codex, and outputting that as a file."
       }
 
@@ -102,7 +102,7 @@ object MastersCore3:
           d"${pen}s that represent possible hyphenation points, for example, have their $phb set to be a hyphen in the most recent font."
         }
         lb {
-          d"$chb, a wrapper around a ${code("List")} of $hb elements. "
+          d"$chb, a wrapper around a ${code("List")} of ${code("HBoxElem")}s. "
           d"They determine their width and height dependent on their contents."
         }
       }
