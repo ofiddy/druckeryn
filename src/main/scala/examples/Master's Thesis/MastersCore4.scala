@@ -69,7 +69,7 @@ object MastersCore4:
         d"Each individual glyph and graphical element could be rendered out of order, and as long as the positions were the same, the output document would be the same. "
         d"By contrast, $html is order- and structure-dependent. "
         d"Which $div contains what subchildren, and in what order they appear, is vitally important to the output document. "
-        d"While $Manuscript’s contain a similar structure through Plates, the ${code("Codex")} output does not: this is an important divergence in the two target mediums. "
+        d"While ${Manuscript}s contain a similar structure through Plates, the ${code("Codex")} output does not: this is an important divergence in the two target mediums. "
       }
       P {
         d"As a technical matter, I wanted a single $html file to correlate with a single ${code("Codex")} $pdf file. "
@@ -96,7 +96,7 @@ object MastersCore4:
       }
       P {
         d"While this appears as a function with two sets of arguments, the first for styling and the second for content (and indeed many ScalaTags code fragments follow that precise structure), "
-        d"It is in fact a $div being applied once, producing a $div with new styling, and then applying that $div again to produce one with new contents. "
+        d"it is in fact a $div being applied once, producing a $div with new styling, and then applying that $div again to produce one with new contents. "
         d"The above snippet could be rewritten with one application function or four. "
         d"Usefully, this means the styling of a $div can be modified after it has been styled or given contents by other functions. "
         d"This principle holds true for all elements within ScalaTags, as they are all the same type ${code("TypedTag[String]")}."
@@ -122,7 +122,7 @@ object MastersCore4:
       }
       CodeBlock {
         P {
-          d"blockToHtml(topLevelDiv: TaggedType[String], block: FormattedBlock[A]) = "
+          d"blockToHtml(topLevel: TaggedType[String], block: FormattedBlock[A]) = "
         }
         Plate {
           -ParagraphStyleSetter(_ withIndent allIndent(12))
@@ -130,7 +130,7 @@ object MastersCore4:
           P {
             d"val tag2 = block.elements.foldLeft(tag)((tag, e) => elementToHtml(tag, e))"
           }
-          P { d"topLevelDiv(tag2)" }
+          P { d"topLevel(tag2)" }
         }
       }
       P {
@@ -155,7 +155,7 @@ object MastersCore4:
         d"When setting is complete, the ${code("Queue")} of finished blocks is simply taken and wrapped in the ${code("GeneratedHtmlDoc")}. "
       }
       P {
-        d"With this setup complete, the setting approach now looks extremely similar between ${code("Codex")} and ${code("GeneratedHtmlDoc")}."
+        d"With this setup complete, the setting approach now looks extremely similar between ${code("Codex")} and ${code("GeneratedHtmlDoc")}. "
         d"A setting class is created for $Manuscript, then extended for ${code("PlainTextSource")} and ${code("Book")} in turn. "
         d"Consider the setting function for a ${code(
             "wf: WithFormatting"
