@@ -659,7 +659,7 @@ object MastersCore1:
         d"It showed how the focus on typesetting informs the structure of a $Manuscript, such as the existence of delineated inlinable content, and Plates with isolated formatting but committed textual content."
       }
       P {
-        d"$Manuscripts do not store any information about non-semantic styling. "
+        d"${Manuscript}s do not store any information about non-semantic styling. "
         d"Contents do not store any information about how to present themselves in an ${SmallCaps("html")}, ${SmallCaps("pdf")}, or any other file-extension format. "
         d"That claim may seem unlikely, given that the $pts class contains ${fString}s, and the $book class includes ${code("ParagraphStyleSetter")}s explicitly to manipulate future style. "
       }
