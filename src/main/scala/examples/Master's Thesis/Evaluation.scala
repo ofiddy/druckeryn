@@ -59,7 +59,7 @@ object EvaluationSection:
 
       SubSection(mix"$Druckeryn: A Typesetting DSL for Scala")
       P {
-        d"This essay was written entirely in $Druckeryn, from title to bibliography. "
+        d"This essay was written entirely in $Druckeryn, from title to appendices. "
         d"Many of the features in the ${code("Book")} class were developed with essays similar to this in mind, resulting in it having features more useful in the academic world (e.g. citations) than the fictional literature one. "
         d"In its own typesetting, it is relatively unadventurous, so it is more useful to dwell on the ‘how’ of various aspects of its creation."
       }
@@ -68,7 +68,7 @@ object EvaluationSection:
         d"Each defines a function ${code(
             "ManuscriptType ?=> ManuscriptType"
           )}, where ${code("ManuscriptType")} is the ${code("BookConcrete")} type defined by the main file. "
-        d"The ${code(">")} function is imported from it, and then the body of each file writes its chapter within a macro block. "
+        d"The ${code(">")} function is imported from it, and then the body of each file writes its chapter within a context function block. "
         d"Spreading the source across multiple files in this way improves organisation (and the experience of writing within an IDE). "
         d"In addition, as each section’s helper definitions can be made common to all or kept just within the scope of the individual section, it freed me up to define functions and values for temporary purposes without worrying about polluting the namespace. "
       }
@@ -126,7 +126,7 @@ object EvaluationSection:
       }
       StartList {
         lb {
-          d"${code("LookupByTitle(target: SectionTitle)")} "
+          d"${code("LookupByTitle(target: SectionTitle)")} : "
           d"finds the number of a given section. "
           d"Section titles that need to be found are defined as a variable, which can then be given to this object."
         }
@@ -188,7 +188,7 @@ object EvaluationSection:
         d"If style is sometimes semantics in regular text, in $House of Leaves, styling is always semantics. "
         d"While ironically not appearing within the page recreated, the book frequently uses one such semantic device visible here: the random offsetting and colouration of every instance of the word $house, including across multiple languages (such as the German ${houseFmt("haus")}). "
         d"This is vital to preserve if possible: from the title page onwards, it is used to introduce the book’s unsettling atmosphere. "
-        d"Programatically representing this in $Druckeryn is simple: the ${code("xPointOffset")} and ${code("yPointOffset")} are adjusted by a random amount with each appearance of the “${code("$house")}” method. "
+        d"Programatically representing this in $Druckeryn is simple: the ${code("xPointOffset")} and ${code("yPointOffset")} are adjusted by a random amount with each appearance of the “${code("house")}” method. "
         d"Itself, it is just a call to a ${code("houseFmt")} function, which is how the multiple capitalisations and languages would have consistent styling."
       }
       P {
@@ -229,7 +229,7 @@ object EvaluationSection:
         d"This was simple to define with the template defintion DSL seen earlier: a different left- and right-hand page template was created, with the ${code("successor")} of the left page being the right page, and ${it("vice versa")}. "
         d"Both also had their ${code("pageContentFunc")} modified to produce not just the page number, but also the background paper graphic. "
         d"This was implemented as a function “${code("withBg : PageTemplate => PageTemplate")}”, allowing it to be theoretically used on any future page definition as well. "
-        d"For $html output, a similar effect was achieved by simply wrapping the output in a ${code("div(backgroundColor := . . .)")}. "
+        d"For $html output, a similar effect was achieved by simply wrapping the output in a ${code("div(backgroundColor := …)")}. "
       }
       P {
         d"The horizontal lines separating section titles from contents are simply ${SmallCaps(
