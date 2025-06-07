@@ -78,6 +78,8 @@ import java.awt.geom.Line2D
 import java.awt.Stroke
 import java.awt.BasicStroke
 import druckeryn.documentStructure.BookElements.BorderArgs
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.util.ToRoman.toRoman
 
 object Codex:
   type ContentGraphicsFunc =
@@ -778,6 +780,24 @@ object Codex:
             succ.map(_()).getOrElse(template)
           )
 
+  def getDisplayPageNumber[A](
+      absPageNum: Int,
+      pages: List[Page[A]]
+  ): String =
+    val originPageNum =
+      pages.indexWhere(_.getOrderedAndPositionedContent.exists {
+        _ match
+          case PositionedHBox(_, _, c, _) if c.flattenedContents.exists {
+                _ match
+                  case PrimitiveHBox(_, _, _, SectionTitle(1)) => true
+                  case _                                       => false
+              } =>
+            true
+          case _ => false
+      })
+    if absPageNum < originPageNum then toRoman(absPageNum + 1).toLowerCase()
+    else (absPageNum - originPageNum + 1).toString()
+
   def withFolio(
       folioCentredPos: (Float, Float),
       formatting: RichStringFormatting
@@ -789,12 +809,14 @@ object Codex:
       ) =>
         val (x, y) = folioCentredPos
         val regularContent = thisPage.getFinalDisplayContents
-        val pageNum = pages.indexWhere(p => p eq thisPage) + 1
+        val thisPageNum = pages.indexWhere(p => p eq thisPage)
+        val pageNum: String = getDisplayPageNumber(thisPageNum, pages)
+
         val folioHBox = ContainerHBox(
           normalizeHboxes(
             List(
               wordToHBox[A | GraphicsFunc](
-                FormattedString(pageNum.toString(), formatting)
+                FormattedString(pageNum, formatting)
               )
             )
           )

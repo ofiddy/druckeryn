@@ -464,9 +464,7 @@ object mastersExample:
                   .map(c => PageNumberOf(section).generateEstimate(c))
                   .getOrElse(None)
                 val wh3 =
-                  (wh2 :+ finishingGlue) thenSet pageNum
-                    .map(s => (s.toInt + 1).toString())
-                    .toList addingElement finishingPenalty
+                  (wh2 :+ finishingGlue) thenSet pageNum.toList addingElement finishingPenalty
                 wh3 commitWithStyle wh3.currentStyling
               )
             )

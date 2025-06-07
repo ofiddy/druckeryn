@@ -5,6 +5,7 @@ import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.SemanticChannels.Paginated
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
+import druckeryn.typesettingConstructs.Codex.getDisplayPageNumber
 
 object InspectionElements {
   // Targets for Inspection Elements and also breaks in text
@@ -39,7 +40,7 @@ object InspectionElements {
           page match
             case None => None
             case Some(page) =>
-              Some(p.getPages.indexOf(page).toString())
+              Some(getDisplayPageNumber(p.getPages.indexOf(page), p.getPages))
 
         case _ => None
     StringInspector(t, getPageNumberOfTracked)
