@@ -17,14 +17,10 @@ import scala.reflect.Typeable
 trait InlinableElements
 trait HoldsOtherElements[A]:
   def subElems: List[A]
-given [A: Typeable]: Typeable[HoldsOtherElements[A]] with
+given [A: Typeable as tt] => Typeable[HoldsOtherElements[A]]:
   def unapply(x: Any): Option[x.type & HoldsOtherElements[A]] =
     x match
-      case es: HoldsOtherElements[?] if es.subElems.forall {
-            _ match
-              case _: A => true
-              case _    => false
-          } =>
+      case es: HoldsOtherElements[?] if es.subElems.forall(tt(_).isDefined) =>
         Some(x.asInstanceOf[x.type & HoldsOtherElements[A]])
       case _ => None
 

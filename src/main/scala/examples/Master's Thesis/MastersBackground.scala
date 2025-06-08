@@ -114,9 +114,9 @@ object MastersBackground:
         -Font(_ withColour Color(255, 0, 0))("rubrication");
         -" (print in red font) has been used for emphasis since 1200 BC ";
         -Cite(writerImmortality); -". "
-        -"A slightly more recent example lies in the works of Terry Pratchett: one character's dialogue is set in ";
+        -"A slightly more recent example lies in the works of Terry Pratchett: one character’s dialogue is set in ";
         -SmallCaps(
-          "small caps , and usually eschews speech marks while retaining other punctuation"
+          "small caps, and usually eschews speech marks while retaining other punctuation "
         ); -Cite(reaperMan); -". "
         -"Small caps were chosen for this character's dialogue due to the effect the font's shape has on the reader. "
         -"It could not be so easily substituted without affecting the artistic intent of the work, while the choice of italics or bold for emphasis could be considered a more utilitarian concern."
@@ -871,7 +871,7 @@ object MastersBackground:
         set"As ${code("g")} executes in the main body of the function, its context parameter must be supplied directly. "
       }
       P {
-        set"Context functions can also search the current scope for ${code("given instances")}, defined with the ${code("given")} keyword. "
+        set"Context functions can also search the current scope for ${em("given instances")}, defined with the ${code("given")} keyword. "
         set"The advantage of this is that a single given instance can then be used as the context argument of multiple functions in the body, simplifying resulting code."
       }
       CodeBlock {
@@ -900,7 +900,7 @@ object MastersBackground:
         set"There are two equivalent syntaxes for defining such a function: "
       }
       CodeBlock {
-        P { set"def f(a: A)(using Typeable[A]) = . . ." }
+        P { set"def f[A](a: A)(using Typeable[A]) = . . ." }
         P { set"def f[A: Typeable](a) = . . ." }
       }
       P {
@@ -909,7 +909,7 @@ object MastersBackground:
         set"A user can provide their own instances for such structures: "
       }
       CodeBlock {
-        P { set"given Typeable[List[A]](using tt: Typeable[A]) with" }
+        P { set"given [A: Typeable as tt] => Typeable[List[A]]:" }
         Plate {
           -ParagraphStyleSetter(_ withIndent allIndent(12))
           P { set"def unapply(a: Any): Option[A] = a match" }

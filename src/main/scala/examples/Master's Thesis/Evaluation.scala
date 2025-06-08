@@ -17,7 +17,7 @@ import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.paraStyleSection
 
 object EvaluationSection:
-  def Evaluation(using m: ManuscriptType): ManuscriptType =
+  def Evaluation(using m: ManuscriptType)(randomMove: Boolean): ManuscriptType =
     import m.*
     import m.>
 
@@ -160,7 +160,7 @@ object EvaluationSection:
         d"What it proves is that long form writing is not only possible in $Druckeryn, but is in fact somewhat simple."
       }
 
-      def houseFmt(word: String) =
+      def houseFmt(word: String) = if randomMove then
         StringAwaitingFormatting(
           word,
           rsf =>
@@ -175,6 +175,7 @@ object EvaluationSection:
               255
             ))
         )
+      else StringAwaitingFormatting(word, _ -> (_ withColour Color(0, 0, 255)))
       def house = houseFmt("house")
       def House = houseFmt("House")
 
