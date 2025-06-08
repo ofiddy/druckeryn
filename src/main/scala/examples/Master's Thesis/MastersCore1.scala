@@ -137,7 +137,7 @@ object MastersCore1:
         set"The $Manuscript trait is minimal: it is only useful when extended through a pattern here called ${em("Union Extension")}."
       }
       P {
-        set"As $Manuscript is generic over ${code("[A, M <: Manuscript[A, M]]")}, it can be extended with the pattern ${code("class ExtendedManuscript extends Manuscript[SomeElements, ExtendManuscript]")}. "
+        set"As $Manuscript is generic over ${code("[A, M <: Manuscript[A, M]]")}, it can be extended with the pattern ${code("class ExtendedManuscript extends Manuscript[SomeElements, ExtendedManuscript]")}. "
         set"This concrete class represents a source text where the possible elements are of type ${code("SomeElements")}. "
       }
       P {
@@ -179,7 +179,7 @@ object MastersCore1:
       }
       P {
         set"This example would modify ${code("example")}’s contents to contain the brief introductory diatribe. "
-        set"The ${code("unary_-")} adds simple content, while functihttps://www.youtube.com/watch?v=TSmUBltWVTcons produced by the arrow method are executed directly. "
+        set"The ${code("unary_-")} adds simple content, while functions produced by the arrow method are executed directly. "
         set"Content and code can be mixed, as seen with the ${code("def chapter")} method among with the body of the text. "
         set"The $Druckeryn-provided functionality can be cleanly composed with regular Scala syntax to produce functions."
       }
@@ -220,7 +220,7 @@ object MastersCore1:
         set"however, the compiler forbids conversions to a context function ${code("Manuscript ?=> A")}, required to add an $tA in this approach. "
         set"${code("unary_-")} is provided as a minimal addition syntax as a workaround. "
         set"The consequence of this is that, to mix elements on the same line of source code, four characters are required (excluding whitespace): "
-        set"${code("""end of 1";-"start of 2"""")}. "
+        set"“${code(mix""""end of 1${underlined("""";-"""")}start of 2"""")}”. "
         set"However, this heavyweight syntax can be overcome in the $book class (see ${LookupByTitle(bookSection)}). "
         set"The Scala compiler can usually detect simple elements missing their ${code("-")}, but not always."
       }
@@ -488,14 +488,14 @@ object MastersCore1:
       }
       P {
         set"The solution was realised by considering a similar problem within Scala itself: combining Strings. "
-        set"A naïve string combination looks like “${code(""""text1 " + obj1.toString() + " " + (1 + 2).toString() + " text2"""")}”. "
+        set"A naïve string combination looks like “${code(""""text1 " + obj1.toString + " " + (1 + 2).toString + " text2"""")}”. "
         set"However, Scala provides ${em("string interpolation")}, a special syntax for strings allowing the following, more compact rewriting: "
         set"“${code("""s"text1 $obj1 ${1 + 2}" text2""")}”. "
         set"Variables can be directly inlined and have their ${code("toString")} method called directly, while expressions are surrounded in braces."
       }
       P {
         set"While the syntax is particular to the $string object, the functionality is not. "
-        set"The above construction is converted to a ${code("StringContext")} object, on which the method ${code("s")} is called. "
+        set"The above construction is converted to a ${code("StringContext")} object, on which the method ${code("s")} is called. " // TODO: DEFINITION IN SCALA N---?
         set"By default, these methods take $string as both input and output, but the developer can define their own string interpolation methods taking any type as input and any other as output."
       }
       P {
@@ -518,7 +518,12 @@ object MastersCore1:
       P {
         set"The ${code("mix")} extension takes in strings, inlinable elements, or lists of inlinable elements, and flattens them into a single list of inlinable elements (converting the $string to ${code("StringAwaitingFormatting")}). "
         set"${code("set")} calls ${code("mix")} internally, and then immediately adds the results to the $book — it is an upgrade to ${code("unary_-")} when it comes to inserting text. "
-        set"${code("mix")} is used to insert elements into other elements, such as in “${code("""Section(mix"b("Bold") and it("italic") styling")""")}”."
+      }
+      P {
+        set"${code("mix")} is used to insert elements into other elements, such as in “${code("""Section(mix"b("Bold") and it("italic") styling")""")}”. "
+        set"For a ${code("Book[A]")}, its ${code("mix")} method produces a ${code("List[Inlinable]")}, where ${code("type Inlinable = (A | BookElements) & InlinableElement")}. "
+        set"Its signature, ${code("mix(args: (Inlinable | List[Inlinable])*)")} shows that inlinable elements (such as citations) or collections of inlinable elements (such as the results of other ${code("mix")}) functions) can be used. "
+        set"Strings, both in the interpolated string and its arguments, are converted to ${code("StringAwaitingFormatting")}. "
       }
       P {
         set"The somewhat-wordy names ${code("mix")} and ${code("set")} were used to avoid polluting the extensions of ${code("StringContext")}, as any library can theoretically extend them. "

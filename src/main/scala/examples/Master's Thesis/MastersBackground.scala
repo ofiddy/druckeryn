@@ -923,7 +923,7 @@ object MastersBackground:
 
       SubSection("Other Conveniences")
       P {
-        set"Scala also has a variety of smaller features which make it ideal for the creation of IDSLs ${Cite(dslsWithScala)}."
+        set"Scala also has a variety of smaller features which make it ideal in the creation of IDSLs ${Cite(dslsWithScala)}."
       }
       StartList {
         lb {
