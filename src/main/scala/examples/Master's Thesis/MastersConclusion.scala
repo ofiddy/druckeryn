@@ -35,10 +35,10 @@ object MastersConclusion:
       P {
         d"$Druckeryn set out to create a simple, legible, and highly extensible DSL hosted within Scala. "
         d"While the approach has morphed in unforeseen ways throughout the implementation, it has still achieved these aims soundly. "
-        d"The interface it presents to the user in Manuscript construction takes full advantage of being hosted in Scala, allowing for the safe construction of helper functions to smooth the composition process, and the ability to contain any possible semantically relevant object in a type-safe way. "
+        d"The interface it presents to the user in manuscript construction takes full advantage of being hosted in Scala, allowing for the safe construction of helper functions to smooth the composition process, and the ability to contain any possible semantically relevant object in a type-safe way. "
         d"The shallow DSL for constructing setting functions is precise without sacrificing power, and allows the developer to interface with the typesetting mechanisms at any level of required complexity to achieve certain tasks. "
         d"It can be easily extended to other mediums, while providing as standard powerful and convenient $pdf output. "
-        d"Many of the tasks required for typesetting, from specifying individual objects to transforming entire pages, are achieved "
+        d"Many of the tasks required for typesetting, from specifying individual objects to transforming entire pages, are achieved. "
       }
       P {
         d"It builds off of the most powerful aspects and influences of the other typesetting engines discussed here: "
@@ -71,7 +71,7 @@ object MastersConclusion:
         d"$html compilation as included in the library is not entirely complete. "
         d"It currently does not take advantage of many of the formats most powerful features, such as hyperlinking to sections within the page. "
         d"As well as maturing that particular setting target, there are other formats in need of being included. "
-        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world ${Cite(latexLegacy)}."
+        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world ${Cite(latexLegacy)}."
       }
       P {
         d"One notable, almost glaring, omission from this essay so far is the lack of any form of text rewriting. In $Druckeryn, ’ and ' are distinct characters. "

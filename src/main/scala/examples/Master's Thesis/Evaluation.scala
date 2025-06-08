@@ -474,7 +474,7 @@ object EvaluationSection:
         d"Recall the indentation example: indentation is provided by a function that takes in a line number and returns that line’s (left) indentation as a float. "
         d"While sufficient for $pdf output, it is impossible to recreate such a notion in $html output: a similar issue arises with the graphics functions used for borders and backgrounds. "
         d"Theoretically, this problem exists for every aspect of $Druckeryn: it is unknown which currently defined notions are or are not sufficient for any unknown output medium. "
-        d"One way in which this could be navigated is if such notions were described in a Deep DSL, as opposed to the shallow DSLs frequent throughout $Druckeryn for object manipulation. "
+        d"One way in which this could be navigated is if such notions were described in a deep DSL, as opposed to the shallow DSLs frequent throughout $Druckeryn for object manipulation. "
         d"If indentation was described through a deep DSL expression, that expression could conceivably be translated to JavaScript, or interpreted however needed for any medium. "
         d"Doing so for every part of typesetting that $Druckeryn accounts for, however, would dramatically swell the complexity of the library, and also possibly of its use. "
         d"As it stands, $Druckeryn instead relies on developer ingenuity to match these distinct notions of style to each other, and simply accepts that certain feats in certain contexts are impossible without introducing additional constructs or modification. "
