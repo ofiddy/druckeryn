@@ -73,7 +73,7 @@ object MastersCore3:
     val LibraryFontSection = SectionTitle(4)(List("Library Font Limitations"))
 
     > {
-      Chapter(mix"$pdf and Print Setting")
+      Chapter(mix"Print Setting")
       P {
         d"$Druckeryn adapts and implements the three Knuth-Liang-Plass typesetting algorithms, both natively and through external libraries. "
         d"Through the DSL, a ${code("Paginated[A]")} set object can be produced as a $pdf file. "
@@ -559,7 +559,7 @@ object MastersCore3:
         d"Leaving this problem unaddressed would lead to the page background being visibe behind background-coloured paragraphs, or breaks in the borders around elements. "
       }
       P {
-        d"A variety of solutions were attmepted, such as looking ahead to future elements, but the simplest was to add an ${code(
+        d"A variety of solutions were attempted, such as looking ahead to future elements, but the simplest was to add an ${code(
             "Option[ParagraphStyling]"
           )} to $glu, with a default value of ${code("None")}. "
         d"Getting styled $glu to render its graphics correctly was no harder than doing the same for text, but an entirely new usability issue was created, related to the helper functions for creating $glu. "
