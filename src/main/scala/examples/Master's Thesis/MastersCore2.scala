@@ -559,14 +559,17 @@ object MastersCore2:
         P { d"override def generateFString(wh, e) = e match" }
         Plate {
           -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
-          P { d"case s @ SectionStyling(level) if level == CHAPTER_LEVEL =>" }
+          P { d"case s @ SectionStyling(CHAPTER_LEVEL) =>" }
           Plate {
             -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(24)))
             P {
-              d"wh =<= (_.withFormatting(_ -> withColour Color(0, 0, 255))"
+              d"wh =<= (_.withFormatting(_ -> withColour Color(0, 0, 205))"
             }
-            P {
-              d".integrate(s)(e => bookElementsSetter(_, e)))"
+            Plate {
+              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              P {
+                d".integrate(s)(e => bookElementsSetter(_, e)))"
+              }
             }
           }
           -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
