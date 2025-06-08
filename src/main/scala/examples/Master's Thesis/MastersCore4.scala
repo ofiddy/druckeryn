@@ -92,7 +92,7 @@ object MastersCore4:
           P { d"""h1("Big header!"),""" }
           P { d"""p(span("And some subtext."))""" }
         }
-        P { d"}" }
+        P { d")" }
       }
       P {
         d"While this appears as a function with two sets of arguments, the first for styling and the second for content (and indeed many ScalaTags code fragments follow that precise structure), "
@@ -137,7 +137,7 @@ object MastersCore4:
         d"The ${code("elementToHtml")} function is very similar, and they are mutually recursive (as ${code("FormattedBlock")}s can contain their own type). "
       }
       P {
-        d"As with $pdf output, the key elements that can be output directly are ${code("FormattedString")}s (represented using the ${code("span")} tag), and images (with their contents rendered in base 64). "
+        d"As with $pdf output, the key elements that can be output directly are ${code("FormattedString")}s (represented using the ${code("span")} tag), and images (with their contents rendered in Base64). "
         d"The conversion from ${code("RichStringFormatting")} and ${code("ParagraphStyleSetter")} is largely manual matching from $Druckeryn’s notion of style ot $html’s. "
         d"Of note is that a map is provided to map $Druckeryn’s fonts to their $html equivalents or near-neighbours, using Google Fonts as an online source ${Cite(googleFonts)}. "
         d"This mapping must be provided manually, but defaults are provided. "
@@ -193,7 +193,7 @@ object MastersCore4:
         d"By defining an appropriate target data structure, and then the sufficient elementary operations in a writehead, the same syntax can be reused for what are, on their face, two very different typesetting tasks. "
         d"The differences between approaches are limited to only what is necessary, such as when the structure of an $html document must be interacted with. "
         d"However, for structure-agnostic elements, it is frequently possible to write setting functions for $html without even considering the output medium once the appropriate setup has been considered. "
-        d"If $Druckeryn’s pre-provided DSL for setting, such as the ${code("=<=")} or ${code("mapWorking")} functions seen here, are insufficient, Scala’s features allow implementing such shortcuts as they are desired anyway through Extension Methods."
+        d"If $Druckeryn’s pre-provided DSL for setting, such as the ${code("=<=")} or ${code("mapWorking")} functions seen here, are insufficient, Scala’s features allow implementing such shortcuts as they are desired anyway through extension methods."
       }
 
       Section("Limitations")
@@ -243,7 +243,7 @@ object MastersCore4:
         d"Indentation is also wholly incompatible with the $html approach. "
         d"Recall that $Druckeryn’s indentation is supplied by functions on a line number. "
         d"This is plainly unworkable in ${SmallCaps("css")}, as the number and breaking of lines is dependent on the viewing windows current size. "
-        d"JavaScript methods to implement these functions dynamically could be synthesised by using Scala.JS, but then that raises questions of compatibility with the JVM-restriced $pdf output. " // CITE SCALA.JS
+        d"JavaScript methods to implement these functions dynamically could be synthesised by using Scala.js, but then that raises questions of compatibility with the JVM-restriced $pdf output. " // CITE SCALA.JS
         d"Alternatively, indentation could be reworked to function as text justification does: storing not a function, but instead a set enum of various common schemes. "
         d"However, this approach limits the possibilities and extensibility of $Druckeryn in further dimensions. "
         d"As it stands, indentation in $html is unimplemented."

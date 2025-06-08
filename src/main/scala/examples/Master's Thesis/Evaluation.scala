@@ -77,7 +77,7 @@ object EvaluationSection:
         d"Almost every abbreviation in small caps, and many repeated code definitions, was so defined, due to their re-use:"
       }
       CodeBlock {
-        P { d"""def pdf = SmallCaps("pdf")""" }
+        P { d"""val pdf = SmallCaps("pdf")""" }
         P { d"""> { P { set"And now we can type $$pdf easily!" } }""" }
       }
       P {
@@ -96,12 +96,12 @@ object EvaluationSection:
             P { d"""b.P {""" }
             Plate {
               -ParagraphStyleSetter(_ withIndent allIndent(24))
-              P {
-                d"""(if (mostRecent.isDefined && """
+              P { d"mostRecent.match" }
+              Plate {
+                -ParagraphStyleSetter(_ withIndent allIndent(36))
+                P { d"case Some(SectionTitle(_)) => NoIndent" }
               }
-              P { d"""mostRecent.get.isInstanceOf[SectionTitle[?]])""" }
-              P { d"""then NoIndent)""" }
-              P { d"""init""" }
+              P { d"init" }
             }
             P { d"""}""" }
           }
@@ -252,6 +252,81 @@ object EvaluationSection:
         d"Such objects could be imported from an external database. "
         d"The ${code("Book")} object was union-extended, while a setting function was developed for the entire object by chaining multiple ${code("=<=")} operators together. "
         d"No part of the setting required extending $Druckeryn beyond what has already been shown."
+      }
+      CodeBlock {
+        P { d"(wh commitWithStyle ps)" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { d"// Name" }
+          P { d"=<=" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"(_ changeFormatting ((_ withSmallCaps true)" }
+            P { d"-> (_ withSize 14 withColour nameColour))" }
+            P { d"thenSet spellName commitWithStyle ps)" }
+          }
+          P { d"// Level and School" }
+          P { d"=<=" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"(_ changeFont (_ printed Italic)" }
+            P { d"thenSet schoolAndLevelToText(spellLevel, spellSchool)" }
+            P { d"commitWithStyle ps) :# VerticalSpaceStyle(4)" }
+          }
+          P { d"// Casting Info" }
+          P { d"=<=" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"(_ changeFont (_ printed Bold)" }
+            P { d"""thenSet "Casting Time: ")""" }
+          }
+          P { d"=<=" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"((_ thenSet spellTime commitWithStyle ps) :# KeepWith())" }
+          }
+          P { d"// Skipping Similar" }
+          P { d" . . . " }
+          P { d"// Main Paragraphs" }
+          P { d"=<= (paragraphs.foldLeft(_)((wh, para) => " }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"wh thenSet para commitWithStyle wh.currentStyling" }
+            P { d"withParagraphStyling (_ withIndent firstLineLeftIndent(8))" }
+          }
+          P { "))" }
+          P { d"// At higher levels" }
+          P { d"=<= (wh => atHigherLevels match " }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P { d"case Nil => wh" }
+            P { d"case paras =>" }
+            Plate {
+              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              P {
+                d"val wh2 = wh withParagraphStyling (_ withIndent firstLineLeftIndent(8))"
+              }
+              Plate {
+                -ParagraphStyleSetter(_ withIndent allIndent(48))
+                P {
+                  d"""=<= (_ changeFont (_ printed Bold printed Italic) thenSet "At Higher Levels. ")"""
+                }
+              }
+              P {
+                d"paras.foldLeft(wh2)((wh, e) => "
+              }
+              Plate {
+                -ParagraphStyleSetter(_ withIndent allIndent(48))
+                P {
+                  d"""wh thenSet e commitWithStyle wh.currentStyling"""
+                }
+              }
+              P { d")" }
+            }
+
+          }
+          P { d") :# VerticalSpaceStyle(8)" }
+        }
       }
 
       SubSubSection("Limitations")
