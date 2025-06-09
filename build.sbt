@@ -16,5 +16,6 @@ lazy val root = project
     libraryDependencies += "org.scalatest" %% "scalatest" % "3.2.19" % "test",
     libraryDependencies += "dev.zio" %% "izumi-reflect" % "3.0.2",
     libraryDependencies += "com.lihaoyi" %% "scalatags" % "0.13.1",
-    assembly / assemblyJarName := "druckeryn.jar"
+    assembly / assemblyJarName := "druckeryn.jar",
+    libraryDependencies += "com.github.j-mie6" %% "parsley" % "4.6.0"
   )

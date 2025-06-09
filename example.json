@@ -1,0 +1,21 @@
+{
+  "name": "The Doctor",
+  "origin": "Doctor Who (TV)",
+  "creator": "Sydney Newman",
+  "alive": true,
+  "createdIn": 1963,
+  "currentIteration": {
+    "alias": "The Fifteenth Doctor",
+    "actor": "Ncuti Gatwa"
+  },
+  "otherIterations": [
+    {
+      "alias": "The First Doctor",
+      "actor": "William Hartnell"
+    },
+    {
+      "alias": "The Second Doctor",
+      "actor": "Patrick Troughton"
+    }
+  ]
+}

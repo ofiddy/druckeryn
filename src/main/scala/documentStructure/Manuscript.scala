@@ -132,6 +132,8 @@ object DocumentStructure:
         Nil
       )
 
+    infix def commit(using style: ParagraphStyling) = commitWithStyle(style)
+
     infix def startingNewParagraphWith(p: List[HBoxElem[A]]): E =
       withNewContents(setContents, p)
 

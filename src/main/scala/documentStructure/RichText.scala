@@ -20,7 +20,7 @@ trait HoldsOtherElements[A]:
 given [A: Typeable as tt] => Typeable[HoldsOtherElements[A]]:
   def unapply(x: Any): Option[x.type & HoldsOtherElements[A]] =
     x match
-      case es: HoldsOtherElements[?] if es.subElems.forall(tt(_).isDefined) =>
+      case es: HoldsOtherElements[?] if es.subElems.forall(tt.unapply(_).isDefined) =>
         Some(x.asInstanceOf[x.type & HoldsOtherElements[A]])
       case _ => None
 

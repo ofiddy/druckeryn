@@ -161,6 +161,16 @@ import druckeryn.examples.mastersThesis.MastersPreamble.Preamble
 import druckeryn.typesettingConstructs.BoxAndGlue.KeepWith
 import druckeryn.documentStructure.RichText.<#
 import druckeryn.examples.mastersThesis.MastersDeclarations.Declaration
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonValue
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonString
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonNumber
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonBool
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonNull
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonObject
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonArray
+import druckeryn.util.ListUtilities.insertBetweenElements
+import druckeryn.typesettingConstructs.CommonIndents.allIndent
+import druckeryn.typesettingConstructs.IndentationFunc
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -229,7 +239,8 @@ object mastersExample:
     SectionTitle(3)(List("Context Functions"))
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
-    Appendix[?] | LookupByTitle[?] | NonChapterHeading[?] | ImgCaption
+    Appendix[?] | LookupByTitle[?] | NonChapterHeading[?] | ImgCaption |
+    JsonValue
   private[mastersThesis] type ManuscriptType =
     BookConcrete[MastersAddedElements]
   private[mastersThesis] type TotalElements = CombinedElements |
@@ -353,7 +364,7 @@ object mastersExample:
             (writeHead commitWithStyle writeHead.currentStyling) =<=
               (wh =>
                 val wh2 = wh withParagraphStyling (
-                  _ changeMarginLeftBy 24 changeMarginRightBy 24 withIndent noIndent withSkip 4
+                  _ changeMarginLeftBy 12 changeMarginRightBy 24 withIndent noIndent withSkip 4
                 ) changeFont (_ printed FontWeightCommands.UnstyledMono) thenSet (
                   WithBackground(
                     codeColour,
@@ -363,6 +374,62 @@ object mastersExample:
                 (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(12)
               )
           case _: Code[?] => writeHead
+
+          case j: JsonValue =>
+            given style: ParagraphStyling = writeHead.currentStyling
+            j match
+              case JsonString(str) =>
+                writeHead thenSet s"\"$str\""
+              case JsonNumber(n) =>
+                writeHead =<= (_ changeFont (_ printed FontWeightCommands.Italic) thenSet s"$n")
+              case JsonBool(b) =>
+                writeHead =<= (_ changeFormatting (_.copy(underlined =
+                  true
+                )) thenSet s"$b")
+              case JsonNull() =>
+                writeHead =<= (_ changeFont (_ printed FontWeightCommands.Italic) thenSet "null")
+              case JsonObject(fields) =>
+                (writeHead
+                  =<= (w => w thenSet "{" commitWithStyle w.currentStyling)
+                  =<= (wh =>
+                    val wh2 = wh
+                      .withParagraphStyling(p =>
+                        p.copy(indentationScheme =
+                          IndentationFunc(f =>
+                            allIndent(12)(f) + p.indentationScheme(f)
+                          )
+                        )
+                      )
+                    wh2.integrate(insertBetweenElements(fields.toList, ","))(
+                      kv =>
+                        wh =>
+                          kv match
+                            case _: String =>
+                              wh thenSet "," commitWithStyle wh.currentStyling
+                            case (k, v) => wh thenSet s"\"$k\": " thenSet v
+                    ) commitWithStyle wh2.currentStyling
+                  )
+                  =<= (_ thenSet "}"))
+              case JsonArray(vals) =>
+                (writeHead =<= (wh => (wh thenSet "[").commit) =<= (wh =>
+                  val wh2 = wh
+                    .withParagraphStyling(p =>
+                      p.copy(indentationScheme =
+                        IndentationFunc(f =>
+                          allIndent(12)(f) + p.indentationScheme(f)
+                        )
+                      )
+                    )
+                  wh2.integrate(
+                    insertBetweenElements(vals, ",")
+                  )(v =>
+                    wh =>
+                      v match
+                        case _: String =>
+                          wh thenSet "," commitWithStyle wh.currentStyling
+                        case j: JsonValue => wh thenSet j
+                  ) commitWithStyle wh2.currentStyling
+                ) =<= (_ thenSet "]"))
 
           case ImgCaption(words) =>
             (writeHead :# KeepWith()) thenSet (words <# writeHead.currentFormatting
@@ -498,6 +565,27 @@ object mastersExample:
           case _: Code[?] => writeHead
 
           case ImgCaption(words) => htmlGenerator(writeHead, words)
+
+          case j: JsonValue =>
+            j match
+              case JsonString(str) => writeHead thenSet str
+              case JsonNumber(n)   => writeHead thenSet n.toString
+              case JsonBool(b)     => writeHead thenSet b.toString
+              case JsonNull()      => writeHead thenSet "null"
+              case JsonObject(fields) =>
+                (writeHead thenSet "{").integrate(
+                  insertBetweenElements(fields.toList, ",")
+                )(v =>
+                  wh =>
+                    v match
+                      case _: String => wh thenSet ", "
+                      case (k, j)    => wh thenSet j
+                ) thenSet "}"
+              case JsonArray(vals) =>
+                writeHead thenSet "[" thenSet insertBetweenElements(
+                  vals,
+                  ", "
+                ) thenSet "]"
 
           case lookupTt(LookupByTitle(target)) =>
             if writeHead.getManuscriptContents.contains(target)

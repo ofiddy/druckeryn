@@ -160,6 +160,19 @@ object EvaluationSection:
         d"What it proves is that long form writing is not only possible in $Druckeryn, but is in fact somewhat simple."
       }
 
+      SubSubSection("Custom Parsers")
+      P {
+        d"Consider again $LaTeX’s ${code("minted")} package for syntax highlighting code. "
+        d"As mentioned, it requires calling an external Python runtime to achieve its output: it would be preferable to be able to support such highlighting natively (see TODO). "
+      }
+      P {
+        d"$Druckeryn however is only bounded by whatever JVM libraries can be found to tackle a certain task. "
+        d"For example, highlighting JSON: "
+      }
+
+      val jsonExample = scala.io.Source.fromFile("example.json").mkString
+      CodeBlock { -MastersParser.parser.parser.parse(jsonExample).get }
+
       def houseFmt(word: String) = if randomMove then
         StringAwaitingFormatting(
           word,
