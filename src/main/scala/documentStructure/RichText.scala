@@ -32,6 +32,7 @@ object RichText:
       FormattedString(text + f.text, formatting)
     def setAmong[A >: FormattedString: Typeable]: List[HBoxElem[A]] =
       formattedStringToHBoxes(Nil, text, formatting)
+    override def toString(): String = text
 
   case class RichStringFormatting(
       font: Font = eb_garamond_regular,

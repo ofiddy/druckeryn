@@ -194,7 +194,7 @@ def defaultSetParagraph[
 
         lines match
           case Nil =>
-            wh.logError(s"Failed to set $contents")
+            wh.logError(s"Failed to set ${contents.prettyPrint}")
             (pagesAcc, false)
 
           case l1 :: l2 :: Nil
