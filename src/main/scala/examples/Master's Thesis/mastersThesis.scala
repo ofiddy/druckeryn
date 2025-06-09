@@ -171,10 +171,17 @@ import druckeryn.examples.mastersThesis.MastersParser.ast.JsonArray
 import druckeryn.util.ListUtilities.insertBetweenElements
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
 import druckeryn.typesettingConstructs.IndentationFunc
+import scala.annotation.targetName
+import scala.annotation.implicitNotFound
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
     def subElems: List[A] = innerPlate.subElems
+
+  @implicitNotFound(
+    "Syntax highlighting requires a CodeContext: use from within a CodeFormat block"
+  )
+  case class CodeContext()
 
   case class LookupByTitle[A](target: SectionTitle[A]) extends InlinableElements
 
@@ -265,6 +272,16 @@ object mastersExample:
     b ?=>
       val c = Code[CombinedElements | MastersAddedElements](
         BookPlate(b.runInit(init))
+      )
+      b.add(c)
+      c
+
+  def CodeFormat(
+      init: (CodeContext ?=> BookConcrete[MastersAddedElements] ?=> ?)
+  ): ManuscriptType ?=> Code[TotalElements] =
+    b ?=>
+      val c = Code[CombinedElements | MastersAddedElements](
+        BookPlate(b.runInit(init(using CodeContext())))
       )
       b.add(c)
       c

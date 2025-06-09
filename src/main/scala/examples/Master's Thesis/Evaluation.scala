@@ -15,6 +15,10 @@ import scala.util.Random
 import druckeryn.examples.mastersThesis.mastersExample.evaluation_flaws
 import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.paraStyleSection
+import druckeryn.examples.mastersThesis.MastersParser.ast.JsonValue
+import druckeryn.examples.mastersThesis.mastersExample.Code
+import druckeryn.examples.mastersThesis.mastersExample.CodeContext
+import druckeryn.examples.mastersThesis.mastersExample.CodeFormat
 
 object EvaluationSection:
   def Evaluation(using m: ManuscriptType)(randomMove: Boolean): ManuscriptType =
@@ -34,6 +38,10 @@ object EvaluationSection:
       // def d(args: MixedInline*): List[Inlinable] = sc.mix(args*)
       def d(args: MixedInline*): ManuscriptType ?=> ManuscriptType =
         sc.set(args*)
+
+    extension (j: JsonValue)
+      def unary_-(using m: ManuscriptType)(using c: CodeContext) =
+        m.add(j)
 
     def pdf = SmallCaps("pdf")
     def html = SmallCaps("html")
@@ -171,7 +179,54 @@ object EvaluationSection:
       }
 
       val jsonExample = scala.io.Source.fromFile("example.json").mkString
-      CodeBlock { -MastersParser.parser.parser.parse(jsonExample).get }
+      CodeFormat {
+        -MastersParser.parser.parser(jsonExample).get
+      }
+
+      P {
+        d"This brief example uses the simple parser-combinator library Parsely " // Cite
+        d"to define a simple AST for JSON (with literal objects such as ${code("JsonBool")} and the container objects ${code(
+            "JsonObject(m: Map[String, JsonValue])"
+          )} and ${code("JsonArray(vs: List[JsonValue])")}, all extending ${code("sealed trait JsonValue")}). "
+        d"$Druckeryn then generates a replica of the original file with syntax highlighting. "
+      }
+      P {
+        d"For the advanced ${Druckeryn}aut, changing text colours or bolding for ${code("JsonString")}s or the keys of ${code("JsonObject")}s is simple, and many of the aspects of this setting are similarly rote. "
+        d"Each element of the AST (and therefore element of JSON)"
+        d"It is important to note that this implementation does not define any extension methods on ${code("JsonValue")} or assume that it provides any typesetting functions: it merely traverses the AST. "
+        d"There are some aspects of particular interest in this implementation. "
+      }
+      StartList {
+        lb {
+          d"Arrays and objects introduce a level of indentation for their contents. "
+          d"This is achieved by modifying the current styling’s ${code("indentationScheme")} to compose its existing function with a new ${code("allIndent(distance)")} function. "
+          d"Another method of achieving this would have been to modify the writehead to keep track of its current code depth, but this method was deemed heavier and less preferable for this single-use purpose. "
+          d"A more expanded system would likely want to add a new writehead type with provisions for more general code editing."
+        }
+        CodeBlock {
+          P { d"writehead withParagraphStyling (p =>" }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            P { d"p.copy(indentationScheme = f =>" }
+            Plate {
+              -ParagraphStyleSetter(_ withIndent allIndent(24))
+              P { d"allIndent(12)(f) + p.indentationScheme(f)" }
+            }
+            P { d")" }
+          }
+          P { d")" }
+        }
+        lb {
+          d"To format properly, the root ${code("JsonObject")} must be set within a ${code("CodeBlock")}. "
+          d"As a result, the JSON parser was defined as a context function requiring the context parameter ${code("CodeContext")}. "
+          d"If the author tries to add JSON directly to a source text, Scala fails to compile with the custom error ${code("Syntax highlighting requires a CodeContext: use from within a CodeFormat block")}."
+        }
+        P {
+          d"This solution is unideal. "
+          d"The preferable solution would be to shadow the existing ${code("unary_-")} extension method on ${code("JsonValue")} to force the use of a new contextual one. "
+          d"This is not currently possible in Scala, as the compiler will always select the existing, non-contextual addition function instead. "
+        }
+      }
 
       def houseFmt(word: String) = if randomMove then
         StringAwaitingFormatting(

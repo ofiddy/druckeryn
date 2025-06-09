@@ -3,6 +3,7 @@ package druckeryn.examples.mastersThesis
 import parsley.Parsley
 import parsley.syntax.character.stringLift
 import parsley.combinator.sepBy
+import druckeryn.examples.mastersThesis.mastersExample.CodeContext
 
 object MastersParser:
   object ast:
@@ -71,4 +72,4 @@ object MastersParser:
         JsonObject(fs.toMap)
       )
 
-    val parser = fully(obj)
+    val parser = (s: String) => (_: CodeContext) ?=> fully(obj).parse(s)
