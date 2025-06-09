@@ -423,3 +423,47 @@ object mastersCitations:
     year = 1995,
     address = "Reading, MA"
   )
+
+  val latexMinted = Misc(
+    title = "minted - Highlighted source code for LaTeX",
+    author = "Geoffrey Poore and Konrad Rudpolph",
+    howPublished = "https://ctan.org/pkg/minted",
+    note = "Online; accessed 9-June-2025",
+    year = 2025
+  )
+
+  val jsonProceedings = InProceedings(
+    title = "Foundations of JSON schema",
+    author =
+      "Felipe Pezoa and Juan L Rutter and Fernando Suarez and Martín Ugarte and Domagoj Vrgoč",
+    year = 2016,
+    pages = "263–273",
+    bookTitle =
+      "Proceedings of the 25th International Conference on World Wide Web",
+    organization = "International World Wide Web Conferences Steering Committee"
+  )
+
+  val parselyCite = Misc(
+    title = "Parsley",
+    author = "Jamie Willis",
+    howPublished = "https://github.com/j-mie6/Parsley",
+    note = "Online; accessed 9-June-2025",
+    year = 2025
+  )
+
+  val openDyslexic = Misc(
+    title = "OpenDyslexic",
+    author = "Abbie Gonzalez",
+    howPublished = "https://github.com/antijingoist/opendyslexic",
+    note = "Online; accessed 9-June-2025"
+  )
+
+  val seeItRight = Book(
+    title =
+      "See it Right: Making Information Accessible for People with Sight Problems",
+    author = "Royal National Institute for the Blind",
+    publisher = "RNIB",
+    year = 2005,
+    edition = "2, illustrated",
+    isbn = "1858787041"
+  )

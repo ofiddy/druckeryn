@@ -25,8 +25,13 @@ import druckeryn.documentStructure.BookElements.ParagraphStyleSetter
 import druckeryn.typesettingConstructs.CommonIndents.allIndent
 import druckeryn.examples.mastersThesis.mastersExample.typeableSection
 import druckeryn.examples.mastersThesis.mastersExample.contextSection
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
 
 object MastersBackground:
+  private[mastersThesis] val AutomaticCodeHighlighting =
+    SectionTitle(3)(List("Automatic Code Highlighting"))
+
   def Background(using m: ManuscriptType): ManuscriptType =
     import m.*
     import m.>
@@ -651,7 +656,12 @@ object MastersBackground:
         set"""Most typesetting is done with physical output media in mind: paper, in plain speech. There are a variety of “standard” paper sizes, such as the ISO 216 standard (where A4 paper and derivatives are defined). However, books are published in effectively any paper size that can be held in two hands. Some sizes differ by millimetres, and some by inches."""
       }
       P {
-        set"""Good typesetting systems can not only deal with output media of arbitrary size, but will be able to output the same source text and markup to this size. Typesetting systems providing only definition in absolute measurements (whether inches, millimetres, or the 4.22 mm ${em(
+        set"The same book can be published multiple times in different sizes or with different formatting. "
+        set"For example, books can be printed in large print to help people with visual impairments read ${Cite(seeItRight)}. "
+        set"A publisher may also aim to print a book in a font that purports to aid readers with Dyslexia, such as OpenDyslexic ${Cite(openDyslexic)}. "
+      }
+      P {
+        set"""Good typesetting systems can not only deal with output media of arbitrary size and formatting, but will be able to output the same source text and markup to this size. Typesetting systems providing only definition in absolute measurements (whether inches, millimetres, or the 4.22 mm ${em(
             "pica"
           )} ${Cite(
             bringhurst,
@@ -724,11 +734,21 @@ object MastersBackground:
           )} version of the book, D&D Beyond also provides the ability to search and individually view small parts of the rules. This is done by storing individual rule fragments in a database. The ability to generate a source text in online and paper form from this database would ensure that there was a single source of truth for the information within every published version."""
       }
 
-      SubSection("Audience-tailored Output")
+      -AutomaticCodeHighlighting
       P {
         NoIndent
-        set"""It is useful in many situations to generate different documents intended for different audiences and purposes from a single source text. An example would be generating an exam and its mark scheme from a single file. As with the other instances of reuse in the above points, the advantages are the consistency of information between multiple outputs as they all share the same source. Another example is generating lyrics for a song, optionally with the chords or music staves displayed alongside it. A third is generating a script or screenplay with multiple characters, and being able to create cut down versions with single characters for actors wishing to learn lines — or expanded versions with additional directorial details for lighting and sound designers."""
-      } // TODO develop further, advantages of consistency, etc.
+        set"Some kind of styling of semantic parts of code is almost essential for many types of computer science textbook. "
+        set"Without code colourisation or different weights and styling of different parts of code, it can be difficult to view and parse code snippets, especially for especially long examples or especially syntax-heavy code snippets. "
+        set"Highlighting code manually, especially for large amounts of code, risks introducing errors, while attempts to manually mark-up code snippets might erroneously cause the code examples themselves to be edited. "
+        set"To automatically highlight code, a parser must be ran according to the language’s grammar so that each part is correctly semantically identified and styled. "
+      }
+      P {
+        set"It is telling that $LaTeX’s ${code("minted")} package to achieve just this does not attempt to implement this in its own macro language ${Cite(latexMinted)}. "
+        set"Instead, it relies on Python’s Pygments library, outsourcing this particularly difficult to an external program entirely. "
+        set"External programs may introduce security vulnerabilities, and cause whole new classes of errors related to file and state syncing, even if these runtimes are bundled with the package in installation. "
+        set"In addition, if a user wishes to add syntax highlighting for a custom language, perhaps a toy language being introduced for example purposes, they may have to learn and interact with this Python library or a supported template language. "
+        set"It would be greatly preferable to be able to handle this task from a typesetting language that is natively capable of wielding the full power and complexity of a general, high-level programming language, instead of relying on a limited macro language or an external program."
+      }
 
       Section("DSLs")
       P {
@@ -760,7 +780,7 @@ object MastersBackground:
             "troff"
           )} are similar in that they provide a macro language. As noted, this is best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
             texLookingBack
-          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst’s DSL contains its own almost-generalist programming language, here called Code Mode. All of these languages share common problems, beyond those already individually described."""
+          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst’s DSL contains its own almost-generalist programming language, here called Code Mode."""
       }
       P {
         set"""None of these macro or programming languages feature a static type system. Static type systems “prevent unsafe and ill behaved programs from ever running”  ${Cite(

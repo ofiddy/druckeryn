@@ -19,6 +19,9 @@ import druckeryn.examples.mastersThesis.MastersParser.ast.JsonValue
 import druckeryn.examples.mastersThesis.mastersExample.Code
 import druckeryn.examples.mastersThesis.mastersExample.CodeContext
 import druckeryn.examples.mastersThesis.mastersExample.CodeFormat
+import druckeryn.examples.mastersThesis.MastersBackground.AutomaticCodeHighlighting
+import druckeryn.examples.mastersCitations.jsonProceedings
+import druckeryn.examples.mastersCitations.parselyCite
 
 object EvaluationSection:
   def Evaluation(using m: ManuscriptType)(randomMove: Boolean): ManuscriptType =
@@ -170,12 +173,12 @@ object EvaluationSection:
 
       SubSubSection("Custom Parsers")
       P {
-        d"Consider again $LaTeX’s ${code("minted")} package for syntax highlighting code. "
-        d"As mentioned, it requires calling an external Python runtime to achieve its output: it would be preferable to be able to support such highlighting natively (see TODO). "
+        d"Consider again $LaTeX’s ${code("minted")} package for syntax highlighting code (as mentioned in ${LookupByTitle(AutomaticCodeHighlighting)}). "
+        d"As mentioned, it requires calling an external Python runtime to achieve its output: it would be preferable to be able to support such highlighting natively. "
       }
       P {
         d"$Druckeryn however is only bounded by whatever JVM libraries can be found to tackle a certain task. "
-        d"For example, highlighting JSON: "
+        d"For example, a parser can be created to support the simple syntax of JSON ${Cite(jsonProceedings)}: "
       }
 
       val jsonExample = scala.io.Source.fromFile("example.json").mkString
@@ -184,15 +187,15 @@ object EvaluationSection:
       }
 
       P {
-        d"This brief example uses the simple parser-combinator library Parsely " // Cite
-        d"to define a simple AST for JSON (with literal objects such as ${code("JsonBool")} and the container objects ${code(
+        d"This brief example uses the simple parser-combinator library Parsely ${Cite(parselyCite)}"
+        d" to define a simple AST for JSON (with literal objects such as ${code("JsonBool")} and the container objects ${code(
             "JsonObject(m: Map[String, JsonValue])"
           )} and ${code("JsonArray(vs: List[JsonValue])")}, all extending ${code("sealed trait JsonValue")}). "
         d"$Druckeryn then generates a replica of the original file with syntax highlighting. "
       }
       P {
         d"For the advanced ${Druckeryn}aut, changing text colours or bolding for ${code("JsonString")}s or the keys of ${code("JsonObject")}s is simple, and many of the aspects of this setting are similarly rote. "
-        d"Each element of the AST (and therefore element of JSON)"
+        d"Each element of the AST (and therefore element of JSON) has its own setting function. "
         d"It is important to note that this implementation does not define any extension methods on ${code("JsonValue")} or assume that it provides any typesetting functions: it merely traverses the AST. "
         d"There are some aspects of particular interest in this implementation. "
       }
