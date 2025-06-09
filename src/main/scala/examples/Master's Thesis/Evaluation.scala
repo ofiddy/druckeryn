@@ -317,10 +317,13 @@ object EvaluationSection:
             Plate {
               -ParagraphStyleSetter(_ withIndent allIndent(36))
               P {
-                d"val wh2 = wh withParagraphStyling (_ withIndent firstLineLeftIndent(8))"
+                d"val wh2 = "
               }
               Plate {
                 -ParagraphStyleSetter(_ withIndent allIndent(48))
+                P {
+                  d"wh withParagraphStyling (_ withIndent firstLineLeftIndent(8))"
+                }
                 P {
                   d"""=<= (_ changeFont (_ printed Bold printed Italic) thenSet "At Higher Levels. ")"""
                 }

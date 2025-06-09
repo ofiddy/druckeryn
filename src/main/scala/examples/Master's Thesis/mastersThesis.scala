@@ -376,21 +376,27 @@ object mastersExample:
           case _: Code[?] => writeHead
 
           case j: JsonValue =>
+            val FIELD_COL = Color(90, 140, 255)
+            val STR_COL = Color(255, 70, 50)
+            val OBJ_COL = Color(255, 50, 70)
+            val BOOL_COL = Color(0, 0, 205)
+            val ARR_COL = Color(208, 0, 205)
+
             given style: ParagraphStyling = writeHead.currentStyling
             j match
               case JsonString(str) =>
-                writeHead thenSet s"\"$str\""
+                writeHead =<= (_ changeFont (_ withColour STR_COL) thenSet s"\"$str\"")
               case JsonNumber(n) =>
-                writeHead =<= (_ changeFont (_ printed FontWeightCommands.Italic) thenSet s"$n")
+                writeHead =<= (_ changeFont (_ withColour BOOL_COL printed FontWeightCommands.Italic) thenSet s"$n")
               case JsonBool(b) =>
-                writeHead =<= (_ changeFormatting (_.copy(underlined =
-                  true
-                )) thenSet s"$b")
+                writeHead =<= (_ changeFont (_ withColour BOOL_COL) thenSet s"$b")
               case JsonNull() =>
                 writeHead =<= (_ changeFont (_ printed FontWeightCommands.Italic) thenSet "null")
               case JsonObject(fields) =>
                 (writeHead
-                  =<= (w => w thenSet "{" commitWithStyle w.currentStyling)
+                  =<= (w =>
+                    w changeFont (_ withColour OBJ_COL) thenSet "{" commitWithStyle w.currentStyling
+                  )
                   =<= (wh =>
                     val wh2 = wh
                       .withParagraphStyling(p =>
@@ -406,12 +412,15 @@ object mastersExample:
                           kv match
                             case _: String =>
                               wh thenSet "," commitWithStyle wh.currentStyling
-                            case (k, v) => wh thenSet s"\"$k\": " thenSet v
+                            case (k, v) =>
+                              wh =<= (_ changeFont (_ withColour FIELD_COL) thenSet s"\"$k\"") thenSet ": " thenSet v
                     ) commitWithStyle wh2.currentStyling
                   )
-                  =<= (_ thenSet "}"))
+                  =<= (_ changeFont (_ withColour OBJ_COL) thenSet "}"))
               case JsonArray(vals) =>
-                (writeHead =<= (wh => (wh thenSet "[").commit) =<= (wh =>
+                (writeHead =<= (wh =>
+                  (wh changeFont (_ withColour ARR_COL) thenSet "[").commit
+                ) =<= (wh =>
                   val wh2 = wh
                     .withParagraphStyling(p =>
                       p.copy(indentationScheme =
@@ -429,7 +438,7 @@ object mastersExample:
                           wh thenSet "," commitWithStyle wh.currentStyling
                         case j: JsonValue => wh thenSet j
                   ) commitWithStyle wh2.currentStyling
-                ) =<= (_ thenSet "]"))
+                ) =<= (_ changeFont (_ withColour ARR_COL) thenSet "]"))
 
           case ImgCaption(words) =>
             (writeHead :# KeepWith()) thenSet (words <# writeHead.currentFormatting
