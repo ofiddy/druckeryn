@@ -97,22 +97,22 @@ object MastersConclusion:
         d"One more general extension is full formalisation of a styling object as a specific type or class (or other Scala construct), allowing them to be easily produced for union-extended objects or other formats. "
         d"This would improve the ease of typesetting objects where they are intended to be re-used across multiple source texts, or for developing new target mediums."
       }
-      P {
-        d"To improve usability, many of $Druckeryn’s DSLs can be expanded to provide more features. "
-        d"Of particular interest would be the modification functions for writeheads. "
-        d"Frequently these contain many chains of nested function modifications. "
-        d"For instance, to change the colour of text, the following code may be used: "
-      }
-      CodeBlock {
-        P { d"writehead changeFormatting (_ changeFont (_ withColour red))" }
-      }
-      P {
-        d"While Scala’s function syntax makes this easy to read left-to-right, it is still unduly verbose. "
-        d"It would be more ideal to provide ${code("withColour")} directly as a method on the writehead. "
-        d"This can already be done in the trait: ${code("changeFormatting")} can be used to define ${code("changeFont")} and so on, and is itself defined in terms of ${code("withParagraphStyling")}; all without the developer needing to specify these methods in concrete trait implementations. "
-        d"However, it would be more ideal if these methods could be generated and provided automatically, using Scala’s metaprogramming and annotations system. "
-        d"Then as the ${code("Font")} type is expanded with new methods, the writeheads would become more powerful also. "
-      }
+      // P {
+      //   d"To improve usability, many of $Druckeryn’s DSLs can be expanded to provide more features. "
+      //   d"Of particular interest would be the modification functions for writeheads. "
+      //   d"Frequently these contain many chains of nested function modifications. "
+      //   d"For instance, to change the colour of text, the following code may be used: "
+      // }
+      // CodeBlock {
+      //   P { d"writehead changeFormatting (_ changeFont (_ withColour red))" }
+      // }
+      // P {
+      //   d"While Scala’s function syntax makes this easy to read left-to-right, it is still unduly verbose. "
+      //   d"It would be more ideal to provide ${code("withColour")} directly as a method on the writehead. "
+      //   d"This can already be done in the trait: ${code("changeFormatting")} can be used to define ${code("changeFont")} and so on, and is itself defined in terms of ${code("withParagraphStyling")}; all without the developer needing to specify these methods in concrete trait implementations. "
+      //   d"However, it would be more ideal if these methods could be generated and provided automatically, using Scala’s metaprogramming and annotations system. "
+      //   d"Then as the ${code("Font")} type is expanded with new methods, the writeheads would become more powerful also. "
+      // }
       P {
         d"There are more optimisations that can be undertaken to reduce the time it takes for $Druckeryn to produce a document. "
         d"Most of them relate to the ${code("breakIntoLines")} method implementing the Knuth-Liang-Plass algorithms: this essay has already covered the complexities in such an approach. "

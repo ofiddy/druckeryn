@@ -337,15 +337,15 @@ object EvaluationSection:
           P { d"=<=" }
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
-            P { d"(_ changeFormatting ((_ withSmallCaps true)" }
-            P { d"-> (_ withSize 14 withColour nameColour))" }
+            P { d"(_  withSmallCaps true" }
+            P { d"withSize 14 withColour nameColour" }
             P { d"thenSet spellName commitWithStyle ps)" }
           }
           P { d"// Level and School" }
           P { d"=<=" }
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
-            P { d"(_ changeFont (_ printed Italic)" }
+            P { d"(_ printed Italic" }
             P { d"thenSet schoolAndLevelToText(spellLevel, spellSchool)" }
             P { d"commitWithStyle ps) :# VerticalSpaceStyle(4)" }
           }
@@ -353,7 +353,7 @@ object EvaluationSection:
           P { d"=<=" }
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
-            P { d"(_ changeFont (_ printed Bold)" }
+            P { d"(_ printed Bold" }
             P { d"""thenSet "Casting Time: ")""" }
           }
           P { d"=<=" }
@@ -368,7 +368,7 @@ object EvaluationSection:
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
             P { d"wh thenSet para commitWithStyle wh.currentStyling" }
-            P { d"withParagraphStyling (_ withIndent firstLineLeftIndent(8))" }
+            P { d"withIndent firstLineLeftIndent(8)" }
           }
           P { "))" }
           P { d"// At higher levels" }
@@ -385,10 +385,10 @@ object EvaluationSection:
               Plate {
                 -ParagraphStyleSetter(_ withIndent allIndent(48))
                 P {
-                  d"wh withParagraphStyling (_ withIndent firstLineLeftIndent(8))"
+                  d"wh withIndent firstLineLeftIndent(8)"
                 }
                 P {
-                  d"""=<= (_ changeFont (_ printed Bold printed Italic) thenSet "At Higher Levels. ")"""
+                  d"""=<= (_ printed Bold printed Italic thenSet "At Higher Levels. ")"""
                 }
               }
               P {

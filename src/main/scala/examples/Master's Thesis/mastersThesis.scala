@@ -404,11 +404,11 @@ object mastersExample:
             given style: ParagraphStyling = writeHead.currentStyling
             j match
               case JsonString(str) =>
-                writeHead =<= (_ changeFont (_ withColour STR_COL) thenSet s"\"$str\"")
+                writeHead =<= (_ withColour STR_COL thenSet s"\"$str\"")
               case JsonNumber(n) =>
-                writeHead =<= (_ changeFont (_ withColour BOOL_COL printed FontWeightCommands.Italic) thenSet s"$n")
+                writeHead =<= (_ withColour BOOL_COL printed FontWeightCommands.Italic thenSet s"$n")
               case JsonBool(b) =>
-                writeHead =<= (_ changeFont (_ withColour BOOL_COL) thenSet s"$b")
+                writeHead =<= (_ withColour BOOL_COL thenSet s"$b")
               case JsonNull() =>
                 writeHead =<= (_ changeFont (_ printed FontWeightCommands.Italic) thenSet "null")
               case JsonObject(fields) =>

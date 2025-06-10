@@ -420,7 +420,7 @@ object MastersCore1:
           P { set"""P {""" }
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
-            P { set"-ParagraphStyleSetter(_ fontChange (_ printed Bold))" }
+            P { set"-ParagraphStyleSetter(_ printed Bold)" }
             P { set"""-"And what of the rebellion?"""" }
           }
           P { set"}" }

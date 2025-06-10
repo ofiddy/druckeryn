@@ -530,7 +530,7 @@ object MastersCore2:
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(12))
             P {
-              d"wh =<= (_ changeFormatting (_ -> printed Bold) thenSet s.subElems)"
+              d"wh =<= (_ printed Bold thenSet s.subElems)"
             }
           }
         }
@@ -564,7 +564,7 @@ object MastersCore2:
           Plate {
             -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(24)))
             P {
-              d"wh =<= (_.withFormatting(_ -> withColour Color(0, 0, 205))"
+              d"wh =<= (_.withColour(Color(0, 0, 205))"
             }
             Plate {
               -ParagraphStyleSetter(_ withIndent allIndent(36))
