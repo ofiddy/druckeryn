@@ -42,6 +42,8 @@ object MastersBackground:
 
     def code(is: MixedInline*) = Monospace(is*)
 
+    def P = druckeryn.examples.mastersThesis.mastersExample.P
+
     > {
       Chapter("Background")
       Section("Typesetting")
@@ -908,6 +910,36 @@ object MastersBackground:
         set"If a function requires a context parameter, attempting to use it outside of an appropriate context function will result in a compiler error."
       }
 
+      SubSection("Typeclasses")
+      P {
+        set"${em("Typeclasses")} can be used to define new behaviour on existing types. "
+        set"They can be used for a variety of purposes, and are explained only basically here. "
+        set"Typeclasses are provided generically, specifiying abstract methods or extension methods, and then ${em("instances")} are defined for particular valid types that implement. "
+        set"Methods that are defined on typeclasses, making use of the typeclass’s methods, can then be used on any type that has an instance of that typeclass available."
+      }
+      CodeBlock {
+        P { set"trait NewTypeclass[A]:" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { set"def getNumber(a: A): Int" }
+        }
+        P { set"given NewTypeclass[String] with" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { set"def getNumber(s: String) = s.size" }
+        }
+        P { set"given NewTypeclass[Int] with" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { set"def getNumber(i: Int) = i" }
+        }
+        P { set"def doSomething[A: NewTypeclass](as: List[A]) = " }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { set"as.map(_.getNumber).sum" }
+        }
+      }
+
       -typeableSection
       P {
         set"The Scala typeclass ${code("Typeable[A]")} allows for Scala to test the type of an object at runtime. "
@@ -945,7 +977,7 @@ object MastersBackground:
 
       SubSection("Other Conveniences")
       P {
-        set"Scala also has a variety of smaller features which make it ideal in the creation of IDSLs ${Cite(dslsWithScala)}."
+        set"Scala also has a variety of other features which make it ideal in the creation of IDSLs ${Cite(dslsWithScala)}."
       }
       StartList {
         lb {
