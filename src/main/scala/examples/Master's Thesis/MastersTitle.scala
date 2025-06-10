@@ -24,6 +24,7 @@ import druckeryn.documentStructure.BookManuscript.BookToCodexWriteHead
 import druckeryn.documentStructure.PlainTextSource.Elements
 import druckeryn.typesettingConstructs.Codex.Codex
 import druckeryn.typesettingConstructs.BoxAndGlue.VerticalSpace
+import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersTitle:
   private case class Crowbar(am: Float)

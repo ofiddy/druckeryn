@@ -24,6 +24,7 @@ import druckeryn.typesettingConstructs.ParagraphStyling
 import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.typesettingConstructs.PaddingNESW
 import druckeryn.typesettingConstructs.ParagraphDefaultStyling
+import druckeryn.typesettingConstructs.paragraphOps
 
 trait BookToHTML[A <: AnyRef: Typeable]
     extends PlainTextToHTML[A | CombinedElements]:

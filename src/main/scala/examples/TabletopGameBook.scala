@@ -72,6 +72,7 @@ import druckeryn.html.HtmlCompiler.toHtml
 import druckeryn.documentStructure.BookToCodex
 import druckeryn.documentStructure.UnextendedBookToCodex
 import druckeryn.font.presetFonts.IBM_Plex_Sans.ibm_plex_sans_regular
+import druckeryn.typesettingConstructs.paragraphOps
 
 def generateTabletopGameBook(path: String) =
   val manuscript = BookConcrete[Nothing]

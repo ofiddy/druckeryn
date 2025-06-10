@@ -157,6 +157,9 @@ object Codex:
     ) = withParagraphStyling(p => p.copy(formatting = f(p.formatting)))
     infix def changeFont(f: Font => Font) = changeFormatting(_ -> f)
 
+  given writeHeadStylingOps: [P <: ParagraphStyleWriteHead[P]] => ParagraphStylingTransformable[P]:
+    extension (a: P) override infix def changeStyling(f: ParagraphStyling => ParagraphStyling): P = a withParagraphStyling f
+
   trait CodexStyleWriteHead[
       A <: AnyRef,
       W <: CodexStyleWriteHead[A, W]

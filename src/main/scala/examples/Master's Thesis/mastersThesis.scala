@@ -381,14 +381,15 @@ object mastersExample:
           case codeTt(c) =>
             (writeHead commitWithStyle writeHead.currentStyling) =<=
               (wh =>
-                val wh2 = wh withParagraphStyling (
-                  _ changeMarginLeftBy 12 changeMarginRightBy 24 withIndent noIndent withSkip 4
-                ) changeFont (_ printed FontWeightCommands.UnstyledMono) thenSet (
-                  WithBackground(
-                    codeColour,
-                    (1, 12, 2, 12)
-                  ) +: c.subElems
-                )
+                val wh2 =
+                  wh changeMarginLeftBy 12 changeMarginRightBy 24 withIndent
+                    noIndent withSkip 4 printed FontWeightCommands.UnstyledMono thenSet
+                    (
+                      WithBackground(
+                        codeColour,
+                        (1, 12, 2, 12)
+                      ) +: c.subElems
+                    )
                 (wh2 commitWithStyle wh2.currentStyling) :# VerticalSpace(12)
               )
           case _: Code[?] => writeHead

@@ -42,6 +42,29 @@ trait ParagraphStylingTransformable[A] extends FormattingTransformable[A]:
     infix def withIndent(i: IndentationFunc): A = changeStyling(
       _.copy(indentationScheme = i)
     )
+    infix def withMarginLeft(f: Float): A = changeStyling(
+      _.copy(marginLeft = f)
+    )
+    infix def changeMarginLeftBy(f: Float): A =
+      changeStyling(p => p.copy(marginLeft = p.marginLeft + f))
+    infix def withMarginRight(f: Float): A = changeStyling(
+      _.copy(marginRight = f)
+    )
+    infix def changeMarginRightBy(f: Float): A =
+      changeStyling(p => p.copy(marginRight = p.marginRight + f))
+
+    infix def withFormatting = a.changeFormatting
+    infix def withSkip(skip: Float): A = changeStyling(
+      _.copy(interParagraphSkip = skip)
+    )
+    infix def appendGraphicsOperation(
+        g: ContentGraphicsFunc => ContentGraphicsFunc
+    ): A =
+      changeStyling(p =>
+        p.copy(contentGraphicsFunc =
+          ContentGraphicsWrapper(g(p.contentGraphicsFunc.f))
+        )
+      )
 
 given paragraphOps: ParagraphStylingTransformable[ParagraphStyling] with
   extension (a: ParagraphStyling)
@@ -64,22 +87,7 @@ case class ParagraphStyling(
     contentGraphicsFunc: ContentGraphicsWrapper = ContentGraphicsWrapper(
       identityGraphicsFunc
     )
-):
-
-  infix def withMarginLeft(f: Float) = copy(marginLeft = f)
-  infix def changeMarginLeftBy(f: Float) = copy(marginLeft = marginLeft + f)
-  infix def withMarginRight(f: Float) = copy(marginRight = f)
-  infix def changeMarginRightBy(f: Float) = copy(marginRight = marginRight + f)
-
-  infix def withSkip(skip: Float) = copy(interParagraphSkip = skip)
-
-  infix def withFormatting(f: RichStringFormatting => RichStringFormatting) =
-    copy(formatting = f(formatting))
-
-  infix def appendGraphicsOperation(
-      g: ContentGraphicsFunc => ContentGraphicsFunc
-  ) =
-    copy(contentGraphicsFunc = ContentGraphicsWrapper(g(contentGraphicsFunc.f)))
+)
 
 object CommonIndents:
   val noIndent: IndentationFunc = IndentationFunc(_ => 0)
