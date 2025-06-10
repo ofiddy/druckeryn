@@ -434,6 +434,12 @@ object EvaluationSection:
         d"In the particular case of Mathematics typesetting, an entire DSL is provided to make these definitions as simple as possible."
       }
       P {
+        d"$Druckeryn is very capable of writing long-form content (with this very text serving as an example), however it is difficult to claim it is as clean and legible as $LaTeX or Typst, for example. "
+        d"Defining functions and using them inline in text, and adding non-textual content is guarded with type safety and customisable Scala constructors. "
+        d"However, when writing large amounts of unmodified text, then the external DSLs provide an unobstructed syntax that $Druckeryn complicates with its necessary ${code("set")} functions and context function definitions. "
+        d"$LaTeX can delineate paragraphs with an empty line between them in the source code, whereas $Druckeryn uses a busier context function to achieve the same result."
+      }
+      P {
         d"The strictly-typed nature of ${Manuscript} contents, as well as the objects provided in $Druckeryn, prevent the fragility in source and output texts mentioned with regards to WYSIWYG editors. "
         d"Using in-built constructs and classes, the user can only insert semantic content into the text. "
         d"If they wish to insert styling, spacing, or custom layout, they must create their own objects and/or typesetting functions. "
@@ -453,7 +459,7 @@ object EvaluationSection:
         d"The entire setting function approach is wrapped in easily-extensible classes, sacrificing some functional purity in exchange for significant useability benefits."
       }
       P {
-        d"The aspects of $Druckeryn which are less simple are somewhat necessaily so. "
+        d"The aspects of $Druckeryn which are less simple are somewhat necessarily so. "
         d"While work has been done to design the typesetting functions, and patterns of interaction with them, as simply as possible, they are inescapably somewhat unwieldy constructs. "
         d"This complexity can be keenly felt when attempting to do very simple tasks: the more complexity in an author’s custom typesetting there is, the more the complexity is justified. "
         d"However, if an author simply wants to override the styling of a single element, constructing a class and overriding a function is an overly-complex series of steps to go through. "
