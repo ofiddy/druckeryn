@@ -230,6 +230,8 @@ object BoxAndGlue:
     Glue(0, 0, Integer.MAX_VALUE)
   def SectionBreakStyle(using s: ParagraphStyling) =
     Glue(0, 0, Integer.MAX_VALUE)(Some(s))
+  // def SectionBreak(using NotGiven[ParagraphStyling]) = Glue(0, 0, Integer.MAX_VALUE)
+  // def SectionBreak(using s: ParagraphStyling) = Glue(0, 0, Integer.MAX_VALUE)(Some(s))
 
   def EmptyGlue = Glue(0, 0, 0)
 

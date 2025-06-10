@@ -850,6 +850,7 @@ object MastersBackground:
       P {
         set"The time and complexity of defining a full AST and an interpreter thereof means that creating a deep DSL is generally too blunt a solution to many programming problems. "
         set"However, the additional complexity buys additional power, as multiple interpretations can be defined. "
+        set"For example, a mathematical expression described in a deep DSL could be executed directly, or the AST traversed to compile the expression to another language’s syntax. "
       }
       SubSubSection("A spectrum of approaches")
       P {
