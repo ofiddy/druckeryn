@@ -47,10 +47,10 @@ object MastersAppendices:
       )
 
       P {
-        set"${code("x :=: ((-b +- sqrt((b ^ 2) - 4 (a)(c))) over (2 (a)))")}"
+        set"${code("x :=: (-b +- sqrt((b ^ 2) - 4 (a)(c))) over (2 (a))")}"
       }
       -Equation.toEq(
-        x :=: ((-b +- sqrt((b ^ 2) - 4 (a)(c))) over (2 (a)))
+        x :=: (-b +- sqrt((b ^ 2) - 4 (a)(c))) over (2 (a))
       )
 
       P {

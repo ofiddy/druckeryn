@@ -13,6 +13,7 @@ import druckeryn.documentStructure.RichText.RichStringFormatting
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.documentStructure.DocumentStructure.WriteHead
 import scala.reflect.Typeable
+import druckeryn.font.Fonts.FontTransformable
 
 trait InlinableElements
 trait HoldsOtherElements[A]:
@@ -45,6 +46,14 @@ object RichText:
     infix def withFont(f: Font => Font): RichStringFormatting =
       this.copy(font = f(font))
     infix def -> = withFont
+
+  trait FormattingTransformable[A] extends FontTransformable[A]:
+    extension (a: A)
+      infix def changeFormatting(f: RichStringFormatting => RichStringFormatting): A
+      override infix def fontTransform(f: Font => Font): A = changeFormatting(_ -> f)
+
+  given FormattingTransformable[RichStringFormatting] with
+    extension (a: RichStringFormatting) infix def changeFormatting(f: RichStringFormatting => RichStringFormatting): RichStringFormatting = f(a)
 
   case class StringAwaitingFormatting(
       text: String,

@@ -98,6 +98,7 @@ import druckeryn.documentStructure.BookManuscript.BookPlate
 import druckeryn.documentStructure.DocumentStructure.WriteHead
 import druckeryn.documentStructure.BookManuscript.BookElementsWriteHead
 import scala.annotation.implicitNotFound
+import druckeryn.typesettingConstructs.paragraphOps
 
 object BookManuscript:
 

@@ -31,6 +31,7 @@ import org.apache.batik.svggen.font.table.Script
 import druckeryn.documentStructure.BookElements.BookElements
 import druckeryn.documentStructure.PlainTextSource.Elements
 import scala.reflect.Typeable
+import druckeryn.typesettingConstructs.paragraphOps
 
 object VirgilAntionScene:
   sealed trait ScriptObjects

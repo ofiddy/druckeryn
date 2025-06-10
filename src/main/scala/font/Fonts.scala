@@ -29,6 +29,26 @@ object Fonts:
     case Unstyled
     case UnstyledMono
 
+  trait FontTransformable[A]:
+    extension (a: A)
+      infix def fontTransform(f: Font => Font): A
+      infix def withColour(c: Color): A = fontTransform(_.copy(colour = c))
+      infix def withSize(i: Float): A = fontTransform(_.copy(pointSize = i))
+      infix def changeSizeBy(i: Float): A =
+        fontTransform(f => f.copy(pointSize = f.pointSize + i))
+      infix def withFace(f: Typeface): A = fontTransform(_.copy(face = f))
+      infix def printed(c: FontWeightCommands): A = c match
+        case Italic => fontTransform(f => f.copy(face = f.face.getToggleItalic))
+        case Bold   => fontTransform(f => f.copy(face = f.face.getToggleBolded))
+        case Unstyled => fontTransform(f => f.copy(face = f.face.getUnstyled))
+        case UnstyledMono => matchingMono
+      def matchingMono: A = fontTransform(
+        _.copy(face = cmu_typewriter_regular_face)
+      )
+
+  given FontTransformable[Font] with
+    extension (font: Font) def fontTransform(f: Font => Font): Font = f(font)
+
   case class Font(
       face: Typeface,
       pointSize: Float,
@@ -68,17 +88,15 @@ object Fonts:
       val (x, y, z) = face.size12interwordGlue
       (x * pointSize / 12, y * pointSize / 12, z * pointSize / 2)
 
-    def matchingMono = copy(face = cmu_typewriter_regular_face)
-
     def interlineDistance = face.size12InterlineDistance * pointSize / 12
 
-    infix def printed(c: FontWeightCommands) = c match
-      case Italic       => copy(face = face.getToggleItalic)
-      case Bold         => copy(face = face.getToggleBolded)
-      case Unstyled     => copy(face = face.getUnstyled)
-      case UnstyledMono => matchingMono
+    // infix def printed(c: FontWeightCommands) = c match
+    //   case Italic       => copy(face = face.getToggleItalic)
+    //   case Bold         => copy(face = face.getToggleBolded)
+    //   case Unstyled     => copy(face = face.getUnstyled)
+    //   case UnstyledMono => matchingMono
 
-    infix def withSize(i: Float) = copy(pointSize = i)
-    infix def changeSizeBy(i: Float) = copy(pointSize = pointSize + i)
-    infix def withColour(c: Color) = copy(colour = c)
-    infix def withFace(f: Typeface) = copy(face = f)
+    // infix def withSize(i: Float) = copy(pointSize = i)
+    // infix def changeSizeBy(i: Float) = copy(pointSize = pointSize + i)
+    // infix def withColour(c: Color) = copy(colour = c)
+    // infix def withFace(f: Typeface) = copy(face = f)

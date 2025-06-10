@@ -22,8 +22,13 @@ import druckeryn.examples.mastersThesis.mastersExample.CodeFormat
 import druckeryn.examples.mastersThesis.MastersBackground.AutomaticCodeHighlighting
 import druckeryn.examples.mastersCitations.jsonProceedings
 import druckeryn.examples.mastersCitations.parselyCite
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.typesettingConstructs.paragraphOps
 
 object EvaluationSection:
+  val ShallowDSLsEvaluation = SectionTitle(2)(List("Shallow DSLs"))
+
   def Evaluation(using m: ManuscriptType)(randomMove: Boolean): ManuscriptType =
     import m.*
     import m.>
@@ -549,7 +554,7 @@ object EvaluationSection:
         d"KeenType, used for mathematics typesetting, lacks the ability to specify new fonts as well as lacking various features such as blackboard letters. "
         d"Where $Druckeryn relies on external libraries, it precludes itself from being able to work around these issues: as a result, they have been left standing. "
       }
-      SubSection("Shallow DSLs")
+      -ShallowDSLsEvaluation // SubSection("Shallow DSLs")
       P {
         d"The last limitation worth discussing in detail relates to $Druckeryn’s preference for shallow DSLs when describing its notions of style. "
         d"Recall the indentation example: indentation is provided by a function that takes in a line number and returns that line’s (left) indentation as a float. "

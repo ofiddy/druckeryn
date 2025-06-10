@@ -39,6 +39,7 @@ import druckeryn.examples.mastersCitations.scalaTestCitation
 import druckeryn.examples.mastersCitations.keentypeCitation
 import druckeryn.examples.mastersCitations.bjornRegnellExpressionProblem
 import druckeryn.examples.mastersThesis.MastersCore3.FormattingStringsAndStylingParagraphs
+import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersCore1:
   def Core1(using

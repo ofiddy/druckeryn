@@ -6,6 +6,9 @@ import druckeryn.documentStructure.BookElements.WithFormatting
 import druckeryn.font.Fonts.FontWeightCommands
 import druckeryn.examples.mastersCitations.latexLegacy
 import druckeryn.examples.mastersCitations.wincompose
+import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
+import druckeryn.examples.mastersThesis.EvaluationSection.ShallowDSLsEvaluation
+import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 
 object MastersConclusion:
   def Conclusion(using m: ManuscriptType): ManuscriptType =
@@ -71,7 +74,8 @@ object MastersConclusion:
         d"$html compilation as included in the library is not entirely complete. "
         d"It currently does not take advantage of many of the formats most powerful features, such as hyperlinking to sections within the page. "
         d"As well as maturing that particular setting target, there are other formats in need of being included. "
-        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world ${Cite(latexLegacy)}."
+        d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world ${Cite(latexLegacy)}. "
+        d"This may require the conversion of many operations in ${code("RichStringFormatting")} and ${code("ParagraphStyling")} to a deep DSL expression language, as the needs of different formats arise (as detailed in ${LookupByTitle(ShallowDSLsEvaluation)})."
       }
       P {
         d"One notable, almost glaring, omission from this essay so far is the lack of any form of text rewriting. In $Druckeryn, ’ and ' are distinct characters. "
@@ -92,6 +96,22 @@ object MastersConclusion:
         d"Discovery of what needs to be changed or tweaked would be an iterative process only capable through use of the elements. "
         d"One more general extension is full formalisation of a styling object as a specific type or class (or other Scala construct), allowing them to be easily produced for union-extended objects or other formats. "
         d"This would improve the ease of typesetting objects where they are intended to be re-used across multiple source texts, or for developing new target mediums."
+      }
+      P {
+        d"To improve usability, many of $Druckeryn’s DSLs can be expanded to provide more features. "
+        d"Of particular interest would be the modification functions for writeheads. "
+        d"Frequently these contain many chains of nested function modifications. "
+        d"For instance, to change the colour of text, the following code may be used: "
+      }
+      CodeBlock {
+        P { d"writehead changeFormatting (_ changeFont (_ withColour red))" }
+      }
+      P {
+        d"While Scala’s function syntax makes this easy to read left-to-right, it is still unduly verbose. "
+        d"It would be more ideal to provide ${code("withColour")} directly as a method on the writehead. "
+        d"This can already be done in the trait: ${code("changeFormatting")} can be used to define ${code("changeFont")} and so on, and is itself defined in terms of ${code("withParagraphStyling")}; all without the developer needing to specify these methods in concrete trait implementations. "
+        d"However, it would be more ideal if these methods could be generated and provided automatically, using Scala’s metaprogramming and annotations system. "
+        d"Then as the ${code("Font")} type is expanded with new methods, the writeheads would become more powerful also. "
       }
       P {
         d"There are more optimisations that can be undertaken to reduce the time it takes for $Druckeryn to produce a document. "

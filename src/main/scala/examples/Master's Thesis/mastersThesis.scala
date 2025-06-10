@@ -173,6 +173,7 @@ import druckeryn.typesettingConstructs.CommonIndents.allIndent
 import druckeryn.typesettingConstructs.IndentationFunc
 import scala.annotation.targetName
 import scala.annotation.implicitNotFound
+import druckeryn.typesettingConstructs.paragraphOps
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:

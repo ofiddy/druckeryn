@@ -12,6 +12,7 @@ import druckeryn.documentStructure.BookElements.Row
 import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.evaluation_flaws
 import druckeryn.examples.mastersCitations.googleFonts
+import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersCore4:
   def Core4(using m: ManuscriptType): ManuscriptType =

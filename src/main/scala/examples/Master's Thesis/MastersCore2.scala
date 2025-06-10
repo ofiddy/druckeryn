@@ -12,6 +12,7 @@ import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.modifiedVerticalLayout
 import druckeryn.examples.mastersThesis.mastersExample.typeableSection
 import druckeryn.examples.mastersCitations.gangOfFour
+import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersCore2:
   def Core2(using m: ManuscriptType): ManuscriptType =

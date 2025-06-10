@@ -22,6 +22,7 @@ import druckeryn.examples.mastersThesis.mastersExample.paraStyleSection
 import druckeryn.examples.mastersCitations.oxfordDictionaryOfPublishing
 import druckeryn.examples.mastersCitations.breakingParagraphs
 import druckeryn.examples.mastersCitations.harfBuzz
+import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersCore3:
   val FormattingStringsAndStylingParagraphs = SectionTitle(2)(

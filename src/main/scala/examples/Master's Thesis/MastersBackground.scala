@@ -27,6 +27,7 @@ import druckeryn.examples.mastersThesis.mastersExample.typeableSection
 import druckeryn.examples.mastersThesis.mastersExample.contextSection
 import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersBackground:
   private[mastersThesis] val AutomaticCodeHighlighting =

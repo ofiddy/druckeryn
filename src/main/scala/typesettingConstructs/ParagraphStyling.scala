@@ -14,6 +14,7 @@ import java.awt.Color
 import druckeryn.typesettingConstructs.Codex.ContentGraphicsFunc
 import druckeryn.typesettingConstructs.Codex.identityGraphicsFunc
 import druckeryn.typesettingConstructs.Codex.ContentGraphicsWrapper
+import druckeryn.documentStructure.RichText.FormattingTransformable
 
 enum TextAlignment:
   case LeftRagged
@@ -29,6 +30,24 @@ case class IndentationFunc(f: Int => Float):
 
 type PaddingNESW = (Float, Float, Float, Float)
 type WeightsNESW = (Float, Float, Float, Float)
+
+trait ParagraphStylingTransformable[A] extends FormattingTransformable[A]:
+  extension (a: A)
+    infix def changeStyling(f: ParagraphStyling => ParagraphStyling): A
+    override infix def changeFormatting(
+        f: RichStringFormatting => RichStringFormatting
+    ): A = changeStyling(p => p.copy(formatting = f(p.formatting)))
+
+    infix def fontChange(f: Font => Font) = a fontTransform f
+    infix def withIndent(i: IndentationFunc): A = changeStyling(
+      _.copy(indentationScheme = i)
+    )
+
+given paragraphOps: ParagraphStylingTransformable[ParagraphStyling] with
+  extension (a: ParagraphStyling)
+    def changeStyling(
+        f: ParagraphStyling => ParagraphStyling
+    ): ParagraphStyling = f(a)
 
 case class ParagraphStyling(
     justification: TextAlignment = TextAlignment.Justified,
@@ -46,14 +65,11 @@ case class ParagraphStyling(
       identityGraphicsFunc
     )
 ):
-  infix def fontChange(f: Font => Font) = copy(formatting = formatting -> f)
 
   infix def withMarginLeft(f: Float) = copy(marginLeft = f)
   infix def changeMarginLeftBy(f: Float) = copy(marginLeft = marginLeft + f)
   infix def withMarginRight(f: Float) = copy(marginRight = f)
   infix def changeMarginRightBy(f: Float) = copy(marginRight = marginRight + f)
-
-  infix def withIndent(i: IndentationFunc) = copy(indentationScheme = i)
 
   infix def withSkip(skip: Float) = copy(interParagraphSkip = skip)
 
