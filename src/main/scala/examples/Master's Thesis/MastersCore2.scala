@@ -552,7 +552,7 @@ object MastersCore2:
       SubSection("Custom Styling")
       P {
         d"“All section titles should only be marked by bolding text” may sound good in the moment, but practically ${code("SectionTitle")}s of different levels should be visually differentiated from each other. "
-        d"Now, chapters and only chapters should be coloured blue, in addition to the previous styling."
+        d"Now, chapters and only chapters should be coloured blue, in addition to the previous styling. "
         d"All that requires modifying is the method ${code("generateFString")}, our top-level function. "
         d"Now it must pattern match on ${code("e")}, with the custom styling applying in certain cases:"
       }

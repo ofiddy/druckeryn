@@ -431,6 +431,90 @@ object MastersCore3:
         P { d") changeFont (_ printed UnstyledMono) thenSet ..." }
       }
 
+      SubSection("DSL Transformations")
+      P {
+        d"$parastyle contains a $rsf which itself contains a $font object. "
+        d"Each defines methods, some already seen, to transform their fields in a sentence-like structure to help define syle transformations in setting functions. "
+      }
+      CodeBlock {
+        P { d"val newFont = font withColour red withSize 18" }
+      }
+      P {
+        d"However, to transform the $font of a $parastyle object, or a writehead which contains a $parastyle, then these objects must provide methods allowing their internal fields to be modified. "
+        d"With layered objects, this can lead to a verbose syntax for changing a $font within a writehead, as an author must chain transforming functions. "
+      }
+      CodeBlock {
+        P {
+          d"writeHead withParagraphStyling (_ withFormatting (_ withFont (_ withColour red withSize 18)))"
+        }
+      }
+      P {
+        d"While a writehead could use define a ${code("withFont")} method directly using its $parastyle-transforming method, it quickly becomes impractical and unextendable to define such a method for each field transformation for each level of style within a writehead. "
+        d"It also means that should $font be extended with new methods and fields, new methods must be added to each super-level in the styling chain to access fields or transform their internal objects, even if these methods are easily defined. "
+      }
+      P {
+        d"The solution is to use a typeclass to provide these transformations. "
+        d"$font doesn't define any transformation methods on itself: instead, an instance of ${code("FontTransformable[Font]")} is defined. "
+        d"The ${code("FontTransformable[A]")} typeclass extends $tA with a “${code("fontTransform(f: Font => Font): A")}”, which is used to define other methods ${code("withColour")}, ${code("withSize")}, and others."
+        d"The implementation of this that extends $font is simple:"
+      }
+      CodeBlock {
+        P { d"given FontTransformable[Font] with" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P {
+            d"extension (font: Font) def fontTransform(f: Font => Font): Font = f(font)"
+          }
+        }
+      }
+      P {
+        d"With this done, it is as if these methods were defined directly in the $font class. "
+        d"${code("FontTransformable")} is extended by ${code("FormattingTransformable")}, which defines a similar transformation on $rsf (and defines the previous transformation, so there remains only one method that is abstract and requires implementation in an instance). "
+        d"When ${code("FormattingTransformable[RichStringFormatting]")} is implemented, it allows the direct use of font-changing methods on a $rsf, simplifying the syntax greatly. "
+      }
+      // trait FormattingTransformable[A] extends FontTransformable[A]:
+      // extension (a: A)
+      //   infix def changeFormatting(f: RichStringFormatting => RichStringFormatting): A
+      //   override infix def fontTransform(f: Font => Font): A = changeFormatting(_ -> f)
+      CodeBlock {
+        P { d"trait FormattingTransformable[A] extends FontTransformable[A]:" }
+        P { d"extension (a: A)" }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P {
+            d"infix def changeFormatting(f: RichStringFormatting => "
+          }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P {
+              d"RichStringFormatting): A"
+            }
+          }
+          P {
+            d"override infix def fontTransform(f: Font => Font): A = "
+          }
+          Plate {
+            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            P {
+              d"changeFormatting(rsf => rsf.copy(font = f(rsf)))"
+            }
+          }
+        }
+      }
+      P {
+        d"The same process is repeated for ${code("ParagraphStylingTransformable")}, extending ${code("FormattingTransformable")} and defining a transformation on $parastyle, as well as an implementation for that structure too. "
+        d"At each stage, a single transformation method is left abstract, used to define all other DSL methods and the transformations of previous stages. "
+        d"However, an implementation of ${code("ParagraphStylingTransformable")} is also provided for ${code("ParagraphStyleWriteHead")}, where the ${code("changeStyling")} method is the pre-existing ${code("withParagraphStyling")} method. "
+        d"As a result, every $font, $rsf, and $parastyle transformation can be used directly on a writehead object without the need to specify transformation functions. "
+        d"Should these styling objects be extended with new methods, it will be by extending these typeclasses, and therefore extending their containing objects for free as well."
+      }
+      CodeBlock {
+        P { d"writeHead withColour red withSize 18" }
+      }
+      P {
+        d"Should Scala be unable to determine the type of a function, the previous syntax can still be used to resolve ambiguities. "
+      }
+
       def codpag = code("CodexPage")
 
       -pagesAndSections
