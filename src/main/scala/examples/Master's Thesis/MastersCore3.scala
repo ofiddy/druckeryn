@@ -131,26 +131,37 @@ object MastersCore3:
         d"The type (of the visible contents) of its finishd block set is ${code("Queue[Paragraph[A]]")}. ${code(
             "Paragraph"
           )} bundles a $chb with a ${code("ParagraphStyle")}. "
-        d"The equivalent of the ${code("safe")} method defined in the ${code("Bulletin")} example, the method to safely add the working set to a single ${code("Paragraph")} and add that to the finished block set, is ${code("commitWithStyle")}. "
+        d"Just as the Bulletin example defined a ${code("safe")} method, $Druckeryn provides two methods to safely add the working set to a single ${code("Paragraph")} and add that to the finished block set. "
         d"In Scala’s infix style, and with some extension methods, this function is essentially:"
       }
-      CodeBlock {
-        P {
-          d"infix def commitWithStyle(style: ParagraphStyling) = withNewContents("
+      StartList {
+        lb {
+          d"${code("commitWithStyle: ParagraphStyling => ElementSetterWriteHead")} : "
+          d"this method is unary and infix, allowing it to be chained with other infix methods. "
+          d"The requirement of the extra argument for infix methods makes it more verbose, and therefore it is more suited to necessarily-long setting rules anyway. "
         }
-        Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
-          P {
-            d"setContents addingParagraph unfinishedParagraph"
-          }
-          P {
-            d"withSpaceAfter VerticalSpaceStyle(style.interParagraphSkip),"
-          }
-          P {
-            d"Nil)"
-          }
+        lb {
+          d"${code("commit: ParagraphStyling ?=> ElementSetterWriteHead")} : "
+          d"this method is contextual and acts as a nullary method if its context parameter can be found. "
+          d"The setting function author can add the current style as the given instance for ${code("ParagraphStyling")} at the top of the function, allowing the briefer “${".commit"}” to be used where needed."
         }
       }
+
+      P {
+        d"For example, the code to set a single “${code("str: String")}” in a base ${code("Book[A]")} on its own line is:"
+      }
+      CodeBlock {
+        P { d"given ParagraphStyling = style" }
+        P {
+          d"writeHead.commit"
+        }
+        Plate {
+          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          P { d":++ (str <# style.formatting).setAmong[A | BookElements]" }
+          P { d"commitWithStyle style" }
+        }
+      }
+
       P {
         d"A working list cannot be added to a $para immediately: it must first have a ${em("finishing glue")} and then a ${em("finishing penalty")} added, to force a line break and add an infinitely growing line at the end of the paragraph."
       }
@@ -568,10 +579,13 @@ object MastersCore3:
       }
       P {
         d"The base DSL method to add a working paragraph to the list of finished paragraphs in the writehead is ${code("addingParagraph(p: List[HBoxElem[?]])")}, an extension of ${code("Queue[VBoxElem[?]]")}. "
+        d"It is used internally by ${code("commitWithStyle")}, for example, as it checks that the unfinished list is empty. "
         d"To be infix, it needs a single argument, but to add a $para object, it needs a ${parastyle} object: "
         d"as a result, it takes one contextually. "
         d"Therefore, wherever this ${code("addingParagraph")} is called, there is a $parastyle in the contextual scope. "
+        d"This is also true wherever the more compact ${".commit"} method is used. "
         d"Necessarily, such instances are nearby where styled $glu should be added, to ensure the correct amount of paragraph skip is added afterwards. "
+        d"Frequently, a $parastyle is in the contextual scope for an entire setting function, if the writehead’s current styling is used as a given instance. "
       }
       P {
         d"All of the $glu construction shortcuts come in two varieties: consider ${code("def SectionBreak(using NotGiven[ParagraphStyling])")}, and its sibling ${code("def SectionBreakStyling(using ParagraphStyling)")}. "
