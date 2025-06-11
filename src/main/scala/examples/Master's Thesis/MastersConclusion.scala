@@ -146,4 +146,11 @@ object MastersConclusion:
         d"A more intelligent system would be able to detect whether insertion of page numbers causes adjacent lines to break or not, speeding up or entirely bypassing certain iterations of the algorithm; alternatively an observer-like pattern could be used to avoid the expensive search. "
         d"Similarly, dynamic programming could conceivably be used to prevent recalculating line breaks for paragraphs in the most common case (where all meaningful page content areas are of the same width). "
       }
+
+      Section("Closing Comments")
+      P {
+        d"The advantages of a host language in general, and Scala in specific, have been shown to provide unique advantages when composing source texts and defining their typesetting."
+        d"Scala itself introdues minimal syntactic troubles while providing the benefits of type safety and expressive DSL creation, resulting in a tool capable of setting long- and short-form content to a variety of mediums. "
+        d"$Druckeryn’s approach is far from the only typesetting language that could conceivably be embedded within Scala and taking advantage of its features, but it intelligently uses Scala’s features to achieve the unique aim of being highly extensible while preserving as much simplicity as possible. "
+      }
     }
