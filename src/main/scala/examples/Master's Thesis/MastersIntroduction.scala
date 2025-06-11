@@ -2,6 +2,7 @@ package druckeryn.examples.mastersThesis
 
 import druckeryn.examples.mastersThesis.mastersExample.ManuscriptType
 import druckeryn.examples.mastersCitations.*
+import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
 
 object MastersIntroduction:
   def Introduction(using
@@ -9,6 +10,8 @@ object MastersIntroduction:
   ): ManuscriptType =
     import m.*
     import m.>
+
+    def code(is: MixedInline*) = Monospace(is*)
 
     > {
       Chapter("Introduction")
@@ -37,6 +40,38 @@ object MastersIntroduction:
         -"The syntax of the markup is frequently obtuse and difficult to understand at a glance, especially when using user-defined commands: a problem intensified when mathematical formulae must be written in a linear logical input syntax. "
         -"All of the provided languages are best used for specifying the layout of a source text who's content is largely known and generated: no system is yet apt at programatically generating and then setting content of any considerable complexity. "
         -"Packages may operate by overriding conflicting elements of the typesetting system, producing errors and erroneous output that is difficult to diagnose."
+      }
+      P {
+        set"To use venerable plain-$TeX as an example, while it is equipped with a macro language that is powerful with correct use, in practice it is very difficult to achieve complex programming tasks, due to the complexity of even simple constructs. "
+        set"What in Python is simply “${code("a = 3 * 4 + 2")}” is in $TeX:"
+      }
+      CodeBlock {
+        P { -"\\newcount\\a" }
+        P { -"\\a=3" }
+        P { -"\\multiply\\a by 4" }
+        P { -"\\advance\\a by 2" }
+      }
+      P {
+        set"Writing “${code("four")}” instead of ${code("4")} causes the error “${code("Missing number, treated as zero")}”, but a $pdf is still produced, with the output text for ${code("\\the\\a")} as “four 2”. "
+        set"Typically, if such an error is enountered, a programmer would want no corrupted output to be produced at all. "
+        set"At least in that case the error is actionable: if the programmer created the wrong type of register, with ${code("\\dimen\\a")}, then the error is exactly the same as before, now pointing the user in the wrong direction (and the final output is the delightfully esoteric “=3 ˙y¯4 ˙y¯2 0”). "
+      }
+      P {
+        set"Branching and iteration are also similarly difficult to work with. "
+        set"To produce a String of ${code("n")} asterisks in $TeX, the suggested ${code(
+            "\\asts"
+          )} macro definition ${Cite(texbook, Some(", p.370"))} is:"
+      }
+      CodeBlock {
+        P { -"\\begingroup\\aftergroup\\def\\aftergroup\\asts\\aftergroup{" }
+        P { -"\\loop \\ifnum\\n>0 \\aftergroup*\\advance\\n-1 \\repeat" }
+        P { -"\\aftergroup}\\endgroup" }
+      }
+      P {
+        set"Such a syntax is hardly understandable at a first glance. "
+        set"Even for the typesetting tasks for which it is designed, $TeX can often produce mysterious results. "
+        set"To a new user, it is unclear why “${code("\\TeX rocks")}” produces “${TeX}rocks” — almost certainly “${code("\\TeX\\ rocks")}” is wanted instead. "
+        set"If the user leaves a ${code("\\section")} without a specified title, then it will silently produce an erroneous section title using the first letter of the next sentence."
       }
       P {
         -"Every typesetting system is aimed at a single medium of output (frequently ";
