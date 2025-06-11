@@ -573,10 +573,10 @@ object MastersCore1:
 
       }
       P {
-        d"A Scala Typeclass is defined on all ${code("RegnellExpression")}s, providing a ${code("toTex")} method, translating the DSL tree composed of these expressions into a single string, which KeenType can then interpret to an ${SmallCaps("svg")}. "
+        d"A type class is defined on all ${code("RegnellExpression")}s, providing a ${code("toTex")} method, translating the DSL tree composed of these expressions into a single string, which KeenType can then interpret to an ${SmallCaps("svg")}. "
         d"It defines a ${code("toTex")} method, recursively translating the equation into its $TeX equivalent. "
-        d"This Typeclass approach was chosen to easily open the door to future extensions to the system, such as in-built typesetting instead of outsourcing it to the $TeX implementation. "
-        d"It also allows new items to easily be incorporated into the system: for instance, the same Typeclass is defined on ${code("Int")}, allowing numbers to be expressed directly. "
+        d"This type class approach was chosen to easily open the door to future extensions to the system, such as in-built typesetting instead of outsourcing it to the $TeX implementation. "
+        d"It also allows new items to easily be incorporated into the system: for instance, the same type class is defined on ${code("Int")}, allowing numbers to be expressed directly. "
         d"It was inspired by Professor Björn Regnell's solution in Scala to the Expression Problem, of which this problem is an instance ${Cite(bjornRegnellExpressionProblem)}."
       }
       P {

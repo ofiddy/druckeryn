@@ -104,7 +104,7 @@ object MastersIntroduction:
           set"Pre-existing structures for writing long-form essays and content with minimal difficulty (Chapter 3)."
         }
         lb {
-          set"An DSL for defining mathematical expressions which can then be typeset in $pdf output, capable of being extended through its use of typeclasses (Chapter 3)."
+          set"An DSL for defining mathematical expressions which can then be typeset in $pdf output, capable of being extended through its use of type classes (Chapter 3)."
         }
         lb {
           set"A simple general syntax and patterns for transforming source texts into intermediate and final output, generic to many possible outputs (Chapters 4 and 6). "

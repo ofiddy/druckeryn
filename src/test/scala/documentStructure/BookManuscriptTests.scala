@@ -32,6 +32,7 @@ import druckeryn.documentStructure.BookElements.Bibliography
 import druckeryn.typesettingConstructs.BoxAndGlue.Paragraph
 import druckeryn.util.TypeTestHelpers.given_Typeable_Nothing
 import druckeryn.documentStructure.UnextendedBookToCodex
+import druckeryn.typesettingConstructs.paragraphOps
 
 class BookManuscriptSpec extends AnyFlatSpec with should.Matchers:
   "BookManuscript string formatting set" should "convert a pure String to a StringAwaitingFormatting" in {

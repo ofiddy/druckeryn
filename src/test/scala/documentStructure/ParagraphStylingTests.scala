@@ -14,6 +14,7 @@ import druckeryn.typesettingConstructs.CommonIndents.noIndent
 import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 import druckeryn.typesettingConstructs.CommonIndents.firstLineLeftIndent
+import druckeryn.typesettingConstructs.paragraphOps
 
 class ParagraphStylingSpec extends AnyFlatSpec with should.Matchers:
   val font = eb_garamond_regular

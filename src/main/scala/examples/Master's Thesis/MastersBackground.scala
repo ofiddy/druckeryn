@@ -910,12 +910,12 @@ object MastersBackground:
         set"If a function requires a context parameter, attempting to use it outside of an appropriate context function will result in a compiler error."
       }
 
-      SubSection("Typeclasses")
+      SubSection("Type Classes")
       P {
-        set"${em("Typeclasses")} can be used to define new behaviour on existing types. "
+        set"${em("Type classes")} can be used to define new behaviour on existing types. "
         set"They can be used for a variety of purposes, and are explained only basically here. "
-        set"Typeclasses are provided generically, specifiying abstract methods or extension methods, and then ${em("instances")} are defined for particular valid types that implement. "
-        set"Methods that are defined on typeclasses, making use of the typeclass’s methods, can then be used on any type that has an instance of that typeclass available."
+        set"Type classes are provided generically, specifiying abstract methods or extension methods, and then ${em("instances")} are defined for particular valid types that implement. "
+        set"Methods that are defined on type classes, making use of the type class’s methods, can then be used on any type that has an instance of that type class available."
       }
       CodeBlock {
         P { set"trait NewTypeclass[A]:" }
@@ -942,7 +942,7 @@ object MastersBackground:
 
       -typeableSection
       P {
-        set"The Scala typeclass ${code("Typeable[A]")} allows for Scala to test the type of an object at runtime. "
+        set"The Scala type class ${code("Typeable[A]")} allows for Scala to test the type of an object at runtime. "
         set"This is useful in the case of generic objects, as Scala performs type erasure: having a ${code("Typeable")} instance available allows for this type information to be recovered. "
         set"${code("Typeable[A]")} is equivalent to ${code("TypeTest[Any, A]")}, and therefore provides a method ${code("unapply(a: Any): Option[A]")} that returns ${code(
             "Some[A]"

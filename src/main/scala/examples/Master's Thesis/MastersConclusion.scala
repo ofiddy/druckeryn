@@ -48,7 +48,7 @@ object MastersConclusion:
         d"it implements $TeX’s algorithms for glyph layout to ensure visually appealing output and final documents; "
         d"similar to $LaTeX, the ${code("Book")} class provides a swath of common functionality and objects to aid a typical user in writing, while $Druckeryn can also use Scala code to simply extend itself with more constructs; "
         d"like SIL, there is complex page layout, as well as a simple syntax to pull most typesetting levers; "
-        d"Scala’s strict type system and typeclasses were used to create ${SmallCaps("eqn")}-like mathematics typesetting. "
+        d"Scala’s strict type system and type classes were used to create ${SmallCaps("eqn")}-like mathematics typesetting. "
         d"$Druckeryn’s closest typesetting cousin is Typst: the fact it is hosted within Scala precludes the extremely minimal syntax. "
         d"Conversely, however, $Druckeryn allows for significantly more open and extensible typesetting of arbitrary objects to arbitrary targets, using Scala to provide functional typesetting more powerful than Typst’s affordances can provide."
       }
@@ -56,7 +56,7 @@ object MastersConclusion:
         d"However, $Druckeryn remains incomplete in several areas. "
         d"The highly-modifiable page layout system also precludes optimisations and greatly increases the difficulty of floating content and footnotes. "
         d"While multiple semantic channels are still powerful constructs, they were not able to provide the setting function simplicity that was hoped for. "
-        d"Scala’s generic erasure and subsequent issues with its ${code("Typeable")} typeclass can lead to overcomplicated syntax in very common areas: for similar reasons, a less-than-purely-functional approach using setting classes was decided on in favour of a more predictable pure approach. "
+        d"Scala’s generic erasure and subsequent issues with its ${code("Typeable")} type class can lead to overcomplicated syntax in very common areas: for similar reasons, a less-than-purely-functional approach using setting classes was decided on in favour of a more predictable pure approach. "
       }
       P {
         d"However, thanks to its extensible approach, several of these issues can be mitigated somewhat. "

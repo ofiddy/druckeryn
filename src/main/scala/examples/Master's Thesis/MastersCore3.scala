@@ -453,9 +453,9 @@ object MastersCore3:
         d"It also means that should $font be extended with new methods and fields, new methods must be added to each super-level in the styling chain to access fields or transform their internal objects, even if these methods are easily defined. "
       }
       P {
-        d"The solution is to use a typeclass to provide these transformations. "
+        d"The solution is to use a type class to provide these transformations. "
         d"$font doesn't define any transformation methods on itself: instead, an instance of ${code("FontTransformable[Font]")} is defined. "
-        d"The ${code("FontTransformable[A]")} typeclass extends $tA with a “${code("fontTransform(f: Font => Font): A")}”, which is used to define other methods ${code("withColour")}, ${code("withSize")}, and others."
+        d"The ${code("FontTransformable[A]")} type class extends $tA with a “${code("fontTransform(f: Font => Font): A")}”, which is used to define other methods ${code("withColour")}, ${code("withSize")}, and others."
         d"The implementation of this that extends $font is simple:"
       }
       CodeBlock {
@@ -506,7 +506,7 @@ object MastersCore3:
         d"At each stage, a single transformation method is left abstract, used to define all other DSL methods and the transformations of previous stages. "
         d"However, an implementation of ${code("ParagraphStylingTransformable")} is also provided for ${code("ParagraphStyleWriteHead")}, where the ${code("changeStyling")} method is the pre-existing ${code("withParagraphStyling")} method. "
         d"As a result, every $font, $rsf, and $parastyle transformation can be used directly on a writehead object without the need to specify transformation functions. "
-        d"Should these styling objects be extended with new methods, it will be by extending these typeclasses, and therefore extending their containing objects for free as well."
+        d"Should these styling objects be extended with new methods, it will be by extending these type classes, and therefore extending their containing objects for free as well."
       }
       CodeBlock {
         P { d"writeHead withColour red withSize 18" }
