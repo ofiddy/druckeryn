@@ -53,6 +53,9 @@ object MastersPreamble:
         d"Students of other departments particularly deserving of thanks are Atlas Venardos, Laura Hollister, Simran Patel and Jamie Carr."
       }
       P {
+        d"I’d be remiss to not mention the namesake for $Druckeryn: the fictional typesetter Magdalene Druckeryn from Obsidian Entertainment’s ${it("Pentiment")}, a video game with deeply witty writing and an extensive empathy for the small figures of history, both good and evil. "
+      }
+      P {
         d"And last but not least, any thanks from my time at Imperial would be grossly incomplete without mention of the Imperial College Sea Shanty Society. "
         d"No particular members will be named here, as this section should be kept to a single page, and they know who they are. "
         d"Before this essay is submitted, I will have given four separate toasts to the group: I hope in this case a simple ‘thank you’ will suffice."

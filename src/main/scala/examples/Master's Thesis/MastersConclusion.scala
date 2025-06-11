@@ -36,35 +36,60 @@ object MastersConclusion:
     > {
       Chapter("Conclusion")
       P {
-        d"$Druckeryn set out to create a simple, legible, and highly extensible DSL hosted within Scala. "
-        d"While the approach has morphed in unforeseen ways throughout the implementation, it has still achieved these aims soundly. "
-        d"The interface it presents to the user in manuscript construction takes full advantage of being hosted in Scala, allowing for the safe construction of helper functions to smooth the composition process, and the ability to contain any possible semantically relevant object in a type-safe way. "
-        d"The shallow DSL for constructing setting functions is precise without sacrificing power, and allows the developer to interface with the typesetting mechanisms at any level of required complexity to achieve certain tasks. "
-        d"It can be easily extended to other mediums, while providing as standard powerful and convenient $pdf output. "
-        d"Many of the tasks required for typesetting, from specifying individual objects to transforming entire pages, are achieved. "
+        d"Scala has numerous features that an internal DSL can take advantage of for the purposes of source text creation and typesetting. "
+        d"$Druckeryn takes advantage of context functions and string interpolation to build a simple syntax for adding content to a manuscript. "
+        d"Different manuscripts can themselves be easily defined and set up using union extension, allowing extensibility through permitting any kind of object to be included. "
+        d"As all of Scala’s tools can be used within $Druckeryn, data from external sources can be added, or functions of any complexity defined to create a text: a strict type system allows these to be used simply and safely, without the obscure and unpredictable syntax of the external DSL-based typesetting systems we have looked at. "
+        d"Scala is certainly simple and legible enough to contribute to the creation of this essay, including many externally-defined objects. "
+        d"$Druckeryn’s minimal syntax means it can also take advantage of other DSLs to create complex objects, as seen with the mathematics DSL which is packaged with $Druckeryn but does not have to be natively supported by its ${code("Manuscript")} classes."
       }
       P {
-        d"It builds off of the most powerful aspects and influences of the other typesetting engines discussed here: "
-        d"it implements $TeX’s algorithms for glyph layout to ensure visually appealing output and final documents; "
-        d"similar to $LaTeX, the ${code("Book")} class provides a swath of common functionality and objects to aid a typical user in writing, while $Druckeryn can also use Scala code to simply extend itself with more constructs; "
-        d"like SIL, there is complex page layout, as well as a simple syntax to pull most typesetting levers; "
-        d"Scala’s strict type system and type classes were used to create ${SmallCaps("eqn")}-like mathematics typesetting. "
-        d"$Druckeryn’s closest typesetting cousin is Typst: the fact it is hosted within Scala precludes the extremely minimal syntax. "
-        d"Conversely, however, $Druckeryn allows for significantly more open and extensible typesetting of arbitrary objects to arbitrary targets, using Scala to provide functional typesetting more powerful than Typst’s affordances can provide."
+        d"This simplicity and legibility extends to the process of defining styling and typesetting itself. "
+        d"Patterns were chosen that allow for setting functions and style transformations to be interpreted as English-language sentences. "
+        d"A simple language of repeating symbols and patterns is provided for the most common typesetting tasks, empowering an author to define their own setting functions even without knowledge of the internal box-and-glue model. "
+        d"Scala’s features, from basic constructs such as pattern matching to more advanced affordances such as type classes, are invaluable to achieving $Druckeryn’s syntax. "
+        d"The internal but overridable implementation of the Knuth-Liang-Plass algorithms are powerful enough to represent a wide variety of possible documents, simplifying the process of unconventional stylings. "
+        d"The ${code("Codex")} format can be used and transformed to permit a wide variety of stylistic effects, such as alternating page number locations or background page images, without such features having been explicitly provided in the language and instead relying on the overall extensibility of $Druckeryn’s designs. "
+        d"The simple patterns of $Druckeryn’s setting functions can be re-used to easily define transformations from source texts to new mediums with appropriately defined models. "
       }
       P {
-        d"However, $Druckeryn remains incomplete in several areas. "
-        d"The highly-modifiable page layout system also precludes optimisations and greatly increases the difficulty of floating content and footnotes. "
-        d"While multiple semantic channels are still powerful constructs, they were not able to provide the setting function simplicity that was hoped for. "
-        d"Scala’s generic erasure and subsequent issues with its ${code("Typeable")} type class can lead to overcomplicated syntax in very common areas: for similar reasons, a less-than-purely-functional approach using setting classes was decided on in favour of a more predictable pure approach. "
+        d"However, $Druckeryn is not a perfect typesetting system, and while $Druckeryn’s simplicity would be impossible without Scala’s extremely permissive facilities, Scala is not a perfect language to embed a DSL in either. "
+        d"When it comes to writing text without markup, the syntax necessary becomes a distraction, hampering legibility. "
+        d"The work required for simple styling modifications is unwantedly high, even if the approach enables simplicity in more extensive customisation. "
+        d"The internal notions of style are not complete: while they can be extended with more features with future development, the preferences for shallow over deep DSLs for defining styling changes (such as background graphics or indentation) is a more fundamental choice that hampers the ability to represent these styling choices in other media. "
+        d"Scala’s idiosyncracies with summoning ${code("Typeable")} instances or overloading contextual functions also require more verbose and less legible syntax than is desired in many areas: this is an acceptable tradeoff given that the simplicity that is present would be impossible otherwise. "
+        d"Such syntactic impositions largely relate to the setting or output stages of the process: the source text composition DSL, which is intended to be the main point of interaction for the user, is able to retain a very minimal syntax which makes the process of writing a text in $Druckeryn with type-safety and easy complexity still very simple."
       }
-      P {
-        d"However, thanks to its extensible approach, several of these issues can be mitigated somewhat. "
-        d"Deficiencies introduced by external libraries could one day be replaced by future work and extensions without needing to modify $Druckeryn. "
-        d"Where the syntax of $Druckeryn is insufficient to simplify complex tasks, Scala features such as extension methods allow for the writer of a source text to also act as the developer plugging those gaps. "
-        d"Across its entire fibre, $Druckeryn has been built to facilitate complex extensions and transformations, allowing the library user to exert any degree of control they require using familiar Scala syntax: "
-        d"such is the power of typesetting-as-functions."
-      }
+      // P {
+      //   d"$Druckeryn set out to create a simple, legible, and highly extensible DSL hosted within Scala. "
+      //   d"While the approach has morphed in unforeseen ways throughout the implementation, it has still achieved these aims soundly. "
+      //   d"The interface it presents to the user in manuscript construction takes full advantage of being hosted in Scala, allowing for the safe construction of helper functions to smooth the composition process, and the ability to contain any possible semantically relevant object in a type-safe way. "
+      //   d"The shallow DSL for constructing setting functions is precise without sacrificing power, and allows the developer to interface with the typesetting mechanisms at any level of required complexity to achieve certain tasks. "
+      //   d"It can be easily extended to other mediums, while providing as standard powerful and convenient $pdf output. "
+      //   d"Many of the tasks required for typesetting, from specifying individual objects to transforming entire pages, are achieved. "
+      // }
+      // P {
+      //   d"It builds off of the most powerful aspects and influences of the other typesetting engines discussed here: "
+      //   d"it implements $TeX’s algorithms for glyph layout to ensure visually appealing output and final documents; "
+      //   d"similar to $LaTeX, the ${code("Book")} class provides a swath of common functionality and objects to aid a typical user in writing, while $Druckeryn can also use Scala code to simply extend itself with more constructs; "
+      //   d"like SIL, there is complex page layout, as well as a simple syntax to pull most typesetting levers; "
+      //   d"Scala’s strict type system and type classes were used to create ${SmallCaps("eqn")}-like mathematics typesetting. "
+      //   d"$Druckeryn’s closest typesetting cousin is Typst: the fact it is hosted within Scala precludes the extremely minimal syntax. "
+      //   d"Conversely, however, $Druckeryn allows for significantly more open and extensible typesetting of arbitrary objects to arbitrary targets, using Scala to provide functional typesetting more powerful than Typst’s affordances can provide."
+      // }
+      // P {
+      //   d"However, $Druckeryn remains incomplete in several areas. "
+      //   d"The highly-modifiable page layout system also precludes optimisations and greatly increases the difficulty of floating content and footnotes. "
+      //   d"While multiple semantic channels are still powerful constructs, they were not able to provide the setting function simplicity that was hoped for. "
+      //   d"Scala’s generic erasure and subsequent issues with its ${code("Typeable")} type class can lead to overcomplicated syntax in very common areas: for similar reasons, a less-than-purely-functional approach using setting classes was decided on in favour of a more predictable pure approach. "
+      // }
+      // P {
+      //   d"However, thanks to its extensible approach, several of these issues can be mitigated somewhat. "
+      //   d"Deficiencies introduced by external libraries could one day be replaced by future work and extensions without needing to modify $Druckeryn. "
+      //   d"Where the syntax of $Druckeryn is insufficient to simplify complex tasks, Scala features such as extension methods allow for the writer of a source text to also act as the developer plugging those gaps. "
+      //   d"Across its entire fibre, $Druckeryn has been built to facilitate complex extensions and transformations, allowing the library user to exert any degree of control they require using familiar Scala syntax: "
+      //   d"such is the power of typesetting-as-functions."
+      // }
 
       Section("Further Work")
       P {
