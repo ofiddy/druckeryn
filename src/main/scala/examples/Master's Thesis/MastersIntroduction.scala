@@ -31,17 +31,14 @@ object MastersIntroduction:
         -"Initially, these systems required inputting typesetting instructions. "
         -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting, referred to as the seperation of content and presentation. "
         -LaTeX; -" achieves this with "; -TeX;
-        -" macros; HTML (and its companion CSS) is another modern approach to this, albeit one that does not strictly qualify as a typesetting system ";
-        -Cite(cssThesis); -"."
+        set" macros; $html (and its companion $css) is another modern approach to this, albeit one that does not strictly qualify as a typesetting system ";
+        -Cite(cssThesis); -". "
+        set"All of these are examples of ${em("Domain Specific Languages")} (DSLs). "
+        set"They define a syntax suited to the task of writing, annotating and styling a source text, which is parsed and executed by a separate program, making them ${em("external")} DSLs. "
+        set"DSLs provide a controlled, convenient and simple interface to the features within their domain, but limit a user’s capability outside of it ${Cite(domainSpecificLanguages)}."
       }
       P {
-        -"All extant systems necessarily make various tradeoffs in their design. "
-        -"All systems provide either a programming or a macro language, but these are frequently dynamically typed (leading to errors at runtime and inconsistencies in output) and are variously limited in their features and scope. "
-        -"The syntax of the markup is frequently obtuse and difficult to understand at a glance, especially when using user-defined commands: a problem intensified when mathematical formulae must be written in a linear logical input syntax. "
-        -"All of the provided languages are best used for specifying the layout of a source text who's content is largely known and generated: no system is yet apt at programatically generating and then setting content of any considerable complexity. "
-        -"Packages may operate by overriding conflicting elements of the typesetting system, producing errors and erroneous output that is difficult to diagnose."
-      }
-      P {
+        set"Most typesetting systems include a macro language, which are powerful when used correctly, but present issues with dynamic typing, obtuse syntax and limited functionality. "
         set"To use venerable plain-$TeX as an example, while it is equipped with a macro language that is powerful with correct use, in practice it is very difficult to achieve complex programming tasks, due to the complexity of even simple constructs. "
         set"What in Python is simply “${code("a = 3 * 4 + 2")}” is in $TeX:"
       }
@@ -54,7 +51,7 @@ object MastersIntroduction:
       P {
         set"Writing “${code("four")}” instead of ${code("4")} causes the error “${code("Missing number, treated as zero")}”, but a $pdf is still produced, with the output text for ${code("\\the\\a")} as “four 2”. "
         set"Typically, if such an error is enountered, a programmer would want no corrupted output to be produced at all. "
-        set"At least in that case the error is actionable: if the programmer created the wrong type of register, with ${code("\\dimen\\a")}, then the error is exactly the same as before, now pointing the user in the wrong direction (and the final output is the delightfully esoteric “=3 ˙y¯4 ˙y¯2 0”). "
+        set"At least in that case the error is actionable: if the programmer created the wrong type of register, with ${code("\\dimen\\a")}, then the error is exactly the same as before, now pointing the user in the wrong direction (and the final output is the esoteric “=3 ˙y¯4 ˙y¯2 0”). "
       }
       P {
         set"Branching and iteration are also similarly difficult to work with. "
@@ -79,20 +76,14 @@ object MastersIntroduction:
         -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
 
         -"However, books are very frequently printed and re-printed in different sizes, made available in digital formats such as ";
-        -SmallCaps("epub"); -" or occasionally HTML"
-        -" alongside physical releases, and turned into scripts for voice actors to use when recording audiobooks ";
+        -SmallCaps("epub"); set" or occasionally $html"
+        -" alongside physical releases ";
         -Cite(craftingInterpreters);
         -". Scientific writers often write papers or books in "; -LaTeX;
         -", and then rewrite those papers for public release on a personal website or blog. A trend in tabletop game rulebook publishing is to have the rules printed physically and made available through a digital service, both in full prose and in a broken-down searchable format: any inconsistencies between these releases incur costly reprints and errata."
       }
       P {
-        -"A similarity between many typesetting systems is that they provide an engine for deciding glyph layout on a page, but this engine is not typically interacted with directly via an API, but an external ";
-        -em("Domain Specific Language"); -" (DSL) ";
-        -Cite(domainSpecificLanguages);
-        -". DSLs in general provide a controlled and convenient interface to features, improving usability within their bounds but frequently at the expense of limiting the user's capability outside of the provide interface due to their feature-limited nature. "
-      }
-      P {
-        -"An internal DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
+        set"An ${em("internal")} DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
         -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
         -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntax reads very naturally. "
@@ -112,12 +103,6 @@ object MastersIntroduction:
         set"$Druckeryn operates in multiple areas, from source composition to text layout, and provides a DSL and series of tools to make each stage an author could interact with as simple as possible. "
         set"By making every typographical and typesetting decision an overridable function, an author can use its tools to specify any styling or output to any medium, while keeping both the source text and the typesetting function easy to read and understand by taking advantage of Scala’s syntax. "
       }
-
-      P {
-        set"Chapter 3 shows how $Druckeryn is used to compose a source text, showing the structure and capability of its main ‘user interface’. "
-        set"Chapter 4 describes how its DSL is used to describe in general the process of typesetting any work with any contents to any possible medium (or internal representation thereof), and how to override typesetting functions for custom styling within documents. "
-        set"Chapter 5 applies this to print typesetting in particular, and explores details of the algorithms and constructs used for page layout. "
-      }
       P {
         -"This project is not about advancing the technical possibilities of digital typesetting. "
         -"With sufficient care and time, almost anything can be manually specified in any system. "
@@ -130,6 +115,7 @@ object MastersIntroduction:
 
       def pdf = SmallCaps("pdf")
       def html = SmallCaps("html")
+      def css = SmallCaps("css")
 
       StartList {
         lb {
