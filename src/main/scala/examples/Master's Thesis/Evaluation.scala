@@ -439,6 +439,26 @@ object EvaluationSection:
         d"In the particular case of Mathematics typesetting, an entire DSL is provided to make these definitions as simple as possible."
       }
       P {
+        d"Some of the inherent strengths of being embedded within Scala become apparent. "
+        d"Consider the $TeX examples in Chapter 1, reliant on a macro language: "
+      }
+      StartList {
+        lb {
+          set"The result of an equation can be used directly: “${code("""${3 * 4 + 2}""")}” can be inlined within strings. "
+          set"The Scala error for writing ${code("four")} instead of ${code("4")} is the obvious “${code("not found: four")}”. "
+          set"In a more typical case, adding variables of two different types, a regular Scala type error is reported."
+        }
+        lb {
+          set"To produce a string of ${code("n")} asterisks, just “${code("""${"*".repeat(n)}""")}” suffices. "
+          set"${code(">")} can easily be used to turn this into a function with regular Scala syntax. "
+        }
+        lb {
+          set"The difference between “${TeX}rocks” and “$TeX rocks” is more intuitive in the source code: "
+          set"“${code("$TeX rocks")}” produces a space as required, as there is no confusion between a space that ends a control code, and a space that is part of the sentence structure. "
+          set"Explicit delineation is also permitted, as in “${code("${TeX}rocks")}”."
+        }
+      }
+      P {
         d"$Druckeryn is very capable of writing long-form content (with this very text serving as an example), however it is difficult to claim it is as clean and legible as $LaTeX or Typst, for example. "
         d"Defining functions and using them inline in text, and adding non-textual content is guarded with type safety and customisable Scala constructors. "
         d"However, when writing large amounts of unmodified text, then the external DSLs provide an unobstructed syntax that $Druckeryn complicates with its necessary ${code("set")} functions and context function definitions. "

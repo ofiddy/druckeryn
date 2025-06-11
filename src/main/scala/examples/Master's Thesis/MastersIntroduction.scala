@@ -68,7 +68,7 @@ object MastersIntroduction:
         set"Such a syntax is hardly understandable at a first glance. "
         set"Even for the typesetting tasks for which it is designed, $TeX can often produce mysterious results. "
         set"To a new user, it is unclear why “${code("\\TeX rocks")}” produces “${TeX}rocks” — almost certainly “${code("\\TeX\\ rocks")}” is wanted instead. "
-        set"If the user leaves a ${code("\\section")} without a specified title, then it will silently produce an erroneous section title using the first letter of the next sentence."
+        set"In $LaTeX, if the user leaves a ${code("\\section")} without a specified title, then it will silently produce an erroneous section title using the first letter of the next sentence."
       }
       P {
         -"Every typesetting system is aimed at a single medium of output (frequently ";
