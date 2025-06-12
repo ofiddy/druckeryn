@@ -175,6 +175,7 @@ import scala.annotation.targetName
 import scala.annotation.implicitNotFound
 import druckeryn.typesettingConstructs.paragraphOps
 import druckeryn.documentStructure.BookElements.SectionTitle.*
+import druckeryn.documentStructure.BookElements.DefaultTableStyling
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -363,7 +364,10 @@ object mastersExample:
           bulletFunc =
             (_, _) => List(FormattedString("•", ParagraphStyling().formatting))
         ),
-        fixedPrependedPages = List(titlePage)
+        fixedPrependedPages = List(titlePage),
+        tableStyling = DefaultTableStyling.copy(
+          rowStyles = (_) => (_ withMarginLeft 12 withMarginRight 12, identity)
+        )
       )
 
     def codeTt = summon[Typeable[Code[MastersAddedElements | CombinedElements]]]

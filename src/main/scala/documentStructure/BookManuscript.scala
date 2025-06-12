@@ -99,6 +99,7 @@ import druckeryn.documentStructure.DocumentStructure.WriteHead
 import druckeryn.documentStructure.BookManuscript.BookElementsWriteHead
 import scala.annotation.implicitNotFound
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.typesettingConstructs.BoxAndGlue.GuaranteedVerticalSpaceAboveStyle
 
 object BookManuscript:
 
@@ -482,7 +483,9 @@ trait BookToCodexExtensible[A <: AnyRef: Typeable, M <: CodexStyleWriteHead[
                 )
                 TableRow[BookTypes](paras, TableRowStyling())
               )
-            writeHead :## unsetRows
+            writeHead :## unsetRows :# VerticalSpaceStyle(
+              writeHead.currentStyling.interParagraphSkip
+            )(using writeHead.currentStyling)
 
       case s2: SectionTitle[?] =>
         summon[Typeable[SectionTitle[BookTypes]]].unapply(s2) match

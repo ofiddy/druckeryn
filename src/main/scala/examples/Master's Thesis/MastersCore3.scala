@@ -24,6 +24,8 @@ import druckeryn.examples.mastersCitations.breakingParagraphs
 import druckeryn.examples.mastersCitations.harfBuzz
 import druckeryn.typesettingConstructs.paragraphOps
 import druckeryn.documentStructure.BookElements.SectionTitle.*
+import druckeryn.documentStructure.BookElements.Table
+import druckeryn.documentStructure.BookElements.Row
 
 object MastersCore3:
   val FormattingStringsAndStylingParagraphs = SectionTitle(SECTION_LEVEL)(
@@ -104,10 +106,10 @@ object MastersCore3:
         }
         lb {
           d"$pen, a non-space breakpoint. "
-          d"It stores a demerit value used in the line-breaking algorithm (where a great positive number discourages a break and a greatly negative number guarantees one), "
+          d"It stores a demerit value used in the line-breaking algorithm (where a greatly positive number discourages a break and a greatly negative number guarantees one), "
           d"an adjacency flag, and optionally a $phb. "
-          d"If the $phb is set, then if this $pen is chosen as a breakpoint, it is replaced with the contents $phb. "
-          d"${pen}s that represent possible hyphenation points, for example, have their $phb set to be a hyphen in the most recent font."
+          d"If the $phb is set, then if this $pen is chosen as a breakpoint, it is replaced with that $phb. "
+          d"${pen}s that represent possible hyphenation points, for example, have their $phb set to be a hyphen in the surrounding font."
         }
         lb {
           d"$chb, a wrapper around a ${code("List")} of ${code("HBoxElem")}s. "
@@ -124,8 +126,7 @@ object MastersCore3:
         d"words ending in a period, for example, warrant a different interword space after them than words ending with an alphanumeric character. "
         d"OpenPDF’s own hyphenation library (following the Knuth-Plass algorithm) is then used on each word to determine hyphenation points. "
         d"At each such point, a standard $pen is inserted, with its $phb set to the current $font’s hyphen. "
-        d"Each word is also broken on other characters, such as pre-existing hyphens or strokes. "
-        d"Penalties with no $phb, and by default a lower demerit, are inserted here."
+        d"Each word is also broken on other characters, such as pre-existing hyphens or strokes, by inserting ${pen}s with no set $phb. "
       }
       P {
         d"The word fragments themselves are converted to ${phb}es using the ${code("java.awt.Font")} object. "
@@ -134,11 +135,10 @@ object MastersCore3:
       }
       P {
         d"${code("BookToCodex")} setting uses an extension of ${code("QueueAndWorkingWriteHead")}, called ${code("ElementSetterWriteHead")}, with a working set type of ${code("List[HBoxElems[A]]")}. "
-        d"The type (of the visible contents) of its finishd block set is ${code("Queue[Paragraph[A]]")}. ${code(
+        d"The type (of the visible contents) of the finished block set is ${code("Queue[Paragraph[A]]")}. ${code(
             "Paragraph"
           )} bundles a $chb with a ${code("ParagraphStyle")}. "
-        d"Just as the Bulletin example defined a ${code("safe")} method, $Druckeryn provides two methods to safely add the working set to a single ${code("Paragraph")} and add that to the finished block set. "
-        d"In Scala’s infix style, and with some extension methods, this function is essentially:"
+        d"Just as the Bulletin example defined a ${code("safe")} method, $Druckeryn provides two methods to safely add the working set to a single ${code("Paragraph")} and add that to the finished block set: "
       }
       StartList {
         lb {
@@ -149,7 +149,7 @@ object MastersCore3:
         lb {
           d"${code("commit: ParagraphStyling ?=> ElementSetterWriteHead")} : "
           d"this method is contextual and acts as a nullary method if its context parameter can be found. "
-          d"The setting function author can add the current style as the given instance for ${code("ParagraphStyling")} at the top of the function, allowing the briefer “${".commit"}” to be used where needed."
+          d"The setting function author can add the current style as the given instance for ${code("ParagraphStyling")} at the top of the setting function, allowing the briefer “${".commit"}” to be used where needed."
         }
       }
 
@@ -169,17 +169,19 @@ object MastersCore3:
       }
 
       P {
-        d"A working list cannot be added to a $para immediately: it must first have a ${em("finishing glue")} and then a ${em("finishing penalty")} added, to force a line break and add an infinitely growing line at the end of the paragraph."
+        d"A working list cannot be converted to a $para immediately: it must first have a ${em("finishing glue")} and then a ${em("finishing penalty")} added, to force a line break and add an infinitely growing line at the end of the paragraph."
       }
+      val keepingAdjacentElementsTogether =
+        SectionTitle(SUBSECTION_LEVEL)("Keeping Adjacent Elements Together")
       P {
-        d"In reality, not just ${para}s are stored in the finished block list: it can also contain $glu, representing vertical space requirements. "
-        d"Both of these types extend the trait ${code("VBoxElem")}, along with ${code("KeepWith")}s, explored later."
+        d"In reality, not only ${para}s are stored in the finished block list: it can also contain $glu, representing vertical space requirements, along with ${code("KeepWith")}s, explored in ${LookupByTitle(keepingAdjacentElementsTogether)}. "
+        d"These three types extend the trait ${code("VBoxElem")}."
       }
       P {
         d"A single $para stores a stream of unbroken text, containing only potential breakpoints. "
         d"It is broken into lines using a modified Knuth-Liang algorithm in the function ${code("breakIntoLines")}. "
         d"This takes various parameters into account, such as a function to propose line widths (determined from the known page template, discussed in ${LookupByTitle(pagesAndSections)}). "
-        d"The lines are normalised, combining adjacent $glu objects, turning line-ending $pen objects into their applicable internal $phb, and joining adjacent textual ${phb}es into a single $phb, restoring kerning and ligatures across hyphenation points."
+        d"The lines are normalised, combining adjacent $glu objects, turning line-ending $pen objects into their applicable internal $phb, and joining adjacent textual ${phb}es into a single $phb, restoring kerning and ligatures across hyphenation points. "
         d"Once broken into lines, those lines are added to a page, along with the vertical space."
       }
       P {
@@ -228,7 +230,7 @@ object MastersCore3:
       P {
         d"While absolute in the final $codex, when designing or overriding a setting function there are various vertical spacing controls an author can specify. "
         d"$glu with no stretchability or shrinkability is absolutely sized. "
-        d"Vertical $glu with ${it("n")} points of shrinkability and an ideal size ${it("k")} will consider the spacing already present after the most recent element, adds spacing so that there are ${it("n")} points of space above the element, and then absolutely setting ${it("k - n")} points of spacing again. "
+        d"Vertical $glu with ${it("n")} points of shrinkability and an ideal size ${it("k")} considers the spacing already present after the most recent element, adds spacing so that there are ${it("n")} points of space above the element, and then absolutely sets ${it("k - n")} points of spacing again. "
         d"On the other hand, if stretchability is defined, then that space will always be added, even in the event that adding space will cause a section or page break. "
       }
       P {
@@ -241,11 +243,11 @@ object MastersCore3:
 
       def kw = code("KeepWith")
 
-      SubSection("Keeping Adjacent Elements Together")
+      -keepingAdjacentElementsTogether
       P {
         d"It is highly desirable to keep certain combinations of elements visually together. "
-        d"Section titles should be on the same page and/or section as the text immediately following it. "
-        d"In the chapter headings in this document, the ${b("Chapter Some")} part should not be allowed to be on a different section to the ${b("Important Title")} part."
+        d"Section titles should be on the same page and area as the text immediately following it. "
+        d"In the chapter headings in this document, the ${b("Chapter Some")} part should not be allowed to be on a different area to the ${b("Important Title")} part."
       }
       P {
         d"$Druckeryn’s mechanism for this in its simplified vertical layout system is the $kw object. "
@@ -261,23 +263,23 @@ object MastersCore3:
       }
       P {
         d"If this assumption does not hold (if page sections are frequently very small, or $kw-chains very long) then $Druckeryn will not be able to produce a satisfactory setting. "
-        d"Heuristically, this is acceptable: such case are unlikely edge cases, and in many of those cases no valid setting could possibly be found. "
+        d"Heuristically, this is acceptable: such cases are unlikely edge cases, and in many of those cases no valid setting could possibly be found. "
         d"No typesetting system can keep a section title on the same page as its following content if the page is only as tall as the section title is. "
-        d"For typical uses (with page sections much larger than the content, and $kw-chains with a typical length of 2), $Druckeryn’s approach is more than sufficient. "
+        d"For typical uses (with page areas much larger than the content, and $kw-chains with a typical length of 2), $Druckeryn’s approach is more than sufficient. "
         d"An author wishing to keep two elements together in a custom styling function can do so simply with “${code("writehead :# KeepWith()")}”."
       }
       P {
         d"${kw}s work best with content that can reasonably fit on a single line. "
         d"A $kw between a section title and a paragraph will attempt to keep the title and the entire paragraph together, not just the first one or two lines. "
         d"While this can present issues, especially with an author that tends towards long paragraphs, in the typical case this issue does not typically manifest: "
-        d"The likelihood of a page break causing a $kw to be activated is typically low."
+        d"the likelihood of a page break causing a $kw to be activated is typically low."
       }
 
       SubSection("Final Output")
       P {
         d"The product of this process is a $codex object, which implements ${code("Paginated")}. "
         d"As a result, it can provide a page-split list of ${code("PositionedHBox")}es. "
-        d"While final methods summon this list, the one intended for final display is ${code("getFinalDisplayContents")}, as it can provide additional features such as background images or page numbers. "
+        d"The method intended for final display is ${code("getFinalDisplayContents")}, as it can provide additional features such as background images or page numbers. "
       }
       P {
         d"A ${code("PositionedHBox")} is a wrapper around a $chb that also stores a 2D coordinate and an intended width. "
@@ -297,7 +299,7 @@ object MastersCore3:
 
       -FormattingStringsAndStylingParagraphs
       P {
-        d"Visual appearance of elements is determined by the setting function, the Knuth-Liang-Plass algorithm’s, and the $rsf and $parastyle objects. "
+        d"Visual appearance of elements is determined by the setting function, the Knuth-Liang-Plass algorithms, and the $rsf and $parastyle objects. "
         d"The latter components are intended as medium-independent notions of style. "
         d"This section will explore both their contents and their application to the box and glue model."
       }
@@ -310,9 +312,9 @@ object MastersCore3:
       }
       P {
         d"${code("kerning")} adds a modifier to the space between an $hb and its successor. "
-        d"The $TeX function included in ${code("Book")} applies a kerning of ${code("font.pointSize * 0.15")} to the E to produce the correct spacing between it and the X. "
+        d"The $TeX function included in ${code("Book")} applies a kerning of “${code("font.pointSize * 0.15")}” to the E to produce the correct spacing between it and the X. "
         d"It achieves this simply by modifying the logical width of the produced ${hb}es to be increased by the ${code("kerning")}, moving the logical ‘border’ of the glyph within or without its visual bounds. "
-        d"Close cousins to this are the ${code("xOffset")} and ${code("yOffset")} controls, which are not used in the layout stage and solely are used to modify an elements visual position in the final $pdf output stage. "
+        d"Close cousins to this are the ${code("xOffset")} and ${code("yOffset")} controls, which are not used in the layout stage and solely are used to modify an element’s visual position in the final $pdf output stage. "
         d"These are also used in the $LaTeX method to achieve the floating A and submerged E."
       }
       P {
@@ -428,7 +430,7 @@ object MastersCore3:
         P { d"val wh2 = wh withParagraphStyling (" }
         Plate {
           -ParagraphStyleSetter(_ withIndent allIndent(12))
-          P { d"_ changeMarginLeftBy 24" }
+          P { d"_ changeMarginLeftBy 12" }
           P { d"changeMarginRightBy 24" }
           P { d"withIndent noIndent" }
           P { d"withSkip 4" }
@@ -454,14 +456,14 @@ object MastersCore3:
         }
       }
       P {
-        d"While a writehead could use define a ${code("withFont")} method directly using its $parastyle-transforming method, it quickly becomes impractical and unextendable to define such a method for each field transformation for each level of style within a writehead. "
-        d"It also means that should $font be extended with new methods and fields, new methods must be added to each super-level in the styling chain to access fields or transform their internal objects, even if these methods are easily defined. "
+        d"While a writehead could define a ${code("withFont")} method directly using its $parastyle-transforming method, it is much less palatable to define every method like ${code("withColour")} and ${code("withSize")}. "
+        d"Should $font be extended with new methods and fields, new methods would need to be added to each super-level in the styling chain as well. "
       }
       P {
         d"The solution is to use a type class to provide these transformations. "
         d"$font doesn't define any transformation methods on itself: instead, an instance of ${code("FontTransformable[Font]")} is defined. "
-        d"The ${code("FontTransformable[A]")} type class extends $tA with a “${code("fontTransform(f: Font => Font): A")}”, which is used to define other methods ${code("withColour")}, ${code("withSize")}, and others."
-        d"The implementation of this that extends $font is simple:"
+        d"The ${code("FontTransformable[A]")} type class extends $tA with a “${code("fontTransform(f: Font => Font): A")}”, which is used to define other methods ${code("withColour")}, ${code("withSize")}, and others. "
+        d"The implementation of this typeclass on $font is simple:"
       }
       CodeBlock {
         P { d"given FontTransformable[Font] with" }
@@ -473,7 +475,7 @@ object MastersCore3:
         }
       }
       P {
-        d"With this done, it is as if these methods were defined directly in the $font class. "
+        d"With this done, such transformation methods can now be used directly on $font. "
         d"${code("FontTransformable")} is extended by ${code("FormattingTransformable")}, which defines a similar transformation on $rsf (and defines the previous transformation, so there remains only one method that is abstract and requires implementation in an instance). "
         d"When ${code("FormattingTransformable[RichStringFormatting]")} is implemented, it allows the direct use of font-changing methods on a $rsf, simplifying the syntax greatly. "
       }
@@ -501,7 +503,7 @@ object MastersCore3:
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
             P {
-              d"changeFormatting(rsf => rsf.copy(font = f(rsf)))"
+              d"changeFormatting(rsf => rsf.copy(font = f(rsf.font)))"
             }
           }
         }
@@ -509,7 +511,9 @@ object MastersCore3:
       P {
         d"The same process is repeated for ${code("ParagraphStylingTransformable")}, extending ${code("FormattingTransformable")} and defining a transformation on $parastyle, as well as an implementation for that structure too. "
         d"At each stage, a single transformation method is left abstract, used to define all other DSL methods and the transformations of previous stages. "
-        d"However, an implementation of ${code("ParagraphStylingTransformable")} is also provided for ${code("ParagraphStyleWriteHead")}, where the ${code("changeStyling")} method is the pre-existing ${code("withParagraphStyling")} method. "
+      }
+      P {
+        d"An implementation of ${code("ParagraphStylingTransformable")} is also provided for ${code("ParagraphStyleWriteHead")}, where the ${code("changeStyling")} method is the pre-existing ${code("withParagraphStyling")} method. "
         d"As a result, every $font, $rsf, and $parastyle transformation can be used directly on a writehead object without the need to specify transformation functions. "
         d"Should these styling objects be extended with new methods, it will be by extending these type classes, and therefore extending their containing objects for free as well."
       }
@@ -526,7 +530,7 @@ object MastersCore3:
       P {
         d"A $codex is a wrapper around a list of ${codpag}s. "
         d"At their most basic, a ${codpag} consists of a page size, a list of possible areas to fill with text called ${em("sections")}, and a list of stacks, each corresponding to the contents of a particular section. "
-        d"The text itself is the ${code("PositionedHBox")} type seen earlier: therefore $codpag (and $codex) is generic over a content type A. "
+        d"The text itself is the ${code("PositionedHBox")} type seen earlier: therefore $codpag (and $codex) is generic over a content type $tA. "
         d"They also store a ${code("successorTemplate")} and a ${code("pageContentFunc")}. "
         d"${codpag}s are generated from ${code("PageTemplate")}s, which are similar but with no tracker of concrete contents and with the potential successor being made optional. "
       }
@@ -535,13 +539,13 @@ object MastersCore3:
         d"${codpag}s are capable of choosing whether or not adding an element requires starting a new section, as they keep track of all elements and space added to them. "
         d"If only one section is present (such as the single text area in this and most single-column documents), a new page is always created. "
         d"The list of ${code("ContentTemplate")}s that make up the page’s description (which are themselves just a position, size, and rotation) are ordered, and the page will attempt to fill up these areas from the head of that list onwards. "
-        d"If a graphics function is defined in an added line, then the section size is also used to define what that graphics function should draw: coloured backgrounds fill the entire space, for example. "
+        d"If a graphics function is defined in an added line of content, then the section size is also used to define what that graphics function should draw: coloured backgrounds fill the entire space, for example. "
         d"$codpag is relatively blind as to the nature of its templated segments: an author can define hundreds of segments, overlapping or not, of all sizes and locations. "
         d"The $codpag will dutifully fill them up in order."
       }
       P {
         d"${code("successorTemplate")} is the template of the next page. "
-        d"Typically, especially for digital display, this will be copy of the present page, sans content: this is the default behaviour. "
+        d"Typically, especially for digital display, this will be a copy of the present page, sans content: this is the default behaviour. "
         d"This successor can be generated by ${code("generateSuccessor")}. "
         d"As this function can be overriden in the constructor for $codpag, to instead pick a successor page based off of a page’s contents, quite complicated ‘page machines’ can conceivably be constructed. "
         d"The most useful case for this construct so far, however, has been the generation of recto (right-side) and verso (left-side) pages with subtly different formatting, such as page number locations. "
@@ -552,7 +556,7 @@ object MastersCore3:
         d"It returns the contents of all sections, with the appropriate rotations applied, as well as any non-content areas. "
         d"Page numbers are added here, determined simply by counting indices. "
         d"Author or document names, or arbitrary graphics such as lines, can also be added in this “decoration” step. "
-        d"The background image in the examples in Appendix C are added to the list of contents here."
+        d"The background images in the examples in Appendix C are added to the list of contents here."
       }
       P {
         d"$codpag templates can quickly become unwieldy to create, so $Druckeryn provides a DSL for defining your own. "
@@ -590,22 +594,32 @@ object MastersCore3:
 
       SubSection("Tables")
       P {
-        d"For optimisation reasons, $codpag doesn’t figure it the size of its contents dynamically every time: it has a single value for progress ‘down’ the segment. "
+        d"For optimisation reasons, $codpag doesn’t determine the size of its contents dynamically every time: it has a single value for progress ‘down’ the segment. "
         d"Such a feature must always be implemented carefully, in case the memoised height and the actual height fall out of sync. "
         d"One assumption that the prior method required was that all content in a segment caused the total height to grow: all content was in a vertical line relative to each other. "
         d"The memoised progress correlation removes this assumption, and the correlation can be purposefully broken for certain, specific uses: $Druckeryn uses this to implement the challenge of tabulated text. "
       }
-      P {
-        d"Tables are a somewhat more dangerous and experimental feature: with especially complicated $codpag layouts, section desyncing can occasionally prove fatal, and graphical features such as coloured backgrounds also are not compatible for multi-line cases. "
-        d"Incompatibility with complicated page machines can also be assumed. "
-        d"However, for typical uses, the feature is sufficient: a 2x2 table is used for the side-by-side layout on the title page of this essay. "
-        d"Tables consist of multiple rows, each containing multiple columns of inlinable text, and inlinable text only. "
-        d"They are defined as a ${code("BookElement")}. "
-      }
+      -Table(
+        List(
+          Row(
+            List(
+              mix"Tables are a somewhat more dangerous and experimental feature: with especially complicated $codpag layouts, section desyncing can occasionally prove fatal, and graphical features such as coloured backgrounds also are not compatible for multi-line cases. Incompatibility with complicated page machines can also be assumed. ",
+              mix"However, for typical uses, the feature is sufficient: a 2x2 table is used for the side-by-side layout on the title page of this essay, and a 1x2 as well for these very paragraphs. Tables consist of multiple rows, each containing multiple columns of inlinable text, and inlinable text only. They are defined as a ${code("BookElement")}. "
+            )
+          )
+        )
+      )
+      // P {
+      //   d"Tables are a somewhat more dangerous and experimental feature: with especially complicated $codpag layouts, section desyncing can occasionally prove fatal, and graphical features such as coloured backgrounds also are not compatible for multi-line cases. "
+      //   d"Incompatibility with complicated page machines can also be assumed. "
+      //   d"However, for typical uses, the feature is sufficient: a 2x2 table is used for the side-by-side layout on the title page of this essay. "
+      //   d"Tables consist of multiple rows, each containing multiple columns of inlinable text, and inlinable text only. "
+      //   d"They are defined as a ${code("BookElement")}. "
+      // }
       P {
         d"Table rows are set individually, as if they were separate paragraphs. "
         d"When setting a row, an attempt is made for each column individually, with the margins constrained to make that column fit its specified size. "
-        d"This produces a list of pages: the original page now filled with the columns contents (possibly across multiple segments), and any other pages that may have been generated as a result. "
+        d"This produces a list of pages: the original page now filled with the column’s contents (possibly across multiple segments), and any other pages that may have been generated as a result. "
         d"The new contents of those pages (each allocated to a specific segment) is then saved, and the next column set from a copy of the $codpag prior to setting the row. "
         d"Once all columns have been set, the longest column is specified, and new pages created to match as if only that column had been set. "
         d"Then, the contents from the other columns are added to the pages, without modifying the memoised segment height. "
@@ -631,7 +645,7 @@ object MastersCore3:
         d"It contains a ${code("citationStyling")}, ${code(
             "listBulletStyling"
           )}, a ${code("sectionStyleMap")} with an entry for each ${code("SectionTitle")} level, and so on. "
-        d"These styling members are their own types, for easy modification (and allowing simple ${code("withListBulletStyling")}-like functions). "
+        d"These styling members are their own types, for easy modification (and allowing simple ${code("withListBulletStyling")}-like functions to modify a writehead). "
       }
       P {
         d"${code("SectionStyling")} specifies the space above and below as $glu, whether or not the section title is inline with the next text, if a $kw should be inserted, the $rsf, and a custom function (for example, used for the two-line display of sections in this document). "
@@ -673,7 +687,7 @@ object MastersCore3:
         d"To be infix, it needs a single argument, but to add a $para object, it needs a ${parastyle} object: "
         d"as a result, it takes one contextually. "
         d"Therefore, wherever this ${code("addingParagraph")} is called, there is a $parastyle in the contextual scope. "
-        d"This is also true wherever the more compact ${".commit"} method is used. "
+        d"This is also true wherever the more compact ${code(".commit")} method is used. "
         d"Necessarily, such instances are nearby where styled $glu should be added, to ensure the correct amount of paragraph skip is added afterwards. "
         d"Frequently, a $parastyle is in the contextual scope for an entire setting function, if the writehead’s current styling is used as a given instance. "
       }
@@ -682,7 +696,7 @@ object MastersCore3:
         d"If a $parastyle is in the contextual scope, as it usually is where a $glu construction function is called, code with ${code("SectionBreak")} or other unstyled helper functions will fail to compile, as a result of Scala’s negative contextual resolution. "
         d"It forces a user to instead use the style-preserving equivalent. "
         d"While this approach regrettably requires creating two different variations of each method (as Scala cannot overload based solely on contextual parameters), it prevents a large proportion of oversights. "
-        d"Anecdotally, no bugs of this nature have been found after the initially deluge identified by this change in approach. "
+        d"Anecdotally, no bugs of this nature have been found after the initial deluge identified by this change in approach. "
       }
 
       Section("OpenPDF Output")
@@ -706,20 +720,20 @@ object MastersCore3:
       Section("Conclusion - Document Creation")
       P {
         d"$Druckeryn implements a modified form of the Knuth-Liang-Plass algorithm for typesetting, requiring content to be set to various ${hb}es. "
-        d"The DSLs advantages lie not in how advanced its layout capacities are, but instead in how simple it is made to interface and modify with setting at all stages. "
+        d"The DSL’s advantages lie not in how advanced its layout capacities are, but instead in how simple it is to interface and modify with setting at all stages. "
         d"Elements can be set with just a few helper functions, changing style can be done with various degrees of developer control depending on the uniqueness of the use case, and powerful control is given to the author over the final page layout and even the $pdf output process itself. "
       }
       P {
         d"The notions of style represented by $parastyle and $rsf are intended to be universal, but at the moment they are not comprehensive. "
         d"There are additional text controls (including but far from limited to hyperlinking, text highlighting, title casing, or $otf features) not present within $rsf. "
         d"Even within the bounds of $Druckeryn’s included capacity, $parastyle is incomplete: backgrounds and borders relying on ${code("java.awt.Graphics2D")} presented unique issues for $html output. "
-        d"It would be impossible, without significantly longer development time, to be able to account for every possible stylistic choice possible solely within English-language text. "
+        d"It would be impossible, without significantly longer development time, to be able to account for every possible stylistic choice solely within English-language text. "
         d"However, even if $Druckeryn does not currently include the power, the patterns for their implementation would remain the same. "
         d"New features and extensions would attach themselves to $parastyle or $rsf, provide some DSL-like syntax for accessing and modifying them, and then they will function as easily as any other affordance within the library."
       }
       P {
         d"By splitting the process of setting a $Manuscript to a $codex, and then a $codex to a $pdf, the door is left open for either method to be improved while being able to utilise the extant power of the other. "
-        d"While also being easy to extend the many idioms and methods enabled by Scala’s unique syntax and permissiveness allows for almost any control or common operation to be presented to the user in a simple fashion, even within a necessarily complex field such as element arrangement. "
+        d"The many idioms and methods enabled by Scala’s unique syntax and permissiveness allows for almost any control or common operation to be presented to the user in a simple fashion, even within a necessarily complex field such as element arrangement, while also being extensible. "
         d"The same patterns and principles developed here can be extended and emulated to enable setting to other formats, as we will see with $html setting."
       }
     }
