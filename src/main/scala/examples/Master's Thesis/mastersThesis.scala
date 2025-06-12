@@ -174,6 +174,7 @@ import druckeryn.typesettingConstructs.IndentationFunc
 import scala.annotation.targetName
 import scala.annotation.implicitNotFound
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.documentStructure.BookElements.SectionTitle.*
 
 object mastersExample:
   case class Code[A](innerPlate: BookPlate[A]) extends HoldsOtherElements[A]:
@@ -230,11 +231,12 @@ object mastersExample:
           Some(x.asInstanceOf[x.type & NonChapterHeading[A]])
         case _ => None
 
-  private[mastersThesis] val evaluation_flaws = SectionTitle(2)(List("Flaws"))
+  private[mastersThesis] val evaluation_flaws =
+    SectionTitle(SECTION_LEVEL)("Flaws")
   private[mastersThesis] val modifiedVerticalLayout =
-    SectionTitle(3)(List("Modified Vertical Layout"))
+    SectionTitle(SUBSECTION_LEVEL)("Modified Vertical Layout")
   private[mastersThesis] val paraStyleSection =
-    SectionTitle(3)(
+    SectionTitle(SUBSECTION_LEVEL)(
       List(
         WithFormatting(_ -> (_ printed FontWeightCommands.UnstyledMono))(
           List("ParagraphStyling")
@@ -242,9 +244,9 @@ object mastersExample:
       )
     )(using druckeryn.documentStructure.given_Typeable_HoldsOtherElements)
   private[mastersThesis] val typeableSection =
-    SectionTitle(3)(List("Manual Typeability"))
+    SectionTitle(SUBSECTION_LEVEL)("Manual Typeability")
   private[mastersThesis] val contextSection =
-    SectionTitle(3)(List("Context Functions"))
+    SectionTitle(SUBSECTION_LEVEL)("Context Functions")
 
   private[mastersThesis] type MastersAddedElements = Equation[?] | Code[?] |
     Appendix[?] | LookupByTitle[?] | NonChapterHeading[?] | ImgCaption |

@@ -23,10 +23,11 @@ import druckeryn.examples.mastersCitations.oxfordDictionaryOfPublishing
 import druckeryn.examples.mastersCitations.breakingParagraphs
 import druckeryn.examples.mastersCitations.harfBuzz
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.documentStructure.BookElements.SectionTitle.*
 
 object MastersCore3:
-  val FormattingStringsAndStylingParagraphs = SectionTitle(2)(
-    List("Formatting Strings and Styling Paragraphs")
+  val FormattingStringsAndStylingParagraphs = SectionTitle(SECTION_LEVEL)(
+    "Formatting Strings and Styling Paragraphs"
   )
 
   def Core3(using m: ManuscriptType): ManuscriptType =
@@ -67,11 +68,12 @@ object MastersCore3:
 
     def para = code("Paragraph")
 
-    val pagesAndSections = SectionTitle(2)(List("Pages and Sections"))
+    val pagesAndSections = SectionTitle(SECTION_LEVEL)("Pages and Sections")
     val preventingUnstylishBehaviours =
-      SectionTitle(2)(List("Preventing Unstylish Behaviours"))
+      SectionTitle(SECTION_LEVEL)("Preventing Unstylish Behaviours")
 
-    val LibraryFontSection = SectionTitle(4)(List("Library Font Limitations"))
+    val LibraryFontSection =
+      SectionTitle(SUBSUBSECTION_LEVEL)("Library Font Limitations")
 
     > {
       Chapter(mix"Print Setting")

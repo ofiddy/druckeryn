@@ -27,7 +27,7 @@ import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaiti
 import druckeryn.typesettingConstructs.paragraphOps
 
 object EvaluationSection:
-  val ShallowDSLsEvaluation = SectionTitle(2)(List("Shallow DSLs"))
+  val ShallowDSLsEvaluation = SectionTitle(2)("Shallow DSLs")
 
   def Evaluation(using m: ManuscriptType)(randomMove: Boolean): ManuscriptType =
     import m.*

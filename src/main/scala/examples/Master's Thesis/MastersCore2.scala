@@ -15,9 +15,11 @@ import druckeryn.examples.mastersCitations.gangOfFour
 import druckeryn.typesettingConstructs.paragraphOps
 import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
+import druckeryn.documentStructure.BookElements.SectionTitle.SECTION_LEVEL
 
 object MastersCore2:
-  val TypeableScalaObjects = SectionTitle(2)(List("Typeable Scala Objects"))
+  val TypeableScalaObjects =
+    SectionTitle(SECTION_LEVEL)("Typeable Scala Objects")
 
   def Core2(using m: ManuscriptType): ManuscriptType =
     import m.*

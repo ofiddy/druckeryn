@@ -16,6 +16,7 @@ import druckeryn.typesettingConstructs.WeightsNESW
 import druckeryn.documentStructure.DocumentStructure.Manuscript
 import druckeryn.documentStructure.BookManuscript.BookConcrete
 import druckeryn.documentStructure.BookManuscript.BookPlate
+import druckeryn.documentStructure.RichText.StringAwaitingFormatting
 
 sealed trait BookElements
 case class SectionTitle[A: Typeable](val level: Int)(
@@ -32,6 +33,16 @@ given [A: Typeable]: Typeable[SectionTitle[A]] with
             .isDefined =>
         Some(x.asInstanceOf[x.type & SectionTitle[A]])
       case _ => None
+
+object SectionTitle:
+  def apply[A >: StringAwaitingFormatting: Typeable](level: Int)(
+      body: String
+  ): SectionTitle[A] =
+    SectionTitle[A](level)(List(StringAwaitingFormatting(body, identity)))
+  val CHAPTER_LEVEL = 1
+  val SECTION_LEVEL = 2
+  val SUBSECTION_LEVEL = 3
+  val SUBSUBSECTION_LEVEL = 4
 
 case class ParagraphStyleSetter(
     styleFunc: ParagraphStyling => ParagraphStyling

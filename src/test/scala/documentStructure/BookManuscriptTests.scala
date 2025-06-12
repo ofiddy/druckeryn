@@ -284,7 +284,7 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
       default
         .bookGenerator(
           wh,
-          SectionTitle(1)(List("Test"))
+          SectionTitle(1)("Test")
         )
     (setting.setContents, setting.unfinishedParagraph) should matchPattern {
       case (Queue(Glue(_, _, _)), current: List[?]) if !current.isEmpty =>
@@ -304,7 +304,7 @@ class ElementToHBoxBookSpec extends AnyFlatSpec with should.Matchers:
     default
       .bookGenerator(
         wh,
-        SectionTitle(1)(List("Test"))
+        SectionTitle(1)("Test")
       )
       .unfinishedParagraph should matchPattern { case Nil => }
   }

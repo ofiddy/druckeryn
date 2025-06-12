@@ -31,7 +31,7 @@ import druckeryn.typesettingConstructs.paragraphOps
 
 object MastersBackground:
   private[mastersThesis] val AutomaticCodeHighlighting =
-    SectionTitle(3)(List("Automatic Code Highlighting"))
+    SectionTitle(3)("AutomaticCodeHighlighting")
 
   def Background(using m: ManuscriptType): ManuscriptType =
     import m.*
