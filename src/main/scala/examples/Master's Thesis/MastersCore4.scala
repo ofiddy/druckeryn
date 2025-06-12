@@ -61,16 +61,16 @@ object MastersCore4:
         d"Therefore, the process for setting from $Manuscript to $html (or more properly the ${code("GeneratedHtmlDoc")} that is then outputted as an $html file) should mirror the process for typesetting to a ${code("Codex")}. "
         d"The typesetting-as-functions approach should be recognisable, with methods and functions hosted within setting classes, and writeheads modified through existing idioms with new capabilities developed as appropriate. "
         d"A $Druckeryn user used to overriding and developing custom setting functions for $pdf should be able to take that knowledge and apply it to $html setting without learning an entirely new approach or paradigm. "
-        d"One notable exceptional divergence is the lack of styling objects for $Manuscript elements, as in the ${code("CodexStyleWriteHead")}. "
+        d"One notable divergence is the lack of styling objects for $Manuscript elements, as in the ${code("CodexStyleWriteHead")}. "
         d"Such a construct could very easily be added to any setting that mirrors ${code("Codex")} output, and so it is not very interesting to implement it: "
         d"the compromises that the developer is forced to make are more interesting to review than the effortless similarities. "
       }
       P {
-        d"Elements in $pdf output are more-or-less ${code("unordered")}: they are glyphs on a page, given semantic meaning and order by reading rules and cultural convention. "
+        d"Elements in $pdf output are more-or-less unordered: they are glyphs on a page, given semantic meaning and order by reading rules and cultural convention. "
         d"Each individual glyph and graphical element could be rendered out of order, and as long as the positions were the same, the output document would be the same. "
         d"By contrast, $html is order- and structure-dependent. "
         d"Which $div contains what subchildren, and in what order they appear, is vitally important to the output document. "
-        d"While ${Manuscript}s contain a similar structure through Plates, the ${code("Codex")} output does not: this is an important divergence in the two target mediums. "
+        d"While ${Manuscript}s contain a similar structure through plates, the ${code("Codex")} output does not: this is an important distinction between the two target media. "
       }
       P {
         d"As a technical matter, I wanted a single $html file to correlate with a single ${code("Codex")} $pdf file. "
@@ -84,7 +84,7 @@ object MastersCore4:
       }
       P {
         d"In ScalaTags, every $html tag is represented by an object with an ${code("apply")} method defined, allowing the object to be used like a function. "
-        d"Using the various helper functions and implementations of many $html features, a typical ScalaTags object definition can look like: ."
+        d"Using the various helper functions and implementations of many $html features, a typical ScalaTags object definition can look like:"
       }
       CodeBlock {
         P { d"""div(marginRight := 5, textAlign := "justify")(""" }
@@ -105,20 +105,22 @@ object MastersCore4:
 
       Section("Block Compilation Target")
       P {
-        d"Before developing a setting function, the first step is to consider what is being set to: the intermediate Semantic Channel representation. "
+        d"Before developing a setting function, the first step is to consider what is being set to: the intermediate semantic channel representation. "
         d"Because of the importance of $html’s nested structure, a new representation and semantic channel was specified: ${code("Blocked[A]")}. "
         d"The specific class that is targeted is the ${code("GeneratedHtmlDoc")} class, designed to mix $Druckeryn’s objects with ScalaTag’s $html representation. "
       }
       P {
-        d"${code("GeneratedHtmlDoc[A]")} stores a list of ${code("FormattedBlock[A]")}s, which themselves store a list of elements or other ${code("FormattedBlock")}s, as well as a single ScalaTag element which all of the elements will be children of, and a ${code("ParagraphStyling")}. "
-        d"Styling, such as font, background colour or padding, can be determined before the ${code("FormattedBlock")} is created or after, thanks to ScalaTag’s permissive syntax and operation."
+        d"${code("GeneratedHtmlDoc[A]")} stores a list of ${code("FormattedBlock[A]")}s, which themselves store a list of elements or other ${code("FormattedBlock")}s, as well as a single ScalaTags element which all of the elements will be children of, and a ${code("ParagraphStyling")}. "
+        d"Styling, such as font, background colour or padding, can be determined before the ${code("FormattedBlock")} is created or after, thanks to ScalaTags’s permissive syntax and operation."
       }
       P {
-        d"A ${code("FormattedBlock[A]")}’s non-block elements are either A or a ${code("TaggedElement[A]")}: the latter stores a list of either ${code("A")} or more ${"TaggedElement[A]"}. "
+        d"A ${code("FormattedBlock[A]")}’s non-block elements are either ${code("A")} or a ${code(
+            "TaggedElement[A]"
+          )}: the latter stores a list of either ${code("A")}, or more ${code("TaggedElement[A]")}. "
         d"It is to be used when setting inlinable elements in sequence. "
       }
       P {
-        d"The procedure for final output to a full ScalaTags tree can be easily determined from this structure, as it looks alike to an $html document already, albeit with a stronger distinction between block-level and inlineable elements. "
+        d"The procedure for final output to a full ScalaTags tree can be easily determined from this structure, as it looks alike to an $html document already, albeit with a stronger distinction between block-level and inlinable elements. "
         d"In essence, it is: "
       }
       CodeBlock {
@@ -139,10 +141,10 @@ object MastersCore4:
       }
       P {
         d"As with $pdf output, the key elements that can be output directly are ${code("FormattedString")}s (represented using the ${code("span")} tag), and images (with their contents rendered in Base64). "
-        d"The conversion from ${code("RichStringFormatting")} and ${code("ParagraphStyleSetter")} is largely manual matching from $Druckeryn’s notion of style ot $html’s. "
+        d"The conversion from ${code("RichStringFormatting")} and ${code("ParagraphStyleSetter")} is largely manual matching from $Druckeryn’s notion of style to $html’s. "
         d"Of note is that a map is provided to map $Druckeryn’s fonts to their $html equivalents or near-neighbours, using Google Fonts as an online source ${Cite(googleFonts)}. "
         d"This mapping must be provided manually, but defaults are provided. "
-        d"Fonts that fail to map are displayed as the default font, E B Garamond."
+        d"Fonts that fail to map are displayed as the default font, EB Garamond."
       }
 
       Section(mix"Setting Functions for $html")
@@ -150,7 +152,7 @@ object MastersCore4:
         d"With our target established, the first step for $Druckeryn-like compilation is to determine what the types of our finished blocks and working block will be. "
         d"The target’s structure makes the options relatively clear: ${code("HtmlGeneratorWriteHead")} extends ${code(
             "QueueAndWorkingWriteHead"
-          )} where ${code("Q")} is ${code("FormattedBlock")} and L is ${code("A | TaggedElement[A]")}, a subset of the type of a ${code("FormattedBlock[A]")}’s contents. "
+          )} where ${code("Q")} is ${code("FormattedBlock")} and ${code("L")} is ${code("A | TaggedElement[A]")}, a subset of the type of a ${code("FormattedBlock[A]")}’s contents. "
         d"The transformation from working list to finished block is also clear: creating a ${code("FormattedBlock")} just requires an additional ${code("ParagraphStyling")}. "
         d"Thefore the ${code(".safe(using ParagraphStyling)")} method is provided, to represent ending the current working block and adding a new one. "
         d"When setting is complete, the ${code("Queue")} of finished blocks is simply taken and wrapped in the ${code("GeneratedHtmlDoc")}. "
@@ -204,11 +206,11 @@ object MastersCore4:
         d"The structures and capacities built into $Druckeryn for the purpose of unstructured ${code("Codex")} setting proved more than capable for tackling almost all of the challenges of this different medium. "
       }
       P {
-        d"However, there are some problems that were discovered, some of which have implications for the appropriate future design of $Druckeryn, and some of which are more intrinsic to the challenges posed by both mediums. "
+        d"However, there are some problems that were discovered, some of which have implications for the appropriate future design of $Druckeryn, and some of which are more intrinsic to the challenges posed by the differences between both media. "
       }
       P {
         d"Consider ${code("WithBackground")} and ${code("BorderAround")}. "
-        d"The former sets the background of all future elements to the specified colour: the latter wraps a given Plate in its formatting. "
+        d"The former sets the background of all future elements to the specified colour: the latter wraps a given plate in its formatting. "
         d"The former’s pattern is also present in ${code("ParagraphStyleSetter")}, while the latter’s appears in ${code("BookList")} and inlinable elements such as ${code("WithFormatting")}. "
         d"The former is an imperative instruction, while the latter is an encapsulated styling modification. "
       }
@@ -228,27 +230,27 @@ object MastersCore4:
         d"It is possible that, in other media, the imperative element approach may yield benefits that an encapsulated element does not benefit from: alternatively, the encapsulated elements approach may always be at least as easy, if not more, than the other. "
         d"The implication from $html setting only is that $Druckeryn should favour ${code("BorderAround")}’s method and stay away from imperative styling. "
         d"There are practical reasons in the DSL, however, to avoid this. "
-        d"Each Plate (or similar) necessitates another set of curly braces and indentation in the source code (assuming good Scala style), cluttering the source. "
+        d"Each plate (or similar) necessitates another set of curly braces and indentation in the source code (assuming good Scala style), cluttering the source. "
         d"This clutter is acceptable when Plates are used sparingly, but becomes more troublesome if every styling instruction now requires them. "
       }
       P {
         d"The structured reality of $html also poses issues for padding and margins. "
-        d"In ${code("Codex")} setting, and all of $Druckeryn thus far, indentation and margins are relative to the pages absolute border. "
+        d"In ${code("Codex")} setting, and all of $Druckeryn thus far, indentation and margins are relative to the page’s absolute border. "
         d"In $html, they are relative to the parent element. "
         d"A series of nested Plates in $Druckeryn, all with “${code("marginLeft = 8")}” will appear horizontally inline with each other in a $pdf. "
         d"That same structure, translated to $html, will see the elements instead get pushed progressively further and further right. "
         d"Calculation of the differences to maintain parity are possible, but once again require new modifications to the writehead: writing code to track margin levels is more complicated work than a library extender should have to undertake. "
         d"In that particular way, $Druckeryn is not as extensible as hoped."
       }
-      P {
-        d"Indentation is also wholly incompatible with the $html approach. "
-        d"Recall that $Druckeryn’s indentation is supplied by functions on a line number. "
-        d"This is plainly unworkable in ${SmallCaps("css")}, as the number and breaking of lines is dependent on the viewing windows current size. "
-        d"JavaScript methods to implement these functions dynamically could be synthesised by using Scala.js, but then that raises questions of compatibility with the JVM-restriced $pdf output. " // CITE SCALA.JS
-        d"Alternatively, indentation could be reworked to function as text justification does: storing not a function, but instead a set enum of various common schemes. "
-        d"However, this approach limits the possibilities and extensibility of $Druckeryn in further dimensions. "
-        d"As it stands, indentation in $html is unimplemented."
-      }
+      // P {
+      //   d"Indentation is also wholly incompatible with the $html approach. "
+      //   d"Recall that $Druckeryn’s indentation is supplied by functions on a line number. "
+      //   d"This is plainly unworkable in ${SmallCaps("css")}, as the number and breaking of lines is dependent on the viewing windows current size. "
+      //   d"JavaScript methods to implement these functions dynamically could be synthesised by using Scala.js, but then that raises questions of compatibility with the JVM-restriced $pdf output. " // CITE SCALA.JS
+      //   d"Alternatively, indentation could be reworked to function as text justification does: storing not a function, but instead a set enum of various common schemes. "
+      //   d"However, this approach limits the possibilities and extensibility of $Druckeryn in further dimensions. "
+      //   d"As it stands, indentation in $html is unimplemented."
+      // }
 
       Section("Conclusion")
       P {
@@ -264,6 +266,6 @@ object MastersCore4:
       }
       P {
         d"$html output is worth exploring, not only as an exploration of extensibility, but also because it is now part of $Druckeryn, just as $pdf setting is. "
-        d"With an understanding of how every part of $Druckeryn works in concert, and an idea of how to extend its setting, the library’s extensibility, usability and capability can now be properly evaluated in full."
+        d"With an understanding of how every part of $Druckeryn works in concert, and an idea of how to extend its setting, the library’s extensibility, legibility and raw capability can now be properly evaluated in full."
       }
     }
