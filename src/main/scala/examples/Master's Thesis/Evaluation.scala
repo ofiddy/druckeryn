@@ -25,6 +25,7 @@ import druckeryn.examples.mastersCitations.parselyCite
 import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.examples.mastersThesis.mastersExample.codeIndent
 
 object EvaluationSection:
   val ShallowDSLsEvaluation = SectionTitle(2)("Shallow DSLs")
@@ -106,15 +107,15 @@ object EvaluationSection:
             d"""def P(init: ManuscriptType ?=> ?): ManuscriptType ?=> Unit = """
           }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            -codeIndent(1)
             P { d"""val b = summon[ManuscriptType]""" }
             P { d"""val mostRecent = b.contents.lastOption""" }
             P { d"""b.P {""" }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(24))
+              -codeIndent(2)
               P { d"mostRecent.match" }
               Plate {
-                -ParagraphStyleSetter(_ withIndent allIndent(36))
+                -codeIndent(3)
                 P { d"case Some(SectionTitle(_)) => NoIndent" }
               }
               P { d"init" }
@@ -214,10 +215,10 @@ object EvaluationSection:
         CodeBlock {
           P { d"writehead withParagraphStyling (p =>" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            -codeIndent(1)
             P { d"p.copy(indentationScheme = f =>" }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(24))
+              -codeIndent(2)
               P { d"allIndent(12)(f) + p.indentationScheme(f)" }
             }
             P { d")" }
@@ -332,11 +333,11 @@ object EvaluationSection:
       CodeBlock {
         P { d"(wh commitWithStyle ps)" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d"// Name" }
           P { d"=<=" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"(_  withSmallCaps true" }
             P { d"withSize 14 withColour nameColour" }
             P { d"thenSet spellName commitWithStyle ps)" }
@@ -344,7 +345,7 @@ object EvaluationSection:
           P { d"// Level and School" }
           P { d"=<=" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"(_ printed Italic" }
             P { d"thenSet schoolAndLevelToText(spellLevel, spellSchool)" }
             P { d"commitWithStyle ps) :# VerticalSpaceStyle(4)" }
@@ -352,13 +353,13 @@ object EvaluationSection:
           P { d"// Casting Info" }
           P { d"=<=" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"(_ printed Bold" }
             P { d"""thenSet "Casting Time: ")""" }
           }
           P { d"=<=" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"((_ thenSet spellTime commitWithStyle ps) :# KeepWith())" }
           }
           P { d"// Skipping Similar" }
@@ -366,7 +367,7 @@ object EvaluationSection:
           P { d"// Main Paragraphs" }
           P { d"=<= (paragraphs.foldLeft(_)((wh, para) => " }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"wh thenSet para commitWithStyle wh.currentStyling" }
             P { d"withIndent firstLineLeftIndent(8)" }
           }
@@ -374,16 +375,16 @@ object EvaluationSection:
           P { d"// At higher levels" }
           P { d"=<= (wh => atHigherLevels match " }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"case Nil => wh" }
             P { d"case paras =>" }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              -codeIndent(3)
               P {
                 d"val wh2 = "
               }
               Plate {
-                -ParagraphStyleSetter(_ withIndent allIndent(48))
+                -codeIndent(4)
                 P {
                   d"wh withIndent firstLineLeftIndent(8)"
                 }
@@ -395,7 +396,7 @@ object EvaluationSection:
                 d"paras.foldLeft(wh2)((wh, e) => "
               }
               Plate {
-                -ParagraphStyleSetter(_ withIndent allIndent(48))
+                -codeIndent(4)
                 P {
                   d"""wh thenSet e commitWithStyle wh.currentStyling"""
                 }

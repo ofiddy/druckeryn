@@ -176,7 +176,7 @@ object MastersCore1:
         P { set"""def libraryName: Macro = > { -"druckeryn" } """ }
         P { set"example write {" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { set"""-"Welcome to the tutorial for """" }
           P { set"libraryName" }
           P {
@@ -422,17 +422,17 @@ object MastersCore1:
       CodeBlock {
         P { set"interiorDeathStar write {" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { set"""P {""" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { set"""-"Fear will keep the local systems in line. """" }
             P { set"""-"Fear of this battle station!"""" }
           }
           P { set"}" }
           P { set"""P {""" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { set"-ParagraphStyleSetter(_ printed Bold)" }
             P { set"""-"And what of the rebellion?"""" }
           }
@@ -440,10 +440,10 @@ object MastersCore1:
           P { set"""-em("Director's Notes:")""" }
           P { set"""StartList {""" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { set"""lb {""" }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              -codeIndent(3)
               P {
                 set"""-"Ensure that ~8 actors remain: the extras should have filed out for this private meeting." """
               }
@@ -451,7 +451,7 @@ object MastersCore1:
             P { set"""}""" }
             P { set"""lb {""" }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              -codeIndent(3)
               P {
                 set"""-"‘Fear of this battle station’ should be said with a level of ignorance and unearned confidence." """
               }
@@ -619,7 +619,7 @@ object MastersCore1:
       CodeBlock {
         P { d"""Section("Flat Structure")""" }
         P { d"""SubSection("Just Here For Example")""" }
-        P { d"""P { d"The stucture of a $$Manuscript …" . . . }""" }
+        P { d"""P { set"The stucture of a $$Manuscript …" . . . }""" }
       }
       P {
         d"The other possible approach is one with a more tree-like structure. "
@@ -632,7 +632,7 @@ object MastersCore1:
           P { d"""SubSection("Just Here For Example") {""" }
           Plate {
             -codeIndent(2)
-            P { d"""P { d"The stucture of a $$Manuscript …" . . . }""" }
+            P { d"""P { set"The stucture of a $$Manuscript …" . . . }""" }
           }
           P { d"}" }
         }

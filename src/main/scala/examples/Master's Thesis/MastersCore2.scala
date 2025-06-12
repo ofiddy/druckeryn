@@ -185,7 +185,7 @@ object MastersCore2:
           d"case Emphasis(text) =>"
         }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P {
             d"writeHead.changeFormatting(emphasisFunc)"
           }
@@ -209,7 +209,7 @@ object MastersCore2:
           d"case Emphasis(text) =>"
         }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P {
             d"writeHead.takingElementsFrom(writeHead"
           }
@@ -235,7 +235,7 @@ object MastersCore2:
           d"case Emphasis(text) =>"
         }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P {
             d"writeHead takingElementsFrom writeHead changeFormatting emphasisFunc thenSet text"
           }
@@ -251,7 +251,7 @@ object MastersCore2:
           d"case Emphasis(text) =>"
         }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P {
             d"writeHead =<= (_ changeFormatting emphasisFunc thenSet text)"
           }
@@ -439,7 +439,7 @@ object MastersCore2:
           d"trait ManuscriptToBulletin[A: Typeable,"
         }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P { d"W <: ManuscriptContentsWriteHead[A]" }
           P {
             d"& QueueAndWorkingWriteHead[List[FormattedString], FormattedString, W]]"
@@ -449,13 +449,13 @@ object MastersCore2:
           }
         }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(24)))
+          -codeIndent(2)
           P { d"def generateFString(wh: W, a: A): FormattedString" }
           P {
             d"def toBulletin(wh: W): Bulletin ="
           }
           Plate {
-            -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(36)))
+            -codeIndent(3)
             P { d"given (A => W => W) = e => generateFString(_, e)" }
             P { d"val wh2 = wh thenSet wh.getContents" }
             P {
@@ -513,7 +513,7 @@ object MastersCore2:
         CodeBlock {
           P { d"case tt(wf @ WithFormatting(format)) =>" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            -codeIndent(1)
             P { d"wh =<= (_ changeFormatting format thenSet wf.subElems)" }
           }
         }
@@ -524,7 +524,7 @@ object MastersCore2:
         CodeBlock {
           P { d"case tt(bp: BookPlate[A]) =>" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            -codeIndent(1)
             P { d"wh =<= (_ thenSet bp.subElems)" }
           }
         }
@@ -536,12 +536,12 @@ object MastersCore2:
         CodeBlock {
           P { d"case c: CitationElement =>" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            -codeIndent(1)
             P {
               d"val num = wh.getExpandContents.collect {  "
             }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(24));
+              -codeIndent(2)
               P { d"case c: CitationElement => c" }
             }
             P { d"}.distinct.indexOf(c)" }
@@ -554,7 +554,7 @@ object MastersCore2:
         CodeBlock {
           P { d"case tt(s: SectionTitle[A]) =>" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(12))
+            -codeIndent(1)
             P {
               d"wh =<= (_ printed Bold thenSet s.subElems)"
             }
@@ -585,21 +585,21 @@ object MastersCore2:
       CodeBlock {
         P { d"override def generateFString(wh, e) = e match" }
         Plate {
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P { d"case s @ SectionStyling(CHAPTER_LEVEL) =>" }
           Plate {
-            -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(24)))
+            -codeIndent(2)
             P {
               d"wh =<= (_.withColour(Color(0, 0, 205))"
             }
             Plate {
-              -ParagraphStyleSetter(_ withIndent allIndent(36))
+              -codeIndent(3)
               P {
                 d".integrate(s)(e => bookElementsSetter(_, e)))"
               }
             }
           }
-          -ParagraphStyleSetter(_.copy(indentationScheme = allIndent(12)))
+          -codeIndent(1)
           P { d"case _ => bookElementsSetter(wh, e)" }
         }
       }

@@ -26,6 +26,7 @@ import druckeryn.typesettingConstructs.paragraphOps
 import druckeryn.documentStructure.BookElements.SectionTitle.*
 import druckeryn.documentStructure.BookElements.Table
 import druckeryn.documentStructure.BookElements.Row
+import druckeryn.examples.mastersThesis.mastersExample.codeIndent
 
 object MastersCore3:
   val FormattingStringsAndStylingParagraphs = SectionTitle(SECTION_LEVEL)(
@@ -162,7 +163,7 @@ object MastersCore3:
           d"writeHead.commit"
         }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d":++ (str <# style.formatting).setAmong[A | BookElements]" }
           P { d"commitWithStyle style" }
         }
@@ -429,7 +430,7 @@ object MastersCore3:
       CodeBlock {
         P { d"val wh2 = wh withParagraphStyling (" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d"_ changeMarginLeftBy 12" }
           P { d"changeMarginRightBy 24" }
           P { d"withIndent noIndent" }
@@ -468,7 +469,7 @@ object MastersCore3:
       CodeBlock {
         P { d"given FontTransformable[Font] with" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P {
             d"extension (font: Font) def fontTransform(f: Font => Font): Font = f(font)"
           }
@@ -487,12 +488,12 @@ object MastersCore3:
         P { d"trait FormattingTransformable[A] extends FontTransformable[A]:" }
         P { d"extension (a: A)" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P {
             d"infix def changeFormatting(f: RichStringFormatting => "
           }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P {
               d"RichStringFormatting): A"
             }
@@ -501,7 +502,7 @@ object MastersCore3:
             d"override infix def fontTransform(f: Font => Font): A = "
           }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P {
               d"changeFormatting(rsf => rsf.copy(font = f(rsf.font)))"
             }
@@ -568,12 +569,12 @@ object MastersCore3:
           d"def A4DoubleColumnPageWithNumbers[A >: FormattedString: Typeable] = ("
         }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d"A4Portrait withMargins (30, 50, 82, 50)" }
           P { d"withTwoColumnsAndGutter 25" }
           P { d"withPageNumberPositionAndFormatting (" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
+            -codeIndent(2)
             P { d"(297.5f, 800)," }
             P {
               d"RichStringFormatting(font = Font(eb_garamond_regular_face, 10))"

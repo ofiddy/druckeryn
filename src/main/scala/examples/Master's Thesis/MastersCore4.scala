@@ -13,6 +13,7 @@ import druckeryn.examples.mastersThesis.mastersExample.LookupByTitle
 import druckeryn.examples.mastersThesis.mastersExample.evaluation_flaws
 import druckeryn.examples.mastersCitations.googleFonts
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.examples.mastersThesis.mastersExample.codeIndent
 
 object MastersCore4:
   def Core4(using m: ManuscriptType): ManuscriptType =
@@ -89,7 +90,7 @@ object MastersCore4:
       CodeBlock {
         P { d"""div(marginRight := 5, textAlign := "justify")(""" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d"""h1("Big header!"),""" }
           P { d"""p(span("And some subtext."))""" }
         }
@@ -128,7 +129,7 @@ object MastersCore4:
           d"blockToHtml(topLevel: TaggedType[String], block: FormattedBlock[A]) = "
         }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d"val tag = block.htmlTag" }
           P {
             d"val tag2 = block.elements.foldLeft(tag)((tag, e) => elementToHtml(tag, e))"
@@ -182,7 +183,7 @@ object MastersCore4:
       CodeBlock {
         P { d"wh :+ TaggedElement(" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
+          -codeIndent(1)
           P { d"wh.mapWorking(emphasis.subElems)(e => htmlGenerator(_, e))," }
           P { d"em" }
         }
