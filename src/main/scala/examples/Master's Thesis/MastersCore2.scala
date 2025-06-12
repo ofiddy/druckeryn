@@ -16,6 +16,8 @@ import druckeryn.typesettingConstructs.paragraphOps
 import druckeryn.documentStructure.BookElements.SectionTitle
 import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
 import druckeryn.documentStructure.BookElements.SectionTitle.SECTION_LEVEL
+import druckeryn.examples.mastersThesis.mastersExample.codeIndent
+import druckeryn.examples.mastersThesis.MastersCore3.DslTransformationsSubSection
 
 object MastersCore2:
   val TypeableScalaObjects =
@@ -50,14 +52,14 @@ object MastersCore2:
         d"The process of setting a work, semantically annotated with markup or $Druckeryn objects, is simply a transformation: but in typesetting as in war, the simplest things are very difficult. "
         d"Purely functional languages encourage a style of program where functions that are defined as plainly as possible are composed to a multiplicatively great effect. "
         d"However, setting works to traditional media (such as pages in a book) defies plain controls or results. "
-        d"It involves a large number of parameters, some obvious (such as typeface or font size), some less obvious (the total permissible white space on a justified line), and a menagerie that lie somewhere on that scale. "
+        d"It involves a large number of parameters, some obvious (such as typeface, or font size), some less obvious (the total permissible white space on a justified line), and a menagerie that lie somewhere on that scale. "
         d"Rather than a purely functional typesetting approach, $Druckeryn leverages Scala’s features to provide a ‘mostly’ functional approach. "
         d"It allows for the composition of typesetting functions while enabling easy definitions and modifications. "
-        d"Many of the features and concepts are designed for setting as a generic problem, and the next two chapters will apply the principles and constructions in this chapter to the specific cases $pdf or $html."
+        d"Many of the features and concepts are designed for setting as a generic problem, and the next two chapters will apply the principles and constructions in this chapter to the specific cases of $pdf or $html output."
       }
       P {
         d"In the previous chapter, we constructed a $Manuscript. "
-        d"The process of turning that into one or more Semantic Channels will now be explored."
+        d"The process of turning that into one or more semantic channels will now be explored."
       }
 
       def tA = code("A")
@@ -66,17 +68,17 @@ object MastersCore2:
 
       Section("Functional Formulation")
       P {
-        d"A $Druckeryn setting function can feasibly take any form, being a map from a list of $Manuscript elements to a Semantic Channel. "
+        d"A $Druckeryn setting function can feasibly take any form, being a map from a list of $Manuscript elements to a semantic channel. "
         d"However, there is a specific approach that was used in $Druckeryn’s provided functions, for which a DSL was provided to facilitate. "
         d"Various functions, each handling a subset of a $Manuscript’s elements, are ${code("fold")}ed over the list of contents. "
-        d"Union extensions make use of their predecessor’s setting functions, as well as user- or library-provided functions for setting the elements a specific instances has been instantiated with, combining each partial function into a full-domain function."
+        d"Union extensions make use of their predecessor’s setting functions, as well as user- or library-provided functions for setting the elements a specific instance has been extended with."
       }
       P {
-        d"The prototypical $Druckeryn setting function operating on a ${code("Manuscript[A]")} is a function of type ${code("(W, A) => W")}. "
+        d"The prototypical $Druckeryn setting function operating on a ${code("Manuscript[A]")} is a function of type “${code("(W, A) => W")}”. "
         d"${code("A")} is the type of possible elements inside of a $Manuscript. "
         d"Almost every setting function is a grand pattern match in Scala. "
-        d"As the majority of the contents an author would want to set is text, these functions are frequently recursive. "
-        d"A semantic element will get converted to a textual and formatting representation, and then the function is called again on those."
+        d"As the majority of the contents an author would want to set are usually text, these functions are frequently recursive: "
+        d"a semantic element will get converted to a textual and formatting representation, and then the function is called again on those."
       }
       P {
         d"$tW is the ${em("Writehead")} type. "
@@ -109,7 +111,7 @@ object MastersCore2:
         d"It could be extended to provide more methods on the list of contents, but in practice there is only one that is common, given the unknown nature of a $Manuscript’s contents. "
         d"“${code("getExpandedContents: List[A]")}” recursively searches the shallow trees in a source text to get a flattened list of contents. "
         d"Elements in a $Manuscript implementing the trait ${code("HoldsOtherElements")} can be expanded in this way. "
-        d"This allows, for instance, searching Plates or emphasised text for occurences of citations when generating a ${code("Bibliography")}."
+        d"This allows, for instance, searching plates or emphasised text for occurences of citations when generating a ${code("Bibliography")}."
       }
       P {
         d"Usually, a Writehead will be created for a certain specific output medium, and extended again as required. "
@@ -119,7 +121,13 @@ object MastersCore2:
         d"and an ${code("Option[Codex]")} representing the results of the previous setting attempt. "
         d"The former is used for almost every element, providing parameters such as the current font, helper function lambdas for ${code("Book")} elements, and the conversion function from citation objects to ${fString}s, as well as offering an implementation of the abstract style-changing methods its parent requires. "
         d"The setter can be used to modify the setting of future elements: when beginning to set a ${code("BookList")}, it increases the margins so that every subsequent element appears indented. "
-        d"The latter is used for location resolution for ${code("StringInpector")}s, for example used in determining page numbers of tracked objects. "
+        d"The previous setting attempt is used for location resolution for ${code("StringInpector")}s, for example used in determining page numbers of tracked objects. "
+      }
+      P {
+        d"${code("ParagraphStyleWriteHead")} also allows for various styling transformations to be applied directly on a writehead. "
+        d"Shallow DSLs exist to modify font details, string formatting, and other setting concerns. "
+        d"Such DSLs can be accessed directly through the parent writehead through statements such as ${code("writehead withColour red")}. "
+        d"Basic transformations are used throughout code examples in this chapter, and their applications to writeheads are explained in more detail in ${LookupByTitle(DslTransformationsSubSection)}."
       }
       P {
         d"Writeheads can quickly be made for specific purposes: the ${code("BookElementsWriteHead")} trait defines a function to apply to the inlinable text inside an ${code("Emphasis")} function. "
@@ -152,14 +160,14 @@ object MastersCore2:
           )} liberally uses ${code(":#")} to add spacing (properly ${code("Glue")}, explored more in ${LookupByTitle(modifiedVerticalLayout)})."
       }
       P {
-        d"Inlinable elements and Plates, which impose a style on their contents that should not be reflected outside of them, appear commonly enough to warrant their own helper methods. Fortunately, both problems are very similar to each other. "
+        d"Inlinable elements and plates, which impose a style on their contents that should not be reflected outside of them, appear commonly enough to warrant their own helper methods. Fortunately, both problems are very similar to each other. "
         d"${code("takingElementsFrom")} is another frequently used method: “${code(
-            "wh1 takingElementsFrom wh2"
+            "wh1 takingElementsFrom wh2"
           )}” sets the block contents of ${code("wh1")} to be those of ${code("wh2")}, while leaving the styling unchanged. "
-        d"It is used extensively when setting Plates, as styling transformations within Plates should not affect content outside. "
+        d"It is used extensively when setting plates, as styling transformations within plates should not affect content outside. "
       }
       P {
-        d"To determine the content inside of the Plate or element, the ${code("integrate")} method can be used. "
+        d"To determine the content inside of the plate or element, the ${code("integrate")} method can be used. "
         d"Recall that setting functions tend to be of the form ${code("(W, A) => W")}. "
         d"To set all of the sub-elements, you simply need to ${code("fold")} over them using a writehead (which is exactly the same approach the overarching $Manuscript takes to set all of the top-level elements, too). "
         d"${code("integrate(e: Iterable[A])(f: A => W => W)")} allows an easy construction of such ${code("fold")}s. "
@@ -189,7 +197,7 @@ object MastersCore2:
       P {
         d"This proposed function changes the current formatting on the writehead to the stylistic function chosen for semantic emphasis, and then sets the remain context with this new styling. "
         d"${code("setter")} is a top-level setting function, responsible for orchestrating the typesetting of a single element. "
-        d"The result of ${code("integrate")} will be a writehead with an updated working block: by being returned, it advances the progression in the list of $Manuscript elements."
+        d"The result of ${code("integrate")} will be a writehead with an updated working block, now containing the set ${code("text")} elements with the desired emphasis styling applied."
       }
       P {
         d"The canny reader will have noticed that not only will the blocks be updated in the resultant writehead, but the style will as well. "
@@ -261,7 +269,7 @@ object MastersCore2:
       P {
         d"One omission in the type signatures presented thus far is that there is a context bound on the types of elements that a $Manuscript can contain: "
         d"they must be ${code("Typeable")}. "
-        d"Omitting the self type, ${Manuscript}s definition is actually ${code("trait [A: Typeable] Manuscript[A]")}. "
+        d"Omitting the self type, ${Manuscript}’s definition is actually ${code("trait [A: Typeable] Manuscript[A]")}. "
         d"$typeable has been explored earlier in ${LookupByTitle(typeableSection)}, and its relevance to $Druckeryn will now be explained."
       }
       P {
@@ -279,14 +287,14 @@ object MastersCore2:
       }
       P {
         d"While provided DSL functions are careful to only add ${code("ConcreteElement[A]")} of the correct type, a $Manuscript will accept any ${code("ConcreteElement[?]")}. "
-        d"This gap can easily be turned into error using ${code("unary_-")} addition. "
+        d"This mismatch can easily be turned into error using ${code("unary_-")} addition. "
         d"A recursive setting function will be unable to deal with any potential non-$tA contents. "
         d"A setting function could conceivably be defined on explicit unions on all of ${code("NewElement")}’s subtypes, but in reality this bloats type signatures and is highly undesirable. "
       }
       P {
         d"Even if this were doable, Scala’s type erasure would lead to unsafe code being necessary when attempting to interact with these subelements. "
         d"Matching on ${code("ConcreteElement[A]")} is impossible under normal conditions. "
-        d"A ${code("case ConcreteElement[?] =>")} would type its ${code("contents")} with an unknown type (usually rendered ${code("A$1")}), as a result. "
+        d"A “${code("case ConcreteElement[?] =>")}” pattern match would type its ${code("contents")} with an unknown type (usually rendered ${code("A$1")}) as a result. "
         d"Scala does provide an explicit ${code("asInstanceOf")} method to manually undo this erasure, but its use presents the familiar risks of casting."
       }
       P { d"$typeable is the solution — or at least most of it." }
@@ -300,7 +308,7 @@ object MastersCore2:
       }
       P {
         d"This presents a problem when extending $Manuscript. "
-        d"${code("class [A: Typeable] PlainTextSource[A] extends Manuscript[A | Elements]")} will fail to compile, because even though $tA and ${code("Elements")} are typeable in isolation, $Manuscript expects a single type ${code("[A | Elements]")}. "
+        d"“${code("class [A: Typeable] PlainTextSource[A] extends Manuscript[A | Elements]")}” will fail to compile, because even though $tA and ${code("Elements")} are typeable in isolation, $Manuscript expects a single type ${code("[A | Elements]")}. "
       }
       P {
         d"To resolve this, the ${code("druckeryn.util")} package provides some extension classes to aid in constructing a $typeable algebra: "
@@ -309,7 +317,7 @@ object MastersCore2:
       }
       P {
         d"Using these given tools, where ${code("Typeable[A | B]")} cannot be synthesised, the programmer can manually supply ${code("given Typeable[A | B] = UnionTypeable[A, B]")}. "
-        d"Using ${code("using")}, this same technique can be used for extending classes. "
+        d"This instance can be located by context functions or explicitly given to constructors as needed. "
         d"The ${code("UnionTypeable")} extension in particular is very helpful, due to the extreme prevalence of union extension through $Druckeryn. "
         d"If $tA or ${code("B")} is ${code("Nothing")}, the same package also supplies a simple ${code("Typeable[Nothing]")}, which fails to type any objects, which Scala will not automatically provide. "
         d"While it is unideal that this specification must be done manually, $Druckeryn provides tools to make it as light as possible."
@@ -333,7 +341,7 @@ object MastersCore2:
         P { d"case _: SectionTitle[?] => writeHead" }
       }
       P {
-        d"Alternatively, the user can perform the ${code("aligned")} check after within a single match on ${code("SectionTitle[?]")}. "
+        d"Alternatively, the user can perform the ${code("aligned")} check within a single match on ${code("SectionTitle[?]")}. "
       }
       P {
         d"Fortunately, while Scala will not summon user-supplied instances itself, it will still consider them when it comes to exhaustivity checking. "
@@ -357,7 +365,7 @@ object MastersCore2:
         d"A single layer of extension is considered likely, while a second or third is very unlikely. "
         d"The second is that most users will wish to override only the top-most orchestration of typesetting. "
         d"An author interacts with this to override pre-supplied setting functions with their own styling and to add entirely fresh settings. "
-        d"These assumptions combined with a prioritisation of ease-of-use and simple syntax over a purity of approach."
+        d"These assumptions were used to develop an approach that prioritised legibility and extensibility over a purity of programming paradigm."
       }
       P {
         d"$Druckeryn’s typesetting methods are methods of a class, extended by a user to provide their own behaviour, eschewing a purely functional approach. "
@@ -376,7 +384,7 @@ object MastersCore2:
       }
       P {
         d"The clear alternative to this approach, and in fact the approach used in $Druckeryn during much of its development, is to achieve the same thing with pure function composition. "
-        d"There were several reasons for the change in tack that justify a less pure approach. "
+        d"There were several reasons for the change in tack that justified a less pure approach. "
         d"The ability to override ‘earlier’ setting functions in the extended chain without needing to thread that change through a composed list of functions manually is nice power to have, but the reasons are not functional. "
         d"Instead, the reasons are primarily around legibility and author ease-of-use in the case where extensions are required. "
       }
@@ -389,11 +397,11 @@ object MastersCore2:
       P {
         d"In a trait extension approach, the risk of a mismatch is minimised further: if extending ${code("BookToCodex")}, the author can be assured that they can use that trait’s writehead constructor and that trait’s ${code("Codex")} setting function unimpeded. "
         d"The unwieldy signatures are also reduced: they are present once, at the class’s definition, and then can freely be referred to by alias in the body of a class, for example within helper functions. "
-        d"While irrelevant to the proper compiled functionality of $Druckeryn, this decision makes it significantly easier to safely and quickly develop and extend styling of new and existing objects."
+        d"While irrelevant to the proper compiled functionality of $Druckeryn, this decision makes it significantly easier to quickly develop the styling of new and existing objects."
       }
       P {
         d"A frequent concern and pressing issue in any inheritance-dependent approach is that deep inheritance can confuse behaviour, or that multiple inheritance can cause ambiguity in operation. "
-        d"Our assumptions come into play to assauge fears in this case, however. "
+        d"Our assumptions come into play to assuage fears in this case, however. "
         d"Extensions to traits that only define new methods and functionality and that do not touch old functionality are safe: this classifies the majority of conceivable desired extensions. "
         d"The top-level setting method, the most important element of orchestration is untouched by the traits, not out of principle, but out of necessity, as the traits are generic over content types and cannot account for all possible input types. "
         d"Deep inheritance chains stemming from a concrete class that does implement this would threaten this predicate, but $Druckeryn assumes that such behaviour is unlikely: the author is more likely to extend an abstract trait than a deeply-extended extant concrete class. "
@@ -405,11 +413,11 @@ object MastersCore2:
         d"$Druckeryn’s design and use case mitigate many of the problems that an inheritance-based approach could introduce, presenting a linear implementation of the Template Method pattern ${Cite(gangOfFour)}. "
         d"There is no perfect solution to these problems: the risks they pose are still present. "
         d"However, such possibilities are unlikely under $Druckeryn’s use assumptions. "
-        d"The ease-of-use gained from such tradeoffs then make it significantly more palatable to use. "
+        d"The ease-of-use gained from such tradeoffs then make it significantly more palatable to use $Druckeryn to customise styling. "
       }
       P {
         d"Anecdotally, in the creation of this and other example documents, specifiying styling overrides was a dreaded step in the composition process, frequently requiring copying type signatures from pre-existing areas of $Druckeryn’s code. "
-        d"The pattern was used first for ${html} setting, and I found the benefits of such an approach to be sufficient that it was worth converting the entire  ${code("Codex")} setting process, already implemented, to this new pattern. "
+        d"The pattern was used first for ${html} setting, and I found the benefits of such an approach to be great enough that it became worth converting the entire  ${code("Codex")} setting process, already implemented, to this new pattern. "
         d"It became much faster and easier to specify small styling tweaks, or add custom elements to projects from scratch. "
         d"For a DSL, sacrificing some potential predictability in unlikely cases is a very worthy tradeoff for such a boon in use. "
       }
@@ -418,7 +426,7 @@ object MastersCore2:
       P {
         d"We now have seen enough to explain a theoretical setting framework from start to finish. "
         d"By way of example, lets consider a theoretical medium  ${code("Bulletin")} that is composed of ${fString}s in sequence within paragraph blocks. "
-        d"In the event, this approach is not too far from the eventual $html setting functions’."
+        d"In the event, this approach is not too far from the eventual $html setting functions. "
         d"The best way to see how each part plays is to observe the whole process in concert, as we set a ${code("BookConcrete[Nothing]")} to this new medium. "
       }
       SubSection("A Typesetting Function From Nothing")
@@ -465,19 +473,32 @@ object MastersCore2:
       }
       StartList {
         lb {
-          d"The plain $fString is added directly: ${code("case fs: FormattedString => wh :+ fs")}"
+          d"The plain $fString is added directly:"
+        }
+        CodeBlock {
+          P { d"case fs: FormattedString => wh :+ fs" }
         }
         lb {
           d"$string and ${code("StringAwaitingFormatting")} must be converted to a $fString. "
           d"$Druckeryn provides a simple extension method for that, assuming a known formatting: "
-          d"${code("case s: String => wh :+ (s <# wh.currentFormatting)")}"
+        }
+        CodeBlock {
+          P { d"case s: String => wh :+ (s <# wh.currentFormatting)" }
         }
         lb {
           d"${code("BreakElement")} ends the current block and causes the next to begin. "
           d"It is always good to protect against adding empty blocks, as this is usually unintended. "
           d"Let’s extend our ${code("W")} type with "
-          d"${code("def safe: W = if wh.workingBlock.isEmpty then wh else wh :# workingBlock withWorkingElements Nil")}. "
-          d"Then, we simply have "
+        }
+        CodeBlock {
+          P { d"def safe: W = if wh.workingBlock.isEmpty then wh" }
+          Plate {
+            -codeIndent(1)
+            P { d"else wh :# workingBlock withWorkingElements Nil" }
+          }
+        }
+        P {
+          d"Then, we simply need "
           d"${code("case b: BreakElement => wh.safe")}."
         }
       }
@@ -529,7 +550,6 @@ object MastersCore2:
         }
         lb {
           d"${code("SectionTitle")}s of all levels will get treated equally for now: they will be printed bold relative to the rest of the text. "
-          d"Since ${code("Font")} is the most frequently modified of all formatting options, $Druckeryn provides methods for modifying it easily. "
         }
         CodeBlock {
           P { d"case tt(s: SectionTitle[A]) =>" }
@@ -584,8 +604,7 @@ object MastersCore2:
         }
       }
       P {
-        d"In this limited case, I opted for the more verbose ${code("integrate")} syntax, feeling it unnecessary to set up a given instance for a single rule. "
-        d"More comprehensive functions would feel the benefit of ${code("thenSet")}, however."
+        d"Notice how this top level function is changing the styling but then using the already-defined ${code("bookElementsSetter")} to take advantage of the pre-existing setting procedure. "
       }
       SubSubSection("Style Levers")
       P {
@@ -597,8 +616,7 @@ object MastersCore2:
         d"Font, spacing, and indentation are all usually in this category. "
         d"It is ergonomic to provide an easier method of changing these parameters than rewriting a setting rule from base principles. "
         d"It is far more advisable to use a writehead with an object inside it that carries around styling information: "
-        d"the original styling rule uses this data in its styling. "
-        d"When overriding styling rules, instead of creating a new object capable of being added with ${code(":+")} or ${code(":#")} directly, an author can then simply change the styling and then hand off to the pre-provided styling functions, usually using the ${code("=<=")} drill operator. "
+        d"the original styling rule uses this data in its styling, and is accessed inside a block uisng the ${code("=<=")} operator. "
         d"${code("CodexStyleWriteHead")} does exactly this, extending ${code("ParagraphStyleWriteHead")}: it will become very familiar by the end of the next chapter."
       }
       SubSubSection("Precision Changes")
@@ -609,10 +627,10 @@ object MastersCore2:
       }
       P {
         d"The best pattern for setting a single element uniquely is to check (referential) equality to a certain variable in the pattern match: "
-        d"${code("case e if e eq differentELem => …")} "
+        d"${code("case e if e eq differentElem => …")} "
         d"$Druckeryn ensures ${code("unary_-")} returns the object added directly to facilitate this. "
         d"Sadly, due to scoping, ${code("val differentElem = -Something()")} does not work within a context function. "
-        d"The variable can be declared outside, and then added to the $Manuscript ${code("-differentElem")} if desired. "
+        d"The variable can be declared outside, and then added to the $Manuscript with ${code("-differentElem")} if desired. "
         d"Alternatively, mutable variables or ${code("druckeryn.util")}’s ${code("SettableOnce")} can be used as well."
       }
       P {
@@ -662,7 +680,7 @@ object MastersCore2:
         d"Extension methods can be defined on writeheads to simplify repeated work that it is impossible to know the shape of in general. "
         d"The ${code(".safe")} method, to add a working block to the list of finished blocks, exists in some variation across both $pdf and $html setting processes. "
         d"Frustratingly, while the philosophy behind those methods is generic, the considerations are specific and vary between these cases. "
-        d"Extension methods allow a simple syntax of a shallow DSL to be defined as the purpose arises: if not handled elegantly, then at least handled. "
+        d"Extension methods allow a simple syntax of a shallow DSL to be defined as the purpose arises: if the specifics are not handled elegantly, then they are at least handled. "
       }
       P {
         d"The only thing fit to be discussed in this chapter is the overall shape of a setting function: specific considerations apply only to a specific medium. "

@@ -30,6 +30,9 @@ object MastersCore3:
     "Formatting Strings and Styling Paragraphs"
   )
 
+  val DslTransformationsSubSection =
+    SectionTitle(SUBSECTION_LEVEL)("DSL Transformations")
+
   def Core3(using m: ManuscriptType): ManuscriptType =
     import m.*
     import m.>
@@ -433,7 +436,7 @@ object MastersCore3:
         P { d") changeFont (_ printed UnstyledMono) thenSet ..." }
       }
 
-      SubSection("DSL Transformations")
+      -DslTransformationsSubSection
       P {
         d"$parastyle contains a $rsf which itself contains a $font object. "
         d"Each defines methods, some already seen, to transform their fields in a sentence-like structure to help define syle transformations in setting functions. "
