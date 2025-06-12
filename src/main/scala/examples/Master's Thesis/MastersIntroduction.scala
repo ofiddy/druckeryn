@@ -37,7 +37,7 @@ object MastersIntroduction:
         -LaTeX; -" achieves this with "; -TeX;
         set" macros; $html (and its companion $css) is another modern approach to this, albeit one that does not strictly qualify as a typesetting system ";
         -Cite(cssThesis); -". "
-        set"All of these are examples of ${em("Domain Specific Languages")} (DSLs). "
+        set"All of these are examples of ${em("Domain-specific Languages")} (DSLs). "
         set"They define a syntax suited to the task of writing, annotating and styling a source text, which is parsed and executed by a separate program, making them ${em("external")} DSLs. "
         set"DSLs provide a controlled, convenient and simple interface to the features within their domain, but limit a user’s capability outside of it ${Cite(domainSpecificLanguages)}."
       }

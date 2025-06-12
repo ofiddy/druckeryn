@@ -13,8 +13,12 @@ import druckeryn.examples.mastersThesis.mastersExample.modifiedVerticalLayout
 import druckeryn.examples.mastersThesis.mastersExample.typeableSection
 import druckeryn.examples.mastersCitations.gangOfFour
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.documentStructure.BookElements.SectionTitle
+import druckeryn.documentStructure.RichText.given_Conversion_String_StringAwaitingFormatting
 
 object MastersCore2:
+  val TypeableScalaObjects = SectionTitle(2)(List("Typeable Scala Objects"))
+
   def Core2(using m: ManuscriptType): ManuscriptType =
     import m.*
     import m.>
@@ -251,7 +255,7 @@ object MastersCore2:
       def typeable = code("Typeable")
       def tE = code("E")
 
-      Section("Typeable Scala Objects")
+      -TypeableScalaObjects
       P {
         d"One omission in the type signatures presented thus far is that there is a context bound on the types of elements that a $Manuscript can contain: "
         d"they must be ${code("Typeable")}. "

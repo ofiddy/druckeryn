@@ -759,10 +759,12 @@ object MastersBackground:
         set"It would be greatly preferable to be able to handle this task from a typesetting language that is natively capable of wielding the full power and complexity of a general, high-level programming language, instead of relying on a limited macro language or an external program."
       }
 
-      Section("DSLs")
+      Section("DSLs: Domain-specific Languages")
       P {
         NoIndent
-        set"""Every typesetting system seen has been used either with a graphical interface, or its own input language. These can safely be described as “Domain-specific Languages”, which are languages designed to aid in one particular domain (markup of source text) as opposed to generalist use. They eschew general expressiveness in exchange for utility in their chosen aspect ${Cite(
+        set"""Every typesetting system seen has been used either with a graphical interface, or its own input language. This latter class can safely be described as ${em(
+            "Domain-specific Languages"
+          )} (DSLs), which are languages designed to aid in one particular domain (markup of source text) as opposed to generalist use. They eschew general expressiveness in exchange for utility in their chosen aspect ${Cite(
             domainSpecificLanguages
           )}."""
       }
@@ -774,22 +776,22 @@ object MastersBackground:
             "external"
           )} DSLs, as they are “represented in a separate language” to the engines that operate on them ${Cite(
             domainSpecificLanguages
-          )}. Put more simply, they are written in languages intended to be operated on by programs written in other languages, as opposed to being, say, libraries of those other languages."""
+          )}. Put more simply, they are written in languages intended to be operated on by programs written in other languages, as opposed to being libraries of those other languages."""
       }
       P {
-        set"""SILE’s DSL, SIL has an explicitly similar syntax to $LaTeX ${Cite(
+        set"""SILE’s DSL, SIL, has an explicitly similar syntax to $LaTeX ${Cite(
             sileManual,
             ", p.15"
-          )}. Typst, while being different in its markup, was similarly created as a response to $LaTeX's popularity ${Cite(
+          )}. Typst, while being different in its markup, was similarly created as a response to $LaTeX’s popularity ${Cite(
             typstThesis
           )}. However, all of these languages share similar attributes."""
       }
       P {
         set"""$LaTeX, SIL, and ${Monospace(
             "troff"
-          )} are similar in that they provide a macro language. As noted, this is best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
+          )} are similar in that they provide macro languages. As noted, these are best suited to simple tasks, but are difficult to work with for more complicated programming procedures ${Cite(
             texLookingBack
-          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst’s DSL contains its own almost-generalist programming language, here called Code Mode."""
+          )}. SIL and Typst feature also a more feature-fledged programming language: SIL allows hooking into the core Lua engine, while Typst’s DSL contains its own almost-generalist programming language in its Code Mode."""
       }
       P {
         set"""None of these macro or programming languages feature a static type system. Static type systems “prevent unsafe and ill behaved programs from ever running”  ${Cite(
@@ -797,7 +799,8 @@ object MastersBackground:
           )}. As a result, all of these typesetting engines leave themselves open to undesirable and unpredictable behaviour. This can lead to one of two outcomes for the user."""
       }
       P {
-        set"""The first is that produced error messages are unhelpful to diagnosing the problem. Using the $LaTeX ${Monospace(
+        set"The first is that the program fails to compile an output file. "
+        set"""Frequently, the produced error messages are unhelpful to diagnosing the problem. Using the $LaTeX ${Monospace(
             "fp"
           )} package to dynamically but mistakenly add an integer to a macro (e.g. ${Monospace(
             "1 + \\eqn"
@@ -812,7 +815,7 @@ object MastersBackground:
           )} example once again, each written ‘feat’ has various required fields (name, level, description) and some that are not (requirements, class). As a result, it would be possible to write an ‘invalid’ feat through author error (such as forgetting to assign a level). While a $LaTeX macro or a Typst function could be made that would forbid such illegal constructions, it is a complex task, made much more complex if helpful error messages were desired. Strongly typed languages, especially those with strictly defined constructors for data types, are well used to dealing with such cases simply, however."""
       }
       P {
-        set"""Every language except $eqn assumes syntactic insignificance of the source text unless specified otherwise with a command character. This can lead to errors where a user infringes on a command character in their source text. Wordy workarounds for the DSL’s syntax can reduce the legibility of the source text, and therefore the ability of the user to write and edit content inside it. For instance, every visible instance of a backslash in this document required the command ${Monospace(
+        set"""Every language except $eqn assumes syntactic insignificance of the source text unless specified otherwise with a command character. This can lead to errors where a user infringes on a command character in their source text. Wordy workarounds for the DSL’s syntax can reduce the legibility of the source text, and therefore the ability of the user to write and edit content inside it. For example, every visible instance of a backslash in this document required the command ${Monospace(
             "\\backslash"
           )}. $eqn instead uses ${code(
             "\""
@@ -854,7 +857,7 @@ object MastersBackground:
       SubSubSection("Deep DSLs")
       P {
         NoIndent
-        set"""A deep DSL uses the host language to define an AST’s structure. A program written in the DSL defines a particular tree. The host language then operates on that tree. Because programs are assembled into a tree structure, they can be analysed and operated on before they are ‘run’. For instance, code optimisations can be carried out. As with shallow DSLs, a host that allows for creating such structures with minimal syntax is ideal for creating a legible language. For instance, if the AST is declared in an OOP language, then a language which allows the creation of objects without brackets or keywords would greatly increase legibility."""
+        set"""A deep DSL uses the host language to define an AST’s structure. A program written in the deep DSL, instead of being directly executed, defines a particular tree. The host language then operates on that tree. Because programs are assembled into a tree structure, they can be analysed and operated on before they are ‘run’. For instance, code optimisations can be carried out. As with shallow DSLs, a host that allows for creating such structures with minimal syntax is ideal for creating a legible language. For instance, if the AST is declared in an OOP language, then a language which allows the creation of objects without brackets or keywords would greatly increase legibility."""
       }
       P {
         set"The time and complexity of defining a full AST and an interpreter thereof means that creating a deep DSL is generally too blunt a solution to many programming problems. "
@@ -884,7 +887,7 @@ object MastersBackground:
         set"Whereas typical functions have the type ${code("f: A => B")}, context functions have the type ${code("g: A ?=> B")}. "
         set"While ${code("f")} is called with typical syntax in Scala (${code("f(a)")}), a context function is explicitly called with ${code(
             "g(using a)"
-          )}): here ${code("a")} is a ${em("context parameter")}. "
+          )}: here ${code("a")} is a ${em("context parameter")}. "
       }
       P {
         set"However, such functions are typically not called explicitly. "
@@ -898,7 +901,7 @@ object MastersBackground:
       }
       P {
         set"${code("f")} can infer the contextual parameter of type ${code("A")} as it executes within a context function ${code("g")} that has its own contextual parameter of type ${code("A")}. "
-        set"As ${code("g")} executes in the main body of the function, its context parameter must be supplied directly. "
+        set"As ${code("g")} executes in the main body of the program, its context parameter must be supplied directly. "
       }
       P {
         set"Context functions can also search the current scope for ${em("given instances")}, defined with the ${code("given")} keyword. "
@@ -912,7 +915,7 @@ object MastersBackground:
       }
       P {
         set"Context functions are used throughout $Druckeryn: by removing the number of objects and parameters that need to be explicitly mentioned, the syntax of a DSL can be simplified substantially. "
-        set"It can also allow improper structures to be prevented by typechecking. "
+        set"It can also allow improper structures to be prevented by type checking. "
         set"If a function requires a context parameter, attempting to use it outside of an appropriate context function will result in a compiler error."
       }
 
@@ -920,8 +923,8 @@ object MastersBackground:
       P {
         set"${em("Type classes")} can be used to define new behaviour on existing types. "
         set"They can be used for a variety of purposes, and are explained only basically here. "
-        set"Type classes are provided generically, specifiying abstract methods or extension methods, and then ${em("instances")} are defined for particular valid types that implement. "
-        set"Methods that are defined on type classes, making use of the type class’s methods, can then be used on any type that has an instance of that type class available."
+        set"Type classes are provided generically, specifiying abstract methods or extension methods, and then ${em("instances")} are defined for particular valid types to implement those methods. "
+        set"Methods that are defined on type classes can then be used on any type that has an instance of that type class available."
       }
       CodeBlock {
         P { set"trait NewTypeclass[A]:" }
@@ -950,7 +953,7 @@ object MastersBackground:
       P {
         set"The Scala type class ${code("Typeable[A]")} allows for Scala to test the type of an object at runtime. "
         set"This is useful in the case of generic objects, as Scala performs type erasure: having a ${code("Typeable")} instance available allows for this type information to be recovered. "
-        set"${code("Typeable[A]")} is equivalent to ${code("TypeTest[Any, A]")}, and therefore provides a method ${code("unapply(a: Any): Option[A]")} that returns ${code(
+        set"${code("Typeable[A]")} is equivalent to ${code("TypeTest[Any, A]")}, and therefore provides a method “${code("unapply(a: Any): Option[A]")}” that returns ${code(
             "Some[A]"
           )} if that object can be typed as ${code("A")}, and ${code("None")} otherwise. "
         set"${code("unapply")} is a Scala function used in pattern-matching, allowing ${code("Typeable")} classes to be used directly in pattern matches. "
@@ -975,7 +978,9 @@ object MastersBackground:
           P { set"def unapply(a: Any): Option[A] = a match" }
           Plate {
             -ParagraphStyleSetter(_ withIndent allIndent(24))
-            P { set"case as: List[?] if as.forall(tt(_).isDefined) => Some(a)" }
+            P {
+              set"case as: List[?] if as.forall(tt.unapply(_).isDefined) => Some(a)"
+            }
             P { set"case _ => None" }
           }
         }
@@ -994,18 +999,20 @@ object MastersBackground:
           set"Case classes also automatically generate a ${code("copy")} method, greatly simplifying the process of writing transformations for them."
         };
         lb {
-          -"Most operators in Scala are functions that can be redefined for specific uses, including basic arithmetic operators and most single symbols. This greatly expands the possible language that a DSL can use. There are few ideas that are impossible because they contain symbols reserved by the host language."
+          -"Most operators in Scala are functions that can be redefined for specific uses, including basic arithmetic operators and most single symbols. This greatly expands the possible language that a DSL can use."
         };
         lb {
           -"Implicit type conversions can be easily defined, meaning that the benefits of a static type system can be obtained without also requiring large amounts of boilerplate to ensure correct typing."
         };
         lb {
-          -"Scala supports both imperative and functional programming paradigms. Therefore, a DSL that provides some access to its host language's constructs opens up a lot of power for the people writing in that DSL."
+          -"Scala supports both imperative and functional programming paradigms. Therefore, a DSL that provides some access to its host language’s constructs opens up a lot of power for the people writing in that DSL."
         };
         lb {
           set"""As a JVM language, Scala benefits from a plethora of cross-platform libraries written either for Scala, or in other JVM languages such as Kotlin or Java. The user of a DSL will be able to fall back to one of these libraries if Scala itself cannot provide a certain feature. One example is the powerful ${em(
               "OpenPDF"
-            )} library for Java, enabling ${SmallCaps("pdf")} output ${Cite(
+            )} library for Java, enabling ${SmallCaps(
+              "pdf"
+            )} output in $Druckeryn ${Cite(
               openPdf
             )}."""
         };

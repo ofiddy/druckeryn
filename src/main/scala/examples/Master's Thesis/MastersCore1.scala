@@ -40,6 +40,8 @@ import druckeryn.examples.mastersCitations.keentypeCitation
 import druckeryn.examples.mastersCitations.bjornRegnellExpressionProblem
 import druckeryn.examples.mastersThesis.MastersCore3.FormattingStringsAndStylingParagraphs
 import druckeryn.typesettingConstructs.paragraphOps
+import druckeryn.examples.mastersThesis.mastersExample.codeIndent
+import druckeryn.examples.mastersThesis.MastersCore2.TypeableScalaObjects
 
 object MastersCore1:
   def Core1(using
@@ -76,7 +78,7 @@ object MastersCore1:
         set"""In $Druckeryn, the key central construct is the ${em(
             "Manuscript"
           )}. """
-        set"A Manuscript is the container for the objects representing the semantic content of the text that has been written. "
+        set"A Manuscript is the container for objects that represent the semantic content of the written text. "
         set"Functions transform Manuscripts to a variety of objects, each of which implements one or more Scala traits referred to as ${em("Semantic Channels")}. "
         set"Semantic Channel traits provide information and assurances about their contents, which can be taken advantage of by future transformations. "
         set"For instance, an object implementing ${code("Paginated")} has already typeset its contents in fixed positions on one or more pages, "
@@ -121,14 +123,14 @@ object MastersCore1:
           }
           lb {
             set"${code("type Macro = M ?=> M")} : the type returned by the arrow method. "
-            set"This allows for simpler definitions of context functions, through a construction like ${code("val EOP: Macro = > { . . . }")}. "
+            set"This allows for simpler definitions of context functions, such as in “${code("val EOP: Macro = > { . . . }")}”. "
             set"As with the arrow method itself, it is used to assure Scala's type system that you are defining a context function, and not missing a context parameter. "
-            set"It is called Macro as such wrapped context functions are similar in concept to the Macros found in typesetting DSLs, and not because it is actually a Scala macro itself. "
+            set"It is called ${code("Macro")} as such wrapped context functions are similar in concept to the macros found in other typesetting DSLs, and not because it is actually a Scala macro itself. "
           }
           lb {
             set"${code("def unary_- : M ?=> A")} : an extension method defined on $tA. "
-            set"${code("unary_-")} is a specialised function within Scala that defines a prefix function ${code("-")}. "
-            set"For an object ${code("a :A")}, ${code("-a")} is an alias for “${code("(m: M) ?=> m.add(a)")}”. "
+            set"${code("unary_-")} is a specialised method within Scala that defines a prefix method ${code("-")}. "
+            set"For an object ${code("a")}, ${code("-a")} is an alias for “${code("(m: M) ?=> m.add(a)")}”. "
             set"${code("unary_-")} is provided as the usual method to add an element to a $Manuscript."
           }
         }
@@ -142,8 +144,19 @@ object MastersCore1:
         set"This concrete class represents a source text where the possible elements are of type ${code("SomeElements")}. "
       }
       P {
-        set"Another possible extension pattern, and the pattern predominantly used in $Druckeryn is be ${code("class ExtendedManuscript2[A, EM2 <: ExtendedManuscript2[A, EM2]] extends Manuscript[A | SomeElements, EM2]")}. "
-        set"Instances of ${code("ExtendedManuscript2")} can contain elements of type ${code("SomeElements")} and elements of unknown type $tA. "
+        set"Another possible extension pattern, and the pattern predominantly used in $Druckeryn, is:. "
+      }
+      CodeBlock {
+        P {
+          d"class ExtendedManuscript2[A, EM2 <: ExtendedManuscript2[A, EM2]]"
+        }
+        Plate {
+          -codeIndent(1)
+          P { d"extends Manuscript[A | SomeElements, EM2]" }
+        }
+      }
+      P {
+        set"Instances of ${code("ExtendedManuscript2")} can contain elements of known concrete type ${code("SomeElements")} and elements of unknown generic type $tA. "
         set"${code("ExtendedManuscript2")} can itself be extended further, allowing the creation of chains of $Manuscript types, each one guaranteeing a greater range of possible contents. "
       }
       P {
@@ -181,23 +194,23 @@ object MastersCore1:
       P {
         set"This example would modify ${code("example")}’s contents to contain the brief introductory diatribe. "
         set"The ${code("unary_-")} adds simple content, while functions produced by the arrow method are executed directly. "
-        set"Content and code can be mixed, as seen with the ${code("def chapter")} method among with the body of the text. "
+        set"Content and code can be mixed, as seen with the ${code("def chapter")} method among the body of the text. "
         set"The $Druckeryn-provided functionality can be cleanly composed with regular Scala syntax to produce functions."
       }
 
       SubSection("Strengths and Weaknesses of the Contextual Approach")
       P {
         set"When designing the initial basis of how $Manuscript was to operate, the prioritisation of clean syntax led to a choice between two approaches. "
-        set"What I term the ${em("contextual")} approach, using and composing Scala's context functions, was the candidate eventually chosen. "
+        set"What I term the ${em("contextual")} approach, using and composing Scala’s context functions, was the candidate eventually chosen. "
         set"The other possibility could be termed the ${em("composed application")} approach. "
-        set"It takes advantage of Scala's ${code("infix")} methods and its ability to define function application on any object to enable a plain syntax. "
+        set"It takes advantage of Scala’s ${code("infix")} methods and its ability to define function application on any object to enable a plain syntax. "
       }
       P {
-        set"A theoretical DSL in the composed application could have a syntax similar to: ${code("text write chapter \"title\" + \"A sentence finished \" + \"across two spaces\" ")}. "
-        set"""This is similar to ScalaTest's syntax for composing tests: ${code(
+        set"A theoretical DSL using composed application could have a syntax similar to: ${code("text write chapter \"title\" + \"A sentence finished \" + \"across two spaces\" ")}. "
+        set"""This is similar to ScalaTest’s syntax for composing tests: “${code(
             "result should have size 10"
-          )}, for instance ${Cite(scalaTestCitation)}. """
-        set"Alternatively, it could have a syntax similar to ScalaTag's syntax for building HTML elements: ${code("div(p(\"paragraph 1\"))(p(\"paragraph 2\"))")} ${Cite(scalaTestCitation)}. "
+          )}”, for instance ${Cite(scalaTestCitation)}. """
+        set"Alternatively, it could have a syntax similar to ScalaTag’s syntax for building HTML elements: “${code("div(p(\"paragraph 1\"))(p(\"paragraph 2\"))")}” ${Cite(scalaTestCitation)}. "
       }
       P {
         set"There are two core reasons I did not choose composed application, a design decision which necessarily had to be made early. "
@@ -233,18 +246,18 @@ object MastersCore1:
       }
 
       Section(
-        mix"Extending ${boldCode("Manuscript")} with ${boldCode("PlainTextSource")} and ${boldCode("Book")}"
+        mix"Extending ${boldCode("Manuscript")} with ${boldCode("PlainTextSource")}"
       )
       P {
         set"Through union extension, $pts permits a greater number of elements than $Manuscript, and $book more than $pts in turn, although both remain union extensible themselves. "
         set"$pts includes a ‘minimal set’ of utility objects required for styled output. "
         set"$book extends this with a greater number of semantically meaningful objects. "
         set"Both classes include functions and other classes to aid in setting source texts of that type to ${SmallCaps("pdf")}. "
-        set"The elements each add could have been added by an external library developer, but they are intrinsic to the objects to allow a more comprehensive initial toolkit to an author."
+        set"These classes exist as standard implementations to offer a more comprehensive initial toolkit to an author."
       }
       P {
         set"All three classes have a similar self-typing type signature. "
-        set"For brevity, a construction like ${code("Book[A, B <: Book[A, B]] extending PlainTextSource[A, B]")}, will be shortened in this description to simply $book or ${code("Book[A]")}. "
+        set"For brevity, a construction like “${code("Book[A, B <: Book[A, B]] extending PlainTextSource[A, B]")}” will be shortened in this description to simply $book or ${code("Book[A]")}. "
       }
       def rsf = code("RichStringFormatting")
       def string = code("String")
@@ -259,7 +272,7 @@ object MastersCore1:
       StartList {
         lb {
           set"${code("BreakElement")} : "
-          set"used to mark the end of one paragraph or semantically contiguous length of objects."
+          set"used to mark the end of one paragraph or semantically contiguous group of objects."
         }
         lb {
           set"${code("FormattedString")} : "
@@ -269,9 +282,9 @@ object MastersCore1:
         }
         lb {
           set"${code("StringAwaitingFormatting")} : "
-          set"a wrapper around a $string and a function $rsf ${code("=>")} $rsf. "
-          set"This allows setting a $string within its context: for instance, using the weight and size and colour of the surrounding text but applying an italic style to its font. "
-          set"For instance, a function to bold some text, using $Druckeryn’s compressed syntax, has the form “${code("""StringAwaitingFormatting("some text", _ -> (_ printed Bold))""")}”."
+          set"a similar wrapper around a $string and a function $rsf ${code("=>")} $rsf. "
+          set"This allows setting a $string within its context: for instance, using the weight and size of the surrounding text but applying an italic style to its font. "
+          set"Using $Druckeryn’s compressed syntax, this has the form “${code("""StringAwaitingFormatting("some text", _ printed Italic)""")}”."
         }
         lb {
           set"${code("StringInspector")} : "
@@ -302,7 +315,7 @@ object MastersCore1:
         set"These following types make use of the distinction between content that is ${em("inlinable")} (content that does not require itself to be on its own paragraph), and content that is not. "
         set"In $Druckeryn, inlinable elements are those that extend the ${code("InlinableElements")} trait. "
         set"$fString and ${code("StringAwaitingFormatting")}, already met, are inlinable, and the latter can be used with the identity function to wrap a $string. "
-        set"Images and chapter or other section titles are not inlinable, and cannot be rendered alongside other text. "
+        set"Images and section headings are not inlinable, and cannot be rendered alongside other text. "
         d"Any element that can hold other elements, inlinable or otherwise, extends the ${code("HoldsOtherElements")} trait."
       }
       StartList {
@@ -350,12 +363,12 @@ object MastersCore1:
       P {
         set"The previous elements either contain only inlinable content, or are standalone, containing a fixed amount of required data (e.g. ${code("Image")}). "
         set"The following elements all make use of ${em("Plates")}: segments of contents of a $Manuscript that are isolated within a certain object and therefore context. "
-        set"For example, a ${code("ParagraphStyleSetter")} within a Plate will only effect subsequent content within that Plate. "
+        set"For example, a ${code("ParagraphStyleSetter")} within a plate will only effect subsequent content within that plate. "
       }
       StartList {
         lb {
           set"${code("BookPlate")} : "
-          set"the minimal implementation of the Plate concept, containing just a ${code("List[A]")}. "
+          set"the minimal implementation of the plate concept, containing just a ${code("List[A]")}. "
           set"It is used internally by the other objects in this list."
         }
         lb {
@@ -369,17 +382,17 @@ object MastersCore1:
         }
         lb {
           set"${code("BorderAround")} : "
-          set"used to specify an outline around content in the child Plate."
+          set"used to specify an outline around content in the child plate."
         }
       }
       P {
         set"Plates are not a tool available only to the child classes of ${code("BookElement")}. "
-        set"The ${code("Code")} class in this document used for code block examples makes use of them, defined externally."
+        set"The ${code("Code")} class in this document used for code block examples makes use of them, despite being defined externally."
       }
       P {
         set"All ${code("BookElement")}s that contain other $Manuscript elements have a generic type $tA. "
         set"It is impossible in Scala to enfoce that a ${code("Book[A]")} contains only subelements with generic type ${code("[A | PlainTextElements | BookElements]")}, as this definition would be recursive. "
-        set"The types of contents are generated correctly when using the DSL methods provided by $book, and Scala's type system forces the developer to ensure that typechecking (using the ${code("Typeable")} context bound) is carried out."
+        set"The types of contents are generated correctly when using the DSL methods provided by $book, and Scala's type system forces the developer to ensure that typechecking is carried out (as seen in ${LookupByTitle(TypeableScalaObjects)})."
       }
 
       val simplyAddingComplexContents =
@@ -396,11 +409,11 @@ object MastersCore1:
         set"The unique formatting of $TeX and $Druckeryn is achieved in a similar way."
       }
       P {
-        set"Of more interest are the Plating functions, which create ${code("BookPlate")} objects or its wrappers. "
+        set"Of more interest are the plating functions, which create ${code("BookPlate")} objects or its wrappers. "
         set"They take in a self-typed ${code("Book ?=> Book")} context function: the same type as the entire text. "
         set"The root ${code("Plate")} function saves the $Manuscript’s current contents, executes the context function, then saves the newly-set elements into a ${code("List")} from which a ${code("BookPlate")} is generated. "
         set"It can be thought of as including and isolating the contents of an entire other $Manuscript. "
-        set"Other Plating functions perform the same action, taking the generated BookPlate and then modifying and/or adding it to their own object. "
+        set"Other plating functions perform the same action, taking the generated ${code("BookPlate")} and then modifying and / or adding it to their own object. "
         set"As ${code("BookPlate")}s are generic over the same $tA that ${code("Book[A]")} is, they are not limited to the known elements of $book. "
       }
       P {
@@ -440,9 +453,8 @@ object MastersCore1:
             Plate {
               -ParagraphStyleSetter(_ withIndent allIndent(36))
               P {
-                set"""-"‘Fear of this battle station’ should be said with a level of ignorance: he’s placing total faith in an untested weapon, and ignoring legitimate concerns." """
+                set"""-"‘Fear of this battle station’ should be said with a level of ignorance and unearned confidence." """
               }
-              P { set"""-"Play it like a bulldozer." """ }
             }
             P { set"""}""" }
           }
@@ -451,16 +463,16 @@ object MastersCore1:
         P { set"}" }
       }
       P {
-        set"The ${code("P")} Plating function ensures that its content is properly Paragraphed, inserting a ${code("BreakElement")} if one is not specified. "
-        set"This allows the author to model their work as a series of paragraphs, rather than a linear series of text interrupted with line-break markers. "
+        set"The ${code("P")} plating function ensures that its content is properly ${code("P")}aragraphed, inserting a ${code("BreakElement")} if one is not specified. "
+        set"This allows the author to model their work as a series of paragraphs, rather than a linear stream of text interrupted with line-break markers. "
         set"It also isolates style changes, such as the bolding in the second paragraph. "
         set"In this essay, all paragraphs are wrapped in ${code("P {…}")} blocks. "
         set"This is especially convenient as, in $Druckeryn, it is frequently convenient to split the code for a single output line across multiple source lines."
       }
       P {
-        set"The ${code("lb")} Plate produces an isolated ${code(
+        set"The ${code("lb")} plate produces an isolated ${code(
             "ListBulletpoint"
-          )}, while ${code("StartList")} is its own Plate producing a ${code("BookList")}. "
+          )}, while ${code("StartList")} is its own plate producing a ${code("BookList")}. "
         set"${code("lb")} is a context function that requires a type provided by ${code("StartList")}, ensuring that is is not mistakenly used outside of the proper context. "
       }
 
@@ -480,15 +492,16 @@ object MastersCore1:
       P {
         set"The ‘swap’ from unstyled text to the shortest function shorthand ${code(
             "b"
-          )} requires seven characters: ${code("…\"; -b(\"…")} (and a ${code(");")} at the end) "
+          )} requires seven characters: ${underlined(code("…\"; -b(\"…"))} (and a ${code(");")} at the end) "
         set"This was long and difficult to quickly read, with the syntax characters being an uncomfortanly large proportion of the source code needed to produce the text. "
         set"This combination also doesn’t play nicely with many IDEs, with them inserting linebreaks to prevent source lines becoming too long. "
         set"This degraded the experience especially when attempting to insert small inline variables. "
         set"Each addition of $Druckeryn required the source “${code("""…"; -Druckeryn; -"…""")}”, an unwieldy metaphor that additionally obscures from a quick glance "
         set"how much whitespace has been left on either side of the idiom within the regularly-set text. "
+        set"This had dire implications for $Druckeryn’s legibility. "
       }
       P {
-        set"The solution was realised by considering a similar problem within Scala itself: combining Strings. "
+        set"The solution was realised by considering a similar problem within Scala itself: combining strings. "
         set"A naïve string combination looks like “${code(""""text1 " + obj1.toString + " " + (1 + 2).toString + " text2"""")}”. "
         set"However, Scala provides ${em("string interpolation")}, a special syntax for strings allowing the following, more compact rewriting: "
         set"“${code("""s"text1 $obj1 ${1 + 2}" text2""")}”. "
@@ -524,7 +537,7 @@ object MastersCore1:
         set"${code("mix")} is used to insert elements into other elements, such as in “${code("""Section(mix"b("Bold") and it("italic") styling")""")}”. "
         set"For a ${code("Book[A]")}, its ${code("mix")} method produces a ${code("List[Inlinable]")}, where ${code("type Inlinable = (A | BookElements) & InlinableElement")}. "
         set"Its signature, ${code("mix(args: (Inlinable | List[Inlinable])*)")} shows that inlinable elements (such as citations) or collections of inlinable elements (such as the results of other ${code("mix")}) functions) can be used. "
-        set"Strings, both in the interpolated string and its arguments, are converted to ${code("StringAwaitingFormatting")}. "
+        set"Strings, both in the interpolated string and its arguments, are converted to ${code("StringAwaitingFormatting")}s. "
       }
       P {
         set"The somewhat-wordy names ${code("mix")} and ${code("set")} were used to avoid polluting the extensions of ${code("StringContext")}, as any library can theoretically extend them. "

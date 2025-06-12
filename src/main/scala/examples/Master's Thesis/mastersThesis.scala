@@ -290,6 +290,9 @@ object mastersExample:
   val startTrack = Track()
   val endTrack = Track()
 
+  val codeIndent = (l: Int) =>
+    ParagraphStyleSetter(_ withIndent allIndent(l * 12))
+
   def genBook(path: String, typesetter: KeenType) =
     given tt: Typeable[MastersAddedElements] =
       summon

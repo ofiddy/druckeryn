@@ -51,7 +51,15 @@ object MastersTitle:
       -Table[CombinedElements](
         List(
           Row(
-            List(List(it("Supervisor")), List(it("Second Maker")))
+            List(
+              List(
+                StringAwaitingFormatting(
+                  "Supervisor",
+                  _ printed FontWeightCommands.Italic
+                )
+              ),
+              List(it("Second Maker"))
+            )
           ),
           Row(
             List(

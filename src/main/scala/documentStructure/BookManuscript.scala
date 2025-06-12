@@ -219,8 +219,8 @@ object BookManuscript:
 
     def em(text: MixedInline*) =
       Emphasis(mixFlatten(text).toList)
-    def underlined(text: String) =
-      StringAwaitingFormatting(text, _.copy(underlined = true))
+    def underlined(text: MixedInline*) =
+      WithFormatting(_.copy(underlined = true))(mixFlatten(text).toList)
 
     def P(init: B ?=> Unit): B ?=> Unit =
       Plate {
