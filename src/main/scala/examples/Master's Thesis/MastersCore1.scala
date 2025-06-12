@@ -553,7 +553,7 @@ object MastersCore1:
       Section("Mathematics")
       P {
         d"$Druckeryn supports Mathematics typesetting using a DSL similar to ${SmallCaps("eqn")}. "
-        d"It is powerful in terms of the range of equations possible to set, implementing most of $TeX’s functionality. "
+        d"It is highly legible and can set a broad range of possible equations, implementing most of $TeX’s functionality. "
         d"However, it is limited only to non-inlinable setting, as if the equations were independent paragraphs."
       }
       P {
@@ -562,7 +562,7 @@ object MastersCore1:
       }
       P {
         d"KeenType can render an arbitrary $TeX equation in a $string to an ${SmallCaps("svg")} image. "
-        d"This image can then be rendered natively by $Druckeryn, which will attempt to resize it to keep the character sizes consistent. "
+        d"This image can then be rendered natively by $Druckeryn, which will attempt to resize it to keep the character sizes consistent with surrounding text. "
         d"A default ${SmallCaps("pdf")} setter is provided to achieve this."
       }
       P {
@@ -582,7 +582,7 @@ object MastersCore1:
       P {
         d"The equation for the left-hand side is rendered in $Druckeryn as “${code("parentheses(x + ((y ^ 2) over ((k __ alpha) + 1)))")}”. "
         d"${code("x")}, ${code("y")}, ${code("alpha")} and other symbols are variables defined as ${code("SymbolExpressions")}, a subclass of the overall trait ${code("RegnellExpression")}. "
-        d"The operators in the equation (such as ${code("+")}, ${code("__")}, ${code("over")}) are binary operators on those ${code("RegnellExpression")}s. "
+        d"The operators in the equation (such as ${code("+")}, ${code("__")}, and ${code("over")}) are binary operators on those ${code("RegnellExpression")}s. "
 
       }
       P {
@@ -604,7 +604,7 @@ object MastersCore1:
         d"Mathematics typesetting is extremely comprehensive and necessarily complicated: its provisions in $TeX occupy a large portion of the ${TeX}Book. "
         d"Using an external library taking advantage of this work was necessary for timely delivery. "
         d"However, it does mean that $Druckeryn faces various limitations from the library used. "
-        d"KeenType does not offer some affordances of Plain$TeX, such as blackboard letters. "
+        d"KeenType does not offer some affordances of Plain $TeX, such as blackboard letters. "
         d"In addition, the mathematics font used cannot be changed: as a result, the mathematics font for EB Garamond, the default font for $Druckeryn, cannot be used, resulting in a less visually cohesive document overall. "
         d"However, it is able to represent a large variety of simple and complicated mathematical and logical expressions in a very legible syntax."
       }
@@ -617,22 +617,22 @@ object MastersCore1:
         d"This shape is mirrored in the $book DSL: ${code("Section(\"Flat Structure\")")} exists as a statement in the same function as this paragraph."
       }
       CodeBlock {
-        P { d"""Section("Title of Section")""" }
-        P { d"""SubSection("Title of Subsection")""" }
-        P { d"P { . . . }" }
+        P { d"""Section("Flat Structure")""" }
+        P { d"""SubSection("Just Here For Example")""" }
+        P { d"""P { d"The stucture of a $$Manuscript …" . . . }""" }
       }
       P {
         d"The other possible approach is one with a more tree-like structure. "
         d"In this approach, the semantic relation between objects would be represented by $Druckeryn’s type system, like so: "
       }
       CodeBlock {
-        P { d"""Section("Title of Section") {""" }
+        P { d"""Section("Flat Structure") {""" }
         Plate {
-          -ParagraphStyleSetter(_ withIndent allIndent(12))
-          P { d"""SubSection("Title of Subsection") {""" }
+          -codeIndent(1)
+          P { d"""SubSection("Just Here For Example") {""" }
           Plate {
-            -ParagraphStyleSetter(_ withIndent allIndent(24))
-            P { d"""P { . . . }""" }
+            -codeIndent(2)
+            P { d"""P { d"The stucture of a $$Manuscript …" . . . }""" }
           }
           P { d"}" }
         }
