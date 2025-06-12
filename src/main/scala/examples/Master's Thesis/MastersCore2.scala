@@ -469,7 +469,7 @@ object MastersCore2:
       P {
         d"We then extend this to the traits ${code("PlainTextToBulletin")} and ${code("BookToBulletin")} in turn. "
         d"Each one adds a function pattern matching on the known elements $tA can comprise of. "
-        d"The simplest formatting rules emerge quickly:"
+        d"Simple examples are:"
       }
       StartList {
         lb {
