@@ -181,7 +181,7 @@ object mastersCitations:
   val latexGuide = Book(
     author = "Leslie Lamport",
     publisher = "Addision-Wesley",
-    title = "LaTeX, A Document Preperation System",
+    title = "LaTeX, A Document Preparation System",
     edition = "2",
     year = 1994
   )

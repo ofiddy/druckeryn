@@ -333,7 +333,7 @@ object mastersExample:
       Core2;
       Core3;
       Core4;
-      Evaluation(false);
+      Evaluation(true);
       Conclusion;
 
       -NonChapterHeading(List("References"))

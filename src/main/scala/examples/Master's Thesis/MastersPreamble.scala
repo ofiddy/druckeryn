@@ -27,7 +27,7 @@ object MastersPreamble:
         d"By hosting an internal DSL in a general language, a typesetting system can be designed that has the benefits of its host language, including type checking, custom data types, and complex functions potentially interacting with other libraries. "
         d"The DSL $Druckeryn is created hosted within Scala, which can be extended to multiple output mediums and represent any kind of semantic content: it is used to describe both source texts and the functions to set them to multiple output media, namely $pdf and $html. "
         d"By using Scala’s unique language constructs, this DSL has a minimal syntax for content creation (including mathematical equations) and provides various features for easily creating essays and other long-form written publications. "
-        d"Both the source text and the typesetting functions of $Druckeryn programs are shown to be both simple and legibile, however the functional approach taken leads to cumbersome code when only simple changes are desired: in addition, the internal model of styling is not fully extensible to all output media using only Shallow DSLs. "
+        d"Both the source text and the typesetting functions of $Druckeryn programs are shown to be both simple and legible, however the functional approach taken leads to cumbersome code when only simple changes are desired: in addition, the internal model of styling is not fully extensible to all output media using only Shallow DSLs. "
         d"Overall, the benefits of being hosted within Scala make $Druckeryn a legible and extensible typesetting system suitable for a wide variety of writing tasks."
       }
 
@@ -53,7 +53,7 @@ object MastersPreamble:
         d"Students of other departments particularly deserving of thanks are Atlas Venardos, Laura Hollister, Simran Patel and Jamie Carr."
       }
       P {
-        d"I’d be remiss to not mention the namesake for $Druckeryn: the fictional typesetter Magdalene Druckeryn from Obsidian Entertainment’s ${it("Pentiment")}, a video game with deeply witty writing and an extensive empathy for the small figures of history, both good and evil. "
+        d"I’d be remiss not to mention the namesake for $Druckeryn: the fictional typesetter Magdalene Druckeryn from Obsidian Entertainment’s ${it("Pentiment")}, a video game with deeply witty writing and an extensive empathy for the small figures of history, both good and evil. "
       }
       P {
         d"And last but not least, any thanks from my time at Imperial would be grossly incomplete without mention of the Imperial College Sea Shanty Society. "

@@ -320,7 +320,7 @@ object MastersBackground:
           )} than its ancestors, such as easier customisability."""
       }
       P {
-        set"""${LaTeX} innovated not as a typesetting engine, but as a user interface to an existing tool. It considers itself less of a typesetting tool and more of a tool to aid general document preperation. For example, chapters and headings created in ${LaTeX} through the dedicated commands are automatically numbered. It enables users to skip that largely rote work, and it also prevents the work being repeated or made incorrect should the structure of the source text change on an edit or a rewrite pass."""
+        set"""${LaTeX} innovated not as a typesetting engine, but as a user interface to an existing tool. It considers itself less of a typesetting tool and more of a tool to aid general document preparation. For example, chapters and headings created in ${LaTeX} through the dedicated commands are automatically numbered. It enables users to skip that largely rote work, and it also prevents the work being repeated or made incorrect should the structure of the source text change on an edit or a rewrite pass."""
       }
       P {
         set"""${LaTeX}’s maturity has the side effect that there is very little that truly cannot be done in ${LaTeX}’s ecosystem. Contributors have been independently developing new capabilities and features for decades. Advancements in the art have staked out different opinions on what constitutes core features, and with what interface to provide them to users most easily. In other words, the chief remaining questions of design relate to language design, and not pure typesetting capability."""
@@ -404,7 +404,7 @@ object MastersBackground:
           )}, and so it is a feature that provides ease to a user seeking to define page layout, as opposed to a fundamental overhaul in typesetting processes."""
       }
       P {
-        set"""SILE incldues a number of packages allowing for $LaTeX-like help with document creation. The ${Monospace(
+        set"""SILE includes a number of packages allowing for $LaTeX-like help with document creation. The ${Monospace(
             "book"
           )} package includes commands for chapter and section typesetting and number generation. Other included packages help with automatic footnote setting, rotating arbitrary elements, and writing chords above lyrics."""
       }
@@ -552,7 +552,7 @@ object MastersBackground:
             "<="
           )}. The $LaTeX equivalent is ${Monospace(
             "\\leq"
-          )}, which is significantly less obvious to the newcomer and, again, less legibile at a glance. The syntax is updated somewhat from $eqn’s, however, such as using ${Monospace(
+          )}, which is significantly less obvious to the newcomer and, again, less legible at a glance. The syntax is updated somewhat from $eqn’s, however, such as using ${Monospace(
             "^"
           )} and ${Monospace(
             "_"

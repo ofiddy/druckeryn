@@ -39,8 +39,8 @@ object MastersConclusion:
         d"Scala has numerous features that an internal DSL can take advantage of for the purposes of source text creation and typesetting. "
         d"$Druckeryn takes advantage of context functions and string interpolation to build a simple syntax for adding content to a manuscript. "
         d"Different manuscripts can themselves be easily defined and set up using union extension, allowing extensibility through permitting any kind of object to be included. "
-        d"As all of Scala’s tools can be used within $Druckeryn, data from external sources can be added, or functions of any complexity defined to create a text: a strict type system allows these to be used simply and safely, without the obscure and unpredictable syntax of the external DSL-based typesetting systems we have looked at. "
-        d"Scala is certainly simple and legible enough to contribute to the creation of this essay, including many externally-defined objects. "
+        d"As all of Scala’s tools can be used within $Druckeryn, data from external sources can be added, or functions of any complexity defined to create a text: a strict type system allows these to be used simply and safely, without the obscure and unpredictable syntax of the external DSL-based typesetting systems looked at. "
+        d"Scala is certainly legible and extensible enough to contribute to the creation of this essay, including many externally-defined objects. "
         d"$Druckeryn’s minimal syntax means it can also take advantage of other DSLs to create complex objects, as seen with the mathematics DSL which is packaged with $Druckeryn but does not have to be natively supported by its ${code("Manuscript")} classes."
       }
       P {
@@ -58,7 +58,7 @@ object MastersConclusion:
         d"The work required for simple styling modifications is unwantedly high, even if the approach enables simplicity in more extensive customisation. "
         d"The internal notions of style are not complete: while they can be extended with more features with future development, the preferences for shallow over deep DSLs for defining styling changes (such as background graphics or indentation) is a more fundamental choice that hampers the ability to represent these styling choices in other media. "
         d"Scala’s idiosyncracies with summoning ${code("Typeable")} instances or overloading contextual functions also require more verbose and less legible syntax than is desired in many areas: this is an acceptable tradeoff given that the simplicity that is present would be impossible otherwise. "
-        d"Such syntactic impositions largely relate to the setting or output stages of the process: the source text composition DSL, which is intended to be the main point of interaction for the user, is able to retain a very minimal syntax which makes the process of writing a text in $Druckeryn with type-safety and easy complexity still very simple."
+        d"Such syntactic impositions largely relate to the setting or output stages of the process: the source text composition DSL, which is intended to be the main point of interaction for the user, is able to retain a very minimal syntax which makes the process of writing a text in $Druckeryn with type-safety and easy complexity still very simple, and makes the source text itself very legible."
       }
       // P {
       //   d"$Druckeryn set out to create a simple, legible, and highly extensible DSL hosted within Scala. "
@@ -97,7 +97,7 @@ object MastersConclusion:
       }
       P {
         d"$html compilation as included in the library is not entirely complete. "
-        d"It currently does not take advantage of many of the formats most powerful features, such as hyperlinking to sections within the page. "
+        d"It currently does not take advantage of many of the format’s most powerful features, such as hyperlinking to sections within the page. "
         d"As well as maturing that particular setting target, there are other formats in need of being included. "
         d"Compiling to $TeX code in particular would be very useful, given it is the ${it("lingua franca")} of the academic publishing world ${Cite(latexLegacy)}. "
         d"This may require the conversion of many operations in ${code("RichStringFormatting")} and ${code("ParagraphStyling")} to a deep DSL expression language, as the needs of different formats arise (as detailed in ${LookupByTitle(ShallowDSLsEvaluation)})."
@@ -142,7 +142,7 @@ object MastersConclusion:
         d"There are more optimisations that can be undertaken to reduce the time it takes for $Druckeryn to produce a document. "
         d"Most of them relate to the ${code("breakIntoLines")} method implementing the Knuth-Liang-Plass algorithms: this essay has already covered the complexities in such an approach. "
         d"Other areas for possible optimisation relate to finding page numbers of certain elements. "
-        d"No single feature in $Druckeryn is responsible for execution time as this is: the process of searching a ${code("Codex")} for a specific element is expensive, and it necessitates setting a document a minimum of three times to confirm convergence and correctness (effectively tripling the time it takes to compile). "
+        d"No single feature in $Druckeryn is as responsible for execution time as this is: the process of searching a ${code("Codex")} for a specific element is expensive, and it necessitates setting a document a minimum of three times to confirm convergence and correctness (effectively tripling the time it takes to compile). "
         d"A more intelligent system would be able to detect whether insertion of page numbers causes adjacent lines to break or not, speeding up or entirely bypassing certain iterations of the algorithm; alternatively an observer-like pattern could be used to avoid the expensive search. "
         d"Similarly, dynamic programming could conceivably be used to prevent recalculating line breaks for paragraphs in the most common case (where all meaningful page content areas are of the same width). "
       }
