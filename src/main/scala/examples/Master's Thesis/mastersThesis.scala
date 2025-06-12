@@ -287,6 +287,9 @@ object mastersExample:
       b.add(c)
       c
 
+  val startTrack = Track()
+  val endTrack = Track()
+
   def genBook(path: String, typesetter: KeenType) =
     given tt: Typeable[MastersAddedElements] =
       summon
@@ -332,7 +335,7 @@ object mastersExample:
       Declaration
 
       Appendices;
-
+      -endTrack
     }
 
     val template =

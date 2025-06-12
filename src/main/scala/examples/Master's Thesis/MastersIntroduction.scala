@@ -3,6 +3,9 @@ package druckeryn.examples.mastersThesis
 import druckeryn.examples.mastersThesis.mastersExample.ManuscriptType
 import druckeryn.examples.mastersCitations.*
 import druckeryn.examples.mastersThesis.mastersExample.CodeBlock
+import druckeryn.typesettingConstructs.InspectionElements.PageNumberOf
+import druckeryn.examples.mastersThesis.mastersExample.startTrack
+import druckeryn.examples.mastersThesis.mastersExample.endTrack
 
 object MastersIntroduction:
   def Introduction(using
@@ -17,7 +20,8 @@ object MastersIntroduction:
       Chapter("Introduction")
       P {
         NoIndent
-        -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to WYSIWYG programs such as Microsoft Word and Adobe InDesign, allowing them to specify page layout and typesetting details, such as font sizes or weights ";
+        set"To turn a source text for a written work into a visual product, it must be ${em("typeset")}, a process which decides the appearance and location of each element on the page. "
+        -"Authors of all kinds use digital programs to create and typeset their works. Many writers are accustomed to graphical programs such as Microsoft Word and Adobe InDesign, allowing them to specify typsetting details such as page layout, font sizes, or paragraph spacing ";
         -Cite(wordBible); -". "
         -"However, among scientific and academic authors, plain text tools such as ";
         -LaTeX; -" have come to dominate "; -Cite(overleafLatexUsers); -". "
@@ -29,7 +33,7 @@ object MastersIntroduction:
       }
       P {
         -"Initially, these systems required inputting typesetting instructions. "
-        -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting, referred to as the seperation of content and presentation. "
+        -"The field moved towards annotating segments of text with a semantic meaning which a later step could translate into typesetting: this principle is called the seperation of content and presentation. "
         -LaTeX; -" achieves this with "; -TeX;
         set" macros; $html (and its companion $css) is another modern approach to this, albeit one that does not strictly qualify as a typesetting system ";
         -Cite(cssThesis); -". "
@@ -38,8 +42,8 @@ object MastersIntroduction:
         set"DSLs provide a controlled, convenient and simple interface to the features within their domain, but limit a user’s capability outside of it ${Cite(domainSpecificLanguages)}."
       }
       P {
-        set"Most typesetting systems include a macro language, which are powerful when used correctly, but present issues with dynamic typing, obtuse syntax and limited functionality. "
-        set"To use venerable plain-$TeX as an example, while it is equipped with a macro language that is powerful with correct use, in practice it is very difficult to achieve complex programming tasks, due to the complexity of even simple constructs. "
+        set"Most typesetting systems include a macro language, which are powerful when used correctly, but have issues with dynamic typing, obtuse syntax and limited functionality. "
+        set"To use venerable Plain $TeX as an example, while it is equipped with a macro language that is powerful with correct use, in practice it is very difficult to achieve many programming tasks, due to the complexity of even simple constructs. "
         set"What in Python is simply “${code("a = 3 * 4 + 2")}” is in $TeX:"
       }
       CodeBlock {
@@ -49,9 +53,9 @@ object MastersIntroduction:
         P { -"\\advance\\a by 2" }
       }
       P {
-        set"Writing “${code("four")}” instead of ${code("4")} causes the error “${code("Missing number, treated as zero")}”, but a $pdf is still produced, with the output text for ${code("\\the\\a")} as “four 2”. "
+        set"Writing “${code("four")}” instead of ${code("4")} causes the error “${code("Missing number, treated as zero")}”, but a $pdf is still produced, with the output text for ${code("\\a")} being “four 2”. "
         set"Typically, if such an error is enountered, a programmer would want no corrupted output to be produced at all. "
-        set"At least in that case the error is actionable: if the programmer created the wrong type of register, with ${code("\\dimen\\a")}, then the error is exactly the same as before, now pointing the user in the wrong direction (and the final output is the esoteric “=3 ˙y¯4 ˙y¯2 0”). "
+        set"At least in that case the error is actionable: if the programmer created the wrong type of register, with ${code("\\dimen\\a")}, then the error is exactly the same as before, now pointing the user in the wrong direction (and the final output is the esoteric “=3 ˙y¯4 ˙y¯2 0”). "
       }
       P {
         set"Branching and iteration are also similarly difficult to work with. "
@@ -75,7 +79,7 @@ object MastersIntroduction:
         -SmallCaps("pdf");
         -" files with known dimensions), and cannot easily turn the same source text into multiple outputs. ";
 
-        -"However, books are very frequently printed and re-printed in different sizes, made available in digital formats such as ";
+        set"However, books are very frequently printed and re-printed in different sizes, such as large print books to aid in accessiblity ${Cite(seeItRight)}: they may also made available in digital formats such as ";
         -SmallCaps("epub"); set" or occasionally $html"
         -" alongside physical releases ";
         -Cite(craftingInterpreters);
@@ -85,7 +89,7 @@ object MastersIntroduction:
       P {
         set"An ${em("internal")} DSL, embedded within a capable pre-existing programming language, would avoid many of the limitations of previous typesetting systems. "
         -"A strong type system would prevent the setting of unintentional results by forcing the author to abide by certain rules. "
-        -"Already existing capabilities of a language would aid in generating source text and set documents from external information sources. "
+        -"A language’s existing libraries could aid in generating source text from external information sources, and then setting it to its final formats. "
         -"While the line between a DSL and a classical API is blurry, certain languages allow for creating an internal DSL that in its use and syntax reads very naturally. "
         -"Scala is one such language, providing many syntactical features that allow for writing code with minimal extraneous characters and syntax, while also providing powerful control flow constructs and existing libraries "
         -Cite(dslsWithScala); -"."
@@ -119,17 +123,17 @@ object MastersIntroduction:
 
       StartList {
         lb {
-          set"A simple DSL and set of patterns for defining data structures to represent source texts and to modify these source texts in a legible syntax (Chapter 3)."
+          set"A simple DSL and set of patterns for defining data structures to represent and write source texts in a legible syntax (Chapter 3)."
         }
         lb {
           set"Pre-existing structures for writing long-form essays and content with minimal difficulty (Chapter 3)."
         }
         lb {
-          set"An DSL for defining mathematical expressions which can then be typeset in $pdf output, capable of being extended through its use of type classes (Chapter 3)."
+          set"A DSL for defining mathematical expressions which can then be typeset in $pdf output, capable of being extended through its use of type classes (Chapter 3)."
         }
         lb {
           set"A simple general syntax and patterns for transforming source texts into intermediate and final output, generic to many possible outputs (Chapters 4 and 6). "
-          set"This includes a simple structure to override such typesetting functions to allow a user to define such custom formatting. "
+          set"This includes a simple structure to override such typesetting functions to allow a user to define custom formatting. "
         }
         lb {
           set"An example of using these patterns to produce both complex $pdf output (Chapter 5) and $html output (Chapter 6) in extensible ways."
@@ -145,8 +149,8 @@ object MastersIntroduction:
       //   set"Both criteria are evaluated as a whole in Chapter 7, alongisde examples of $Druckeryn’s use in situations where layout capability or extensibility is greatly helpful: one of those examples is this very essay, written in $Druckeryn. "
       // }
       P {
-        set"$Druckeryn comprises of multiple different parts to produce a full typesetting engine, but throughout the two key aims of ${b("extensibility")} and ${b("legibility")} are analysed and evaluated. "
-        set"In addition, several artefacts created with $Druckeryn are explored and interrogated: their physical appearance evaluates the pure capability of $Druckeryn, while the processes used to produce them indicate where $Druckeryn met its aims of extensibility and legibility, and where it fell short of these ideals (Chapter 7) — one such artefact is this very essay (Pages 1 – 76). "
+        set"$Druckeryn comprises of multiple different parts to produce a full typesetting engine, but throughout the two key aims of ${b("extensibility")} and ${b("legibility")} (the simplicity of understanding and creating a source text and its typesetting) are analysed and evaluated. "
+        set"In addition, several artefacts created with $Druckeryn are explored and interrogated: their physical appearance evaluates the pure capability of $Druckeryn, while the processes used to produce them indicate where $Druckeryn met its aims of extensibility and legibility, and where it fell short of these ideals (Chapter 7) — one such artefact is this very essay (Pages i–${PageNumberOf(endTrack)}). "
         set"Chapter 8 concludes the essay by weighing $Druckeryn’s successes and failures, as well as giving an overview of some of the areas in which $Druckeryn would benefit from further work and development."
       }
     }

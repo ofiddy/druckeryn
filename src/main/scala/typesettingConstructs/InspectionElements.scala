@@ -6,6 +6,7 @@ import druckeryn.documentStructure.RichText.FormattedString
 import druckeryn.typesettingConstructs.SemanticChannels.Paginated
 import druckeryn.typesettingConstructs.BoxAndGlue.PrimitiveHBox
 import druckeryn.typesettingConstructs.Codex.getDisplayPageNumber
+import druckeryn.documentStructure.InlinableElements
 
 object InspectionElements {
   // Targets for Inspection Elements and also breaks in text
@@ -21,6 +22,7 @@ object InspectionElements {
       anchorTrack: AnyRef,
       generateEstimate: SemanticChannel => Option[String]
   ) extends InspectionElement[String]
+      with InlinableElements
 
   val PageNumberOf: (
       AnyRef

@@ -24,18 +24,18 @@ object MastersPreamble:
       P {
         d"Typesetting systems such as $LaTeX and Typst use external DSLs to allow an author to describe a source text as well as the markup instructions that dictate its layout. "
         d"External DSLs limit the author only to interacting with certain provided capabilities, can result in output that is brittle with respect to multiple output mediums, and frequently only provide macro languages insufficient for more complex programming tasks. "
-        d"By hosting an Internal DSL in a general language, a typesetting system can be designed that has the benefits of its host language, namely type checking, custom data types, and complex functions potentially interacting with other libraries. "
-        d"The DSL $Druckeryn is created hosted within Scala, which can be extended to multiple output mediums and represent any kind of semantic content, which is used to describe both source texts and the functional approach to setting them to multiple output media, namely $pdf and $html. "
+        d"By hosting an internal DSL in a general language, a typesetting system can be designed that has the benefits of its host language, including type checking, custom data types, and complex functions potentially interacting with other libraries. "
+        d"The DSL $Druckeryn is created hosted within Scala, which can be extended to multiple output mediums and represent any kind of semantic content: it is used to describe both source texts and the functions to set them to multiple output media, namely $pdf and $html. "
         d"By using Scala’s unique language constructs, this DSL has a minimal syntax for content creation (including mathematical equations) and provides various features for easily creating essays and other long-form written publications. "
         d"Both the source text and the typesetting functions of $Druckeryn programs are shown to be both simple and legibile, however the functional approach taken leads to cumbersome code when only simple changes are desired: in addition, the internal model of styling is not fully extensible to all output media using only Shallow DSLs. "
-        d"Work remains to be done on improving the simplicity of $Druckeryn’s patterns and internal models, improving the range of output it can produce, as well as new features helpful for source composition such as text susbtitution."
+        d"Overall, the benefits of being hosted within Scala make $Druckeryn a legible and extensible typesetting system suitable for a wide variety of writing tasks."
       }
 
       -NonChapterHeading(List("Acknowledgements"))
       P {
         d"The chief acknowledgement to make is to my supervisor on this project, Dr Jamie Willis. "
         d"With difficulty, I’ll avoid hagiography, but suffice it to say that $Druckeryn would have been much harder to create without his enthusiasm, guidance, and depth of Scala knowledge and sorcery which borders on confounding. "
-        d"I believe $Druckeryn had no problems for which he was unable to contribute to the solution."
+        d"$Druckeryn had no problems for which he was unable to contribute to the solution."
       }
       P {
         d"Professor Björn Regnell of Lund University deserves credit for producing the easiest working implementation of the Expression Problem in Scala that could be found, which enabled the extensive mathematical typesetting syntax in $Druckeryn. "
@@ -49,7 +49,7 @@ object MastersPreamble:
       }
       P {
         d"Working alongside other students at Imperial College in the Computing course has greatly furthered my own knowledge and ability, and contribute in hundreds of ways seen and unseen to my degree overall and $Druckeryn in particular. "
-        d"While there are too many to thank, my strongest thanks goes to: Tina Wang, Max Stupple, Naashiya Ali, Kristina Zimina, Ben Cackett, Mila Sager, Hazel Wright, Dylan Lapeyre, and Sophia Rekkers. "
+        d"While there are too many to thank, my strongest thanks goes to: Tina Wang, Max Stupple, Naashiya Ali, Kristina Zimina, Ben Cackett, Mila Sager, Hazel Wright, Dylan Lapeyre, Mike Buzadji, and Sophia Rekkers. "
         d"Students of other departments particularly deserving of thanks are Atlas Venardos, Laura Hollister, Simran Patel and Jamie Carr."
       }
       P {

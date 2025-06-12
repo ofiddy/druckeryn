@@ -456,6 +456,9 @@ object EvaluationSection:
           set"“${code("$TeX rocks")}” produces a space as required, as there is no confusion between a space that ends a control code, and a space that is part of the sentence structure. "
           set"Explicit delineation is also permitted, as in “${code("${TeX}rocks")}”."
         }
+        lb {
+          set"If the ${code("Section")} command is used without any parameters or content, then rather than silently producing an erroneous heading, Scala fails to compile with the error “${code("missing argument list for method Section in class Book")}”. "
+        }
       }
       // P {
       //   d"The strictly-typed nature of ${Manuscript} contents, as well as the objects provided in $Druckeryn, prevent the fragility in source and output texts mentioned with regards to WYSIWYG editors. "
