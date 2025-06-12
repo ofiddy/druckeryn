@@ -99,7 +99,7 @@ object EvaluationSection:
       P {
         d"Creating such shortcuts is no simpler or harder than creating a $LaTeX macro, or the equivalents in the other typesetting languages seen. "
         d"What is more programmatically interesting is the custom ${code("P")} method. "
-        d"Recall that the ${code("Book")}-provided method puts the given content into a Plate and ensures ${code("BreakElement")}s are inserted such that the content in that Plate is a single paragraph. "
+        d"Recall that the ${code("Book")}-provided method puts the given content into a plate and ensures ${code("BreakElement")}s are inserted such that the content in that plate is a single paragraph. "
         d"This essay, because of stylistic preference, uses a modified method to verbosely but legibly ensure that paragraphs after section titles are not indented:"
         CodeBlock {
           P {
@@ -132,7 +132,7 @@ object EvaluationSection:
       }
       P {
         d"The other significant component of this essay is the ${code("Code")} object. "
-        d"It is a Plated object mostly indistinct from the others in construction and in the method that creates it: "
+        d"It is a plated object mostly indistinct from the others in construction and in the method that creates it: "
         d"it is largely notable for not being a part of the ${code("Book")} class, but instead added through union extension. "
         d"The code for setting it was already explored in ${LookupByTitle(paraStyleSection)}, and so is not repeated here."
       }
@@ -192,7 +192,7 @@ object EvaluationSection:
       }
 
       P {
-        d"This brief example uses the simple parser-combinator library Parsely ${Cite(parselyCite)}"
+        d"This brief example uses the simple parser-combinator library Parsley ${Cite(parselyCite)}"
         d" to define a simple AST for JSON (with literal objects such as ${code("JsonBool")} and the container objects ${code(
             "JsonObject(m: Map[String, JsonValue])"
           )} and ${code("JsonArray(vs: List[JsonValue])")}, all extending ${code("sealed trait JsonValue")}). "
@@ -257,7 +257,7 @@ object EvaluationSection:
 
       SubSection(mix"$House of Leaves")
       P {
-        d"In terms of sheer layout options, it is hard to find a better demonstration than the frequently bizarre layout of novel ‘$House of Leaves’. "
+        d"In terms of sheer layout options, it is hard to find a better demonstration than the frequently bizarre layout of the novel ‘$House of Leaves’. "
         d"A copy of one of its pages is included in Appendix B, alongside a rough scan of the original. "
       }
       P {
@@ -290,7 +290,7 @@ object EvaluationSection:
         d"Similar to the $TeX methods, they simply modify the offset and font size of their contents."
       }
       P {
-        d"The creation of a book such as $House of Leaves, with its extremely deliberate and manual element setting, is not at all suited to $Druckeryn’s use case, as it is debately whether any system could automatically generate setting of such complexity. "
+        d"The creation of a book such as $House of Leaves, with its extremely deliberate and manual element setting, is not at all suited to $Druckeryn’s use case, and it is debatable whether any system could automatically generate setting of such complexity. "
         d"However, the fact that its unconventional requirements can be met proves that $Druckeryn is capable of setting a wide variety of desired outputs."
       }
 
@@ -323,9 +323,9 @@ object EvaluationSection:
         d"As the two setting functions are disconnected, this was easy to achieve: only the $pdf setting function had to be modified. "
       }
       P {
-        d"In the “spells” example, none of the content was written inline. "
+        d"In the “Spells” example, none of the content was written inline. "
         d"All of them are ${code("case class Spell")} objects. "
-        d"Such objects could be imported from an external database. "
+        d"Such objects could be read from an external database. "
         d"The ${code("Book")} object was union-extended, while a setting function was developed for the entire object by chaining multiple ${code("=<=")} operators together. "
         d"No part of the setting required extending $Druckeryn beyond what has already been shown."
       }
@@ -424,22 +424,22 @@ object EvaluationSection:
         d"General problems with representing floating content are explored more soon in ${LookupByTitle(evaluation_flaws)}."
       }
 
-      Section("Simplicity")
+      Section("Legibilty")
       P {
-        d"Simplicity (and its close cousin, legibility) are subjective measures. "
+        d"Legibility, and its close cousin simplicity, are subjective measures. "
         d"They are qualities that I believe $Druckeryn has achieved, but neither can be objectively proved. "
         d"Certainly, it is simple in some aspects and less simple in others: its strengths and weaknesses here will be reviewed. "
       }
       P {
-        d"The process of composing a text in $Druckeryn is very simple, with minimal syntax for adding single sentences or objects to a text and for building up complex text formatting. "
+        d"The process of composing a text in $Druckeryn is very legible, with minimal syntax for adding single sentences or objects to a text and for building up complex text formatting. "
         d"Through union extension, new objects can be added as a text requires. "
-        d"By adding objects directly, $Druckeryn gains the benefits of any existing DSL to construct those objects: consider how equation construction is not typesetting-specific, but instead produces a general expression object that $Druckeryn can then set in a letter stage. "
+        d"By adding objects directly, $Druckeryn gains the benefits of any existing DSL to construct those objects: consider how equation construction is not typesetting-specific, but instead produces a general expression object that $Druckeryn can then set in a later stage. "
         d"Scala’s strict type system reduces errors caused by typos, while ensuring that fewer erroneous documents can be created, and allows simpler and more dependable use of complex functions. "
         d"As context functions can be composed like regular functions, a document can be split across multiple files, and then constructed with chained function calls (which is how this essay is made). "
       }
       P {
-        d"Some of the inherent strengths of being embedded within Scala become apparent. "
-        d"Consider the $TeX examples in Chapter 1, reliant on a macro language: "
+        d"Some of the inherent strengths of being embedded within Scala are by now apparent. "
+        d"Consider the $TeX examples in Chapter 1, reliant on a macro language, as a contrast: "
       }
       StartList {
         lb {
@@ -481,27 +481,27 @@ object EvaluationSection:
       // }
       P {
         d"$Druckeryn is very capable of writing long-form content (with this very text serving as an example), however it is difficult to claim it is as clean and legible as $LaTeX or Typst, for example. "
-        d"Defining functions and using them inline in text, and adding non-textual content is guarded with type safety and customisable Scala constructors. "
+        d"Defining functions and using them inline in text, and adding non-textual content, is guarded with type safety and customisable Scala constructors. "
         d"However, when writing large amounts of unmodified text, then the external DSLs provide an unobstructed syntax that $Druckeryn complicates with its necessary ${code("set")} functions and context function definitions. "
-        d"$LaTeX can delineate paragraphs with an empty line between them in the source code, whereas $Druckeryn uses a busier context function to achieve the same result."
+        d"$LaTeX can delineate paragraphs with an empty line between them in the source code, whereas $Druckeryn uses a busier context function to achieve the same result. "
         d"Simple sentences are written in $LaTeX effectively directly; while the syntax $Druckeryn requires is minimal, it is still present."
       }
       P {
         d"The process of defining custom typesetting is also simple. "
-        d"Style-changing functions, which use typeclasses to operate directly on writeheads, allow for styling changes to be written in sentence-like legible structure and without demanding knowledge of the underlying box-and-glue algorithms. "
+        d"Style-changing functions, which use type classes to operate directly on writeheads, allow for styling changes to be written in sentence-like legible forms and without demanding knowledge of the underlying box-and-glue algorithms. "
         d"By moving typesetting concerns to their own functions and out of the body of the source text, the fragility of structure is avoided, allowing the same text to be processed multiple times. "
         d"$Druckeryn’s provided operators, such as the omnipresent ${code(
             "=<="
           )}, ${code("thenSet")} and ${code("integrate")}, allow for easily performing the most common operations, such as setting sub-elements without permanently affecting styling. "
         d"Context functions are used to both minimise syntax and guard against errors, such as adding unstyled spacing. "
-        d"By reusing this patterns across different mediums, a $Druckeryn user versed in print typesetting can still apply many of those skills to $html setting despite the many differences between the formats."
+        d"By reusing these patterns across different mediums, a $Druckeryn user versed in print typesetting can still apply many of those skills to $html setting despite the many differences between the formats."
       }
       P {
         d"However, the “start-up” cost of taking advantage of these features is higher than is ideal. "
         d"While the class-based solution for overriding styling functions was the simplest format tried, it requires more steps than is ideal for simple styling changes. "
         d"While Scala pattern matching on items or collection members can be used to mimic style selectors, it is not quite as intuitive as the element selectors of Typst or ${SmallCaps("css")}. "
         d"$Druckeryn as a matter of principle doesn’t allow a user to affect styling with respect to a particular medium within its text: whether this is an advantage or disadvantage will depend on the user’s aims. "
-        d"If a user wants to make many style changes, or define setting functions for many of their own objects, then this unwelcome complexity becomes jsutified, turning into valuable extensibility and safeguards. "
+        d"If a user wants to make many style changes, or define setting functions for many of their own objects, then this unwelcome complexity becomes justified, turning into valuable extensibility and safeguards. "
       }
       // P {
       //   d"The aspects of $Druckeryn which are less simple are somewhat necessarily so. "
@@ -532,7 +532,7 @@ object EvaluationSection:
         d"By providing appropriate setting functions, any user-defined or library object can be included within a source text. "
         d"This allows any semantic meaning to be captured within the text, while still allowing styling to be enforced as required. "
         d"Scala’s typechecking (including the Typeable context) ensures that all of these extensions can be programmed safely. "
-        d"As a reuslt, $Druckeryn can be used to typeset documents created manually or generated by other libraries. "
+        d"As a result, $Druckeryn can be used to typeset documents created manually or generated by other libraries. "
       }
       P {
         d"When it comes to developing new medium compilers and their accompanying setting rules, the writehead constructs in $Druckeryn make writing such rules simple. "
@@ -549,7 +549,7 @@ object EvaluationSection:
         d"While it is still extremely useful to have such intermediary objects (page number location would be impossible without them), it is extremely difficult to use them for unintended purposes. "
         d"It proved very challenging to construct an $html document from a ${code("Codex")} broken across pages intended for $pdf output. "
         d"Instead it is more practical to simply create a single intermediary object for each intended output medium, with different setting functions for each. "
-        d"While this lack of extensibility is missed, given that these intermediary data structures are entirely unconstrained by $Druckeryn, it imposes little restriction either."
+        d"While this lack of reusability is missed, given that these intermediary data structures are entirely unconstrained by $Druckeryn, it imposes little restriction either."
       }
       P {
         d"Indeed, many of the core mechanisms of $Druckeryn are extensible too. "
@@ -569,7 +569,7 @@ object EvaluationSection:
         d"Manually defining absolute element positions would require automatically-positioned elements to be able to break around such elements. "
         d"Sidebars and footnotes have similar problems: algorithmically they are complex, requiring consideration of how to handle page breaks within them, or footnotes whose existence causes their ‘summoning’ reference to break to a different page. "
         d"While it may be possible to resolve these issues specifically for footnotes or sidebars, it is harder to see how to do so in an appropriately generic way. "
-        d"Providing such methods and algorithms but only for footnotes and sidebars in particular could hamper future the extensibility of $Druckeryn. "
+        d"Providing such methods and algorithms but only for footnotes and sidebars in particular could hamper the future extensibility of $Druckeryn. "
         d"Instead it was decided to leave these features unattempted for now. "
         d"In the specific case of manually positioned images, the very nature of the task does not lend itself well to an automatic approach in any event."
       }
@@ -589,7 +589,7 @@ object EvaluationSection:
       }
       P {
         d"Similarly, while $Druckeryn is grateful to and dependent on various external libraries to function, it is also limited by them in certain ways. "
-        d"Many of these limitations could be worked around with varying degrees of difficulty, but two were more important. "
+        d"Many of these limitations could be worked around with varying degrees of difficulty, but some could not. "
         d"OpenPDF uses many static and mutable objects which complicates $pdf output, especially when an author creates their own output extensions, hampering $Druckeryn’s extensibility as a whole. "
         d"KeenType, used for mathematics typesetting, lacks the ability to specify new fonts as well as lacking various features such as blackboard letters. "
         d"Where $Druckeryn relies on external libraries, it precludes itself from being able to work around these issues: as a result, they have been left standing. "
@@ -597,7 +597,7 @@ object EvaluationSection:
       -ShallowDSLsEvaluation // SubSection("Shallow DSLs")
       P {
         d"The last limitation worth discussing in detail relates to $Druckeryn’s preference for shallow DSLs when describing its notions of style. "
-        d"Recall the indentation example: indentation is provided by a function that takes in a line number and returns that line’s (left) indentation as a float. "
+        d"For example, indentation is provided by a function that takes in a line number and returns that line’s (left) indentation as a float. "
         d"While sufficient for $pdf output, it is impossible to recreate such a notion in $html output: a similar issue arises with the graphics functions used for borders and backgrounds. "
         d"Theoretically, this problem exists for every aspect of $Druckeryn: it is unknown which currently defined notions are or are not sufficient for any unknown output medium. "
       }
